@@ -2,8 +2,11 @@
 
 use App\Domains\Questionnaire\Models\Questionnaire;
 use App\Domains\Questionnaire\Notifications\QuestionnaireSubmittedNotification;
+use App\Support\Realtime\RunProgressed;
+use App\Support\Realtime\RunState;
 use Illuminate\Broadcasting\BroadcastEvent;
 use Illuminate\Broadcasting\PrivateChannel;
+use Illuminate\Contracts\Broadcasting\ShouldBroadcastNow;
 use Illuminate\Notifications\Events\BroadcastNotificationCreated;
 use Illuminate\Support\Facades\Broadcast;
 use Illuminate\Support\Facades\Queue;
@@ -116,6 +119,27 @@ describe('broadcast dispatch', function () {
 
             return true;
         });
+    });
+});
+
+describe('run progress dispatch', function () {
+    it('broadcasts progress now instead of queueing it behind the run it describes', function () {
+        // A progress line that waits in the queue behind the run is worse than
+        // none: "queued" arrives after the run started, and a finished run's
+        // last line can arrive after the next one was already asked for.
+        expect(new RunProgressed(1, 'run-1', RunState::Running, 'board-meetings'))
+            ->toBeInstanceOf(ShouldBroadcastNow::class);
+
+        Queue::fake();
+
+        RunProgressed::dispatch(
+            userId: 1,
+            runId: 'run-1',
+            state: RunState::Running,
+            channel: 'board-meetings',
+        );
+
+        Queue::assertNothingPushed();
     });
 });
 

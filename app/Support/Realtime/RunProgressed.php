@@ -6,7 +6,7 @@ use App\Support\Realtime\Value\RunSubject;
 use Illuminate\Broadcasting\Channel;
 use Illuminate\Broadcasting\InteractsWithSockets;
 use Illuminate\Broadcasting\PrivateChannel;
-use Illuminate\Contracts\Broadcasting\ShouldBroadcast;
+use Illuminate\Contracts\Broadcasting\ShouldBroadcastNow;
 use Illuminate\Foundation\Events\Dispatchable;
 use Illuminate\Queue\SerializesModels;
 
@@ -42,8 +42,15 @@ use Illuminate\Queue\SerializesModels;
  * paid for it. A 200-row bulk would otherwise broadcast 200 messages to every
  * administrator who can see the list, none of whom asked for it and all of whom
  * would have to filter it out.
+ *
+ * Sent now rather than queued. A progress line that has waited behind the very
+ * job it is describing is stale advice — the run it announces as "running" may
+ * have finished long before the message left the queue, and "queued" is worst
+ * of all, because it would arrive after the run started. The report already
+ * comes from inside the worker that owns the run, so there is no response time
+ * left to protect; it only has to reach Reverb.
  */
-class RunProgressed implements ShouldBroadcast
+class RunProgressed implements ShouldBroadcastNow
 {
     use Dispatchable;
     use InteractsWithSockets;
