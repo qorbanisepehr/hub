@@ -120,17 +120,17 @@ export function useProposeTagMerges() {
 }
 
 /**
- * The proposal for a run that has finished.
+ * The proposal for a specific run.
  *
- * Nothing is cached or invalidated: the proposal is not hub state, it is an
- * answer about the hub's state, and re-asking is how a person gets a fresh one.
- * The axios envelope is unwrapped here so the dialog receives the proposal
- * itself rather than a response object it would have to know the shape of.
+ * The answer is read from the run's cache, never recomputed, so re-asking is
+ * cheap and always describes the same run. A run that has not finished yet
+ * resolves with `{ state }` instead of a proposal; the caller keeps polling
+ * the same run id rather than starting another one.
  */
 export function useFetchTagMergeProposal() {
     return useMutation({
-        mutationFn: (focus?: TagMergeFocus) =>
-            fetchTagMergeProposal(focus).then((response) => response.data.data),
+        mutationFn: (runId: string) =>
+            fetchTagMergeProposal(runId).then((response) => response.data.data),
         onError: (error) => toast.error(getApiError(error)),
     });
 }

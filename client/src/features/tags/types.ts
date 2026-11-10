@@ -65,6 +65,27 @@ export interface TagMergeProposalDto {
     model: string | null;
     strategy?: ConsolidationStrategy | null;
     term?: string | null;
+    /** Newest tag write the proposal was read against; a mismatch means it is stale. */
+    stamp?: number;
+}
+
+/** What `POST /tags/consolidate` returns: the run to poll, and what it was asked. */
+export interface TagMergeProposalRunDto extends Partial<TagMergeFocus> {
+    run_id: string;
+}
+
+/**
+ * `GET /tags/consolidate?run_id=…` has two shapes: the proposal once the
+ * worker finished, or the run's state while it has not (202).
+ */
+export type TagMergeProposalResponse = {
+    data: TagMergeProposalDto | { state: string; reason?: string; message?: string | null };
+};
+
+export function isRunState(
+    data: TagMergeProposalResponse["data"],
+): data is { state: string; reason?: string; message?: string | null } {
+    return "state" in data && typeof data.state === "string";
 }
 
 /**

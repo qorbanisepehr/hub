@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { getRouteApi } from "@tanstack/react-router";
 import type {
     ColumnDef,
@@ -44,6 +44,10 @@ import {
 import { usePermission } from "@/features/auth/components/permission-guard";
 import { useRunProgressChannel } from "@/features/realtime/use-run-progress-channel";
 import {
+    runProgressDetailOf,
+    type RunProgressDetail,
+} from "@/features/realtime/types";
+import {
     useAcceptTagMerges,
     useCreateTag,
     useDeleteTag,
@@ -58,7 +62,12 @@ import { TagMergeAskDialog } from "./tag-merge-ask-dialog";
 import { ManualTagMergeDialog } from "./manual-tag-merge-dialog";
 import { TagMergePendingAlert } from "../components/tag-merge-pending-alert";
 
-import type { TagDto, TagMergeFocus, TagMergeProposalDto } from "../types";
+import {
+    isRunState,
+    type TagDto,
+    type TagMergeFocus,
+    type TagMergeProposalDto,
+} from "../types";
 import { getApiError, getApiErrorStatus } from "@/lib/error-utils";
 import { PERMISSIONS } from "@/lib/permissions";
 
@@ -143,8 +152,11 @@ export function TagsSection() {
     const [manualMode, setManualMode] = useState<"bulk" | "manual" | "single">("manual");
     const [manualTags, setManualTags] = useState<TagDto[] | null>(null);
 
+    const propose = useProposeTagMerges();
+    const fetchProposal = useFetchTagMergeProposal();
+
     // The question the current run was asked, held beside the proposal so the
-    // dialog can say what it covers and the re-read asks the same thing.
+    // dialog can say what it covers.
     const [mergeFocus, setMergeFocus] = useState<TagMergeFocus | null>(null);
     const [askOpen, setAskOpen] = useState(false);
 
@@ -152,10 +164,16 @@ export function TagsSection() {
     // spinner until the answer exists, and cleared the moment it does.
     const [pendingMergeRun, setPendingMergeRun] = useState<string | null>(null);
 
+    // The step the worker last reported for that run: "segment 2 of 4" while a
+    // large vocabulary is read in pieces. Purely presentational — the durable
+    // answer is always the run's cache, read below.
+    const [mergeStep, setMergeStep] = useState<RunProgressDetail | null>(null);
+
     const openMerge = () => setAskOpen(true);
 
     const startMerge = (focus: TagMergeFocus) => {
         setMergeFocus(focus);
+        setMergeStep(null);
         setAskOpen(false);
         propose.mutate(focus, {
             onSuccess: (runId) => setPendingMergeRun(runId),
@@ -163,8 +181,37 @@ export function TagsSection() {
     };
 
     // The proposal is computed on a worker, so `POST` only starts it. The run
-    // events say when to ask for the answer — and a run that failed says why,
-    // which is the one thing a spinner alone could never tell.
+    // events say when to read the answer — and a run that failed says why,
+    // which is the one thing a spinner alone could never tell. The read itself
+    // is a cache lookup keyed by the run id, never a second model call.
+    const loadProposal = useCallback(
+        (runId: string) => {
+            fetchProposal.mutate(runId, {
+                onSuccess: (result) => {
+                    if (isRunState(result)) {
+                        // The worker says finished but the answer is not
+                        // readable yet (a cache write racing the event): stay
+                        // in "waiting" rather than showing an empty proposal.
+                        if (result.state === "failed") {
+                            setPendingMergeRun(null);
+                            toast.error(
+                                result.message ??
+                                    "پیشنهاد ادغام دریافت نشد.",
+                            );
+                        }
+                        return;
+                    }
+
+                    setPendingMergeRun(null);
+                    setMergeStep(null);
+                    setProposal(result);
+                    setMergeOpen(true);
+                },
+            });
+        },
+        [fetchProposal],
+    );
+
     useRunProgressChannel((progress) => {
         if (
             progress.channel !== "tags" ||
@@ -175,24 +222,29 @@ export function TagsSection() {
 
         if (progress.state === "finished") {
             setPendingMergeRun(null);
-            fetchProposal.mutate(mergeFocus ?? undefined, {
-                onSuccess: (result) => {
-                    setProposal(result);
-                    setMergeOpen(true);
-                },
-            });
+            setMergeStep(null);
+            loadProposal(progress.run_id);
         } else if (progress.state === "failed") {
             setPendingMergeRun(null);
+            setMergeStep(null);
 
-            const reason = progress.context["reason"];
+            const context = progress.context;
+            const reason = context["reason"];
 
             toast.error(
                 reason === "not_configured"
                     ? "هیچ ارائه‌دهندهٔ فعالی برای هوش مصنوعی تنظیم نشده است."
-                    : typeof reason === "string" && reason !== ""
-                      ? reason
-                      : "پیشنهاد ادغام دریافت نشد.",
+                    : reason === "timed_out" && typeof context["message"] === "string"
+                      ? context["message"]
+                      : typeof reason === "string" && reason !== ""
+                        ? reason
+                        : "پیشنهاد ادغام دریافت نشد.",
             );
+        } else {
+            // A step event: "segment 2 of 4" or the reconcile pass. Kept as
+            // the whole context, not the bare step key, because a segmented
+            // run's movement is in the counts.
+            setMergeStep(runProgressDetailOf(progress));
         }
     }, "tags");
 
@@ -213,10 +265,40 @@ export function TagsSection() {
     const create = useCreateTag();
     const update = useUpdateTag();
     const remove = useDeleteTag();
-    const propose = useProposeTagMerges();
-    const fetchProposal = useFetchTagMergeProposal();
     const accept = useAcceptTagMerges();
     const proposing = propose.isPending || pendingMergeRun !== null;
+
+    const rerunMerge = () => {
+        if (mergeFocus !== null) {
+            startMerge(mergeFocus);
+        }
+    };
+
+    // A proposal names slugs and counts read at a moment; the footer promises
+    // how many tags disappear. The server stamps it with the vocabulary's
+    // newest write time, so a merge or rename in another tab while this one is
+    // reading turns "a group silently vanished" into a warning - checked
+    // against the live list, which the accept itself will also re-check.
+    const isProposalStale = useMemo(() => {
+        const stamp = proposal?.stamp;
+
+        if (stamp === undefined || stamp === 0) {
+            return false;
+        }
+
+        const newest = Math.max(
+            0,
+            ...(data?.data ?? []).map((tag) => {
+                const updatedAt = (tag as { updated_at?: unknown }).updated_at;
+
+                return typeof updatedAt === "string"
+                    ? Date.parse(updatedAt) / 1000
+                    : 0;
+            }),
+        );
+
+        return newest > stamp;
+    }, [proposal, data]);
 
     const slugValid = SLUG_PATTERN.test(slug);
     const saveDisabled =
@@ -369,7 +451,7 @@ export function TagsSection() {
                     {canManage && (
                         <>
                             {pendingMergeRun !== null && (
-                                <TagMergePendingAlert focus={mergeFocus} />
+                                <TagMergePendingAlert focus={mergeFocus} step={mergeStep} />
                             )}
                             <Button
                                 type="button"
@@ -572,6 +654,8 @@ export function TagsSection() {
                 onOpenChange={setMergeOpen}
                 proposal={proposal}
                 isAccepting={accept.isPending}
+                isStale={isProposalStale}
+                onRerun={mergeFocus !== null ? rerunMerge : undefined}
                 onAccept={(groups) =>
                     accept.mutate(
                         { groups },

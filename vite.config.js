@@ -13,6 +13,15 @@ export default defineConfig({
     ],
     build: {
         rolldownOptions: {
+            onwarn(warning, warn) {
+                if (
+                    warning.code === "MODULE_LEVEL_DIRECTIVE" &&
+                    warning.message?.includes("use client")
+                ) {
+                    return;
+                }
+                warn(warning);
+            },
             output: {
                 codeSplitting: {
                     groups: [
@@ -41,6 +50,23 @@ export default defineConfig({
     },
     server: {
         origin: "http://localhost:5173",
+        // Same-origin frontend in development: pages, `/api` and
+        // `/api/broadcasting/auth` all resolve against the PHP server, so the
+        // session cookie, CSRF handling and the Reverb socket all agree on one
+        // origin. Without this the browser loads the app from :5173, every
+        // cookie-authenticated call is refused, and Echo's auth request never
+        // authorizes the private channels — live events silently never arrive.
+        host: "localhost",
+        port: 5173,
+        strictPort: true,
+        proxy: {
+            "/api": {
+                target: "http://localhost:8000",
+                // The PHP host must see its own name: Sanctum's stateful
+                // check and the session cookie both key on the host header.
+                changeOrigin: true,
+            },
+        },
         watch: {
             ignored: ["**/storage/framework/views/**"],
         },

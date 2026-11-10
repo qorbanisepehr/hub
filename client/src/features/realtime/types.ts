@@ -120,5 +120,52 @@ export function runStepOf(progress: RunProgress): RunStep | null {
         : null;
 }
 
+/**
+ * A run's step with its counts, when the run reports them.
+ *
+ * `step` alone says *what* is happening; a vocabulary read in segments also
+ * needs to say how far along it is, or "segment" on its own is a spinner with
+ * extra words. Optional because most runs have one step and no count, and a
+ * client that must special-case "there is no progress to show" is a client
+ * with a lie in it - zero means "no count reported", which is the truth.
+ */
+export interface RunProgressDetail {
+    step: string;
+    index: number;
+    total: number;
+    /** How many items this step covers - the segment's tags, say. */
+    items: number;
+}
+
+/**
+ * Read the step and its counts out of a progress event.
+ *
+ * Numeric fields are read defensively: the context is caller-defined, so a
+ * feature that sends a string where this expects a number gets zero (no
+ * progress to show) rather than `NaN` in a counter.
+ */
+export function runProgressDetailOf(
+    progress: RunProgress,
+): RunProgressDetail | null {
+    const step = runStepOf(progress);
+
+    if (step === null) {
+        return null;
+    }
+
+    const count = (key: string): number => {
+        const value = Number(progress.context[key]);
+
+        return Number.isFinite(value) ? value : 0;
+    };
+
+    return {
+        step: step.step,
+        index: count("segment"),
+        total: count("segments"),
+        items: count("tags"),
+    };
+}
+
 /** The generic event name, so clients key off the payload not the class. */
 export const RUN_PROGRESS_EVENT = ".run.progressed";

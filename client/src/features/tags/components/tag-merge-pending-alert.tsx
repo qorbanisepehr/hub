@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { IconRobot } from "@tabler/icons-react";
+import { IconListCheck, IconRobot } from "@tabler/icons-react";
 
 import {
     Alert,
@@ -7,6 +7,7 @@ import {
     AlertTitle,
 } from "@/components/ui/alert";
 import { Spinner } from "@/components/ui/spinner";
+import type { RunProgressDetail } from "@/features/realtime/types";
 import type { TagMergeFocus } from "../types";
 
 const STRATEGY_LABEL: Record<TagMergeFocus["strategy"], string> = {
@@ -18,17 +19,22 @@ const STRATEGY_LABEL: Record<TagMergeFocus["strategy"], string> = {
 /**
  * The wait, where the result will appear.
  *
- * A spinner inside the button says only that the press was accepted; the model
- * may take a minute over a few thousand tokens of vocabulary, and during that
- * minute the person is looking at a list that has not changed. This says what is
- * being done, that leaving the page is safe (the run is on a worker and the
- * dialog opens by itself when it lands), and how long ago it began — which is
- * the only measure that can honestly be offered for a single model call.
+ * A spinner inside the button says only that the press was accepted. A big
+ * vocabulary is read in segments and then reconciled, so the worker reports
+ * each call: this turns those into "بخش ۲ از ۴" and a progress bar instead of a
+ * minute of nothing. With no step reported yet (a small vocabulary is one
+ * call) it falls back to elapsed time, which is honest rather than invented.
  *
- * The proposal is not streamed: it is one answer, not a sequence, so elapsed
- * time is the whole of the progress there is.
+ * Leaving the page is safe throughout: the run is on a worker and the dialog
+ * opens by itself when it lands.
  */
-export function TagMergePendingAlert({ focus }: { focus?: TagMergeFocus | null }) {
+export function TagMergePendingAlert({
+    focus,
+    step = null,
+}: {
+    focus?: TagMergeFocus | null;
+    step?: RunProgressDetail | null;
+}) {
     const [startedAt] = useState(() => Date.now());
     const [now, setNow] = useState(() => Date.now());
 
@@ -39,6 +45,13 @@ export function TagMergePendingAlert({ focus }: { focus?: TagMergeFocus | null }
     }, []);
 
     const seconds = Math.max(0, Math.round((now - startedAt) / 1000));
+    const segmenting = step !== null && step.total > 1;
+    const percent =
+        segmenting && step.step === "segment"
+            ? Math.min(100, Math.round((step.index / step.total) * 100))
+            : segmenting
+              ? 100
+              : null;
 
     return (
         <Alert variant="default" className="me-auto w-full sm:w-auto">
@@ -46,7 +59,11 @@ export function TagMergePendingAlert({ focus }: { focus?: TagMergeFocus | null }
 
             <AlertTitle className="flex items-center gap-2">
                 <Spinner className="size-3" />
-                در حال بررسی واژه‌نامه
+                {segmenting
+                    ? step.step === "reconcile"
+                        ? "جمع‌بندی گروه‌های هم‌معنا"
+                        : `خواندن واژه‌نامه — بخش ${toFa(step.index)} از ${toFa(step.total)}`
+                    : "در حال بررسی واژه‌نامه"}
             </AlertTitle>
 
             <AlertDescription className="flex flex-wrap items-center gap-x-2 gap-y-1">
@@ -56,12 +73,33 @@ export function TagMergePendingAlert({ focus }: { focus?: TagMergeFocus | null }
                         : `کل واژه‌نامه با رویکرد ${focus ? STRATEGY_LABEL[focus.strategy] : "متعادل"} بررسی می‌شود`}
                     ؛ پیشنهاد که آماده شد، همین‌جا باز می‌شود.
                 </span>
+                {segmenting && step.step === "segment" && step.items > 0 && (
+                    <span className="inline-flex items-center gap-1">
+                        <IconListCheck className="size-3.5" />
+                        {toFa(step.items)} برچسب در این بخش
+                    </span>
+                )}
                 <span
                     dir="ltr"
                     className="text-muted-foreground font-mono text-xs tabular-nums"
                 >
                     {formatElapsed(seconds)}
                 </span>
+                {percent !== null && (
+                    <span
+                        className="bg-muted block h-1 w-full overflow-hidden rounded-full sm:w-40"
+                        role="progressbar"
+                        aria-valuenow={percent}
+                        aria-valuemin={0}
+                        aria-valuemax={100}
+                        aria-label="پیشرفت بررسی واژه‌نامه"
+                    >
+                        <span
+                            className="bg-primary block h-full rounded-full transition-[width] duration-500"
+                            style={{ width: `${percent}%` }}
+                        />
+                    </span>
+                )}
             </AlertDescription>
         </Alert>
     );
@@ -73,4 +111,8 @@ function formatElapsed(totalSeconds: number): string {
     const seconds = totalSeconds % 60;
 
     return `${minutes}:${String(seconds).padStart(2, "0")}`;
+}
+
+function toFa(value: number): string {
+    return value.toLocaleString("fa-IR");
 }

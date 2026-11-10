@@ -4,6 +4,7 @@ import {
     IconCheck,
     IconChevronDown,
     IconInfoCircle,
+    IconAlertTriangle,
     IconSparkles,
     IconTargetArrow,
 } from "@tabler/icons-react";
@@ -27,6 +28,13 @@ interface TagMergeDialogProps {
     onOpenChange: (open: boolean) => void;
     proposal: TagMergeProposalDto | null;
     isAccepting: boolean;
+    /**
+     * Set when the vocabulary changed after the proposal was read. The
+     * proposal is still shown - it is a view of tags that mostly still exist -
+     * but it is no longer a statement about the registry as it is now.
+     */
+    isStale?: boolean;
+    onRerun?: () => void;
     onAccept: (groups: AcceptTagMergeGroup[]) => void;
 }
 
@@ -83,6 +91,8 @@ export function TagMergeDialog({
     onOpenChange,
     proposal,
     isAccepting,
+    isStale = false,
+    onRerun,
     onAccept,
 }: TagMergeDialogProps) {
     const [selected, setSelected] = useState<Set<string>>(new Set());
@@ -198,6 +208,30 @@ export function TagMergeDialog({
                 </div>
             ) : (
                 <div className="flex flex-col gap-3">
+                    {isStale && (
+                        <div
+                            role="status"
+                            className="border-warning/40 bg-warning/10 text-warning flex flex-wrap items-center gap-2 rounded-md border px-3 py-2 text-xs"
+                        >
+                            <IconAlertTriangle className="size-4 shrink-0" />
+                            <span className="text-foreground flex-1">
+                                واژه‌نامه پس از این پیشنهاد تغییر کرده است؛
+                                گروه‌هایی که برچسبشان حذف یا ادغام شده حذف
+                                می‌شوند. برای پیشنهاد تازه دوباره اجرا کنید.
+                            </span>
+                            {onRerun !== undefined && (
+                                <Button
+                                    type="button"
+                                    size="xs"
+                                    variant="outline"
+                                    onClick={onRerun}
+                                    disabled={isAccepting}
+                                >
+                                    اجرای دوباره
+                                </Button>
+                            )}
+                        </div>
+                    )}
                     {proposal !== null && (
                         <p className="text-muted-foreground flex flex-wrap items-center gap-1.5 text-xs">
                             <IconInfoCircle className="size-3.5" />

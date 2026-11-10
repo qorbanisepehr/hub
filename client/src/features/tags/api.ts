@@ -8,7 +8,8 @@ import type {
     TagListParams,
     TagListResponse,
     TagMergeFocus,
-    TagMergeProposalDto,
+    TagMergeProposalResponse,
+    TagMergeProposalRunDto,
 } from "./types";
 
 export function fetchTags(params: TagListParams) {
@@ -45,25 +46,22 @@ export function attachTags(payload: AttachTagsPayload) {
  * Start a consolidation run and get its id back (202).
  *
  * The model call happens on a worker, so this only says the run was accepted.
- * The proposal arrives by asking again — see `fetchTagMergeProposal`.
+ * The proposal arrives by asking again for that run — see
+ * `fetchTagMergeProposal`.
  */
 export function proposeTagMerges(focus?: TagMergeFocus) {
-    return api.post<{ data: { run_id: string } & Partial<TagMergeFocus> }>(
-        "/tags/consolidate",
-        focus ?? {},
-    );
+    return api.post<{ data: TagMergeProposalRunDto }>("/tags/consolidate", focus ?? {});
 }
 
 /**
- * The proposal for a run that has finished. A read, so it is a `GET`; the
- * server still answers with a header call, because the answer was never
- * stored anywhere a read could find it.
+ * Read a run's proposal. A cache read on the server, never a second model call.
+ *
+ * Answers 202 with a `state` while the worker has not finished, so the caller
+ * can keep polling the same run instead of starting a new one.
  */
-export function fetchTagMergeProposal(focus?: TagMergeFocus) {
-    // The re-read asks the same question the run was queued for — the proposal
-    // was never stored, so a different focus here would answer a different one.
-    return api.get<{ data: TagMergeProposalDto }>("/tags/consolidate", {
-        params: focus ?? undefined,
+export function fetchTagMergeProposal(runId: string) {
+    return api.get<TagMergeProposalResponse>("/tags/consolidate", {
+        params: { run_id: runId },
     });
 }
 
