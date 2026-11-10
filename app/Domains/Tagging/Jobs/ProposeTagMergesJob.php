@@ -3,7 +3,7 @@
 namespace App\Domains\Tagging\Jobs;
 
 use App\Domains\Ai\Exceptions\AiNotConfigured;
-use App\Domains\Ai\Exceptions\AiProviderUnreachable;
+use App\Domains\Tagging\Controllers\TagConsolidationController;
 use App\Domains\Tagging\Services\TagConsolidator;
 use App\Domains\Tagging\Value\ConsolidationFocus;
 use App\Support\Realtime\Concerns\ReportsRunProgress;
@@ -12,17 +12,19 @@ use App\Support\Realtime\Value\RunSubject;
 use Illuminate\Contracts\Queue\ShouldBeUnique;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
+use Illuminate\Support\Facades\Cache;
+use Throwable;
 
 /**
  * Ask the model for merge groups, on a worker.
  *
- * The consolidator's call is one prompt over the whole vocabulary with a
- * five-minute ceiling, and running it inside the request meant the «ادغام
- * هوشمند» button held a spinner for as long as a cold model took to read a
- * few thousand tokens. The proposal itself is still not stored — it is a view
- * of the vocabulary, and the client is still the one that holds it and sends
- * the chosen groups back to `accept`, where they are re-validated against the
- * live tags. What changed is only *where* the model is asked.
+ * Running the model call inside the request meant the «ادغام هوشمند» button
+ * held a spinner for as long as a cold model took to read the vocabulary. The
+ * proposal is still not a stored *resource* — it is a view of the vocabulary,
+ * and the client is the one that holds it and sends the chosen groups back to
+ * `accept`, where they are re-validated against the live tags. What is kept is
+ * the run's answer, in the run's cache, so the re-read after the event does not
+ * ask the model again.
  *
  * Uniqueness is per person: two administrators asking independently should each
  * get their own proposal, because the answer is about a vocabulary that may
@@ -35,10 +37,12 @@ class ProposeTagMergesJob implements ShouldBeUnique, ShouldQueue
     use ReportsRunProgress;
 
     /**
-     * Above the consolidator's own 300s model timeout, below the queue's retry
-     * window — the same relationship the summary job keeps with its summarizer.
+     * Room for every segment in the plan. A registry that needs N calls needs
+     * N times the per-call ceiling; the segment budget is sized so N is small
+     * on any registry a person would review, and this is what keeps a long one
+     * from being killed mid-plan.
      */
-    public int $timeout = 360;
+    public int $timeout = 1200;
 
     public int $tries = 1;
 
@@ -47,7 +51,7 @@ class ProposeTagMergesJob implements ShouldBeUnique, ShouldQueue
      * this one is not protecting a row from a competing write: it only stops a
      * double press, so it can be dropped soon after the answer.
      */
-    public int $uniqueFor = 420;
+    public int $uniqueFor = 1250;
 
     public function __construct(
         public readonly ?int $requestedBy = null,
@@ -67,47 +71,122 @@ class ProposeTagMergesJob implements ShouldBeUnique, ShouldQueue
         $this->reportProgress(RunState::Running);
 
         try {
-            $proposal = $consolidator->propose($this->focus);
-        } catch (AiNotConfigured) {
-            // Its own reason, the same stable key the summary feature uses: the
-            // client already knows how to say "no provider is set up" and to
-            // point at Settings.
-            $this->reportProgress(RunState::Failed, [
-                'reason' => 'not_configured',
-                'message' => __('ai.not_configured'),
-            ]);
+            $proposal = $consolidator->propose($this->focus, function (array $step): void {
+                // Each call re-says what the run is doing, so a segmented run
+                // over a slow model shows movement instead of a spinner that
+                // says nothing for the whole time. The payload is constant-size
+                // on purpose: step and total, never the tags.
+                $this->reportProgress(RunState::Running, [
+                    'step' => $step['kind'],
+                    'segment' => $step['step'],
+                    'segments' => $step['total'],
+                    'tags' => $step['tags'],
+                ]);
+            });
+        } catch (Throwable $e) {
+            if (! $e instanceof AiNotConfigured) {
+                report($e);
+            }
 
-            return;
-        } catch (AiProviderUnreachable $e) {
-            report($e);
+            $context = $this->failureOf($e);
 
-            $this->reportProgress(RunState::Failed, ['reason' => $e->getMessage()]);
+            $this->remember($context);
+            $this->reportProgress(RunState::Failed, $context);
 
             return;
         }
 
-        // Only a count travels. The proposal has no durable home, so the event
-        // is a nudge like every other run event: the client re-reads it by
-        // asking the endpoint again, which recomputes the same view cheaply once
-        // the model is warm. A run event is not the contract a proposal is read
-        // through; keeping it one number keeps it a nudge.
-        $this->reportProgress(RunState::Finished, [
-            'groups' => count($proposal->groups),
+        $context = [
             'provider' => $proposal->provider,
             'model' => $proposal->model,
             'strategy' => $this->focus?->strategy->value,
             'term' => $this->focus?->term,
+        ];
+
+        // The answer is kept where the re-read can reach it, so the person
+        // reviewing it is not made to wait on the model a second time — and the
+        // event carries only a count, because, as for every run, the event is a
+        // nudge: what the groups *are* is read from the run, not from a
+        // broadcast.
+        $this->remember([
+            ...$context,
+            'groups' => array_map(static fn ($group): array => [
+                'canonical' => $group->canonical->slug,
+                'duplicates' => array_map(static fn ($tag): string => $tag->slug, $group->duplicates),
+                'reason' => $group->reason,
+            ], $proposal->groups),
+            'stamp' => $consolidator->stamp(),
         ]);
+
+        $this->reportProgress(RunState::Finished, ['groups' => count($proposal->groups), ...$context]);
+    }
+
+    /**
+     * Keep the run's outcome under its id, so a request that arrives after the
+     * worker finished — always, now — finds what happened without asking the
+     * model.
+     *
+     * Written through the same TTL as the read, so a failed run leaves its
+     * reason readable for an hour and then disappears with nothing to sweep.
+     *
+     * @param  array<string, mixed>  $context
+     */
+    private function remember(array $context, RunState $state = RunState::Finished): void
+    {
+        if ($this->runId === '') {
+            return;
+        }
+
+        Cache::put(
+            TagConsolidationController::cacheKey($this->runId),
+            ['state' => $state->value, ...$context],
+            TagConsolidationController::PROPOSAL_TTL_SECONDS,
+        );
+    }
+
+    /**
+     * What a failure is, in the client's vocabulary: a stable reason where one
+     * exists, the vendor's own words otherwise.
+     *
+     * @return array{state: string, reason: string, message: ?string}
+     */
+    private function failureOf(Throwable $e): array
+    {
+        if ($e instanceof AiNotConfigured) {
+            return ['state' => RunState::Failed->value, 'reason' => 'not_configured', 'message' => __('ai.not_configured')];
+        }
+
+        if ($this->timedOut($e)) {
+            return ['state' => RunState::Failed->value, 'reason' => 'timed_out', 'message' => __('ai.model_timed_out')];
+        }
+
+        return ['state' => RunState::Failed->value, 'reason' => $e->getMessage(), 'message' => null];
+    }
+
+    /**
+     * A cURL timeout is a `ConnectException`, which the runner does not
+     * translate: the client already says "the provider could not be reached",
+     * which is the wrong sentence for "it was reachable and took too long".
+     * Any other failure keeps the vendor's own words, the way the connection
+     * tester does, because they name which of URL, key or model is at fault.
+     */
+    private function timedOut(Throwable $e): bool
+    {
+        return str_contains($e->getMessage(), 'timed out') || $e->getCode() === 28;
     }
 
     /**
      * The worker gave up. Reported so a person watching is not left with a
      * spinner and no answer.
      */
-    public function failed(?\Throwable $e): void
+    public function failed(?Throwable $e): void
     {
-        $this->reportProgress(RunState::Failed, [
-            'reason' => $e?->getMessage() ?? __('ai.connection_failed'),
-        ]);
+        $context = $e === null
+            ? ['state' => RunState::Failed->value, 'reason' => __('ai.connection_failed'), 'message' => null]
+            : $this->failureOf($e);
+
+        $this->remember($context);
+
+        $this->reportProgress(RunState::Failed, $context);
     }
 }

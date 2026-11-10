@@ -94,11 +94,12 @@ final class TagConsolidationAgent implements Agent, HasProviderOptions, HasStruc
     public function instructions(): string
     {
         $scope = $this->term === null || trim($this->term) === ''
-            ? 'The prompt is the hub\'s complete tag vocabulary, one tag per line as `count | name | slug`, most-used first.'
-            : 'The prompt is the part of the hub\'s tag vocabulary that the person asked about the word «'.$this->term.'», one tag per line as `count | name | slug`, most-used first. Propose groups only within these tags; the rest of the registry is out of scope for this run.';
+            ? 'You are given tags from the hub\'s tag vocabulary, one tag per line as `count | name | slug`, most-used first. A large registry is read in segments, so the list may be one segment of it rather than the whole; when a section headed "ALSO IN THE REGISTRY" follows, those tags exist but belong to other segments and are out of scope here.'
+            : 'You are given the part of the hub\'s tag vocabulary that the person asked about the word «'.$this->term.'», one tag per line as `count | name | slug`, most-used first. Propose groups only within these tags; the rest of the registry is out of scope for this run.';
 
         return implode("\n", [
             'You are the hub\'s tag librarian. '.$scope,
+            'A prompt headed "CANONICAL TAGS CHOSEN BY SEPARATE SEGMENTS" asks a different, smaller question: each row is a tag another pass chose to keep, and the line is complete only if a row names a duplicate of another row — for example a project tag and its phase, or a title and its abbreviation. In that case return one group whose `canonical` is the row a person would search for and whose `duplicates` is the list containing the other row. Do not merge rows that name different subjects, and return an empty list when no row is a duplicate of another.',
             $this->strategy->instruction(),
             'A group of tags belongs together when they name the SAME subject — the same project written two ways, a title with and without a qualifier, an abbreviation beside its full form. Find those groups.',
             'For each group, `canonical` is the slug to keep and `duplicates` are the slugs to fold into it. Copy every slug exactly as it appears in the vocabulary; never invent one, and never name a slug — as canonical or as duplicate — in more than one group.',

@@ -7,21 +7,46 @@ use App\Domains\Ai\Value\AiRun;
 use App\Domains\BoardMeeting\Models\BoardMeeting;
 use App\Domains\Settings\Repositories\SystemSettingsRepositoryInterface;
 use App\Domains\Tagging\Ai\TagConsolidationAgent;
+use App\Domains\Tagging\Controllers\TagConsolidationController;
+use App\Domains\Tagging\Enums\ConsolidationStrategy;
 use App\Domains\Tagging\Events\TagMergeAccepted;
 use App\Domains\Tagging\Jobs\ProposeTagMergesJob;
 use App\Domains\Tagging\Models\Tag;
 use App\Domains\Tagging\Services\TagConsolidator;
 use App\Domains\Tagging\Services\TagService;
+use App\Domains\Tagging\Value\ConsolidationFocus;
+use App\Domains\Tagging\Value\TagMergeGroup;
 use App\Models\User;
 use App\Support\Realtime\RunProgressed;
 use App\Support\Realtime\RunState;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Queue;
 
 use function Pest\Laravel\actingAs;
 
 uses(RefreshDatabase::class);
+
+/**
+ * The read side of a run, in the shape the worker leaves: the client's re-read
+ * is a cache read now, never a second model call, so every GET test starts
+ * from a stored answer.
+ *
+ * @param  list<array{canonical: string, duplicates: list<string>, reason?: string}>  $groups
+ */
+function storeProposal(string $runId, array $groups, int $stamp = 0): void
+{
+    Cache::put(TagConsolidationController::cacheKey($runId), [
+        'state' => RunState::Finished->value,
+        'groups' => $groups,
+        'provider' => 'local',
+        'model' => 'test-model',
+        'strategy' => 'balanced',
+        'term' => null,
+        'stamp' => $stamp,
+    ], 3600);
+}
 
 beforeEach(function () {
     seedSummaryProvider();
@@ -52,17 +77,89 @@ describe('POST /api/tags/consolidate', function () {
 });
 
 /*
- * The proposal itself, which is still computed on demand and still not stored.
- * The queued run is a nudge; this is where the groups leave the server, so the
- * assertions about *what* the model produced live here.
+ * The read side: the groups a finished run produced, read at the speed of the
+ * server. The model is never asked here — that is the point of the shape.
  */
 describe('GET /api/tags/consolidate', function () {
     it('forbids a user without tag.manage', function () {
         actingAs(User::factory()->create())
-            ->getJson('/api/tags/consolidate')
+            ->getJson('/api/tags/consolidate?run_id='.fake()->uuid())
             ->assertForbidden();
     });
 
+    it('reads the finished run without asking the model again', function () {
+        Tag::create(['name' => 'پروژه سونگون', 'slug' => 'soongon']);
+        Tag::create(['name' => 'پروژه سونگون (فاز ۱)', 'slug' => 'soongon-phase-1']);
+        Tag::create(['name' => 'سونگون', 'slug' => 'soongon-short']);
+
+        storeProposal('run-read', [[
+            'canonical' => 'soongon',
+            'duplicates' => ['soongon-phase-1', 'soongon-short'],
+            'reason' => 'یک پروژه‌اند',
+        ]], stamp: 1700000000);
+
+        $response = actingAs(createUserWithPermissions(['tag.manage']))
+            ->getJson('/api/tags/consolidate?run_id=run-read')
+            ->assertOk();
+
+        expect($response->json('data.groups'))->toHaveCount(1)
+            ->and($response->json('data.groups.0.canonical.slug'))->toBe('soongon')
+            ->and($response->json('data.groups.0.canonical.name'))->toBe('پروژه سونگون')
+            ->and(array_column($response->json('data.groups.0.duplicates'), 'slug'))
+            ->toBe(['soongon-phase-1', 'soongon-short'])
+            ->and($response->json('data.groups.0.reason'))->toBe('یک پروژه‌اند')
+            ->and($response->json('data.provider'))->toBe('local')
+            ->and($response->json('data.stamp'))->toBe(1700000000);
+
+        TagConsolidationAgent::assertNeverPrompted();
+    });
+
+    it('answers 202 while there is nothing to read yet, rather than a 404', function () {
+        actingAs(createUserWithPermissions(['tag.manage']))
+            ->getJson('/api/tags/consolidate?run_id='.fake()->uuid())
+            ->assertStatus(202)
+            ->assertJsonPath('data.state', RunState::Queued->value);
+    });
+
+    it('answers the same 202 when the run id is missing entirely', function () {
+        actingAs(createUserWithPermissions(['tag.manage']))
+            ->getJson('/api/tags/consolidate')
+            ->assertStatus(202)
+            ->assertJsonPath('data.state', RunState::Queued->value);
+    });
+
+    it('reads back a failed run as its state, without touching the model', function () {
+        Cache::put(TagConsolidationController::cacheKey('run-failed'), [
+            'state' => RunState::Failed->value,
+            'reason' => 'timed_out',
+        ], 3600);
+
+        actingAs(createUserWithPermissions(['tag.manage']))
+            ->getJson('/api/tags/consolidate?run_id=run-failed')
+            ->assertStatus(202)
+            ->assertJsonPath('data.state', RunState::Failed->value);
+
+        TagConsolidationAgent::assertNeverPrompted();
+    });
+
+    it('describes the proposal with the focus the client sent', function () {
+        storeProposal('run-focused', []);
+
+        actingAs(createUserWithPermissions(['tag.manage']))
+            ->getJson('/api/tags/consolidate?run_id=run-focused&term='.rawurlencode('سونگون').'&strategy=aggressive')
+            ->assertOk()
+            ->assertJsonPath('data.term', 'سونگون')
+            ->assertJsonPath('data.strategy', 'aggressive');
+    });
+
+    it('rejects an unknown strategy', function () {
+        actingAs(createUserWithPermissions(['tag.manage']))
+            ->getJson('/api/tags/consolidate?run_id=run-x&strategy=reckless')
+            ->assertUnprocessable();
+    });
+});
+
+describe('the proposal the worker produced', function () {
     it('returns validated groups, dropping unknown slugs and double-claims', function () {
         Tag::create(['name' => 'پروژه سونگون', 'slug' => 'soongon']);
         Tag::create(['name' => 'پروژه سونگون (فاز ۱)', 'slug' => 'soongon-phase-1']);
@@ -83,9 +180,12 @@ describe('GET /api/tags/consolidate', function () {
             ],
         ]]]);
 
-        $user = createUserWithPermissions(['tag.manage']);
+        (new ProposeTagMergesJob(null, 'run-normalise'))
+            ->handle(app(TagConsolidator::class));
 
-        $response = actingAs($user)->getJson('/api/tags/consolidate')->assertOk();
+        $response = actingAs(createUserWithPermissions(['tag.manage']))
+            ->getJson('/api/tags/consolidate?run_id=run-normalise')
+            ->assertOk();
 
         expect($response->json('data.groups'))->toHaveCount(1)
             ->and($response->json('data.groups.0.canonical.slug'))->toBe('soongon')
@@ -101,11 +201,13 @@ describe('GET /api/tags/consolidate', function () {
             ['canonical' => 'does-not-exist', 'duplicates' => ['budget'], 'reason' => 'x'],
         ]]]);
 
-        $user = createUserWithPermissions(['tag.manage']);
+        (new ProposeTagMergesJob(null, 'run-drops'))
+            ->handle(app(TagConsolidator::class));
 
-        $response = actingAs($user)->getJson('/api/tags/consolidate')->assertOk();
-
-        expect($response->json('data.groups'))->toBe([]);
+        actingAs(createUserWithPermissions(['tag.manage']))
+            ->getJson('/api/tags/consolidate?run_id=run-drops')
+            ->assertOk()
+            ->assertJsonPath('data.groups', []);
     });
 
     it('reports nothing to merge as an empty list', function () {
@@ -113,11 +215,13 @@ describe('GET /api/tags/consolidate', function () {
 
         TagConsolidationAgent::fake([['groups' => []]]);
 
-        $user = createUserWithPermissions(['tag.manage']);
+        (new ProposeTagMergesJob(null, 'run-empty'))
+            ->handle(app(TagConsolidator::class));
 
-        $response = actingAs($user)->getJson('/api/tags/consolidate')->assertOk();
-
-        expect($response->json('data.groups'))->toBe([]);
+        actingAs(createUserWithPermissions(['tag.manage']))
+            ->getJson('/api/tags/consolidate?run_id=run-empty')
+            ->assertOk()
+            ->assertJsonPath('data.groups', []);
     });
 
     it('sends the whole vocabulary with slugs and usage counts to the model', function () {
@@ -136,8 +240,8 @@ describe('GET /api/tags/consolidate', function () {
             return ['groups' => []];
         });
 
-        $user = createUserWithPermissions(['tag.manage']);
-        actingAs($user)->getJson('/api/tags/consolidate')->assertOk();
+        (new ProposeTagMergesJob(null, 'run-prompt'))
+            ->handle(app(TagConsolidator::class));
 
         expect($sent)
             ->toContain('1 | پروژه سونگون | soongon')
@@ -157,10 +261,11 @@ describe('GET /api/tags/consolidate', function () {
             return ['groups' => []];
         });
 
-        $user = createUserWithPermissions(['tag.manage']);
+        (new ProposeTagMergesJob(null, 'run-term', new ConsolidationFocus(ConsolidationStrategy::Balanced, 'سونگون')))
+            ->handle(app(TagConsolidator::class));
 
-        $response = actingAs($user)
-            ->getJson('/api/tags/consolidate?term=سونگون')
+        $response = actingAs(createUserWithPermissions(['tag.manage']))
+            ->getJson('/api/tags/consolidate?run_id=run-term&term='.rawurlencode('سونگون'))
             ->assertOk();
 
         expect($sent)
@@ -184,9 +289,8 @@ describe('GET /api/tags/consolidate', function () {
 
         // «ي» and «ك» are the Arabic forms of the same letters, and the
         // half-space between «فاز» and «یک» is not a space.
-        actingAs(createUserWithPermissions(['tag.manage']))
-            ->getJson('/api/tags/consolidate?term='.rawurlencode('سونگون فازيك'))
-            ->assertOk();
+        (new ProposeTagMergesJob(null, 'run-variants', new ConsolidationFocus(ConsolidationStrategy::Balanced, 'سونگون فازيك')))
+            ->handle(app(TagConsolidator::class));
 
         expect($sent)->toContain('| soongon-phase');
     });
@@ -196,19 +300,14 @@ describe('GET /api/tags/consolidate', function () {
 
         TagConsolidationAgent::fake([['groups' => []]]);
 
-        $user = createUserWithPermissions(['tag.manage']);
+        (new ProposeTagMergesJob(null, 'run-aggressive', new ConsolidationFocus(ConsolidationStrategy::Aggressive)))
+            ->handle(app(TagConsolidator::class));
 
-        actingAs($user)
-            ->getJson('/api/tags/consolidate?strategy=aggressive')
+        actingAs(createUserWithPermissions(['tag.manage']))
+            ->getJson('/api/tags/consolidate?run_id=run-aggressive&strategy=aggressive')
             ->assertOk()
             ->assertJsonPath('data.strategy', 'aggressive')
             ->assertJsonPath('data.term', null);
-    });
-
-    it('rejects an unknown strategy', function () {
-        actingAs(createUserWithPermissions(['tag.manage']))
-            ->getJson('/api/tags/consolidate?strategy=reckless')
-            ->assertUnprocessable();
     });
 
     it('answers an empty proposal without spending a model call when nothing matches the focus', function () {
@@ -216,11 +315,13 @@ describe('GET /api/tags/consolidate', function () {
 
         TagConsolidationAgent::fake([['groups' => []]]);
 
-        $response = actingAs(createUserWithPermissions(['tag.manage']))
-            ->getJson('/api/tags/consolidate?term=ghost')
-            ->assertOk();
+        (new ProposeTagMergesJob(null, 'run-ghost', new ConsolidationFocus(ConsolidationStrategy::Balanced, 'ghost')))
+            ->handle(app(TagConsolidator::class));
 
-        expect($response->json('data.groups'))->toBe([]);
+        actingAs(createUserWithPermissions(['tag.manage']))
+            ->getJson('/api/tags/consolidate?run_id=run-ghost&term=ghost')
+            ->assertOk()
+            ->assertJsonPath('data.groups', []);
 
         TagConsolidationAgent::assertNeverPrompted();
     });
@@ -289,6 +390,236 @@ describe('ProposeTagMergesJob', function () {
             fn (RunProgressed $event): bool => $event->state === RunState::Failed
                 && $event->context['reason'] === 'not_configured',
         );
+    });
+});
+
+describe('a vocabulary larger than one call', function () {
+    /**
+     * Tags whose lines overflow one segment: the name alone carries the cost,
+     * so a few dozen long ones make several calls without creating hundreds of
+     * rows in every test.
+     */
+    function seedLongVocabulary(int $count = 140): void
+    {
+        for ($i = 1; $i <= $count; $i++) {
+            Tag::create([
+                'name' => 'پروژهٔ زیرساخت منطقهٔ ویژهٔ اقتصادی '.$i.' (فاز توسعه)',
+                'slug' => 'long-tag-'.$i,
+            ]);
+        }
+    }
+
+    it('reads every tag across several calls instead of truncating', function () {
+        seedLongVocabulary();
+
+        $prompts = [];
+
+        TagConsolidationAgent::fake(function (string $prompt) use (&$prompts): array {
+            $prompts[] = $prompt;
+
+            return ['groups' => []];
+        });
+
+        (new ProposeTagMergesJob(null, 'run-segments'))
+            ->handle(app(TagConsolidator::class));
+
+        $seen = [];
+
+        foreach ($prompts as $prompt) {
+            preg_match_all('/\| (long-tag-\d+)/', $prompt, $matches);
+            $seen = [...$seen, ...$matches[1]];
+        }
+
+        expect(count($prompts))->toBeGreaterThan(1)
+            ->and(array_unique($seen))->toHaveCount(140);
+    });
+
+    it('reports each call as a step on the run, with no tag names in the event', function () {
+        seedLongVocabulary();
+
+        $calls = 0;
+
+        TagConsolidationAgent::fake(function () use (&$calls): array {
+            $calls++;
+
+            $slug = 'long-tag-'.$calls;
+            $duplicate = 'long-tag-'.($calls + 1);
+
+            return ['groups' => [[
+                'canonical' => $slug,
+                'duplicates' => [$duplicate],
+                'reason' => 'یکی است',
+            ]]];
+        });
+
+        Event::fake([RunProgressed::class]);
+
+        (new ProposeTagMergesJob(User::factory()->create()->getKey(), 'run-steps'))
+            ->handle(app(TagConsolidator::class));
+
+        $steps = collect(Event::dispatched(RunProgressed::class))
+            ->map(fn (array $call): RunProgressed => $call[0])
+            ->filter(fn (RunProgressed $event): bool => isset($event->context['step']))
+            ->map(fn (RunProgressed $event): array => $event->context)
+            ->values();
+
+        // Every segment, then the reconcile pass: the last call is the one the
+        // segments' separate answers feed into.
+        expect($steps->count())->toBeGreaterThan(2)
+            ->and($steps->first()['step'])->toBe('segment')
+            ->and($steps->last()['step'])->toBe('reconcile');
+
+        // No tag ever rides in the event: a step says which call is running,
+        // not what it contains.
+        expect(json_encode($steps->all()))->not->toContain('long-tag-');
+    });
+
+    it('asks for no reconcile pass when no segment found anything to merge', function () {
+        seedLongVocabulary();
+
+        $calls = 0;
+
+        TagConsolidationAgent::fake(function () use (&$calls): array {
+            $calls++;
+
+            return ['groups' => []];
+        });
+
+        (new ProposeTagMergesJob(null, 'run-quiet'))
+            ->handle(app(TagConsolidator::class));
+
+        actingAs(createUserWithPermissions(['tag.manage']))
+            ->getJson('/api/tags/consolidate?run_id=run-quiet')
+            ->assertOk()
+            ->assertJsonPath('data.groups', []);
+
+        // Several segments and nothing found: there is nothing to reconcile.
+        expect($calls)->toBeGreaterThan(1);
+    });
+
+    it('reconciles canonicals the segments chose separately into one group', function () {
+        seedLongVocabulary(140);
+
+        $prompts = [];
+
+        TagConsolidationAgent::fake(function (string $prompt) use (&$prompts): array {
+            $prompts[] = $prompt;
+
+            if (str_starts_with(trim($prompt), 'CANONICAL TAGS')) {
+                // The reconciler says the two canonicals the segments chose are
+                // the same project: `long-tag-2` joins `long-tag-1`, so the
+                // group `long-tag-2` heads is dissolved into it.
+                return ['groups' => [[
+                    'canonical' => 'long-tag-1',
+                    'duplicates' => ['long-tag-2'],
+                    'reason' => 'همان پروژه',
+                ]]];
+            }
+
+            // The first segment sees the head of the registry and picks
+            // `long-tag-1`; the second owns the canonical the first could not
+            // see.
+            return ['groups' => count($prompts) === 1
+                ? [['canonical' => 'long-tag-1', 'duplicates' => ['long-tag-3'], 'reason' => 'یکی است']]
+                : [['canonical' => 'long-tag-2', 'duplicates' => ['long-tag-90'], 'reason' => 'یکی است']]];
+        });
+
+        (new ProposeTagMergesJob(null, 'run-reconcile'))
+            ->handle(app(TagConsolidator::class));
+
+        expect($prompts)->toHaveCount(3)
+            ->and(str_starts_with(trim($prompts[2]), 'CANONICAL TAGS'))->toBeTrue();
+
+        $stored = Cache::get(TagConsolidationController::cacheKey('run-reconcile'));
+
+        expect($stored['groups'])->toHaveCount(1)
+            ->and($stored['groups'][0]['canonical'])->toBe('long-tag-1')
+            ->and($stored['groups'][0]['duplicates'])->toBe(['long-tag-3', 'long-tag-2', 'long-tag-90']);
+    });
+
+    it('never invents a join for a slug the plan does not have', function () {
+        seedLongVocabulary(140);
+
+        TagConsolidationAgent::fake(function (string $prompt): array {
+            if (str_starts_with(trim($prompt), 'CANONICAL TAGS')) {
+                return ['groups' => [[
+                    'canonical' => 'long-tag-1',
+                    'duplicates' => ['long-tag-999'],
+                    'reason' => 'توهم',
+                ]]];
+            }
+
+            return ['groups' => [[
+                'canonical' => 'long-tag-1',
+                'duplicates' => ['long-tag-3'],
+                'reason' => 'یکی است',
+            ]]];
+        });
+
+        (new ProposeTagMergesJob(null, 'run-hallucinated'))
+            ->handle(app(TagConsolidator::class));
+
+        $stored = Cache::get(TagConsolidationController::cacheKey('run-hallucinated'));
+
+        expect($stored['groups'][0]['duplicates'])->toBe(['long-tag-3']);
+    });
+
+    it('moves a group whole when the reconciler folds its canonical elsewhere', function () {
+        $consolidator = app(TagConsolidator::class);
+
+        $root = Tag::create(['name' => 'پروژهٔ سونگون', 'slug' => 'soongon']);
+        $phase = Tag::create(['name' => 'سونگون (فاز ۱)', 'slug' => 'soongon-phase']);
+        $short = Tag::create(['name' => 'سونگون', 'slug' => 'soongon-short']);
+        $side = Tag::create(['name' => 'سونگون طلایی', 'slug' => 'soongon-gold']);
+
+        $reconcile = new ReflectionMethod($consolidator, 'reconcile');
+        $reconcile->setAccessible(true);
+
+        // A later segment found `soongon-short` and folded the side tag into it;
+        // the reconciler then says `soongon`'s whole group belongs under
+        // `soongon-short`, so the phase must travel with it rather than be
+        // dropped.
+        $groups = [
+            new TagMergeGroup($root, [$phase], 'یکی است'),
+            new TagMergeGroup($short, [$side], 'یکی است'),
+        ];
+
+        $joined = $reconcile->invoke($consolidator, $groups, [[
+            'canonical' => 'soongon',
+            'duplicates' => ['soongon-short'],
+            'reason' => 'همان پروژه',
+        ]]);
+
+        expect($joined)->toHaveCount(1)
+            ->and($joined[0]->canonical->slug)->toBe('soongon')
+            ->and(array_map(static fn (Tag $tag): string => $tag->slug, $joined[0]->duplicates))
+            ->toBe(['soongon-phase', 'soongon-short', 'soongon-gold']);
+    });
+
+    it('stamps the proposal with the vocabulary it was read against', function () {
+        Tag::create(['name' => 'بودجه', 'slug' => 'budget']);
+
+        TagConsolidationAgent::fake([['groups' => []]]);
+
+        (new ProposeTagMergesJob(null, 'run-stamp'))
+            ->handle(app(TagConsolidator::class));
+
+        expect(Cache::get(TagConsolidationController::cacheKey('run-stamp'))['stamp'])->toBeGreaterThan(0);
+    });
+
+    it('drops a group whose tags were deleted before the read', function () {
+        Tag::create(['name' => 'بودجه', 'slug' => 'budget']);
+
+        storeProposal('run-stale', [[
+            'canonical' => 'gone',
+            'duplicates' => ['budget'],
+            'reason' => 'x',
+        ]]);
+
+        actingAs(createUserWithPermissions(['tag.manage']))
+            ->getJson('/api/tags/consolidate?run_id=run-stale')
+            ->assertOk()
+            ->assertJsonPath('data.groups', []);
     });
 });
 

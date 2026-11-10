@@ -10,12 +10,11 @@ use Illuminate\Validation\Rule;
 /**
  * HTTP boundary for POST /api/tags/consolidate and its re-read.
  *
- * The focus is optional in both directions: a request with no body asks for
- * the whole vocabulary at the default strictness, which is what every earlier
- * caller meant by pressing «ادغام هوشمند». When the client does send one, the
- * re-read has to send the same one — the proposal is not stored, so `GET` is a
- * second run of the same question and a different `strategy` there would answer
- * a question nobody asked.
+ * The focus is optional: a request with no body asks for the whole vocabulary
+ * at the default strictness, which is what every earlier caller meant by
+ * pressing «ادغام هوشمند». On `POST` it is the question the run is asked; on
+ * `GET` the answer is read from the run (`run_id`), and the focus only says how
+ * to describe it.
  *
  * `term` is a word, not a query: it narrows which tags the model sees, and is
  * capped short because a paragraph is not a focus.
@@ -40,6 +39,19 @@ class ProposeTagMergesRequest extends FormRequest
             'strategy' => ['nullable', Rule::enum(ConsolidationStrategy::class)],
             'term' => ['nullable', 'string', 'max:100'],
         ];
+    }
+
+    /**
+     * The run whose answer the reader wants. The only thing `GET` carries that
+     * decides which proposal comes back — the focus beside it is what the
+     * proposal is *described* as, because the answer is stored exactly as the
+     * run was asked, not recomputed from the query string.
+     */
+    public function runId(): ?string
+    {
+        $runId = $this->query('run_id');
+
+        return is_string($runId) && $runId !== '' ? $runId : null;
     }
 
     public function focus(): ConsolidationFocus

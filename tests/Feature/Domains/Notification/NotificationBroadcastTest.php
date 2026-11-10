@@ -153,4 +153,38 @@ describe('POST /api/broadcasting/auth', function () {
             'socket_id' => '1234.5678',
         ])->assertStatus(401);
     });
+
+    it('authorizes the user\'s own runs channel', function () {
+        useReverbDriver();
+
+        actingAs($this->user)
+            ->postJson('/api/broadcasting/auth', [
+                'channel_name' => 'private-users.'.$this->user->id.'.runs',
+                'socket_id' => '1234.5678',
+            ])
+            ->assertOk()
+            ->assertJsonStructure(['auth']);
+    });
+
+    /**
+     * The failure this guards: the SPA is loaded from one origin and the API
+     * answers on another, and the browser sends no session cookie on the auth
+     * request - 401, the private channel is never subscribed, and live events
+     * silently never arrive while every other page works after a refresh.
+     * Sanctum decides "stateful" from Origin/Referer, so the test speaks as the
+     * browser does.
+     */
+    it('authorizes from the frontend origin the browser reports', function () {
+        useReverbDriver();
+
+        actingAs($this->user)
+            ->withHeader('Origin', 'http://localhost:5173')
+            ->withHeader('Referer', 'http://localhost:5173/')
+            ->postJson('/api/broadcasting/auth', [
+                'channel_name' => 'private-users.'.$this->user->id.'.notifications',
+                'socket_id' => '1234.5678',
+            ])
+            ->assertOk()
+            ->assertJsonStructure(['auth']);
+    });
 });

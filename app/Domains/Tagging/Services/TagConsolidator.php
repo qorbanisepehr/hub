@@ -11,6 +11,7 @@ use App\Domains\Tagging\Value\ConsolidationFocus;
 use App\Domains\Tagging\Value\TagMergeGroup;
 use App\Domains\Tagging\Value\TagMergeProposal;
 use App\Domains\Tagging\Value\TagMergeResult;
+use Closure;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -19,13 +20,28 @@ use Illuminate\Support\Facades\DB;
  *
  * The proposal is deliberately not stored. It is a pure function of the
  * vocabulary as it stands — same tags in, same groups out — so holding it as a
- * server resource would only create state to expire: a "pending proposal" that
- * can go stale, a lock to release, a cleanup job. Instead `propose()` is a
- * query with no side effects and `accept()` is a command that carries the
- * groups back, where they are *re-validated* against the live tags. Nothing
- * the client sends is trusted: a slug that no longer exists is dropped, a tag
- * named in two groups is claimed once, and a group left with no duplicates is
- * discarded. A client that closed the tab simply has nothing to action.
+ * server resource on the proposing path would only create state to expire: a
+ * "pending proposal" that can go stale, a lock to release, a cleanup job.
+ * Instead `propose()` hands the groups to its caller and `accept()` is a
+ * command that carries them back, where they are *re-validated* against the
+ * live tags. Nothing the client sends is trusted: a slug that no longer exists
+ * is dropped, a tag named in two groups is claimed once, and a group left with
+ * no duplicates is discarded. A client that closed the tab simply has nothing
+ * to action.
+ *
+ * Large registries are read in segments rather than truncated. The prompt used
+ * to carry as many tags as fit in one call, which failed in the two ways a
+ * ceiling always fails: on a machine slow enough to need the time (an 8 GB
+ * model on a 4 GB GPU reading the whole list) the single call timed out and the
+ * run was lost; on a vocabulary too big for the budget the tail was silently
+ * dropped, which is the one part of the registry the person was asking about.
+ * Now the vocabulary is walked most-used first in spans that fit one call, each
+ * span answered separately, and a final reconcile pass folds a group whose
+ * canonical another segment already merged into a duplicate of that canonical.
+ * Strong local models can also see one shared prefix of the registry with every
+ * segment (`inventory.reference`), which is what lets a segment know a tag
+ * `قرارداد` exists elsewhere and leave it alone rather than merge it inside its
+ * own slice.
  *
  * The model only ever *names* existing slugs — it cannot invent a tag — so the
  * dangerous failure mode is not a fabricated row but a bad merge, which is why
@@ -36,27 +52,45 @@ final class TagConsolidator
     /**
      * How long one model call may take, in seconds.
      *
-     * Far smaller than the summarizer's 900 because the job is far smaller: a
-     * few thousand tokens of vocabulary in, a list of groups out, versus tens
-     * of thousands of tokens of minutes. It is still generous enough to cover a
-     * cold local model load, because the alternative — killing a run that was
-     * about to answer — pays the whole cost again.
+     * The model is now asked about a slice, not the whole registry, so the
+     * ceiling that used to be one call's is a segment's. Still generous enough
+     * to cover a cold local model load, because the alternative — killing a run
+     * that was about to answer — pays the whole cost again.
      */
-    private const TIMEOUT_SECONDS = 300;
+    private const TIMEOUT_SECONDS = 240;
 
     /**
-     * How many characters of vocabulary the prompt may carry.
+     * How many characters of vocabulary one call may carry.
      *
-     * Unlike the tagging agent's list, whose tail is the least interesting
-     * part, this one is the *whole* subject of the run: truncating it is how a
-     * hub with thousands of tags degrades, and a pair split across the cut is a
-     * merge neither the model nor a person will see. The ceiling is generous
-     * enough that it does not bite at the hub's current size (338 tags ≈ 17k
-     * characters with slugs and counts) and exists only to keep the prompt
-     * inside {@see TagConsolidationAgent::CONTEXT_TOKENS}.
+     * Sized for the slow local provider this hub runs on. The prompt tokens on
+     * a 12B model are re-read for every generated token, so the time to answer
+     * is roughly linear in prompt size: the same question over a quarter of the
+     * list answers in about a quarter of the time, which is what turns a run
+     * that timed out at five minutes into several runs that finish. It is a
+     * segment budget now, not a truncation point — every tag is still read.
      */
-    private const VOCABULARY_CHAR_BUDGET = 24000;
+    private const SEGMENT_CHAR_BUDGET = 6000;
 
+    /**
+     * How much of the registry a segment sees before its own slice.
+     *
+     * Only sent when the segments would be incomplete on their own: a slice
+     * that cannot see `قرارداد` in its own lines might merge two tags that
+     * belong under it into each other. The reference is the most-used tags —
+     * the ones a duplicate is likely to be a variant of — capped so it never
+     * undoes the point of segmenting. It is an aid, not the subject: the
+     * reconcile pass is what guarantees a segment's canonical can be folded
+     * again, so a model that ignores the reference is not wrong, only less
+     * tidy.
+     */
+    private const REFERENCE_CHAR_BUDGET = 2500;
+
+    /**
+     * @param  (Closure(array<string, mixed>): void)|null  $onStep  called as each
+     *                                                              model call starts, with a
+     *                                                              constant-size description of
+     *                                                              it (kind, step, total, tags)
+     */
     public function __construct(
         private readonly AiAgentRunner $runner,
         private readonly TagService $tags,
@@ -70,12 +104,30 @@ final class TagConsolidator
      * name: a focused run's answer about a word is the same kind of answer as
      * a whole-registry one, so the same normalisation applies — only a smaller
      * vocabulary goes in.
+     *
+     * The run's own token says what a client is allowed to claim. A proposal
+     * read from a cached run is still a proposal *of those tags* — but read
+     * before a merge landed, it names slugs that no longer exist, and the
+     * accept path would silently drop them. So the stamp is the newest tag's
+     * write time: a client holding it can tell the groups are about a
+     * vocabulary somebody has since changed, and ask again instead of
+     * offering a merge that will not happen.
      */
-    public function propose(?ConsolidationFocus $focus = null): TagMergeProposal
+    public function stamp(): int
+    {
+        $newest = Tag::query()->max('updated_at');
+
+        return $newest === null || $newest === '' ? 0 : (int) strtotime((string) $newest);
+    }
+
+    /**
+     * @param  (Closure(array<string, mixed>): void)|null  $onStep
+     */
+    public function propose(?ConsolidationFocus $focus = null, ?Closure $onStep = null): TagMergeProposal
     {
         $focus ??= new ConsolidationFocus(ConsolidationStrategy::Balanced);
 
-        $inventory = $focus->narrow($this->tags->inventory());
+        $inventory = array_values($focus->narrow($this->tags->inventory()));
 
         // A term that matches nothing is answered without a model call: there
         // is nothing to ask about, and spending a run to be told "no groups"
@@ -85,9 +137,274 @@ final class TagConsolidator
             return new TagMergeProposal([], '', null);
         }
 
-        $run = $this->runner->run(
+        if ($inventory === []) {
+            return new TagMergeProposal([], '', null);
+        }
+
+        $priced = array_map(
+            fn (Tag $tag): array => ['tag' => $tag, 'cost' => self::cost($tag)],
+            $inventory,
+        );
+
+        /** @var list<array{index: int, count: int}> $spans */
+        $spans = $this->spans($priced);
+
+        if (count($spans) === 1) {
+            // The common case, unchanged: a registry that fits one call is
+            // asked one question, and the answer is reported with no step
+            // narration — there is only one step and a person can see it.
+            $run = $this->ask($this->prompt($inventory), $focus);
+
+            return new TagMergeProposal(
+                groups: $this->normalize($this->groupsFrom($run), $inventory),
+                provider: $run->provider,
+                model: $run->model,
+            );
+        }
+
+        return $this->proposeInSegments($inventory, $spans, $focus, $onStep);
+    }
+
+    /**
+     * Read the registry in segments, then reconcile what they chose.
+     *
+     * Provider and model are taken from the first segment that answered: every
+     * extra call is the same agent and the same binding, and a person reading
+     * the proposal only needs to know which model wrote it. A refused
+     * connection on a later segment fails the whole run rather than returning a
+     * proposal stitched from what happened to come back — a half-read registry
+     * offered as "the answer" is a worse experience than a clear failure.
+     *
+     * @param  list<Tag>  $inventory
+     * @param  list<array{index: int, count: int}>  $spans
+     * @param  (Closure(array<string, mixed>): void)|null  $onStep
+     */
+    private function proposeInSegments(
+        array $inventory,
+        array $spans,
+        ConsolidationFocus $focus,
+        ?Closure $onStep,
+    ): TagMergeProposal {
+        $reference = $this->reference($inventory);
+        $total = count($spans) + 1;
+        $raw = [];
+        $provider = '';
+        $model = null;
+        $step = 0;
+
+        foreach ($spans as $span) {
+            $step++;
+            $slice = array_slice($inventory, $span['index'], $span['count']);
+
+            $onStep?->__invoke([
+                'kind' => 'segment',
+                'step' => $step,
+                'total' => $total,
+                'tags' => count($slice),
+            ]);
+
+            $run = $this->ask($this->prompt($slice, $reference === '' ? null : $reference), $focus);
+
+            if ($step === 1) {
+                $provider = $run->provider;
+                $model = $run->model;
+            }
+
+            foreach ($this->groupsFrom($run) as $group) {
+                $raw[] = $group;
+            }
+        }
+
+        $groups = $this->normalize($raw, $inventory);
+
+        if ($groups !== []) {
+            $step++;
+
+            $onStep?->__invoke([
+                'kind' => 'reconcile',
+                'step' => $step,
+                'total' => $total,
+                'tags' => count($groups),
+            ]);
+
+            $run = $this->ask($this->reconcilePrompt($groups), $focus);
+            $groups = $this->reconcile($groups, $this->groupsFrom($run));
+        }
+
+        return new TagMergeProposal($groups, $provider, $model);
+    }
+
+    /**
+     * Apply the reconciler's verdict on canonicals the segments chose apart.
+     *
+     * The reconciler answers per canonical row it was shown, and each entry is a
+     * membership statement: `canonical` is the tag to keep, and everything in
+     * `duplicates` joins it, whatever group they live in. An entry that names a
+     * slug the plan does not have is dropped rather than trusted — a
+     * hallucinated join must not invent a merge.
+     *
+     * A group that loses its canonical is dissolved: its remaining tags join the
+     * group that now owns the old canonical, so a chain (`a` inside `b`, `b`
+     * inside `c`) merges every tag into the root instead of deleting one that
+     * something else still points at.
+     *
+     * @param  list<TagMergeGroup>  $groups
+     * @param  list<array{canonical: string, duplicates: list<string>, reason: string}>  $raw
+     * @return list<TagMergeGroup>
+     */
+    private function reconcile(array $groups, array $raw): array
+    {
+        /** @var array<string, int> $groupOf every slug a group claims, canonical or duplicate */
+        $groupOf = [];
+
+        foreach ($groups as $index => $group) {
+            $groupOf[$group->canonical->slug] = $index;
+
+            foreach ($group->duplicates as $duplicate) {
+                $groupOf[$duplicate->slug] = $index;
+            }
+        }
+
+        /** @var array<int, TagMergeGroup|true> $plan `true` marks a group dissolved into another */
+        $plan = $groups;
+
+        foreach ($raw as $entry) {
+            $owner = $groupOf[$entry['canonical']] ?? null;
+
+            if ($owner === null) {
+                continue;
+            }
+
+            $merged = [$groups[$owner]->canonical, ...$groups[$owner]->duplicates];
+
+            /** @var list<int> $folded other groups whose tags join this one */
+            $folded = [];
+
+            foreach ($entry['duplicates'] as $slug) {
+                $target = $groupOf[$slug] ?? null;
+
+                if ($target === null) {
+                    continue;
+                }
+
+                if ($target !== $owner) {
+                    $folded[] = $target;
+
+                    foreach ([$groups[$target]->canonical, ...$groups[$target]->duplicates] as $tag) {
+                        $merged[] = $tag;
+                    }
+                }
+            }
+
+            if ($folded === []) {
+                continue;
+            }
+
+            $keeper = $groups[$owner]->canonical;
+            $seen = [$keeper->slug => true];
+            $duplicates = [];
+
+            foreach ($merged as $tag) {
+                if (! isset($seen[$tag->slug])) {
+                    $seen[$tag->slug] = true;
+                    $duplicates[] = $tag;
+                }
+            }
+
+            $plan[$owner] = new TagMergeGroup($keeper, $duplicates, $entry['reason'] !== '' ? $entry['reason'] : $groups[$owner]->reason);
+
+            foreach ($folded as $index) {
+                $plan[$index] = true;
+            }
+
+            foreach ($merged as $tag) {
+                $groupOf[$tag->slug] = $owner;
+            }
+        }
+
+        return array_values(array_filter(
+            $plan,
+            static fn (int $index): bool => ! isset($plan[$index]) || $plan[$index] !== true,
+            ARRAY_FILTER_USE_KEY,
+        ));
+    }
+
+    /**
+     * The shared prefix every segment sees, when the registry needs segments
+     * at all.
+     *
+     * Deliberately the part the segments all have in common — the most-used
+     * tags — and not the segment's own slice repeated back to it.
+     *
+     * @param  list<Tag>  $inventory
+     */
+    private function reference(array $inventory): string
+    {
+        if (count($inventory) === 0) {
+            return '';
+        }
+
+        $lines = [];
+        $length = 0;
+
+        foreach ($inventory as $tag) {
+            $line = self::line($tag);
+            $cost = mb_strlen($line) + 1;
+
+            if ($length + $cost > self::REFERENCE_CHAR_BUDGET) {
+                break;
+            }
+
+            $lines[] = $line;
+            $length += $cost;
+        }
+
+        return implode("\n", $lines);
+    }
+
+    /**
+     * Split the priced inventory into spans that fit one call.
+     *
+     * Greedy by characters rather than by tag count: the cost of a tag is its
+     * name, slug and count, and fifty long project names are not fifty short
+     * ones. Every span keeps at least one tag, so a tag whose line alone
+     * exceeds the budget is asked about in its own call rather than skipped —
+     * odd, but still read, which is the whole promise of not truncating.
+     *
+     * @param  list<array{tag: Tag, cost: int}>  $priced
+     * @return list<array{index: int, count: int}>
+     */
+    private function spans(array $priced): array
+    {
+        $spans = [];
+        $start = 0;
+        $length = 0;
+
+        foreach ($priced as $index => $entry) {
+            if ($length > 0 && $length + $entry['cost'] > self::SEGMENT_CHAR_BUDGET) {
+                $spans[] = ['index' => $start, 'count' => $index - $start];
+                $start = $index;
+                $length = 0;
+            }
+
+            $length += $entry['cost'];
+        }
+
+        if ($priced !== []) {
+            $spans[] = ['index' => $start, 'count' => count($priced) - $start];
+        }
+
+        return $spans;
+    }
+
+    /**
+     * One model call, with the run knobs every pass shares.
+     */
+    private function ask(string $prompt, ConsolidationFocus $focus): AiRun
+    {
+        return $this->runner->run(
             key: TagConsolidationAgent::REGISTRY_KEY,
-            prompt: $this->prompt($inventory),
+            prompt: $prompt,
             agentClass: TagConsolidationAgent::class,
             settings: [
                 'timeout' => self::TIMEOUT_SECONDS,
@@ -95,12 +412,16 @@ final class TagConsolidator
                 'term' => $focus->term,
             ],
         );
+    }
 
-        return new TagMergeProposal(
-            groups: $this->normalize($this->groupsFrom($run), $inventory),
-            provider: $run->provider,
-            model: $run->model,
-        );
+    /**
+     * What one tag costs the prompt: the line it is written as, plus its
+     * newline. Measured from the same template {@see prompt()} uses, so the
+     * plan and the text cannot disagree about how large a segment is.
+     */
+    private static function cost(Tag $tag): int
+    {
+        return mb_strlen(self::line($tag)) + 1;
     }
 
     /**
@@ -184,23 +505,52 @@ final class TagConsolidator
      * search for; the slug is what the answer must echo. Names alone would be
      * ambiguous the moment two tags share a label in different scripts.
      *
+     * A segment that is not the whole registry may also be handed the shared
+     * reference: what the person is told is that it is *elsewhere* in the
+     * registry, so the segment leaves those tags alone and lets the reconcile
+     * pass handle them, instead of merging them inside its own slice.
+     *
      * @param  list<Tag>  $inventory
      */
-    private function prompt(array $inventory): string
+    private function prompt(array $inventory, ?string $reference = null): string
     {
-        $lines = ['TAG VOCABULARY (count | name | slug), most-used first:'];
-        $length = 0;
+        $lines = [
+            $reference === null
+                ? 'TAG VOCABULARY (count | name | slug), most-used first:'
+                : 'TAG VOCABULARY — THIS SEGMENT (count | name | slug), most-used first:',
+        ];
 
         foreach ($inventory as $tag) {
-            $line = sprintf('%d | %s | %s', (int) $tag->taggables_count, $tag->name, $tag->slug);
-            $cost = mb_strlen($line) + 1;
+            $lines[] = self::line($tag);
+        }
 
-            if ($length + $cost > self::VOCABULARY_CHAR_BUDGET) {
-                break;
-            }
+        if ($reference !== null) {
+            $lines[] = '';
+            $lines[] = 'ALSO IN THE REGISTRY (names only, not part of this segment). Tags here are out of scope for this segment: do not merge them, and do not fold a segment tag into one of them — a later pass reconciles across segments:';
+            $lines[] = $reference;
+        }
 
-            $lines[] = $line;
-            $length += $cost;
+        return implode("\n", $lines);
+    }
+
+    /**
+     * The reconciler's read: the canonicals the segments chose, so a tag one
+     * segment folded into `X` and another made its own canonical can be answered
+     * as one group.
+     *
+     * @param  list<TagMergeGroup>  $groups
+     */
+    private static function line(Tag $tag): string
+    {
+        return sprintf('%d | %s | %s', (int) $tag->taggables_count, $tag->name, $tag->slug);
+    }
+
+    private function reconcilePrompt(array $groups): string
+    {
+        $lines = ['CANONICAL TAGS CHOSEN BY SEPARATE SEGMENTS (count | name | slug). Each row is a canonical tag from one segment:'];
+
+        foreach ($groups as $group) {
+            $lines[] = self::line($group->canonical);
         }
 
         return implode("\n", $lines);

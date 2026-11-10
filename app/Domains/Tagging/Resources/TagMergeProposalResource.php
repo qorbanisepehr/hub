@@ -23,6 +23,8 @@ class TagMergeProposalResource extends JsonResource
 {
     private ?ConsolidationFocus $focus = null;
 
+    private int $stamp = 0;
+
     /**
      * The question this proposal answers.
      *
@@ -35,6 +37,23 @@ class TagMergeProposalResource extends JsonResource
     public function withFocus(ConsolidationFocus $focus): static
     {
         $this->focus = $focus;
+
+        return $this;
+    }
+
+    /**
+     * The vocabulary token the groups were read against.
+     *
+     * A proposal read from a run's cache was written against some state of the
+     * tags; if a merge or a tag edit has landed since, the groups name slugs
+     * that may be gone, and the accept path would silently drop whatever no
+     * longer exists. Sending the token lets the Review dialog say "this changed
+     * since" and offer a re-run instead of letting a person approve a merge
+     * that quietly does less than it says.
+     */
+    public function withStamp(int $stamp): static
+    {
+        $this->stamp = $stamp;
 
         return $this;
     }
@@ -57,6 +76,7 @@ class TagMergeProposalResource extends JsonResource
             'model' => $this->resource->model,
             'strategy' => $this->focus?->strategy->value,
             'term' => $this->focus?->term,
+            'stamp' => $this->stamp,
         ];
     }
 }

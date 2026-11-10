@@ -49,7 +49,13 @@ return [
             // a re-dispatch would arrive to find its own lock still held and
             // be dropped as a duplicate, losing the run entirely.
             'retry_after' => (int) env('DB_QUEUE_RETRY_AFTER', 1500),
-            'after_commit' => false,
+            // A job dispatched inside a transaction must not run before that
+            // transaction commits: the worker is another process, it reads the
+            // database, and a notification or run that starts early reads a
+            // world that is about to be rolled back. Laravel's default is
+            // false, which is what made "the event arrives, the page says
+            // nothing" possible.
+            'after_commit' => true,
         ],
 
         'beanstalkd' => [
@@ -58,7 +64,13 @@ return [
             'queue' => env('BEANSTALKD_QUEUE', 'default'),
             'retry_after' => (int) env('BEANSTALKD_QUEUE_RETRY_AFTER', 90),
             'block_for' => 0,
-            'after_commit' => false,
+            // A job dispatched inside a transaction must not run before that
+            // transaction commits: the worker is another process, it reads the
+            // database, and a notification or run that starts early reads a
+            // world that is about to be rolled back. Laravel's default is
+            // false, which is what made "the event arrives, the page says
+            // nothing" possible.
+            'after_commit' => true,
         ],
 
         'sqs' => [
@@ -69,7 +81,13 @@ return [
             'queue' => env('SQS_QUEUE', 'default'),
             'suffix' => env('SQS_SUFFIX'),
             'region' => env('AWS_DEFAULT_REGION', 'us-east-1'),
-            'after_commit' => false,
+            // A job dispatched inside a transaction must not run before that
+            // transaction commits: the worker is another process, it reads the
+            // database, and a notification or run that starts early reads a
+            // world that is about to be rolled back. Laravel's default is
+            // false, which is what made "the event arrives, the page says
+            // nothing" possible.
+            'after_commit' => true,
         ],
 
         'redis' => [
@@ -78,7 +96,13 @@ return [
             'queue' => env('REDIS_QUEUE', 'default'),
             'retry_after' => (int) env('REDIS_QUEUE_RETRY_AFTER', 90),
             'block_for' => null,
-            'after_commit' => false,
+            // A job dispatched inside a transaction must not run before that
+            // transaction commits: the worker is another process, it reads the
+            // database, and a notification or run that starts early reads a
+            // world that is about to be rolled back. Laravel's default is
+            // false, which is what made "the event arrives, the page says
+            // nothing" possible.
+            'after_commit' => true,
         ],
 
         'deferred' => [

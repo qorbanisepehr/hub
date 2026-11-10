@@ -10,4 +10,5 @@ return [
     'agent_not_found' => 'That agent does not exist.',
     'model_already_registered' => 'That model is already registered for this provider.',
     'not_configured' => 'No active AI provider is configured.',
+    'model_timed_out' => 'The model did not answer in time. The vocabulary was read in segments and was still too slow; choose a lighter model.',
 ];
