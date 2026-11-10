@@ -74,7 +74,7 @@ import {
 } from "@/features/ai/types";
 import { usePermission } from "@/features/auth/components/permission-guard";
 import { useRunProgressChannel } from "@/features/realtime/use-run-progress-channel";
-import { useAgentActivity } from "@/lib/run-activity";
+import { agentActivityRollup, useAgentActivity } from "@/lib/run-activity";
 import { getApiError } from "@/lib/error-utils";
 import { PERMISSIONS } from "@/lib/permissions";
 
@@ -365,7 +365,10 @@ export function AiSettingsSection() {
         0,
     );
     const boundAgents = agents.filter((agent) => agent.is_bound).length;
-    const agentActivity = useAgentActivity();
+    const liveActivity = useAgentActivity();
+    // Settings asks per agent, not per row: one summary batch queues dozens of
+    // meetings, and all of them are the same agent being busy.
+    const agentActivity = agentActivityRollup(liveActivity);
     const runningAgents = Object.keys(agentActivity).length;
     const [activityOpen, setActivityOpen] = useState(false);
 
@@ -831,7 +834,7 @@ export function AiSettingsSection() {
                 open={activityOpen}
                 onOpenChange={setActivityOpen}
                 agents={agents}
-                activity={agentActivity}
+                activity={liveActivity}
             />
 
             <AiProviderDialog

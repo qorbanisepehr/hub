@@ -32,6 +32,10 @@ import { aiKeys } from "@/lib/query-keys";
  * this user's to see.
  */
 export interface AgentActivity {
+    /** The map key: the subject (`board-meeting:42`), or the agent when the run names no subject. */
+    key: string;
+    /** The agent registry key this run belongs to. */
+    agentKey: string;
     runId: string;
     state: RunProgress["state"];
     /** The latest step key this run reported, or null before any. */
@@ -44,7 +48,16 @@ export interface AgentActivity {
     model: string | null;
 }
 
-type ActivityMap = Readonly<Record<string, AgentActivity>>;
+/**
+ * One entry per run subject — `board-meeting:42` — not per agent.
+ *
+ * A bulk queues hundreds of summary runs at once, and "the summary agent is
+ * running" is not enough to draw a list with: the list asks per row, and every
+ * row needs its own answer. So the map is keyed by what the run is about, and
+ * the per-agent rollup the Settings page wants is derived from it rather than
+ * stored beside it.
+ */
+export type ActivityMap = Readonly<Record<string, AgentActivity>>;
 
 /**
  * Which agent a run belongs to, or null when it belongs to none.
@@ -68,6 +81,35 @@ export function agentKeyOfRun(progress: RunProgress): string | null {
 }
 
 /**
+ * The key an activity entry is filed under: the run's subject when it names
+ * one, its agent otherwise.
+ *
+ * The subject is what a list needs, and a run that names no subject is about
+ * its agent as a whole — a provider probe, say — so falling back to the agent
+ * key keeps one map answering both questions.
+ */
+export function activityKeyOfRun(progress: RunProgress): string | null {
+    const agent = agentKeyOfRun(progress);
+
+    if (agent === null) {
+        return null;
+    }
+
+    const subject = progress.subject;
+
+    return subject == null ? agent : `${subject.type}:${subject.id}`;
+}
+
+/** The entry for one subject, for a page that already knows what it is looking at. */
+export function activityOfSubject(
+    activity: ActivityMap,
+    type: string,
+    id: string | number,
+): AgentActivity | null {
+    return activity[`${type}:${id}`] ?? null;
+}
+
+/**
  * Record one event into the map.
  *
  * A terminal state removes the entry rather than keeping it: the durable record
@@ -79,13 +121,19 @@ export function applyRunToActivity(
     progress: RunProgress,
     now: string,
 ): ActivityMap {
-    const agent = agentKeyOfRun(progress);
+    const key = activityKeyOfRun(progress);
 
-    if (agent === null) {
+    if (key === null) {
         return current ?? {};
     }
 
-    const existing = current?.[agent];
+    const agentKey = CHANNEL_AGENT[progress.channel];
+
+    if (agentKey === undefined) {
+        return current ?? {};
+    }
+
+    const existing = current?.[key];
     const continuing = existing?.runId === progress.run_id;
 
     if (progress.state === "finished" || progress.state === "failed") {
@@ -95,7 +143,7 @@ export function applyRunToActivity(
 
         const next = { ...current };
 
-        delete next[agent];
+        delete next[key];
 
         return next;
     }
@@ -105,7 +153,9 @@ export function applyRunToActivity(
 
     return {
         ...current,
-        [agent]: {
+        [key]: {
+            key,
+            agentKey,
             runId: progress.run_id,
             state: progress.state,
             // A state transition carries no step; keeping the last one means the
@@ -174,7 +224,34 @@ export function RunActivityListener() {
     return null;
 }
 
-/** The agents currently running, keyed by registry key. */
+/**
+ * One entry per agent that has anything running, newest run winning.
+ *
+ * The Settings page lists agents and asks "is this one busy, and since when",
+ * which is a different question from the per-subject map a list asks. Derived
+ * rather than stored a second time, so the two can never disagree about what
+ * is running.
+ */
+export function agentActivityRollup(
+    activity: ActivityMap,
+): Record<string, AgentActivity> {
+    const rollup: Record<string, AgentActivity> = {};
+
+    for (const run of Object.values(activity)) {
+        const agent = run.agentKey;
+        const seen = rollup[agent];
+
+        // The earliest start wins, so the badge counts from the moment this
+        // agent first went busy rather than restarting with every new row.
+        if (seen === undefined || run.startedAt < seen.startedAt) {
+            rollup[agent] = run;
+        }
+    }
+
+    return rollup;
+}
+
+/** Every run currently under way for this user, keyed by subject or agent. */
 export function useAgentActivity(): ActivityMap {
     const { data } = useQuery({
         queryKey: aiKeys.activity(),

@@ -2,14 +2,11 @@ import { DataTableColumnHeader } from "@/components/data-table";
 import { RowActions } from "@/components/shared/row-actions";
 import { Badge } from "@/components/ui/badge";
 import { toPersianDate } from "@/lib/date-format";
-import {
-    IconCancel,
-    IconCheck,
-    IconEye,
-    IconMessage2Ai,
-} from "@tabler/icons-react";
+import { activityOfSubject, useAgentActivity } from "@/lib/run-activity";
+import { IconEye, IconMessage2Ai } from "@tabler/icons-react";
 import { Link } from "@tanstack/react-router";
 import { type ColumnDef, type StockFeatures } from "@tanstack/react-table";
+import { MeetingRunState } from "./components/meeting-run-state";
 import type { BoardMeetingDto } from "./types";
 
 /**
@@ -109,15 +106,28 @@ export const boardMeetingColumns: ColumnDef<StockFeatures, BoardMeetingDto>[] =
                     <IconMessage2Ai className="size-5 mx-auto" />
                 </div>
             ),
-            cell: ({ row }) => (
-                <div>
-                    {row.original.has_summary ? (
-                        <IconCheck className="size-5 mx-auto bg-primary text-primary-foreground p-0.5 rounded" />
-                    ) : (
-                        <IconCancel className="size-5 mx-auto bg-primary text-primary-foreground p-0.5 rounded" />
-                    )}
-                </div>
-            ),
+            // Live state, not just the stored one: a bulk queues dozens of
+            // runs at once, and the list is where a person watches them land.
+            // Reading it here rather than through a prop keeps the column
+            // usable from anywhere the table is rendered.
+            cell: ({ row }) => {
+                const activity = useAgentActivity();
+
+                return (
+                    <div className="flex justify-center">
+                        <MeetingRunState
+                            hasSummary={row.original.has_summary}
+                            activity={
+                                activityOfSubject(
+                                    activity,
+                                    "board-meeting",
+                                    row.original.id,
+                                ) ?? undefined
+                            }
+                        />
+                    </div>
+                );
+            },
             meta: { displayName: "خلاصه هوشمند" },
         },
         {

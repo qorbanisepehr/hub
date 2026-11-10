@@ -45,9 +45,23 @@ export function AiActivityDialog({
     agents: AiAgentDto[];
     activity: Readonly<Record<string, AgentActivity>>;
 }) {
-    const running = agents
-        .filter((agent) => activity[agent.key] !== undefined)
-        .map((agent) => ({ agent, run: activity[agent.key] }));
+    // One entry per run, not per agent: a bulk summary is forty runs of one
+    // agent about forty different meetings, and a single "summary is running"
+    // row would hide thirty-nine of them. Newest first, because the run a
+    // person just triggered is the one they came here to check on.
+    const agentsByKey = new Map(agents.map((agent) => [agent.key, agent]));
+
+    const running = Object.values(activity)
+        .map((run) => {
+            const agent = agentsByKey.get(run.agentKey);
+
+            return agent === undefined ? null : { agent, run };
+        })
+        .filter(
+            (entry): entry is { agent: AiAgentDto; run: AgentActivity } =>
+                entry !== null,
+        )
+        .toSorted((a, b) => b.run.startedAt.localeCompare(a.run.startedAt));
 
     return (
         <Dialog open={open} onOpenChange={onOpenChange}>
@@ -77,7 +91,7 @@ export function AiActivityDialog({
                         <ul className="grid gap-2 pe-2">
                             {running.map(({ agent, run }) => (
                                 <li
-                                    key={agent.key}
+                                    key={run.key}
                                     className="grid gap-1.5 rounded-lg border p-3"
                                 >
                                     <div className="flex flex-wrap items-center justify-between gap-2">
@@ -109,7 +123,7 @@ export function AiActivityDialog({
                                         )}
                                     </div>
 
-                                    <ActivityLink agent={agent.key} run={run} />
+                                    <ActivityLink agent={run.agentKey} run={run} />
                                 </li>
                             ))}
                         </ul>

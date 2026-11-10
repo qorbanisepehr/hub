@@ -49,6 +49,7 @@ import { boardMeetingColumns } from "../columns";
 import { BundleDialog } from "../components/bundle-dialog";
 import { BulkSummaryDialog } from "../components/bulk-summary-dialog";
 import { SummaryBatchBanner } from "../components/summary-batch-banner";
+import { activityOfSubject, useAgentActivity } from "@/lib/run-activity";
 import {
     MeetingCalendar,
     type CalendarSpan,
@@ -202,6 +203,12 @@ export function BoardMeetingsPage() {
           };
 
     const { data, isLoading, isError, isFetching } = useBoardMeetings(params);
+
+    // Which of these meetings have a summary run under way, for the card view.
+    // The table asks the same question from inside its column, because a
+    // column has to work wherever the table is rendered; the card is only ever
+    // drawn from here, so it takes the answer as a prop.
+    const liveActivity = useAgentActivity();
 
     const meta = data?.meta;
 
@@ -512,6 +519,13 @@ export function BoardMeetingsPage() {
                                     <MeetingCard
                                         key={meeting.id}
                                         meeting={meeting}
+                                        activity={
+                                            activityOfSubject(
+                                                liveActivity,
+                                                "board-meeting",
+                                                meeting.id,
+                                            ) ?? undefined
+                                        }
                                     />
                                 ))}
                             </div>

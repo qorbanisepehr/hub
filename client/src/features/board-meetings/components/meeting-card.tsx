@@ -5,7 +5,9 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { toPersianDate } from "@/lib/date-format";
 
+import type { AgentActivity } from "@/lib/run-activity";
 import type { BoardMeetingDto } from "../types";
+import { MeetingRunState } from "./meeting-run-state";
 
 const MAX_VISIBLE_TAGS = 3;
 
@@ -16,7 +18,14 @@ const MAX_VISIBLE_TAGS = 3;
  * Persian formatting the table column uses. The whole card is the link to
  * the detail page; there is no second affordance that says the same thing.
  */
-export function MeetingCard({ meeting }: { meeting: BoardMeetingDto }) {
+export function MeetingCard({
+    meeting,
+    activity,
+}: {
+    meeting: BoardMeetingDto;
+    /** The live summary run for this meeting, when one is under way. */
+    activity?: AgentActivity;
+}) {
     const visibleTags = meeting.tags.slice(0, MAX_VISIBLE_TAGS);
     const hiddenTagCount = meeting.tags.length - visibleTags.length;
 
@@ -30,9 +39,15 @@ export function MeetingCard({ meeting }: { meeting: BoardMeetingDto }) {
                 <CardHeader className="gap-1">
                     <CardTitle className="flex flex-wrap items-center justify-between gap-2 text-sm">
                         <span>{meeting.registry_label}</span>
-                        <span className="inline-flex items-center gap-1 text-xs font-normal text-muted-foreground">
-                            <IconCalendarStats className="size-3.5" />
-                            {toPersianDate(meeting.held_on)}
+                        <span className="inline-flex items-center gap-1.5 text-xs font-normal text-muted-foreground">
+                            <MeetingRunState
+                                hasSummary={meeting.has_summary}
+                                activity={activity}
+                            />
+                            <span className="inline-flex items-center gap-1">
+                                <IconCalendarStats className="size-3.5" />
+                                {toPersianDate(meeting.held_on)}
+                            </span>
                         </span>
                     </CardTitle>
                 </CardHeader>
