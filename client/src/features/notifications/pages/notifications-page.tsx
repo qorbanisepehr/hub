@@ -7,6 +7,7 @@ import {
     IconCheck,
     IconChecklist,
     IconDownload,
+    IconExternalLink,
     IconLoader2,
     IconRefresh,
     IconTrash,
@@ -36,7 +37,7 @@ import {
     useNotifications,
 } from "@/features/notifications/hooks";
 import { notificationHref } from "@/features/notifications/notification-href";
-import { toPersianDate } from "@/lib/date-format";
+import { toPersianRelative } from "@/lib/date-format";
 import type { AppNotification } from "@/features/notifications/types";
 import { useDataTable, useDataTableUrlState } from "@/hooks/use-data-table-page";
 import {
@@ -89,8 +90,11 @@ export function NotificationsPage() {
     const openNotification = (notification: AppNotification) => {
         const href = notificationHref(notification);
 
+        // A notification with no page of its own is read where it is; sending
+        // the reader to the center they are already looking at would be a move
+        // that changes nothing on screen.
         if (href) {
-            navigate({ to: href });
+            void navigate({ to: href });
         }
 
         if (notification.read_at === null) {
@@ -149,17 +153,24 @@ export function NotificationsPage() {
     });
 
     // The card must offer what the row offers: open, mark read, and the
-    // bundle download when this notification carries one.
+    // bundle download when this notification carries one. "باز کردن" is only
+    // offered when there is somewhere to open — a notification without a
+    // destination is read in place, not navigated to.
     const cardActions = (notification: AppNotification): RowAction[] => {
         const token = notificationBundleToken(notification);
         const unread = notification.read_at === null;
+        const hasDestination = notificationHref(notification) !== null;
 
         return [
-            {
-                icon: <IconChecklist className="size-4" />,
-                label: "باز کردن",
-                onClick: () => openNotification(notification),
-            },
+            ...(hasDestination
+                ? [
+                      {
+                          icon: <IconExternalLink className="size-4" />,
+                          label: "باز کردن",
+                          onClick: () => openNotification(notification),
+                      } satisfies RowAction,
+                  ]
+                : []),
             ...(unread
                 ? [
                       {
@@ -221,8 +232,7 @@ export function NotificationsPage() {
                     icon: IconChecklist,
                     onClick: () => markAll.mutate(),
                     disabled: markAll.isPending || !(meta && meta.total > 0),
-                },
-                {
+                },                {
                     id: "delete-read",
                     label: "حذف خوانده‌شده‌ها",
                     icon: IconTrash,
@@ -275,7 +285,7 @@ export function NotificationsPage() {
                                     items={[
                                         {
                                             icon: IconCalendarEvent,
-                                            label: toPersianDate(
+                                            label: toPersianRelative(
                                                 notification.created_at,
                                             ),
                                         },

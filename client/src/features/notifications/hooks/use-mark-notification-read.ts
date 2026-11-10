@@ -1,14 +1,25 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { markNotificationRead } from "../api";
 import { notificationKeys } from "@/lib/query-keys";
+import { readOneInCache } from "../read-sync";
 
-/** Mark one notification as read, then refresh list + unread count. */
+/**
+ * Mark one notification as read.
+ *
+ * Optimistic, because the bell is where a person acts on an unread row and
+ * making the result wait for two round trips turns a click into a wait. The
+ * list row and the badge both move on acceptance; the follow-up refetch settles
+ * other tabs and rows this one never loaded.
+ */
 export function useMarkNotificationRead() {
     const queryClient = useQueryClient();
 
     return useMutation({
         mutationFn: (id: string) => markNotificationRead(id),
-        onSuccess: () => {
+        onMutate: (id) => {
+            readOneInCache(queryClient, id);
+        },
+        onSettled: () => {
             void queryClient.invalidateQueries({
                 queryKey: notificationKeys.all,
             });

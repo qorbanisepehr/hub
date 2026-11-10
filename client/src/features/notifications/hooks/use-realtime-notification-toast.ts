@@ -32,6 +32,10 @@ let permissionAsked = false;
  * the in-app toast is the graceful fallback (it persists in the DOM, so a
  * returning user still sees it — architecture §29, §30).
  *
+ * Both surfaces open the same destination. A toast that only announced
+ * something and then vanished was a dead end exactly when the person was
+ * looking at it; its «مشاهده» action now goes where the notification points.
+ *
  * The first hidden-tab notification asks for permission only if it is still
  * pending; clicking the OS notification opens the resource deep link (or the
  * notification center when the resource type has no dedicated page).
@@ -45,9 +49,18 @@ export function useRealtimeNotificationToast() {
             // notification center (architecture §53).
             const href = notificationHref(notification) ?? NOTIFICATION_CENTER_PATH;
 
+            const open = (): void => {
+                void navigate({ to: href });
+            };
+
             const showInAppToast = (): void => {
                 toast(notification.title, {
                     description: notification.body ?? undefined,
+                    duration: 8000,
+                    action: {
+                        label: "مشاهده",
+                        onClick: open,
+                    },
                 });
             };
 
@@ -58,11 +71,12 @@ export function useRealtimeNotificationToast() {
 
                 const instance = new Notification(notification.title, {
                     body: notification.body ?? undefined,
+                    tag: notification.id,
                 });
                 instance.addEventListener("click", (): void => {
                     instance.close();
                     window.focus();
-                    void navigate({ to: href });
+                    open();
                 });
             };
 

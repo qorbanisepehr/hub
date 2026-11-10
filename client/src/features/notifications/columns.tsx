@@ -4,7 +4,7 @@ import { IconCheck, IconDownload, IconLoader2 } from "@tabler/icons-react";
 import { DataTableColumnHeader } from "@/components/data-table";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { toPersianDate } from "@/lib/date-format";
+import { toPersianRelative } from "@/lib/date-format";
 import { cn } from "@/lib/utils";
 import {
     notificationBundleToken,
@@ -110,8 +110,15 @@ export function getNotificationColumns({
             cell: ({ row }) => {
                 const createdAt = row.getValue("created_at") as string | null;
                 return (
-                    <span className="text-sm whitespace-nowrap text-muted-foreground">
-                        {createdAt ? toPersianDate(createdAt) : "—"}
+                    <span
+                        className="text-muted-foreground text-sm whitespace-nowrap"
+                        title={
+                            createdAt
+                                ? new Date(createdAt).toLocaleString("fa-IR")
+                                : undefined
+                        }
+                    >
+                        {createdAt ? toPersianRelative(createdAt) : "—"}
                     </span>
                 );
             },
