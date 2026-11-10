@@ -16,8 +16,7 @@ type NotificationResource = {
  */
 export function notificationHref(notification: AppNotification): string | null {
     const resource = notification.data.resource as
-        | NotificationResource
-        | undefined;
+        NotificationResource | undefined;
 
     if (resource?.type === "questionnaire" && resource.id != null) {
         return `/questionnaires/${resource.id}`;
@@ -31,8 +30,7 @@ export function notificationHref(notification: AppNotification): string | null {
     if (
         resource?.type === "board-meeting" &&
         resource.id != null &&
-        (resource.action === "review-summary" ||
-            resource.action === undefined)
+        (resource.action === "review-summary" || resource.action === undefined)
     ) {
         return `/board-meetings/${resource.id}?tab=analysis`;
     }
@@ -60,8 +58,7 @@ export function notificationBundleToken(
     notification: AppNotification,
 ): string | null {
     const resource = notification.data.resource as
-        | NotificationResource
-        | undefined;
+        NotificationResource | undefined;
 
     if (
         resource?.type === "export-bundle" &&

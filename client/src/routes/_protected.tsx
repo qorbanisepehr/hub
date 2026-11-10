@@ -8,6 +8,7 @@ import { AppSidebar } from "@/features/dashboard/components/app-sidebar";
 import { SiteHeader } from "@/features/dashboard/components/site-header";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import { requireAuth } from "@/features/auth/guards";
+import { NotificationListener } from "@/features/notifications/components/notification-listener";
 import { ensureFormOptions } from "@/features/form-options/hooks/use-form-options";
 import { queryClient } from "@/lib/query-client";
 import { RunActivityListener } from "@/lib/run-activity";
@@ -61,6 +62,10 @@ function ProtectedLayout() {
                     page cannot silence the rest. Mounted here rather than in
                     `main` so it starts with the session and drops with it. */}
                 <RunActivityListener />
+                {/* Same reason as above, for the other user channel: the
+                    feed and the "this page was opened" sweep belong to the
+                    session, not to whichever page happens to be mounted. */}
+                <NotificationListener />
                 <SiteHeader />
                 <Outlet />
             </SidebarInset>

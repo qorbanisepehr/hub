@@ -22,6 +22,11 @@ import { useRealtimeNotificationToast } from "./use-realtime-notification-toast"
  * The handler is held in a ref so a changing callback never tears the
  * subscription down: for an inline callback that is every render, and a
  * dropped channel loses whatever arrived while it was being rebuilt.
+ *
+ * Mounted by the shell rather than by the bell: a notification that arrives
+ * while the sidebar is collapsed or the bell is off screen still has to reach
+ * the person it was sent to, and one subscription for the session beats one
+ * per reader of it.
  */
 export function useNotificationChannel() {
     const { user } = useAuth();

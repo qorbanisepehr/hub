@@ -1,14 +1,27 @@
 import type { QueryClient } from "@tanstack/react-query";
 
 import { notificationKeys } from "@/lib/query-keys";
-import type { AppNotification } from "./types";
+import type { PaginatedResponse } from "@/lib/types";
+import type { AppNotification, NotificationListParams } from "./types";
 
-type NotificationPages = {
-    pages: { data: AppNotification[] }[];
+type NotificationPage = PaginatedResponse<AppNotification>;
+
+type CachedList = {
+    key: readonly unknown[];
+    params: NotificationListParams;
+    page: NotificationPage;
 };
 
 /**
- * Move the read state in the cache as soon as the request is accepted.
+ * A list that can still be corrected in place: one that is not filtered by
+ * read state, so turning a row read never has to move it off the page.
+ */
+type UnfilteredList = CachedList & {
+    page: NotificationPage & { meta: NonNullable<NotificationPage["meta"]> };
+};
+
+/**
+ * Move read state in the cache as soon as the request is accepted.
  *
  * The list is corrected, not merely invalidated: an invalidated query keeps
  * showing its old rows until the refetch returns, so the row somebody just
@@ -16,106 +29,195 @@ type NotificationPages = {
  * runs afterwards — the local write is a guess about other tabs, the re-read is
  * the truth.
  *
- * The badge is corrected from the cached rows themselves whenever any list is
- * loaded, so it never lags behind the row it sits above. With nothing loaded
- * there is nothing to count; that case waits for the user's own count.
+ * Filters are respected because they are part of the query key. The centre's
+ * "only unread" view is filtered server-side, so a row read here must leave
+ * it, while the "only read" view must gain it; correcting rows in place would
+ * leave both views disagreeing with the next fetch.
  */
 export function readOneInCache(queryClient: QueryClient, id: string): void {
-    const lists = cachedLists(queryClient);
+    correctLists(queryClient, (notification) =>
+        notification.id === id && notification.read_at === null
+            ? { read_at: new Date().toISOString() }
+            : null,
+    );
+}
 
-    if (lists.length === 0) {
-        return;
-    }
+/** Turn every cached notification read; reading them all makes the badge zero. */
+export function readAllInCache(queryClient: QueryClient): void {
+    correctLists(queryClient, (notification) =>
+        notification.read_at === null
+            ? { read_at: new Date().toISOString() }
+            : null,
+    );
 
-    const readAt = new Date().toISOString();
-    let changed = false;
-
-    for (const [key, pages] of lists) {
-        queryClient.setQueryData(
-            key,
-            mapPages(pages, (notification) => {
-                if (notification.id !== id || notification.read_at !== null) {
-                    return notification;
-                }
-
-                changed = true;
-
-                return { ...notification, read_at: readAt };
-            }),
-        );
-    }
-
-    if (changed) {
-        syncCount(queryClient);
+    if (unfilteredLists(queryClient).length > 0) {
+        queryClient.setQueryData(notificationKeys.unreadCount(), 0);
     }
 }
 
 /**
- * Turn every cached notification read, for immediate feedback.
+ * Turn a whole batch read, for the notifications a page just visited.
  *
- * Reading them all makes the count zero by definition, so the badge is set
- * rather than counted.
+ * Takes the ids rather than a predicate so the caller decides what "these
+ * belong to this page" means, and keeps this module free of any opinion about
+ * resources.
  */
-export function readAllInCache(queryClient: QueryClient): void {
-    const lists = cachedLists(queryClient);
-
-    if (lists.length === 0) {
+export function readManyInCache(
+    queryClient: QueryClient,
+    ids: readonly string[],
+): void {
+    if (ids.length === 0) {
         return;
     }
 
-    const readAt = new Date().toISOString();
+    const wanted = new Set(ids);
 
-    for (const [key, pages] of lists) {
-        queryClient.setQueryData(
-            key,
-            mapPages(pages, (notification) =>
-                notification.read_at === null
-                    ? { ...notification, read_at: readAt }
-                    : notification,
-            ),
-        );
-    }
-
-    queryClient.setQueryData(notificationKeys.unreadCount(), 0);
+    correctLists(queryClient, (notification) =>
+        wanted.has(notification.id) && notification.read_at === null
+            ? { read_at: new Date().toISOString() }
+            : null,
+    );
 }
 
-/** Recount the badge from the lists the cache already holds. */
+/**
+ * Apply a `{ read_at }` change to every cached list that should show it.
+ *
+ * `change` returns null for rows that stay as they are. A row whose new state
+ * does not match the list's `unread` filter — or a filter that no longer holds
+ * its page count after the row leaves — is replaced by re-reading that query,
+ * which is the only honest way to keep a server-filtered page full. The total
+ * is corrected alongside the rows so the pager does not keep offering a page
+ * that is now empty.
+ */
+function correctLists(
+    queryClient: QueryClient,
+    change: (notification: AppNotification) => { read_at: string } | null,
+): void {
+    for (const list of cachedLists(queryClient)) {
+        let readRows = 0;
+
+        const rows = list.page.data.map((notification) => {
+            const next = change(notification);
+
+            if (next === null) {
+                return notification;
+            }
+
+            readRows += 1;
+
+            return { ...notification, ...next };
+        });
+
+        if (readRows === 0) {
+            continue;
+        }
+
+        if (fitsFilter(rows, list.params)) {
+            queryClient.setQueryData(
+                list.key,
+                list.page.meta
+                    ? {
+                          ...list.page,
+                          data: rows,
+                          meta: {
+                              ...list.page.meta,
+                              total: Math.max(
+                                  0,
+                                  list.page.meta.total - readRows,
+                              ),
+                          },
+                      }
+                    : { ...list.page, data: rows },
+            );
+
+            continue;
+        }
+
+        // The page no longer matches its filter: re-read instead of guessing
+        // which notification the server would promote into the empty slot.
+        void queryClient.invalidateQueries({
+            queryKey: list.key,
+            exact: true,
+        });
+    }
+
+    syncCount(queryClient);
+}
+
+function fitsFilter(
+    rows: AppNotification[],
+    params: NotificationListParams,
+): boolean {
+    if (params.unread === true) {
+        return rows.every((row) => row.read_at === null);
+    }
+
+    if (params.unread === false) {
+        return rows.every((row) => row.read_at !== null);
+    }
+
+    return true;
+}
+
+/** Recount the badge from every cached list that is not filtered by read state. */
 function syncCount(queryClient: QueryClient): void {
-    const total = cachedLists(queryClient).reduce(
-        (sum, [, pages]) =>
-            sum +
-            pages.pages.reduce(
-                (pageSum, page) =>
-                    pageSum +
-                    page.data.filter((n) => n.read_at === null).length,
-                0,
-            ),
+    const unfiltered = unfilteredLists(queryClient);
+
+    if (unfiltered.length === 0) {
+        return;
+    }
+
+    const total = unfiltered.reduce(
+        (sum, list) =>
+            sum + list.page.data.filter((row) => row.read_at === null).length,
         0,
     );
 
     queryClient.setQueryData(notificationKeys.unreadCount(), total);
 }
 
-function cachedLists(
-    queryClient: QueryClient,
-): [readonly unknown[], NotificationPages][] {
-    return queryClient
-        .getQueriesData<NotificationPages>({ queryKey: notificationKeys.lists() })
-        .filter(
-            (entry): entry is [readonly unknown[], NotificationPages] =>
-                entry[1] !== undefined,
-        );
+/**
+ * Lists whose rows are all allowed to stay on the page once read.
+ *
+ * Counting the badge from a filtered list would count wrong: page 1 of "only
+ * unread" is not every unread notification that exists, so a sum over what the
+ * cache happens to hold would quietly replace the server's count with a smaller
+ * made-up one.
+ */
+function unfilteredLists(queryClient: QueryClient): UnfilteredList[] {
+    return cachedLists(queryClient).filter(
+        (list): list is UnfilteredList =>
+            list.params.unread === undefined && list.page.meta !== undefined,
+    );
 }
 
-function mapPages(
-    pages: NotificationPages,
-    map: (notification: AppNotification) => AppNotification,
-): NotificationPages {
-    return {
-        ...pages,
-        pages: pages.pages.map((page) => ({
-            ...page,
-            data: page.data.map(map),
-        })),
-    };
+/**
+ * Every cached notification list, with the params it was fetched under.
+ *
+ * The params live in the query key by construction (`notificationKeys.list`),
+ * so reading them back is free; `unread` is the one the cache needs because it
+ * decides which rows a page is allowed to show.
+ */
+function cachedLists(queryClient: QueryClient): CachedList[] {
+    return queryClient
+        .getQueriesData<NotificationPage>({
+            queryKey: notificationKeys.lists(),
+        })
+        .flatMap(([key, page]) => {
+            if (!page) {
+                return [];
+            }
+
+            return [{ key, params: paramsOf(key), page }];
+        });
+}
+
+const listKey = notificationKeys.lists();
+
+function paramsOf(key: readonly unknown[]): NotificationListParams {
+    const stored = key[listKey.length];
+
+    return typeof stored === "object" && stored !== null
+        ? (stored as NotificationListParams)
+        : {};
 }

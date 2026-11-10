@@ -39,7 +39,10 @@ import {
 import { notificationHref } from "@/features/notifications/notification-href";
 import { toPersianRelative } from "@/lib/date-format";
 import type { AppNotification } from "@/features/notifications/types";
-import { useDataTable, useDataTableUrlState } from "@/hooks/use-data-table-page";
+import {
+    useDataTable,
+    useDataTableUrlState,
+} from "@/hooks/use-data-table-page";
 import {
     EXPORT_MIME_TYPES,
     exportDateStamp,
@@ -48,6 +51,10 @@ import {
 import { notificationKeys } from "@/lib/query-keys";
 
 const route = getRouteApi("/protected/notifications");
+
+function isRead(notification: AppNotification): boolean {
+    return notification.read_at !== null;
+}
 
 export function NotificationsPage() {
     const queryClient = useQueryClient();
@@ -90,13 +97,18 @@ export function NotificationsPage() {
     const openNotification = (notification: AppNotification) => {
         const href = notificationHref(notification);
 
+        if (href) {
+            // Opening the destination is what reads it: the shell sweeps the
+            // notifications pointing at the page being entered, so marking it
+            // here as well would only race that sweep with a second request.
+            void navigate({ to: href });
+
+            return;
+        }
+
         // A notification with no page of its own is read where it is; sending
         // the reader to the center they are already looking at would be a move
         // that changes nothing on screen.
-        if (href) {
-            void navigate({ to: href });
-        }
-
         if (notification.read_at === null) {
             markRead.mutate(notification.id);
         }
@@ -130,7 +142,8 @@ export function NotificationsPage() {
             // expiry the reader can do something about — so the message says so
             // instead of leaving them to wonder whether to try again.
             toast.error("این بسته دیگر در دسترس نیست.", {
-                description: "بسته‌ها ۲۴ ساعت نگه‌داری می‌شوند؛ لطفاً دوباره بسازید.",
+                description:
+                    "بسته‌ها ۲۴ ساعت نگه‌داری می‌شوند؛ لطفاً دوباره بسازید.",
             });
         } finally {
             setDownloadingToken(null);
@@ -202,140 +215,167 @@ export function NotificationsPage() {
     return (
         <>
             <DataTablePage
-            table={table}
-            meta={meta}
-            isLoading={isLoading}
-            isError={isError}
-            title="اعلان‌ها"
-            totalLabel="اعلان"
-            icon={IconBell}
-            header={
-                <ListPageHeader
-                    title="اعلان‌ها"
-                    description="رویدادهای مربوط به شما"
-                />
-            }
-            columnFilters={url.columnFilters}
-            onColumnFiltersChange={url.onColumnFiltersChange}
-            filterFields={[
-                {
-                    id: "unread",
-                    label: "وضعیت خواندن",
-                    type: "select",
-                    options: NOTIFICATION_STATUS_OPTIONS,
-                },
-            ]}
-            actions={[
-                {
-                    id: "read-all",
-                    label: "خواندن همه",
-                    icon: IconChecklist,
-                    onClick: () => markAll.mutate(),
-                    disabled: markAll.isPending || !(meta && meta.total > 0),
-                },                {
-                    id: "delete-read",
-                    label: "حذف خوانده‌شده‌ها",
-                    icon: IconTrash,
-                    destructive: true,
-                    onClick: () => setDeleteReadOpen(true),
-                    disabled: deleteRead.isPending || !(meta && meta.total > 0),
-                },
-                {
-                    id: "refresh",
-                    label: "بازخوانی",
-                    icon: IconRefresh,
-                    onClick: () =>
-                        queryClient.invalidateQueries({
-                            queryKey: notificationKeys.all,
-                        }),
-                    disabled: isFetching,
-                },
-            ]}
-            emptyMessage="اعلانی برای نمایش وجود ندارد"
-            onRetry={() =>
-                queryClient.invalidateQueries({
-                    queryKey: notificationKeys.all,
-                })
-            }
-            colSpan={columns.length}
-            views={TABLE_AND_CARD_VIEWS}
-            view={listView.view}
-            onViewChange={listView.setView}
-            renderView={(mode) =>
-                mode === "card" ? (
-                    <RecordCardGrid>
-                        {tableData.map((notification) => {
-                            const unread = notification.read_at === null;
-                            return (
-                                <RecordCard
-                                    key={notification.id}
-                                    title={notification.title}
-                                    subtitle={notification.body ?? undefined}
-                                    icon={IconBell}
-                                    badges={[
-                                        {
-                                            label: unread
-                                                ? "خوانده‌نشده"
-                                                : "خوانده‌شده",
-                                            tone: unread
-                                                ? "warning"
-                                                : "outline",
-                                        },
-                                    ]}
-                                    items={[
-                                        {
-                                            icon: IconCalendarEvent,
-                                            label: toPersianRelative(
-                                                notification.created_at,
-                                            ),
-                                        },
-                                    ]}
-                                    actions={cardActions(notification)}
-                                />
-                            );
-                        })}
-                    </RecordCardGrid>
-                ) : null
-            }
-        />
+                table={table}
+                meta={meta}
+                isLoading={isLoading}
+                isError={isError}
+                title="اعلان‌ها"
+                totalLabel="اعلان"
+                icon={IconBell}
+                header={
+                    <ListPageHeader
+                        title="اعلان‌ها"
+                        description="رویدادهای مربوط به شما"
+                    />
+                }
+                columnFilters={url.columnFilters}
+                onColumnFiltersChange={url.onColumnFiltersChange}
+                filterFields={[
+                    {
+                        id: "unread",
+                        label: "وضعیت خواندن",
+                        type: "select",
+                        options: NOTIFICATION_STATUS_OPTIONS,
+                    },
+                ]}
+                actions={[
+                    {
+                        id: "read-all",
+                        label: "خواندن همه",
+                        icon: IconChecklist,
+                        onClick: () => markAll.mutate(),
+                        disabled:
+                            markAll.isPending || !(meta && meta.total > 0),
+                    },
+                    {
+                        id: "delete-read",
+                        label: "حذف خوانده‌شده‌ها",
+                        icon: IconTrash,
+                        destructive: true,
+                        onClick: () => setDeleteReadOpen(true),
+                        // Nothing to delete on a page that holds no read rows;
+                        // gating on the page total kept it enabled on every page
+                        // of unread notifications.
+                        disabled:
+                            deleteRead.isPending || !tableData.some(isRead),
+                    },
+                    {
+                        id: "refresh",
+                        label: "بازخوانی",
+                        icon: IconRefresh,
+                        onClick: () =>
+                            queryClient.invalidateQueries({
+                                queryKey: notificationKeys.all,
+                            }),
+                        disabled: isFetching,
+                    },
+                ]}
+                emptyMessage="اعلانی برای نمایش وجود ندارد"
+                onRetry={() =>
+                    queryClient.invalidateQueries({
+                        queryKey: notificationKeys.all,
+                    })
+                }
+                colSpan={columns.length}
+                views={TABLE_AND_CARD_VIEWS}
+                view={listView.view}
+                onViewChange={listView.setView}
+                renderView={(mode) =>
+                    mode === "card" ? (
+                        <RecordCardGrid>
+                            {tableData.map((notification) => {
+                                const unread = notification.read_at === null;
+                                return (
+                                    <RecordCard
+                                        key={notification.id}
+                                        title={notification.title}
+                                        subtitle={
+                                            notification.body ?? undefined
+                                        }
+                                        icon={IconBell}
+                                        badges={[
+                                            {
+                                                label: unread
+                                                    ? "خوانده‌نشده"
+                                                    : "خوانده‌شده",
+                                                tone: unread
+                                                    ? "warning"
+                                                    : "outline",
+                                            },
+                                        ]}
+                                        items={[
+                                            {
+                                                icon: IconCalendarEvent,
+                                                label: toPersianRelative(
+                                                    notification.created_at,
+                                                ),
+                                            },
+                                        ]}
+                                        actions={cardActions(notification)}
+                                    />
+                                );
+                            })}
+                        </RecordCardGrid>
+                    ) : null
+                }
+            />
 
-        <ResponsiveDialog
-            open={deleteReadOpen}
-            onOpenChange={setDeleteReadOpen}
-            title="حذف اعلان‌های خوانده‌شده"
-            description="این عمل قابل بازگشت نیست."
-            footer={
-                <>
-                    <Button
-                        type="button"
-                        variant="outline"
-                        onClick={() => setDeleteReadOpen(false)}
-                    >
-                        انصراف
-                    </Button>
-                    <Button
-                        variant="destructive"
-                        disabled={deleteRead.isPending}
-                        onClick={() => {
-                            deleteRead.mutate();
-                            setDeleteReadOpen(false);
-                        }}
-                    >
-                        {deleteRead.isPending ? (
-                            <IconLoader2 className="size-4 animate-spin" />
-                        ) : (
-                            <IconTrash className="size-4" />
-                        )}
-                        حذف خوانده‌شده‌ها
-                    </Button>
-                </>
-            }
-        >
-            <p className="text-sm leading-relaxed text-muted-foreground">
-                همه اعلان‌های خوانده‌شده برای همیشه حذف می‌شوند؛ اعلان‌های
-                خوانده‌نشده باقی می‌مانند.
-            </p>
-        </ResponsiveDialog>
-    </>
-);
+            <ResponsiveDialog
+                open={deleteReadOpen}
+                onOpenChange={setDeleteReadOpen}
+                title="حذف اعلان‌های خوانده‌شده"
+                description="این عمل قابل بازگشت نیست."
+                footer={
+                    <>
+                        <Button
+                            type="button"
+                            variant="outline"
+                            onClick={() => setDeleteReadOpen(false)}
+                        >
+                            انصراف
+                        </Button>
+                        <Button
+                            variant="destructive"
+                            disabled={deleteRead.isPending}
+                            onClick={() => {
+                                // The dialog asked "delete all read ones"; once
+                                // that is done, show the result rather than
+                                // leaving read rows on screen that are gone.
+                                deleteRead.mutate(undefined, {
+                                    onSuccess: (response) => {
+                                        const deleted =
+                                            response.data.data.deleted;
+
+                                        toast.success(
+                                            deleted === 0
+                                                ? "اعلان خوانده‌شده‌ای برای حذف نبود."
+                                                : `${deleted.toLocaleString("fa-IR")} اعلان خوانده‌شده حذف شد.`,
+                                        );
+                                    },
+                                    onError: () => {
+                                        toast.error(
+                                            "حذف اعلان‌های خوانده‌شده انجام نشد.",
+                                        );
+                                    },
+                                });
+                                setDeleteReadOpen(false);
+                            }}
+                        >
+                            {deleteRead.isPending ? (
+                                <IconLoader2 className="size-4 animate-spin" />
+                            ) : (
+                                <IconTrash className="size-4" />
+                            )}
+                            حذف خوانده‌شده‌ها
+                        </Button>
+                    </>
+                }
+            >
+                <p className="text-sm leading-relaxed text-muted-foreground">
+                    همه اعلان‌های خوانده‌شده برای همیشه حذف می‌شوند؛ اعلان‌های
+                    خوانده‌نشده باقی می‌مانند.
+                </p>
+            </ResponsiveDialog>
+        </>
+    );
 }

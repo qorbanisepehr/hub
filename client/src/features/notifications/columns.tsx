@@ -6,10 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { toPersianRelative } from "@/lib/date-format";
 import { cn } from "@/lib/utils";
-import {
-    notificationBundleToken,
-    notificationHref,
-} from "./notification-href";
+import { notificationBundleToken, notificationHref } from "./notification-href";
 import type { AppNotification } from "./types";
 
 type NotificationColumnsOptions = {
@@ -64,7 +61,8 @@ export function getNotificationColumns({
                 const href = notificationHref(row.original);
                 // Only notifications with a real destination become links,
                 // and only when the page wires an open handler.
-                const isLink = href !== null && onOpenNotification !== undefined;
+                const isLink =
+                    href !== null && onOpenNotification !== undefined;
 
                 return (
                     <div className="min-w-0">

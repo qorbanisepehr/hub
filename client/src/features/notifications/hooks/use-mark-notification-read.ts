@@ -19,9 +19,13 @@ export function useMarkNotificationRead() {
         onMutate: (id) => {
             readOneInCache(queryClient, id);
         },
+        // See useMarkAllNotificationsRead: an immediate refetch can race the
+        // write and return the row still unread, undoing the edit the reader
+        // just watched happen.
         onSettled: () => {
             void queryClient.invalidateQueries({
                 queryKey: notificationKeys.all,
+                refetchType: "none",
             });
         },
     });

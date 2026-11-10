@@ -31,5 +31,7 @@ export function markAllNotificationsRead() {
 
 /** Delete every read notification of the current user (DB-level delete). */
 export function deleteReadNotifications() {
-    return api.post<{ data: { deleted: number } }>("/notifications/delete-read");
+    return api.post<{ data: { deleted: number } }>(
+        "/notifications/delete-read",
+    );
 }

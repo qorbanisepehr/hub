@@ -19,9 +19,14 @@ export function useMarkAllNotificationsRead() {
         onMutate: () => {
             readAllInCache(queryClient);
         },
+        // Stale, not refetched: this write makes every unread row read, so the
+        // cache is already right, and an immediate refetch would only race the
+        // write — a response that predates it would light the badge back up as
+        // if the press had been ignored. The next observer picks up the server.
         onSettled: () => {
             void queryClient.invalidateQueries({
                 queryKey: notificationKeys.all,
+                refetchType: "none",
             });
         },
     });

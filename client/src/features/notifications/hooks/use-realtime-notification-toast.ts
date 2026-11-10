@@ -47,7 +47,8 @@ export function useRealtimeNotificationToast() {
         (notification: AppNotification): void => {
             // Real destinations navigate directly; the rest falls back to the
             // notification center (architecture §53).
-            const href = notificationHref(notification) ?? NOTIFICATION_CENTER_PATH;
+            const href =
+                notificationHref(notification) ?? NOTIFICATION_CENTER_PATH;
 
             const open = (): void => {
                 void navigate({ to: href });
