@@ -85,7 +85,7 @@ class MeetingSummaryController
         // one. Cleared before dispatch so the job cannot start against it.
         $canceller->forget($meeting->getKey());
 
-        GenerateBoardMeetingSummaryJob::dispatch(
+        $job = new GenerateBoardMeetingSummaryJob(
             meetingId: $meeting->getKey(),
             fields: $request->summaryFields(),
             provider: $request->summaryProvider(),
@@ -94,6 +94,13 @@ class MeetingSummaryController
             merge: $request->shouldMerge(),
             requestedBy: $request->user()?->getKey(),
         );
+
+        // Said before the push, not from inside the job: the wait between the
+        // click and a worker picking this up is exactly the minute the person
+        // needs to be told about, and a job only gets to speak once it starts.
+        $job->reportQueued();
+
+        dispatch($job);
 
         return new BoardMeetingResource($meeting->refresh()->load('tags'));
     }

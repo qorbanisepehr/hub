@@ -41,11 +41,15 @@ class TagConsolidationController
     {
         $runId = (string) Str::uuid();
 
-        ProposeTagMergesJob::dispatch(
+        $job = new ProposeTagMergesJob(
             requestedBy: $request->user()?->getKey(),
             runId: $runId,
             focus: $request->focus(),
         );
+
+        $job->reportQueued();
+
+        dispatch($job);
 
         return response()->json([
             'data' => [

@@ -153,7 +153,7 @@ final readonly class MeetingSummaryBulk
             // re-run does not depend on the order the jobs happen to start in.
             $this->canceller->forget((int) $id);
 
-            GenerateBoardMeetingSummaryJob::dispatch(
+            $job = new GenerateBoardMeetingSummaryJob(
                 meetingId: (int) $id,
                 provider: $provider,
                 model: $model,
@@ -161,6 +161,13 @@ final readonly class MeetingSummaryBulk
                 requestedBy: $requestedBy,
                 batchId: $batchId,
             );
+
+            // Every row in a bulk is told it is waiting, not just the handful a
+            // worker has reached: the point of the news is that the other forty
+            // exist and are in line.
+            $job->reportQueued();
+
+            dispatch($job);
         }
 
         $requested = count($meetingIds) + count($regenerateIds);

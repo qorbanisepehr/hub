@@ -77,6 +77,27 @@ trait ReportsRunProgress
     }
 
     /**
+     * Say the run was accepted but no worker has picked it up yet.
+     *
+     * Called once at dispatch, before the job is pushed: the queue may hold a
+     * bulk for minutes, and without this the first thing a client ever hears
+     * about a run is that it started, so a row waiting its turn looks exactly
+     * like a row nobody asked about. That is the distinction a person watching
+     * a hundred-row bulk most needs to see.
+     *
+     * The job is the reporter rather than the dispatcher because it is the only
+     * object that already knows the run id, the channel and the subject — the
+     * dispatcher would have to reconstruct all three, and `uniqueId()` lives
+     * here precisely so it cannot drift.
+     */
+    public function reportQueued(): static
+    {
+        $this->reportProgress(RunState::Queued);
+
+        return $this;
+    }
+
+    /**
      * Say the run moved. A no-op when nobody is listening.
      *
      * @param  array<string, mixed>  $context
