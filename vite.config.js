@@ -43,6 +43,17 @@ export default defineConfig({
                             name: "vendor-forms",
                             test: /node_modules[\\/](react-number-format|zod)[\\/]/,
                         },
+                        // Loaded through dynamic imports only (PDF thumbnails,
+                        // preview lightbox carousel): named groups keep their
+                        // async chunks stable and cacheable across builds.
+                        {
+                            name: "vendor-pdf",
+                            test: /node_modules[\\/]pdfjs-dist[\\/]/,
+                        },
+                        {
+                            name: "vendor-carousel",
+                            test: /node_modules[\\/]embla-carousel[^\\/]*[\\/]/,
+                        },
                     ],
                 },
             },

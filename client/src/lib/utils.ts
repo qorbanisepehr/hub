@@ -1,4 +1,14 @@
-export { cn } from "cn";
+import { clsx, type ClassValue } from "clsx";
+import { twMerge } from "tailwind-merge";
+
+/**
+ * Merge conditional class names and resolve Tailwind conflicts. Local
+ * implementation over clsx + tailwind-merge (both already dependencies) —
+ * the same recipe the `cn` package wraps, without the extra dependency.
+ */
+export function cn(...inputs: ClassValue[]) {
+    return twMerge(clsx(inputs));
+}
 
 /**
  * Generates page numbers for pagination with ellipsis

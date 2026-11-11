@@ -657,8 +657,6 @@
     }
 }
 
-@import "@fontsource-variable/inter";
-
 @custom-variant dark (&:is(.dark *));
 
 @font-face {
