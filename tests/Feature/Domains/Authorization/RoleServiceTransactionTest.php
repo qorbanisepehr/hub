@@ -1,6 +1,8 @@
 <?php
 
 use App\Domains\Authorization\Models\AccessRule;
+use App\Domains\Authorization\Models\Permission;
+use App\Domains\Authorization\Models\PermissionGroup;
 use App\Domains\Authorization\Models\Role;
 use App\Domains\Authorization\Services\RoleService;
 use App\Models\User;
@@ -41,11 +43,27 @@ describe('role service transactions', function () {
     });
 
     it('keeps batch permission assignment atomic', function () {
+        $group = PermissionGroup::firstOrCreate(
+            ['slug' => 'test'],
+            ['name' => 'Test Group', 'sort_order' => 999],
+        );
+        $permissionA = Permission::firstOrCreate(
+            ['name' => 'batch-perm-a'],
+            ['display_name' => 'Batch A', 'group_id' => $group->id],
+        );
+        $permissionB = Permission::firstOrCreate(
+            ['name' => 'batch-perm-b'],
+            ['display_name' => 'Batch B', 'group_id' => $group->id],
+        );
+
         $roleA = Role::create(['name' => 'batch-a', 'display_name' => 'A', 'is_active' => true]);
         $roleB = Role::create(['name' => 'batch-b', 'display_name' => 'B', 'is_active' => true]);
 
         try {
-            app(RoleService::class)->batchAssign([$roleA->id, $roleB->id, 999999], [1, 2]);
+            app(RoleService::class)->batchAssign(
+                [$roleA->id, $roleB->id, 999999],
+                [$permissionA->id, $permissionB->id],
+            );
             $this->fail('The missing role id should have aborted the batch.');
         } catch (ModelNotFoundException) {
             // The third id does not exist — the expected failure path.

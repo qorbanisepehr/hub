@@ -172,6 +172,11 @@ describe('questionnaire document usages (shared files)', function () {
 
     it('rejects a file above the configured size limit (bytes are converted to KB)', function () {
         Storage::fake('local');
+        // Pin the limit instead of borrowing the shipped default (raised to
+        // 25MB in phase 2): the rule under test is the byte→KB conversion, not
+        // a particular default.
+        config()->set('documents.questionnaire.max_file_size', 10 * 1024 * 1024);
+
         $uuid = createUsageDraft();
         $skills = usageCategory('language-certificate');
 

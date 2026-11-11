@@ -264,9 +264,12 @@ describe('document bundle import (imports/{entity}/documents/*)', function () {
     it('caps the batch size', function () {
         $user = bundleArchiveUser();
 
+        // The cap is the board-meeting document config; build cap+1 files so
+        // the test stays honest if the shipped default changes again.
+        $cap = (int) config('documents.board-meeting.max_files', 50);
         $files = [];
 
-        for ($i = 1; $i <= 51; $i++) {
+        for ($i = 1; $i <= $cap + 1; $i++) {
             $files[] = bundleArchiveFile("{$i}(1401-10-12).pdf");
         }
 

@@ -9,7 +9,13 @@ use App\Domains\Employee\Models\Employee;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 
-function uploadLimitDocumentCategory(string $slug = 'resume'): \App\Domains\Document\Models\DocumentCategory
+/**
+ * A category slug OUTSIDE the employee document requirements map: the
+ * per-category pre-check (max_files per required slug) must stay silent so
+ * the refusal under test comes from the entity-total cap inside the upload
+ * transaction — not from the category limit 'resume' carries.
+ */
+function uploadLimitDocumentCategory(string $slug = 'misc-upload'): \App\Domains\Document\Models\DocumentCategory
 {
     return \App\Domains\Document\Models\DocumentCategory::create([
         'name' => 'مدرک',
