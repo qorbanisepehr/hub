@@ -96,7 +96,10 @@ class ProfileController
 
         return Storage::disk($targetUser->getAvatarDisk())->response($fullPath, headers: [
             'Content-Type' => $mime,
-            'Cache-Control' => 'private, max-age='.now()->addHours(24)->diffInSeconds(),
+            // Public + immutable: the URL is versioned by the file mtime, so
+            // a re-upload produces a fresh URL and this response never goes
+            // stale (same caching contract as the branding images).
+            'Cache-Control' => 'public, max-age=31536000, immutable',
         ]);
     }
 }

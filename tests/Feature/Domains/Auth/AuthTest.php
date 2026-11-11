@@ -15,7 +15,6 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Facades\URL;
 
 function stateful(): array
 {
@@ -796,7 +795,7 @@ describe('auth endpoints', function () {
             expect($user->fresh()->avatar_url)->toBeNull();
         });
 
-        it('serves avatar via signed url', function () {
+        it('serves the avatar from a public versioned url', function () {
             Storage::fake('avatars');
             $user = User::factory()->create();
             $file = UploadedFile::fake()->image('avatar.jpg', 200, 200);
@@ -805,15 +804,44 @@ describe('auth endpoints', function () {
                 ->postJson('/api/auth/avatar', ['avatar' => $file])
                 ->assertStatus(200);
 
-            $signedUrl = URL::temporarySignedRoute(
-                'auth.avatar.serve',
-                now()->addMinutes(5),
-                ['user' => $user->id],
-            );
+            $url = $user->fresh()->getServeAvatarUrl();
 
-            $path = parse_url($signedUrl, PHP_URL_PATH);
+            expect($url)->not->toBeNull()
+                ->toStartWith('/api/auth/avatar/')
+                // Public URL: no signed-route query params.
+                ->not->toContain('signature=')
+                ->not->toContain('expires=')
+                ->toContain('v=');
 
-            $this->get($path)->assertStatus(200);
+            $version = (string) Storage::disk('avatars')->lastModified($user->fresh()->getAvatarFullPath());
+            expect($url)->toContain('v='.$version);
+        });
+
+        it('serves the avatar without authentication and caches it immutably', function () {
+            Storage::fake('avatars');
+            $user = User::factory()->create();
+
+            Storage::disk('avatars')->put($user->getAvatarStoragePath().'/photo.jpg', 'avatar-bytes');
+            $user->update(['avatar_url' => 'photo.jpg']);
+
+            $target = $user->fresh()->getServeAvatarUrl();
+
+            $response = $this->get($target);
+            $response->assertStatus(200);
+
+            expect(strlen($response->streamedContent()))->toBeGreaterThan(0);
+
+            $cacheControl = $response->headers->get('Cache-Control');
+
+            expect($cacheControl)->toContain('public')
+                ->toContain('max-age=31536000')
+                ->toContain('immutable');
+        });
+
+        it('returns 404 for a missing avatar file', function () {
+            $user = User::factory()->create();
+
+            $this->get('/api/auth/avatar/'.$user->id)->assertStatus(404);
         });
 
         it('fails without authentication', function () {

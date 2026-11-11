@@ -14,7 +14,6 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Notifications\Notification;
 use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Facades\URL;
 use Laravel\Sanctum\HasApiTokens;
 
 #[Fillable(['name', 'avatar_url', 'email', 'phone', 'username', 'is_active', 'password', 'active_role_id'])]
@@ -93,18 +92,28 @@ class User extends Authenticatable implements OtpVerifiable
         return $this->getAvatarStoragePath().'/'.$this->avatar_url;
     }
 
+    /**
+     * Public, immutable, versioned URL of the avatar. The route is public
+     * (avatars are org-facing profile data, not private content) and the
+     * version query param carries the file mtime, so a re-upload produces a
+     * fresh URL and browsers never serve a stale file. The random filename
+     * already changes per upload; the mtime additionally busts the cache for
+     * users without an avatar_url rewrite.
+     */
     public function getServeAvatarUrl(): ?string
     {
         if (! $this->avatar_url) {
             return null;
         }
 
-        return URL::temporarySignedRoute(
-            'auth.avatar.serve',
-            now()->addHours(24),
-            ['user' => $this->id],
-            false,
-        );
+        $path = $this->getAvatarFullPath();
+        $disk = Storage::disk($this->getAvatarDisk());
+
+        // Missing file (avatar_url left over from a lost disk): keep the URL
+        // shape with a zero version instead of failing the whole response.
+        $version = ($path && $disk->exists($path)) ? (int) $disk->lastModified($path) : 0;
+
+        return route('auth.avatar.serve', ['user' => $this->id, 'v' => $version], absolute: false);
     }
 
     public function storeAvatar(string $contents, string $extension): string
