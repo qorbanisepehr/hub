@@ -32,8 +32,11 @@ function discoveredNotificationClasses(): array
 {
     $classes = [];
 
-    foreach (glob(app_path('Domains/*/Notifications/*.php')) as $file) {
-        $class = 'App\\'.str_replace(['/', '.php'], ['\\', ''], str_replace(app_path().'\\', '', $file));
+    // DIRECTORY_SEPARATOR throughout: the glob pattern and the prefix strip
+    // must agree on the separator, or the strip is a no-op on every platform
+    // except Windows and discovery silently returns nothing.
+    foreach (glob(app_path('Domains'.DIRECTORY_SEPARATOR.'*'.DIRECTORY_SEPARATOR.'Notifications'.DIRECTORY_SEPARATOR.'*.php')) as $file) {
+        $class = 'App\\'.str_replace([DIRECTORY_SEPARATOR, '.php'], ['\\', ''], str_replace(app_path().DIRECTORY_SEPARATOR, '', $file));
 
         if (class_exists($class)) {
             $classes[$class] = $file;
