@@ -2,6 +2,9 @@
 
 namespace App\Domains\FormOptions\Services;
 
+use App\Domains\FormOptions\Events\FormOptionCreated;
+use App\Domains\FormOptions\Events\FormOptionDeleted;
+use App\Domains\FormOptions\Events\FormOptionUpdated;
 use App\Domains\FormOptions\Models\FormOption;
 use App\Support\PersianText;
 use Illuminate\Database\Eloquent\Builder;
@@ -298,17 +301,26 @@ class FormOptionService
         $option = FormOption::create($data);
         $this->flush($option->group);
 
+        event(new FormOptionCreated($option));
+
         return $option->fresh();
     }
 
     public function update(FormOption $option, array $data): FormOption
     {
         $oldGroup = $option->group;
+        $old = $option->only(['group', 'value', 'label', 'parent_value', 'group_label', 'sort_order', 'is_active']);
 
         $option->update($data);
 
         $this->flush($oldGroup);
         $this->flush($option->group);
+
+        event(new FormOptionUpdated(
+            $option,
+            $old,
+            $option->only(['group', 'value', 'label', 'parent_value', 'group_label', 'sort_order', 'is_active']),
+        ));
 
         return $option->fresh();
     }
@@ -316,9 +328,14 @@ class FormOptionService
     public function delete(FormOption $option): void
     {
         $group = $option->group;
+        $id = $option->getKey();
+        $value = (string) $option->value;
+
         $option->delete();
 
         $this->flush($group);
+
+        event(new FormOptionDeleted($group, $id, $value));
     }
 
     /**
@@ -355,9 +372,17 @@ class FormOptionService
 
     public function toggleActive(FormOption $option): FormOption
     {
+        $old = $option->only(['group', 'value', 'label', 'is_active']);
+
         $option->update(['is_active' => ! $option->is_active]);
 
         $this->flush($option->group);
+
+        event(new FormOptionUpdated(
+            $option,
+            $old,
+            $option->only(['group', 'value', 'label', 'is_active']),
+        ));
 
         return $option->fresh();
     }

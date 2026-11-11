@@ -65,6 +65,12 @@ return new class extends Migration
             $table->foreignId('user_id')->constrained()->cascadeOnDelete();
             $table->foreignId('role_id')->constrained()->cascadeOnDelete();
             $table->primary(['user_id', 'role_id']);
+
+            // The primary key serves "roles of a user"; the reverse lookup
+            // ("users of a role" — role pages, cache flushes, hierarchy
+            // walks) needs its own index. PostgreSQL does not index FK
+            // columns implicitly.
+            $table->index('role_id');
         });
     }
 

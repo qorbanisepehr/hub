@@ -3,6 +3,9 @@
 namespace App\Domains\Cv\Services;
 
 use App\Domains\Cv\Enums\CvStatus;
+use App\Domains\Cv\Events\CvApproved;
+use App\Domains\Cv\Events\CvRejected;
+use App\Domains\Cv\Events\CvSubmitted;
 use App\Domains\Cv\Models\Cv;
 use App\Domains\Cv\Repositories\CvRepositoryInterface;
 use App\Domains\Cv\Sections\AdditionalInfoSection;
@@ -172,7 +175,11 @@ class CvService extends SectionService
             'snapshot' => $this->snapshot($cv),
         ]);
 
-        return $this->updateStatus($cv, CvStatus::Submitted);
+        $cv = $this->updateStatus($cv, CvStatus::Submitted);
+
+        event(new CvSubmitted($cv));
+
+        return $cv;
     }
 
     /**
@@ -189,7 +196,11 @@ class CvService extends SectionService
 
         $cv->update(['reviewed_by' => $reviewedBy]);
 
-        return $this->updateStatus($cv, CvStatus::Approved);
+        $cv = $this->updateStatus($cv, CvStatus::Approved);
+
+        event(new CvApproved($cv, $reviewedBy));
+
+        return $cv;
     }
 
     /**
@@ -209,7 +220,11 @@ class CvService extends SectionService
             'reason' => $reason,
         ]);
 
-        return $this->updateStatus($cv, CvStatus::Rejected);
+        $cv = $this->updateStatus($cv, CvStatus::Rejected);
+
+        event(new CvRejected($cv, $reason, $reviewedBy));
+
+        return $cv;
     }
 
     /**

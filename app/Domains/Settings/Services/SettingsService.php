@@ -3,6 +3,9 @@
 namespace App\Domains\Settings\Services;
 
 use App\Domains\Settings\Enums\BrandingImageType;
+use App\Domains\Settings\Events\BrandingImageDeleted;
+use App\Domains\Settings\Events\BrandingImageUploaded;
+use App\Domains\Settings\Events\BrandingUpdated;
 use App\Domains\Settings\Repositories\SettingsRepositoryInterface;
 use App\Domains\Settings\Support\BrandingSettings;
 use Illuminate\Contracts\Filesystem\Filesystem;
@@ -36,14 +39,18 @@ class SettingsService
     {
         $key = $this->brandingKey();
         $stored = $this->repository->get($key);
+        $old = [];
 
         foreach (['name', 'sub_name', 'primary_color', 'secondary_color'] as $field) {
             if (array_key_exists($field, $data)) {
+                $old[$field] = $stored[$field] ?? null;
                 $stored[$field] = $data[$field];
             }
         }
 
         $this->repository->set($key, $stored);
+
+        event(new BrandingUpdated($old, $data));
 
         return $this->brandingCache = $this->buildBranding();
     }
@@ -62,6 +69,8 @@ class SettingsService
 
         $disk->putFileAs('', $file, $filename.'.'.$extension);
 
+        event(new BrandingImageUploaded($type, $filename.'.'.$extension));
+
         return $this->brandingCache = $this->buildBranding();
     }
 
@@ -71,6 +80,8 @@ class SettingsService
     public function deleteImage(BrandingImageType $type): BrandingSettings
     {
         $this->deleteImageFiles($this->disk(), $type->filename());
+
+        event(new BrandingImageDeleted($type));
 
         return $this->brandingCache = $this->buildBranding();
     }

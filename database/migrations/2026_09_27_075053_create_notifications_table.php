@@ -2,6 +2,7 @@
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
@@ -25,6 +26,17 @@ return new class extends Migration
             $table->index('read_at');
             $table->index('created_at');
         });
+
+        // The bell's hottest query — a recipient's UNREAD notifications, both
+        // the count and the newest-first list — is a tiny slice of the table.
+        // A partial index over just those rows keeps it an index-only scan on
+        // PostgreSQL and SQLite alike, and stays small no matter how much read
+        // history accumulates.
+        DB::statement(
+            'CREATE INDEX notifications_notifiable_unread_index'
+            .' ON notifications (notifiable_type, notifiable_id, created_at)'
+            .' WHERE read_at IS NULL'
+        );
     }
 
     /**

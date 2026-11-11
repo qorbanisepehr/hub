@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Domains\Import\Events\ImportCompleted;
 use App\Support\Imports\Contract\NormalizesValues;
 use App\Support\Imports\ImportDefinitionRegistry;
 use App\Support\Imports\ImportService;
@@ -103,6 +104,17 @@ class ImportRunCommand extends Command
         }
 
         $outcome = $definition->persister()->persist($plan);
+
+        event(new ImportCompleted(
+            entity: $definition->name(),
+            kind: 'tabular',
+            counts: [
+                'created' => $outcome->created,
+                'updated' => $outcome->updated,
+                'rejected' => count($outcome->rejected),
+            ],
+            file: $plan->source['file'] ?? null,
+        ));
 
         $this->info(sprintf(
             'Created: %d, updated: %d, processed: %d.',

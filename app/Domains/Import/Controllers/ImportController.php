@@ -2,6 +2,7 @@
 
 namespace App\Domains\Import\Controllers;
 
+use App\Domains\Import\Events\ImportCompleted;
 use App\Domains\Import\Requests\StoreDocumentBundleImportRequest;
 use App\Support\Exports\Contract\TabularExporter;
 use App\Support\Exports\ExportService;
@@ -112,6 +113,16 @@ final class ImportController
             abort(422, $e->getMessage());
         }
 
+        event(new ImportCompleted(
+            entity: $definition->name(),
+            kind: 'document',
+            counts: [
+                'imported' => count($outcome['imported']),
+                'skipped' => count($outcome['skipped']),
+                'failed' => count($outcome['failed']),
+            ],
+        ));
+
         return response()->json([
             'data' => $outcome,
             'message' => __('import.document_bundle_imported', ['count' => count($outcome['imported'])]),
@@ -158,6 +169,17 @@ final class ImportController
         $plan = $this->planFor($request, $definition);
 
         $outcome = $definition->persister()->persist($plan);
+
+        event(new ImportCompleted(
+            entity: $definition->name(),
+            kind: 'tabular',
+            counts: [
+                'created' => $outcome->created,
+                'updated' => $outcome->updated,
+                'rejected' => count($outcome->rejected),
+            ],
+            file: $plan->source['file'] ?? null,
+        ));
 
         return response()->json(['data' => $outcome->toArray()]);
     }

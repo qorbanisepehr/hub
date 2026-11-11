@@ -3,6 +3,9 @@
 namespace App\Domains\Tagging\Controllers;
 
 use App\Contracts\Authorization;
+use App\Domains\Tagging\Events\TagCreated;
+use App\Domains\Tagging\Events\TagDeleted;
+use App\Domains\Tagging\Events\TagUpdated;
 use App\Domains\Tagging\Models\Tag;
 use App\Domains\Tagging\Requests\TagRequest;
 use App\Domains\Tagging\Resources\TagResource;
@@ -62,11 +65,15 @@ class TagController
             'slug' => $request->string('slug')->toString(),
         ]);
 
+        event(new TagCreated($tag));
+
         return new TagResource($tag);
     }
 
     public function update(TagRequest $request, Tag $tag): TagResource
     {
+        $old = $tag->only(['name', 'slug']);
+
         $attributes = ['name' => $request->string('name')->toString()];
 
         if ($request->filled('slug')) {
@@ -75,11 +82,15 @@ class TagController
 
         $tag->update($attributes);
 
+        event(new TagUpdated($tag, $old, $tag->only(['name', 'slug'])));
+
         return new TagResource($tag->refresh());
     }
 
     public function destroy(Tag $tag): JsonResponse
     {
+        event(new TagDeleted($tag));
+
         $tag->delete();
 
         return response()->json(['message' => __('messages.deleted_successfully')]);
