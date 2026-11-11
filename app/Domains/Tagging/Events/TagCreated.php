@@ -13,7 +13,7 @@ class TagCreated extends BaseAuditEvent
 
     public function eventName(): string
     {
-        return 'tag.created';
+        return 'tagging.tag.created';
     }
 
     public function category(): string

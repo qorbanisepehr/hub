@@ -13,7 +13,7 @@ class TagDeleted extends BaseAuditEvent
 
     public function eventName(): string
     {
-        return 'tag.deleted';
+        return 'tagging.tag.deleted';
     }
 
     public function category(): string

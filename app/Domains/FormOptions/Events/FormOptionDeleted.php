@@ -15,7 +15,7 @@ class FormOptionDeleted extends BaseAuditEvent
 
     public function eventName(): string
     {
-        return 'form-option.deleted';
+        return 'formoptions.option.deleted';
     }
 
     public function category(): string

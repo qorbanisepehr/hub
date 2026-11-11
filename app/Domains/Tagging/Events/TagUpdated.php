@@ -19,7 +19,7 @@ class TagUpdated extends BaseAuditEvent
 
     public function eventName(): string
     {
-        return 'tag.updated';
+        return 'tagging.tag.updated';
     }
 
     public function category(): string

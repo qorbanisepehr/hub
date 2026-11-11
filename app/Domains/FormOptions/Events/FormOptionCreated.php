@@ -13,7 +13,7 @@ class FormOptionCreated extends BaseAuditEvent
 
     public function eventName(): string
     {
-        return 'form-option.created';
+        return 'formoptions.option.created';
     }
 
     public function category(): string

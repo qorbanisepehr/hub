@@ -19,7 +19,7 @@ class FormOptionUpdated extends BaseAuditEvent
 
     public function eventName(): string
     {
-        return 'form-option.updated';
+        return 'formoptions.option.updated';
     }
 
     public function category(): string
