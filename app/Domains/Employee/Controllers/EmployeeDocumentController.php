@@ -6,6 +6,7 @@ use App\Contracts\DocumentAuthorization;
 use App\Domains\Document\Auth\DocumentAuthorizationContext;
 use App\Domains\Document\Enums\DocumentAction;
 use App\Domains\Document\Events\DocumentDeleted;
+use App\Domains\Document\Events\DocumentDownloaded;
 use App\Domains\Document\Models\Document;
 use App\Domains\Document\Models\DocumentCategory;
 use App\Domains\Document\Models\DocumentUsage;
@@ -350,6 +351,29 @@ class EmployeeDocumentController extends Controller
             ->where('uuid', $uuid)
             ->whereHas('usages')
             ->firstOrFail();
+
+        // Row-level guard mirroring DocumentController::serve: the route
+        // permission only proves the capability — the actual policy (owner
+        // unit, sensitivity, conditional rules) is enforced against the
+        // document's usage, so access scales with the actor's reach
+        // (e.g. HR managers in, everyone else out).
+        $actor = $request->user();
+
+        if ($actor === null) {
+            abort(401);
+        }
+
+        $usage = $document->usages()->whereNull('document_usages.deleted_at')->first();
+
+        $context = $usage !== null
+            ? DocumentAuthorizationContext::forUsage($usage)
+            : DocumentAuthorizationContext::forDocument($document);
+
+        if (! $this->documentAuthorization->authorize($actor, DocumentAction::Download, $context)) {
+            abort(403, __('messages.permission_denied'));
+        }
+
+        event(new DocumentDownloaded($document));
 
         return $this->documentService->serve($document, $request);
     }
