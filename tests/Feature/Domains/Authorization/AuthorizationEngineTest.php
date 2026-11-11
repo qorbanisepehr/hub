@@ -167,7 +167,7 @@ describe('Authorization engine', function () {
 
         $employee = Employee::factory()->create(['employment_status' => 'active']);
 
-        $decision = $this->engine->evaluate($user, 'employee.view', $employee);
+        $decision = $this->engine->evaluate($user, 'employee.view', $employee, withPolicyDetail: true);
 
         expect($decision->allowed)->toBeTrue();
         expect($decision->policyResults)->toHaveCount(1);
@@ -243,5 +243,27 @@ describe('Authorization engine', function () {
         expect($decision->matchedRules)->toHaveCount(1);
         expect($decision->matchedRules[0]['role_name'])->toBe('hr');
         expect($decision->matchedRules[0]['effect'])->toBe('allow');
+    });
+
+    it('reuses one answer for every row when no rule carries a policy', function () {
+        $permission = makePermission('employee.view');
+        $role = Role::create(['name' => 'hr', 'display_name' => 'HR', 'is_active' => true]);
+        $role->accessRules()->create([
+            'permission_id' => $permission->id,
+            'effect' => AccessRuleEffect::Allow,
+        ]);
+
+        $user = User::factory()->create();
+        $user->assignRole($role->id, true);
+
+        // Policy-free rules cannot depend on the row: the memoized decision
+        // served to the second row must equal the first (this is the shape a
+        // 50-row employee list evaluates).
+        $first = $this->engine->evaluate($user, 'employee.view', Employee::factory()->create());
+        $second = $this->engine->evaluate($user, 'employee.view', Employee::factory()->create());
+
+        expect($first->allowed)->toBeTrue()
+            ->and($second->allowed)->toBeTrue()
+            ->and($second)->toEqual($first);
     });
 });

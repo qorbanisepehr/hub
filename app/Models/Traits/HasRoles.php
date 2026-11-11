@@ -117,7 +117,7 @@ trait HasRoles
 
         $cached = $store->remember(
             $cacheKey,
-            now()->addHour(),
+            now()->addDay(),
             fn () => $this->loadPermissionsFromDatabase()
                 ->map(fn (Permission $p) => $p->only(['id', 'name', 'display_name', 'group_id']))
                 ->values()

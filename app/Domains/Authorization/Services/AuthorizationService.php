@@ -119,7 +119,7 @@ final class AuthorizationService implements Authorization
         mixed $resource = null,
         ?AuthorizationContext $context = null,
     ): AuthorizationDecision {
-        return $this->decision($actor, $permission, $resource, $context);
+        return $this->decision($actor, $permission, $resource, $context, withPolicyDetail: true);
     }
 
     public function effectivePermissions(User $actor): array
@@ -171,11 +171,14 @@ final class AuthorizationService implements Authorization
         string $permission,
         mixed $resource,
         ?AuthorizationContext $context,
+        bool $withPolicyDetail = false,
     ): AuthorizationDecision {
         if (! $actor instanceof User) {
             return AuthorizationDecision::deny('unsupported_actor');
         }
 
-        return $this->engine->evaluate($actor, $permission, $resource, $context);
+        // The hot path (can/authorize per table row) skips the per-rule
+        // policy breakdown; only the explain surface asks for it.
+        return $this->engine->evaluate($actor, $permission, $resource, $context, $withPolicyDetail);
     }
 }
