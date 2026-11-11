@@ -3,6 +3,7 @@
 namespace Tests\Unit\Services;
 
 use App\Enums\OtpContext;
+use App\Enums\OtpSendStatus;
 use App\Models\User;
 use App\Services\OtpService;
 use App\Support\Mail\OtpDeliveryContext;
@@ -187,5 +188,49 @@ class OtpServiceTest extends TestCase
             $this->assertMatchesRegularExpression('/^\d{6}$/', $code);
             $this->assertNotSame('123456', $code);
         }
+    }
+
+    public function test_verify_consumes_the_code_exactly_once(): void
+    {
+        $user = User::factory()->create();
+
+        $code = $this->service->send($user, 'email', OtpContext::Login);
+
+        $this->assertTrue($this->service->verify($user, 'email', OtpContext::Login, $code));
+        $this->assertFalse(
+            $this->service->verify($user, 'email', OtpContext::Login, $code),
+            'a consumed code must never verify a second time',
+        );
+    }
+
+    public function test_wrong_code_does_not_consume_the_stored_hash(): void
+    {
+        $user = User::factory()->create();
+
+        $code = $this->service->send($user, 'email', OtpContext::Login);
+
+        $this->assertFalse($this->service->verify($user, 'email', OtpContext::Login, '000000'));
+        $this->assertTrue($this->service->verify($user, 'email', OtpContext::Login, $code));
+    }
+
+    public function test_send_with_cooldown_sends_once_until_expiry(): void
+    {
+        $user = User::factory()->create();
+
+        $first = $this->service->sendWithCooldown($user, 'email', OtpContext::Login, 'jane@example.com');
+        $second = $this->service->sendWithCooldown($user, 'email', OtpContext::Login, 'jane@example.com');
+
+        $this->assertSame(OtpSendStatus::Sent, $first);
+        $this->assertSame(OtpSendStatus::AlreadySent, $second);
+    }
+
+    public function test_pull_pending_value_returns_the_value_exactly_once(): void
+    {
+        $user = User::factory()->create();
+
+        $this->service->storePendingValue($user, 'email', OtpContext::VerifyEmail, 'jane@example.com');
+
+        $this->assertSame('jane@example.com', $this->service->pullPendingValue($user, 'email', OtpContext::VerifyEmail));
+        $this->assertNull($this->service->pullPendingValue($user, 'email', OtpContext::VerifyEmail));
     }
 }

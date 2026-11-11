@@ -18,6 +18,7 @@ use App\Support\Sections\Definitions\TrainingSection;
 use App\Support\Sections\Definitions\WorkExperienceSection;
 use App\Support\Sections\SectionDefinition;
 use App\Support\Sections\SectionService;
+use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -215,6 +216,12 @@ class CvService extends SectionService
      * Build a draft questionnaire prefilled from a submitted or
      * approved CV. Creating the questionnaire approves the CV automatically
      * (a rejected CV can never reach the next step), recording the reviewer.
+     *
+     * The whole sequence is atomic: a failure while creating the
+     * questionnaire never leaves an approved CV behind. Concurrency is
+     * guarded twice — the CV row is locked for the duration of the
+     * transaction, and a unique index on questionnaires.cv_id turns any
+     * race that still slips through into a 422 instead of a duplicate.
      */
     public function createQuestionnaireFromCv(Cv $cv, ?int $reviewedBy = null): Questionnaire
     {
@@ -222,34 +229,53 @@ class CvService extends SectionService
             abort(422, __('cv.only_submitted_creatable'));
         }
 
-        if (Questionnaire::where('cv_id', $cv->id)->exists()) {
-            abort(422, __('cv.already_linked'));
+        try {
+            return DB::transaction(function () use ($cv, $reviewedBy): Questionnaire {
+                // Re-read under lock so concurrent callers serialize on the
+                // CV row; the second one re-runs the existence check after
+                // the first commits and bails out cleanly.
+                /** @var Cv $cv */
+                $cv = Cv::query()->whereKey($cv->getKey())->lockForUpdate()->firstOrFail();
+
+                if (Questionnaire::where('cv_id', $cv->id)->exists()) {
+                    abort(422, __('cv.already_linked'));
+                }
+
+                if (! $cv->isApproved()) {
+                    $cv = $this->approve($cv, $reviewedBy);
+                }
+
+                $personal = $cv->getSection('personal') ?? [];
+
+                return $this->questionnaireRepository->create([
+                    'cv_id' => $cv->id,
+                    'first_name' => $cv->first_name,
+                    'last_name' => $cv->last_name,
+                    'email' => $cv->email,
+                    'mobile' => $cv->mobile,
+                    'gender' => $personal['gender'] ?? null,
+                    'birth_date' => $personal['birth_date'] ?? null,
+                    'marital_status' => $personal['marital_status'] ?? null,
+                    'id_number' => $personal['id_number'] ?? null,
+                    'section_personal' => $personal,
+                    'section_contact_address' => $cv->section_contact_address ?? [],
+                    'section_education' => $cv->section_education ?? [],
+                    'section_work_experience' => $cv->section_work_experience ?? [],
+                    'section_skills' => $cv->section_skills ?? [],
+                    'section_training' => $cv->section_training ?? [],
+                    'section_additional_info' => $cv->section_additional_info ?? [],
+                ]);
+            });
+        } catch (QueryException $e) {
+            // A concurrent caller won the lock race and committed first —
+            // the unique index on questionnaires.cv_id stops us here.
+            if (in_array($e->errorInfo[0] ?? null, ['23505', '23000'], true)
+                && str_contains($e->getMessage(), 'cv_id')) {
+                abort(422, __('cv.already_linked'));
+            }
+
+            throw $e;
         }
-
-        if (! $cv->isApproved()) {
-            $cv = $this->approve($cv, $reviewedBy);
-        }
-
-        $personal = $cv->getSection('personal') ?? [];
-
-        return $this->questionnaireRepository->create([
-            'cv_id' => $cv->id,
-            'first_name' => $cv->first_name,
-            'last_name' => $cv->last_name,
-            'email' => $cv->email,
-            'mobile' => $cv->mobile,
-            'gender' => $personal['gender'] ?? null,
-            'birth_date' => $personal['birth_date'] ?? null,
-            'marital_status' => $personal['marital_status'] ?? null,
-            'id_number' => $personal['id_number'] ?? null,
-            'section_personal' => $personal,
-            'section_contact_address' => $cv->section_contact_address ?? [],
-            'section_education' => $cv->section_education ?? [],
-            'section_work_experience' => $cv->section_work_experience ?? [],
-            'section_skills' => $cv->section_skills ?? [],
-            'section_training' => $cv->section_training ?? [],
-            'section_additional_info' => $cv->section_additional_info ?? [],
-        ]);
     }
 
     /**

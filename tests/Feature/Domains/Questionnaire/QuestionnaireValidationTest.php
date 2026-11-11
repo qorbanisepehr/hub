@@ -423,6 +423,40 @@ describe('Questionnaire validation', function () {
 
             $this->assertNotNull(Questionnaire::where('uuid', $uuid)->value('mobile_verified_at'));
         });
+
+        it('rejects a staged mobile change without an edit grant', function () {
+            $questionnaire = Questionnaire::create([
+                'first_name' => 'Test',
+                'last_name' => 'User',
+                'email' => 'test@example.com',
+                'mobile' => '09121234567',
+                'status' => 'draft',
+            ]);
+
+            // A bare uuid must never be enough to rebind the record's
+            // contact channels.
+            $this->postJson("/api/questionnaire/{$questionnaire->uuid}/send-mobile-otp", [
+                'mobile' => '09999999999',
+            ])->assertUnauthorized();
+        });
+
+        it('rejects a staged email change without an edit grant', function () {
+            $questionnaire = Questionnaire::create([
+                'first_name' => 'Test',
+                'last_name' => 'User',
+                'email' => 'test@example.com',
+                'mobile' => '09121234567',
+                'status' => 'draft',
+            ]);
+
+            Mail::fake();
+
+            $this->postJson("/api/questionnaire/{$questionnaire->uuid}/send-email-otp", [
+                'email' => 'attacker@example.com',
+            ])->assertUnauthorized();
+
+            Mail::assertNothingQueued();
+        });
     });
 
     // ────────────────────────────────────────

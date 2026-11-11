@@ -5,7 +5,6 @@ namespace App\Domains\Ingest\Jobs;
 use App\Domains\Ingest\Contracts\Normalizer;
 use App\Domains\Ingest\IngestRegistry;
 use App\Domains\Ingest\Models\IntegrationRecord;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Throwable;
 
@@ -42,27 +41,32 @@ final class SyncIngestRecordsJob
         $synced = 0;
         $failed = 0;
 
-        DB::transaction(function () use ($source, $rows, &$synced, &$failed): void {
-            foreach ($rows as $row) {
-                try {
-                    $this->syncRow($source, $row);
-                    $synced++;
-                } catch (Throwable $e) {
-                    // A row that cannot be normalized yet (source glitch,
-                    // new unmapped field) must not kill the batch — the
-                    // next run re-reads it from the source. Nothing is
-                    // recorded for it, so the log is the only trace.
-                    $failed++;
+        // Deliberately NO shared transaction: rows are independent,
+        // idempotent upserts keyed by the (source, source_table, external_id)
+        // triple, so a crash or failure mid-batch leaves a partial sync that
+        // the next run completes. A shared transaction was actively harmful
+        // on PostgreSQL — one DB error (e.g. a unique-violation race) aborts
+        // the transaction, every later row in the batch then fails, and the
+        // final rollback silently discards rows already counted as synced.
+        foreach ($rows as $row) {
+            try {
+                $this->syncRow($source, $row);
+                $synced++;
+            } catch (Throwable $e) {
+                // A row that cannot be normalized yet (source glitch,
+                // new unmapped field) must not kill the batch — the
+                // next run re-reads it from the source. Nothing is
+                // recorded for it, so the log is the only trace.
+                $failed++;
 
-                    Log::warning('Ingest row sync failed', [
-                        'source' => $source,
-                        'source_table' => $row['source_table'],
-                        'external_id' => $row['external_id'],
-                        'error' => $e->getMessage(),
-                    ]);
-                }
+                Log::warning('Ingest row sync failed', [
+                    'source' => $source,
+                    'source_table' => $row['source_table'],
+                    'external_id' => $row['external_id'],
+                    'error' => $e->getMessage(),
+                ]);
             }
-        });
+        }
 
         return ['synced' => $synced, 'failed' => $failed];
     }

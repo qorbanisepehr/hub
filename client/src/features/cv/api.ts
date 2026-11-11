@@ -59,16 +59,20 @@ export function saveCvSection(
 }
 
 export function sendCvMobileOtp(uuid: string, mobile?: string) {
-    return api.post<{ message: string; expires_in: number; code_sent?: boolean }>(
+    // The grant header authorizes contact changes; plain re-verification
+    // of the stored mobile works without it.
+    return publicApi.post<{ message: string; expires_in: number; code_sent?: boolean }>(
         `/cv/${uuid}/send-mobile-otp`,
         mobile ? { mobile } : {},
+        { grant: { entity: CV_ENTITY, uuid, purpose: "edit" } },
     );
 }
 
 export function sendCvEmailOtp(uuid: string, email?: string) {
-    return api.post<{ message: string; expires_in: number; code_sent?: boolean }>(
+    return publicApi.post<{ message: string; expires_in: number; code_sent?: boolean }>(
         `/cv/${uuid}/send-email-otp`,
         email ? { email } : {},
+        { grant: { entity: CV_ENTITY, uuid, purpose: "edit" } },
     );
 }
 

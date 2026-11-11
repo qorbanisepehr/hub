@@ -29,6 +29,8 @@ return [
         'mobile_not_verified' => 'Mobile number is not verified.',
         'email_not_verified' => 'Email is not verified.',
         'already_verified' => 'This request has already been verified.',
+        'mobile_missing' => 'No mobile number is on file to send the code to; enter a number first.',
+        'email_missing' => 'No email address is on file to send the code to; enter an email first.',
         'only_draft_editable' => 'Only draft questionnaires can be edited.',
         'only_draft_submittable' => 'Only draft questionnaires can be submitted.',
         'only_submitted_reviewable' => 'Only submitted questionnaires can be reviewed.',

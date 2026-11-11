@@ -9,6 +9,7 @@ use App\Http\Requests\Candidate\InitCandidateRequest;
 use App\Http\Requests\Candidate\VerifyInitOtpRequest;
 use App\Http\Requests\Candidate\VerifyOtpCodeRequest;
 use App\Models\PendingVerification;
+use App\Services\GrantResolver;
 use App\Services\OtpService;
 use App\Services\SessionGrantStore;
 use App\Support\MobileNumber;
@@ -28,6 +29,7 @@ use Illuminate\Support\Arr;
  *
  * @property OtpService $otpService
  * @property SessionGrantStore $sessionGrants
+ * @property GrantResolver $grantResolver
  *
  * @method \Illuminate\Http\JsonResponse otpLockedResponse(\App\Contracts\OtpVerifiable $verifiable, string $channel, \App\Enums\OtpContext $context)
  * @method \Illuminate\Http\JsonResponse|null respondToVerification(\App\Contracts\OtpVerifiable $verifiable, string $channel, \App\Enums\OtpContext $context, \App\Enums\OtpVerifyStatus $status)
@@ -165,9 +167,24 @@ trait InitiatesCandidate
 
         $pendingMobile = isset($data['mobile']) ? MobileNumber::normalize($data['mobile']) : null;
 
-        $status = $this->otpService->sendWithCooldown($record, 'mobile', OtpContext::VerifyMobile);
+        // Re-sending to the already-stored mobile is plain verification and
+        // stays uuid-gated; binding a NEW mobile additionally requires an
+        // edit grant, so a leaked uuid alone can never take the record over.
+        $recipient = $pendingMobile ?? $record->mobile;
 
-        if ($pendingMobile !== null && $status === OtpSendStatus::Sent) {
+        if ($recipient === null) {
+            return response()->json(['message' => $this->otpLang('mobile_missing')], 422);
+        }
+
+        $isChange = $pendingMobile !== null && $pendingMobile !== $record->mobile;
+
+        if ($isChange) {
+            $this->authorizeContactChange($request, $record);
+        }
+
+        $status = $this->otpService->sendWithCooldown($record, 'mobile', OtpContext::VerifyMobile, $recipient);
+
+        if ($isChange && $status === OtpSendStatus::Sent) {
             $this->otpService->storePendingValue($record, 'mobile', OtpContext::VerifyMobile, $pendingMobile);
         }
 
@@ -184,13 +201,54 @@ trait InitiatesCandidate
 
         $pendingEmail = $data['email'] ?? null;
 
-        $status = $this->otpService->sendWithCooldown($record, 'email', OtpContext::VerifyEmail, $pendingEmail);
+        // Same rule as the mobile channel: verification of the stored
+        // address is public (uuid-gated), but the OTP only ever travels to
+        // the stored address unless an edit grant authorizes rebinding to a
+        // new one. This keeps the company mail server from being usable as
+        // a relay to arbitrary inboxes.
+        $recipient = $pendingEmail ?? $record->email;
 
-        if ($pendingEmail !== null && $status === OtpSendStatus::Sent) {
+        if ($recipient === null) {
+            return response()->json(['message' => $this->otpLang('email_missing')], 422);
+        }
+
+        $isChange = $pendingEmail !== null && $pendingEmail !== $record->email;
+
+        if ($isChange) {
+            $this->authorizeContactChange($request, $record);
+        }
+
+        $status = $this->otpService->sendWithCooldown($record, 'email', OtpContext::VerifyEmail, $recipient);
+
+        if ($isChange && $status === OtpSendStatus::Sent) {
             $this->otpService->storePendingValue($record, 'email', OtpContext::VerifyEmail, $pendingEmail);
         }
 
         return $this->respondToSend($record, 'email', OtpContext::VerifyEmail, $status);
+    }
+
+    /**
+     * A contact change (new mobile/email) must prove legitimate access to
+     * the record: a valid X-Access-Token grant covering Edit. The wizard
+     * always holds this grant after the init OTP verification, so the happy
+     * path is unaffected — only bare-uuid callers are stopped.
+     */
+    private function authorizeContactChange(Request $request, object $record): void
+    {
+        $config = $this->grantResolver->config($this->candidateType());
+
+        $token = (string) $request->header('X-Access-Token', '');
+
+        $allowed = $config !== null
+            && $this->otpService->redeemGrant(
+                $record,
+                $config['channel'],
+                OtpContext::AccessProtected,
+                $token,
+                GrantPurpose::Edit,
+            );
+
+        abort_unless($allowed, 401, __('grants.access_denied'));
     }
 
     public function verifyMobileOtp(VerifyOtpCodeRequest $request, string $uuid): JsonResponse

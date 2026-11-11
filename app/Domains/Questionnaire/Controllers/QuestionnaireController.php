@@ -9,6 +9,7 @@ use App\Domains\Questionnaire\Services\QuestionnaireService;
 use App\Http\Concerns\InitiatesCandidate;
 use App\Http\Requests\Candidate\SubmitSectionRequest;
 use App\Http\Responses\OtpResponder;
+use App\Services\GrantResolver;
 use App\Services\OtpService;
 use App\Services\SessionGrantStore;
 use Illuminate\Http\JsonResponse;
@@ -25,6 +26,7 @@ class QuestionnaireController extends Controller
         private OtpService $otpService,
         private Authorization $authorization,
         private SessionGrantStore $sessionGrants,
+        private GrantResolver $grantResolver,
     ) {}
 
     protected function candidateType(): string

@@ -10,6 +10,7 @@ use App\Enums\OtpVerifyStatus;
 use App\Support\Mail\OtpDeliveryContext;
 use App\Support\Mail\OtpMail;
 use App\Support\Sms\Contracts\SmsSender;
+use Illuminate\Cache\Lock;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
@@ -66,17 +67,30 @@ class OtpService
         return $code;
     }
 
+    /**
+     * Verify a code and consume it. The read-check-forget sequence runs
+     * under an atomic lock so two concurrent requests presenting the same
+     * code can never both succeed (single-use is guaranteed by construction,
+     * not by hope). A wrong code does NOT consume the stored hash.
+     */
     public function verify(OtpVerifiable $entity, string $channel, OtpContext $context, string $code): bool
     {
-        $data = Cache::get($this->cacheKey($entity, $channel, $context));
+        $key = $this->cacheKey($entity, $channel, $context);
 
-        if (! $data || ! Hash::check($code, $data['hash'])) {
-            return false;
-        }
+        return $this->lock($entity, $channel, $context)->block(
+            5,
+            function () use ($key, $code): bool {
+                $data = Cache::get($key);
 
-        Cache::forget($this->cacheKey($entity, $channel, $context));
+                if (! $data || ! Hash::check($code, $data['hash'])) {
+                    return false;
+                }
 
-        return true;
+                Cache::forget($key);
+
+                return true;
+            },
+        );
     }
 
     /**
@@ -121,17 +135,25 @@ class OtpService
         ?string $recipient = null,
         ?OtpDeliveryContext $delivery = null,
     ): OtpSendStatus {
-        if ($this->isLocked($entity, $channel, $context)) {
-            return OtpSendStatus::Locked;
-        }
+        // The cooldown check and the send run under the same lock verify()
+        // uses, so two concurrent send requests can never both observe
+        // "expired" and double-deliver the code.
+        return $this->lock($entity, $channel, $context)->block(
+            5,
+            function () use ($entity, $channel, $context, $recipient, $delivery): OtpSendStatus {
+                if ($this->isLocked($entity, $channel, $context)) {
+                    return OtpSendStatus::Locked;
+                }
 
-        if (! $this->isExpired($entity, $channel, $context)) {
-            return OtpSendStatus::AlreadySent;
-        }
+                if (! $this->isExpired($entity, $channel, $context)) {
+                    return OtpSendStatus::AlreadySent;
+                }
 
-        $this->send($entity, $channel, $context, $recipient, $delivery);
+                $this->send($entity, $channel, $context, $recipient, $delivery);
 
-        return OtpSendStatus::Sent;
+                return OtpSendStatus::Sent;
+            },
+        );
     }
 
     /**
@@ -148,20 +170,15 @@ class OtpService
     }
 
     /**
-     * Pull the staged contact value for a channel, if any. The value is
-     * consumed on read so it is committed at most once.
+     * Pull the staged contact value for a channel, if any. `Cache::pull`
+     * reads and deletes atomically, so the value is committed at most once
+     * even under concurrent verification attempts.
      */
     public function pullPendingValue(OtpVerifiable $entity, string $channel, OtpContext $context): ?string
     {
-        $value = Cache::get($this->pendingValueKey($entity, $channel, $context));
+        $value = Cache::pull($this->pendingValueKey($entity, $channel, $context));
 
-        if ($value === null) {
-            return null;
-        }
-
-        Cache::forget($this->pendingValueKey($entity, $channel, $context));
-
-        return (string) $value;
+        return $value === null ? null : (string) $value;
     }
 
     public function isLocked(OtpVerifiable $entity, string $channel, OtpContext $context): bool
@@ -301,6 +318,16 @@ class OtpService
     private function pendingValueKey(OtpVerifiable $entity, string $channel, OtpContext $context): string
     {
         return "otp-pending:{$context->value}:{$entity->getOtpIdentifier()}:{$channel}";
+    }
+
+    /**
+     * Atomic lock serializing verify/send for one entity + channel + context.
+     * The lock lives only for the critical section; ownership is released
+     * automatically when the callback finishes (or throws).
+     */
+    private function lock(OtpVerifiable $entity, string $channel, OtpContext $context): Lock
+    {
+        return Cache::lock("otp-lock:{$context->value}:{$entity->getOtpIdentifier()}:{$channel}", 10);
     }
 
     private function grantKey(OtpVerifiable $entity, string $channel, OtpContext $context, string $token): string

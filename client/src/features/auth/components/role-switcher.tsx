@@ -44,7 +44,7 @@ export function RoleSwitcher() {
                 <CardContent>
                     <EmptyState
                         icon={IconMasksTheater}
-                        message="هیچ نقشی تخصیص داده شده است"
+                        message="هیچ نقشی تخصیص داده نشده است"
                         variant="compact"
                     />
                 </CardContent>

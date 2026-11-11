@@ -10,6 +10,7 @@ use App\Domains\Cv\Services\CvService;
 use App\Http\Concerns\InitiatesCandidate;
 use App\Http\Requests\Candidate\SubmitSectionRequest;
 use App\Http\Responses\OtpResponder;
+use App\Services\GrantResolver;
 use App\Services\OtpService;
 use App\Services\SessionGrantStore;
 use Illuminate\Http\JsonResponse;
@@ -26,6 +27,7 @@ class CvController extends Controller
         private CvService $cvService,
         private OtpService $otpService,
         private SessionGrantStore $sessionGrants,
+        private GrantResolver $grantResolver,
     ) {}
 
     protected function candidateType(): string
