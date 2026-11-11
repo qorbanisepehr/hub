@@ -680,6 +680,32 @@
     font-style: normal;
     font-display: swap;
 }
+/* وزن Regular (400) */
+@font-face {
+    font-family: "Anjoman";
+    src: url("../fonts/AnjomanMaxFN-Regular.woff") format("woff");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+
+/* وزن Medium (500) */
+@font-face {
+    font-family: "Anjoman";
+    src: url("../fonts/AnjomanMaxFN-Medium.woff") format("woff");
+    font-weight: 500;
+    font-style: normal;
+    font-display: swap;
+}
+
+/* وزن Bold (700) */
+@font-face {
+    font-family: "Anjoman";
+    src: url("../fonts/AnjomanMaxFN-Bold.woff") format("woff");
+    font-weight: 700;
+    font-style: normal;
+    font-display: swap;
+}
 @font-face {
     font-family: "Arad";
     src:
@@ -691,7 +717,7 @@
 }
 
 @theme inline {
-    --font-heading: "Doran", "Arad", "Vazirmatn";
+    --font-heading: "Anjoman", "Doran", "Arad", "Vazirmatn";
     --font-sans: "Arad", "Vazirmatn", "Inter Variable", sans-serif;
     --color-sidebar-ring: var(--sidebar-ring);
     --color-sidebar-border: var(--sidebar-border);
