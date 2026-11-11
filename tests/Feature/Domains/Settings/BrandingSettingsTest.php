@@ -162,25 +162,55 @@ describe('branding endpoints', function () {
             Storage::disk('branding')->assertExists('logotype.png');
         });
 
-        it('injects the svg logo content for synchronous recoloring', function () {
+        it('sanitizes svg uploads server-side and flags them in the payload', function () {
             $user = createUserWithPermissions(['branding.manage']);
-            $svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><path fill="#000000" d="M0 0h100v100H0z"/></svg>';
+            $svg = '<svg xmlns="http://www.w3.org/2000/svg" onload="alert(1)" viewBox="0 0 100 100"><script>alert(2)</script><foreignObject><div xmlns="http://www.w3.org/1999/xhtml">x</div></foreignObject><path fill="#000000" d="M0 0h100v100H0z"/></svg>';
 
             $this->actingAs($user)
                 ->postJson('/api/settings/branding/logo', ['file' => UploadedFile::fake()->createWithContent('logo.svg', $svg)])
                 ->assertStatus(200)
-                ->assertJsonPath('data.logo_svg', $svg);
+                ->assertJsonPath('data.logo_is_svg', true)
+                ->assertJsonMissingPath('data.logo_svg');
 
-            Storage::disk('branding')->assertExists('logo.svg');
+            $stored = Storage::disk('branding')->get('logo.svg');
+
+            expect($stored)->not->toContain('onload')
+                ->not->toContain('script')
+                ->not->toContain('foreignObject')
+                ->toContain('<path');
         });
 
-        it('keeps the injected svg content null for raster uploads', function () {
+        it('keeps the svg flag false for raster uploads', function () {
             $user = createUserWithPermissions(['branding.manage']);
 
             $this->actingAs($user)
                 ->postJson('/api/settings/branding/logo', ['file' => UploadedFile::fake()->image('logo.png', 120, 120)])
                 ->assertStatus(200)
-                ->assertJsonPath('data.logo_svg', null);
+                ->assertJsonPath('data.logo_is_svg', false)
+                ->assertJsonMissingPath('data.logo_svg');
+        });
+
+        it('rejects malformed svg uploads', function () {
+            $user = createUserWithPermissions(['branding.manage']);
+
+            $this->actingAs($user)
+                ->postJson('/api/settings/branding/logo', ['file' => UploadedFile::fake()->createWithContent('logo.svg', '<svg xmlns="http://www.w3.org/2000/svg"><path')])
+                ->assertStatus(422)
+                ->assertJsonValidationErrors(['file']);
+
+            Storage::disk('branding')->assertMissing('logo.svg');
+        });
+
+        it('sanitizes an uploaded svg logotype the same way', function () {
+            $user = createUserWithPermissions(['branding.manage']);
+            $svg = '<svg xmlns="http://www.w3.org/2000/svg"><style>body{background:url(//evil/x)}</style><path d="M0 0"/></svg>';
+
+            $this->actingAs($user)
+                ->postJson('/api/settings/branding/logotype', ['file' => UploadedFile::fake()->createWithContent('logotype.svg', $svg)])
+                ->assertStatus(200)
+                ->assertJsonPath('data.logotype_is_svg', true);
+
+            expect(Storage::disk('branding')->get('logotype.svg'))->not->toContain('<style');
         });
 
         it('uploads a favicon and returns its public url', function () {
@@ -244,7 +274,7 @@ describe('branding endpoints', function () {
                 ->deleteJson('/api/settings/branding/logo')
                 ->assertStatus(200)
                 ->assertJsonPath('data.logo_url', null)
-                ->assertJsonPath('data.logo_svg', null);
+                ->assertJsonPath('data.logo_is_svg', false);
 
             Storage::disk('branding')->assertMissing('logo.png');
         });
@@ -274,6 +304,38 @@ describe('branding endpoints', function () {
             $this->actingAs($user)
                 ->postJson('/api/settings/branding/logo', ['file' => UploadedFile::fake()->create('logo.ico', 100, 'image/x-icon')])
                 ->assertStatus(422);
+        });
+    });
+
+    describe('resanitizing command', function () {
+        it('rewrites stored svg files only when sanitization changes them', function () {
+            $clean = '<svg xmlns="http://www.w3.org/2000/svg"><path d="M0 0"/></svg>';
+            $dirty = '<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script><path d="M0 0"/></svg>';
+
+            Storage::disk('branding')->put('logo.svg', $dirty);
+            Storage::disk('branding')->put('logotype.svg', $clean);
+
+            $cleanMtime = Storage::disk('branding')->lastModified('logotype.svg');
+
+            $this->artisan('settings:sanitize-branding-svg')->assertSuccessful();
+
+            expect(Storage::disk('branding')->get('logo.svg'))->not->toContain('script');
+            // Already-clean files keep their mtime so public URLs stay valid.
+            expect(Storage::disk('branding')->lastModified('logotype.svg'))->toBe($cleanMtime);
+        });
+
+        it('reports unfixable files and exits with a failure code', function () {
+            Storage::disk('branding')->put('favicon.svg', '<svg xmlns="http://www.w3.org/2000/svg"><path');
+
+            $this->artisan('settings:sanitize-branding-svg')->assertFailed();
+        });
+
+        it('touches nothing on a dry run', function () {
+            Storage::disk('branding')->put('logo.svg', '<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script><path d="M0 0"/></svg>');
+
+            $this->artisan('settings:sanitize-branding-svg', ['--dry-run' => true])->assertSuccessful();
+
+            expect(Storage::disk('branding')->get('logo.svg'))->toContain('script');
         });
     });
 

@@ -8,6 +8,7 @@ use App\Domains\Settings\Events\BrandingImageUploaded;
 use App\Domains\Settings\Events\BrandingUpdated;
 use App\Domains\Settings\Repositories\SettingsRepositoryInterface;
 use App\Domains\Settings\Support\BrandingSettings;
+use App\Domains\Settings\Support\SvgSanitizer;
 use Illuminate\Contracts\Filesystem\Filesystem;
 use Illuminate\Filesystem\FilesystemAdapter;
 use Illuminate\Http\UploadedFile;
@@ -57,19 +58,26 @@ class SettingsService
 
     /**
      * Store the given image as the current logo/logotype, replacing any
-     * previously uploaded file of the same kind.
+     * previously uploaded file of the same kind. SVG uploads are sanitized
+     * server-side (allowlist) before they touch the disk, so only markup we
+     * can vouch for is ever stored, served, or inlined by the SPA.
      */
     public function uploadImage(BrandingImageType $type, UploadedFile $file): BrandingSettings
     {
         $disk = $this->disk();
         $filename = $type->filename();
         $extension = mb_strtolower($file->getClientOriginalExtension());
+        $target = $filename.'.'.$extension;
 
         $this->deleteImageFiles($disk, $filename);
 
-        $disk->putFileAs('', $file, $filename.'.'.$extension);
+        if ($extension === 'svg') {
+            $disk->put($target, SvgSanitizer::sanitize($file->getContent()));
+        } else {
+            $disk->putFileAs('', $file, $target);
+        }
 
-        event(new BrandingImageUploaded($type, $filename.'.'.$extension));
+        event(new BrandingImageUploaded($type, $target));
 
         return $this->brandingCache = $this->buildBranding();
     }
@@ -101,6 +109,25 @@ class SettingsService
         return $this->disk()->response($file, null, [
             'Cache-Control' => 'public, max-age=31536000, immutable',
         ]);
+    }
+
+    /**
+     * Sanitized SVG markup of the uploaded image for server-side rendering
+     * (mail templates). The stored file is already sanitized at upload time;
+     * the extra pass covers files stored before that gate existed. Null for
+     * raster uploads, missing files, or markup that cannot be salvaged.
+     *
+     * Server-side rendering only — never part of the public SPA payload.
+     */
+    public function imageSvg(BrandingImageType $type): ?string
+    {
+        $file = $this->findImageFile($type);
+
+        if ($file === null || strtolower(pathinfo($file, PATHINFO_EXTENSION)) !== 'svg') {
+            return null;
+        }
+
+        return SvgSanitizer::trySanitize((string) $this->disk()->get($file));
     }
 
     /**
@@ -142,8 +169,8 @@ class SettingsService
             logotypeUrl: $this->imageUrl(BrandingImageType::Logotype, $logotypeFile),
             faviconUrl: $this->imageUrl(BrandingImageType::Favicon, $faviconFile),
             ogImageUrl: $this->imageUrl(BrandingImageType::OgImage, $ogImageFile),
-            logoSvg: $this->svgContent($logoFile),
-            logotypeSvg: $this->svgContent($logotypeFile),
+            logoIsSvg: $this->isSvgFile($logoFile),
+            logotypeIsSvg: $this->isSvgFile($logotypeFile),
             primaryColor: $primaryColor,
             secondaryColor: $secondaryColor,
             version: $version,
@@ -183,17 +210,13 @@ class SettingsService
     }
 
     /**
-     * Raw SVG markup of the given uploaded image when it is an SVG file, or
-     * null for raster uploads / no upload. The SPA recolors this to the live
-     * brand color inline, avoiding a client-side fetch (and its load flash).
+     * Whether the uploaded image of this kind is an SVG. The public payload
+     * carries only this flag — the (sanitized) markup itself is fetched by
+     * the SPA from the immutable versioned URL, never inlined in the HTML.
      */
-    private function svgContent(?string $path): ?string
+    private function isSvgFile(?string $path): bool
     {
-        if ($path === null || strtolower(pathinfo($path, PATHINFO_EXTENSION)) !== 'svg') {
-            return null;
-        }
-
-        return $this->disk()->get($path);
+        return $path !== null && strtolower(pathinfo($path, PATHINFO_EXTENSION)) === 'svg';
     }
 
     private function imageUrl(BrandingImageType $type, ?string $path): ?string

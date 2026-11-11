@@ -20,14 +20,16 @@ storage/app/branding/logo.svg        ← uploaded image files (kind + extension)
 
 ```
 app.blade.php
-  ├─ inline <style>: :root { --brand, --brand-secondary }     (set server-side → no color FOUC)
-  ├─ window.__BRANDING__ = @json(Branding::data())            (full branding payload incl. logo_svg)
+  ├─ <link rel="preload"> the uploaded logo/logotype URLs (SVG + raster)
+  ├─ window.__BRANDING__ = @json(Branding::data())            (branding payload: URLs + logo_is_svg flags, no markup)
   └─ @vite bundle → useBranding() seeds React Query from window.__BRANDING__
+       └─ useBrandImage(url, is_svg) → fetches SVG markup from the immutable URL, recolors to currentColor
 ```
 
-- `resources/views/app.blade.php` renders server-side brand values directly (title, favicon link, og/twitter meta, preload links, `--brand` CSS vars) and injects `window.__BRANDING__` **before** the bundle loads.
+- `resources/views/app.blade.php` renders server-side brand values directly (title, favicon link, og/twitter meta, preload links) and injects `window.__BRANDING__` **before** the bundle loads.
 - The client hook `useBranding()` (`client/src/features/settings/hooks/use-branding.ts`) reads that injected payload with `initialData` + `staleTime: Infinity`. There is **no public GET settings endpoint** — the server injects once; admin mutations write their own response back into the cache.
 - Brand colors flow to Tailwind via `--color-brand: var(--brand)` (see `client/src/assets/styles/app.css`), so utilities like `text-brand`, `bg-brand` follow the stored color automatically.
+- SVG marks are **not** in the HTML payload: the server sanitizes them at upload time (see `Support/SvgSanitizer.php`), and the SPA fetches the safe markup from the immutable, preloaded versioned URL when `logo_is_svg` / `logotype_is_svg` is set.
 
 ---
 
@@ -42,6 +44,7 @@ app.blade.php
 | `Services/SettingsService.php` | The single service: `branding()`, `updateBranding()`, `uploadImage()`, `deleteImage()`, `serveImage()`, `flush()`. Bound as a **singleton** in `AppServiceProvider`. |
 | `Support/BrandingSettings.php` | Immutable DTO; `toArray()` **is** the JSON contract sent to the client. |
 | `Support/Branding.php` | Static read facade for Blade (`name()`, `logoUrl()`, `data()`, …). |
+| `Support/SvgSanitizer.php` | Allowlist SVG sanitizer used by `uploadImage()`; rejects malformed XML / DOCTYPE with a 422. |
 | `Enums/BrandingImageType.php` | One case per image kind; `filename()`, `routeName()`, `config($key, $default)`. |
 | `Controllers/BrandingController.php` | Thin HTTP adapter over the service; one upload/delete/serve trio per image kind. |
 | `Requests/UpdateBrandingRequest.php` | Validation for scalar fields. |
@@ -49,7 +52,7 @@ app.blade.php
 | `Resources/BrandingResource.php` | Wraps `BrandingSettings` as `{ data: { … } }`. |
 | `routes/api.php` | Public + admin routes; required from root `routes/api.php`. |
 
-Supporting config: `config/settings.php` (storage path + per-kind rules), `config/filesystems.php` (`branding` disk), `config/company.php` (default colors), `config/permissions.php` (`branding` group), `database/seeders/AuthorizationSeeder.php` (grant to admin role).
+Supporting config: `config/settings.php` (storage path + per-kind rules), `config/filesystems.php` (`branding` disk), `config/company.php` (default colors), `config/permissions.php` (`branding` group), `database/seeders/AuthorizationSeeder.php` (grant to admin role). The `settings:sanitize-branding-svg` command (`app/Console/Commands/SanitizeBrandingSvgCommand.php`) re-sanitizes SVG files stored before the upload allowlist existed.
 
 ### Client (`client/src/features/settings`)
 
@@ -62,7 +65,7 @@ Supporting config: `config/settings.php` (storage path + per-kind rules), `confi
 | `pages/settings-page.tsx` | Tabbed `/settings` page (tabs driven by permissions). |
 | `pages/branding-settings-page.tsx` | The branding form; `IMAGE_SLOTS` config array + `BrandingImageSlot`. |
 
-Shared pieces: `client/src/components/shared/image-upload.tsx` (generic upload surface), `client/src/components/shared/logo.tsx` (`Logo`, `LogoType`, `useBrandImage`, `recolorSvgContent`), `client/src/components/shared/qr-code.tsx`.
+Shared pieces: `client/src/components/shared/image-upload.tsx` (generic upload surface), `client/src/components/navigation/logo.tsx` (`Logo`, `LogoType`, `useBrandImage`, `recolorSvgContent`, `sanitizeSvgContent`), `client/src/components/shared/qr-code.tsx`.
 
 Other touch points: `resources/views/app.blade.php`, `client/vite-env.d.ts`, `client/src/lib/query-keys.ts`, `client/src/lib/permissions.ts`, `client/src/routes/_protected/settings.tsx`, sidebar nav (`nav-main.tsx`), and every component that renders `Logo`/`LogoType` or brand text.
 
@@ -76,8 +79,8 @@ Other touch points: `resources/views/app.blade.php`, `client/vite-env.d.ts`, `cl
 4. **`branding()` is memoized per request.** `SettingsService` caches it; every mutation reassigns `$this->brandingCache = $this->buildBranding()`. `flush()` clears both service + repository caches.
 5. **Public image URLs are immutable & versioned.** GET routes serve with `Cache-Control: public, max-age=31536000, immutable` and the URL includes `?v=<file mtime>`. A re-upload → new mtime → new URL → never stale. Never change these routes to be mutable.
 6. **The URL segment IS the enum value.** `UploadBrandingImageRequest::imageType()` does `BrandingImageType::tryFrom(end($segments))`. That is why the OG image uses `og_image` (underscore) in routes, config, and enum — **the segment must match the enum case exactly** or the upload 422s.
-7. **Client must never detect SVG by URL extension.** The public URL (`…/settings/branding/logo`) has no extension. SVG-vs-raster is decided server-side and communicated via injected content (`logo_svg`).
-8. **SVG logos are recolored, not shown raw.** Server injects the raw SVG markup into the payload; the client rewrites fixed `fill`/`stroke`/`stop-color` to `currentColor` and renders it inline inside a `text-brand` element. This keeps the logo in sync with the live brand color **without a client fetch** (fetch = on-load flash of the generic logo — never reintroduce it).
+7. **Client must never detect SVG by URL extension.** The public URL (`…/settings/branding/logo`) has no extension. SVG-vs-raster is decided server-side and communicated via the `logo_is_svg` / `logotype_is_svg` flags.
+8. **SVG logos are sanitized at upload, then fetched from their immutable URL.** `uploadImage()` runs every SVG through `SvgSanitizer` (element/attribute allowlist, DOM-based) before it touches the disk, so only safe markup is stored, served, and inlined. The SPA fetches the markup from the versioned URL (preloaded by Blade → warm HTTP cache) and rewrites fixed `fill`/`stroke`/`stop-color` to `currentColor` inside a `text-brand` element. The client-side regex sanitize (`sanitizeSvgContent`) stays only as a second line of defense for files stored before this gate existed — never as the primary mechanism.
 9. **No image upload/delete endpoint is public.** All mutations sit behind `auth:sanctum` + `permission:branding.manage`. Public GETs are unauthenticated (serving images).
 10. **Admin mutations return the full new `BrandingSettings`** (not a 204). The client writes that response into the React Query cache so the same tab updates instantly.
 11. **Blade sets `--brand` inline in `<head>`.** This prevents a color flash before React mounts. Keep it.
@@ -97,18 +100,18 @@ This is the favicon/og_image playbook. Say the kind is `mark` (a stamp):
    ],
    ```
 2. **`BrandingImageType` enum** — add `case Mark = 'mark';`. That string becomes the route segment, config key, and API kind all at once. Nothing else to implement (the trio methods are shared).
-3. **`SettingsService::buildBranding()`** — resolve the file (`findImageFile`), URL (`imageUrl`), and — only if the client renders it inline — the content (`svgContent`), then pass them to the DTO.
-4. **`BrandingSettings` DTO** — add `markUrl` and (if inline-rendered) `markSvg` fields in **constructor order**, extend `toArray()` + its PHPDoc, and update `Branding::data()` PHPDoc. Add a `Branding::markUrl()` accessor only if Blade needs it.
+3. **`SettingsService::buildBranding()`** — resolve the file (`findImageFile`), URL (`imageUrl`), and — only if the client renders it inline — the `isSvgFile()` flag, then pass them to the DTO.
+4. **`BrandingSettings` DTO** — add `markUrl` and (if inline-rendered) `markIsSvg` fields in **constructor order**, extend `toArray()` + its PHPDoc, and update `Branding::data()` PHPDoc. Add a `Branding::markUrl()` accessor only if Blade needs it.
 5. **`BrandingController`** — add `uploadMark`, `deleteMark`, `mark` (serve) methods.
 6. **`routes/api.php`** — add the public GET (`settings/branding/mark`) + admin POST/DELETE. The URL segment must be `mark`.
 7. **Blade (`app.blade.php`)** — add whatever the kind needs (favicon → `<link rel="icon">`, og_image → og meta; a stamp may need nothing).
-8. **Client** — `types.ts`, `vite-env.d.ts`, `FALLBACK_BRANDING`/`getInitialBranding`, `BrandingImageKind` union in `api.ts`, and an `IMAGE_SLOTS` entry in `branding-settings-page.tsx` (url accessor, placeholder, container className). If it is rendered inline anywhere, wire it through `useBrandImage(url, data?.mark_svg)`.
-9. **Tests** — in `BrandingSettingsTest.php`, mirror the favicon tests: upload (asserts URL + `mark_svg` for SVG uploads), delete (asserts URL + svg null), immutable serve, 404-when-missing, invalid-type 422. Raster upload → `mark_svg` stays null.
+8. **Client** — `types.ts`, `vite-env.d.ts`, `FALLBACK_BRANDING`/`getInitialBranding`, `BrandingImageKind` union in `api.ts`, and an `IMAGE_SLOTS` entry in `branding-settings-page.tsx` (url accessor, placeholder, container className). If it is rendered inline anywhere, wire it through `useBrandImage(url, data?.mark_is_svg)`.
+9. **Tests** — in `BrandingSettingsTest.php`, mirror the favicon tests: upload (asserts URL + `mark_is_svg` for SVG uploads), delete (asserts URL + flag false), immutable serve, 404-when-missing, invalid-type 422. Raster upload → `mark_is_svg` stays false. SVG upload asserts the stored file passed through `SvgSanitizer`.
 10. **Verification** — see §7.
 
 ### Rules for `allowed_types` per kind
 - `svg` and `ico` are NOT acceptable for the social-share (`og_image`) kind — keep its list to `jpg, jpeg, png, webp`.
-- If a kind is not rendered inline, do not add the `*Svg` DTO field.
+- If a kind is not rendered inline, do not add the `*IsSvg` DTO field.
 
 ---
 
@@ -157,10 +160,11 @@ npm run build                                   # from client/ — bundle
 
 ## 8. Frequent Mistakes to Avoid
 
-- ❌ Detecting SVG from the URL (`/\.svg/` on the public URL) — the URL has no extension. Use the injected `logo_svg`/`logotype_svg` content.
-- ❌ Re-introducing a client `fetch` + re-render to show uploaded logos — it causes the generic→uploaded flash. Injected content is synchronous.
+- ❌ Detecting SVG from the URL (`/\.svg/` on the public URL) — the URL has no extension. Use the `logo_is_svg` / `logotype_is_svg` flags.
+- ❌ Shipping SVG markup inside the HTML payload again (`logo_svg` / `logotype_svg` keys) — every response bloats and the markup bypasses the upload-time allowlist story. The SPA fetches the sanitized file from its immutable URL.
+- ❌ Trusting the client-side regex `sanitizeSvgContent` as the security boundary — it is a fallback for legacy files only; `SvgSanitizer` at upload time is the real gate.
 - ❌ A route segment that doesn't match the enum value (e.g. `og-image` vs `og_image`) — uploads 422.
 - ❌ Forgetting to add a new field to both `toArray()` and the client `BrandingSettings`/`vite-env.d.ts` — the field silently never reaches the SPA.
 - ❌ Making public image routes mutable or dropping the `?v=mtime` versioning — browsers cache forever and show stale logos.
-- ❌ Adding a DTO `*Svg` field for kinds that are never rendered inline (e.g. `og_image`) — bloats every HTML response.
+- ❌ Adding a DTO `*IsSvg` field for kinds that are never rendered inline (e.g. `og_image`).
 - ❌ Editing settings JSON by hand while a server is running — the service caches per request; prefer `php artisan tinker` or the admin UI, then hard-refresh.

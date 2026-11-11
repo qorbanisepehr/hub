@@ -13,5 +13,6 @@ return [
         'report_date_order' => 'The end date cannot be before the start date.',
         'report_range_too_long' => 'The report window cannot exceed :days days.',
         'unsupported_format' => 'That export format is not supported.',
+        'invalid_svg' => 'The SVG file is not valid or contains unsupported elements.',
     ],
 ];

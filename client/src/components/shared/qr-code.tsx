@@ -47,7 +47,7 @@ export const QrCode = forwardRef<QrCodeRef, QrCodeProps>(function QrCode(
 
     const primaryColor = logoColor ?? branding?.primary_color ?? "#000000";
     const logoUrl = branding?.logo_url ?? null;
-    const brandImage = useBrandImage(logoUrl, branding?.logo_svg);
+    const brandImage = useBrandImage(logoUrl, branding?.logo_is_svg);
 
     const logo =
         brandImage?.kind === "svg"

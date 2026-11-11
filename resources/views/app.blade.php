@@ -20,10 +20,13 @@
             <meta name="twitter:card" content="summary_large_image" />
         @endif
 
-        @if (\App\Domains\Settings\Support\Branding::logoUrl() && ! \App\Domains\Settings\Support\Branding::logoSvg())
+        {{-- Uploaded marks are always fetched from their immutable URL (SVGs
+              are fetched as markup and recolored inline), so preloading the
+              URL warms the HTTP cache for both rasters and SVGs. --}}
+        @if (\App\Domains\Settings\Support\Branding::logoUrl())
             <link rel="preload" as="image" href="{{ \App\Domains\Settings\Support\Branding::logoUrl() }}" />
         @endif
-        @if (\App\Domains\Settings\Support\Branding::logotypeUrl() && ! \App\Domains\Settings\Support\Branding::logotypeSvg())
+        @if (\App\Domains\Settings\Support\Branding::logotypeUrl())
             <link rel="preload" as="image" href="{{ \App\Domains\Settings\Support\Branding::logotypeUrl() }}" />
         @endif
 

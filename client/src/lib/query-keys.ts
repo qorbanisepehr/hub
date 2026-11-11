@@ -103,6 +103,8 @@ export const cvKeys = {
 export const settingsKeys = {
     all: ["settings"] as const,
     branding: () => [...settingsKeys.all, "branding"] as const,
+    brandingSvg: (url: string) =>
+        [...settingsKeys.branding(), "svg", url] as const,
 };
 
 export const auditKeys = {
