@@ -150,13 +150,11 @@ class EmployeeDocumentController extends Controller
             ], 422);
         }
 
-        $totalMax = $this->documentService->maxFilesFor($employee);
-        $totalCount = $this->documentService->totalUsageCount($employee);
-        if ($totalCount >= $totalMax) {
-            return response()->json([
-                'message' => __('employee.documents.total_max_files_reached', ['count' => $totalMax]),
-            ], 422);
-        }
+        // The entity-wide cap is enforced inside DocumentService::upload()'s
+        // write transaction (row lock + re-count), not here: a pre-check at
+        // this point is a check-then-act race two parallel uploads sail
+        // through, and only the upload itself is in a position to count what
+        // the racing requests have already committed.
 
         $metadata = array_filter([
             'notes' => $request->input('notes'),

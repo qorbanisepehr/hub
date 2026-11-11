@@ -52,7 +52,6 @@ return [
     'documents' => [
         'missing' => 'بارگذاری «:document» الزامی است.',
         'max_files_reached' => 'حداکثر :count مورد برای این دسته مجاز است.',
-        'total_max_files_reached' => 'حداکثر :count فایل مجاز است.',
         'fields' => [
             'front' => 'رو',
             'back' => 'پشت',

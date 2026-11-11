@@ -6,7 +6,7 @@ use App\Domains\Employee\Services\EmployeeService;
 return [
     'storage_disk' => env('DOCUMENT_STORAGE_DISK', 'local'),
 
-    'max_file_size' => env('DOCUMENT_MAX_FILE_SIZE', 50 * 1024 * 1024),
+    'max_file_size' => env('DOCUMENT_MAX_FILE_SIZE', 100 * 1024 * 1024),
 
     'allowed_mime_types' => [
         'pdf',
@@ -18,20 +18,20 @@ return [
     ],
 
     'questionnaire' => [
-        'max_file_size' => env('QUESTIONNAIRE_DOC_MAX_SIZE', 10 * 1024 * 1024),
+        'max_file_size' => env('QUESTIONNAIRE_DOC_MAX_SIZE', 25 * 1024 * 1024),
         'max_files' => env('QUESTIONNAIRE_DOC_MAX_FILES', 20),
         'allowed_mime_types' => ['pdf', 'jpg', 'jpeg', 'png', 'webp'],
     ],
 
     'cv' => [
-        'max_file_size' => env('CV_DOC_MAX_SIZE', 10 * 1024 * 1024),
+        'max_file_size' => env('CV_DOC_MAX_SIZE', 25 * 1024 * 1024),
         'max_files' => env('CV_DOC_MAX_FILES', 20),
         'allowed_mime_types' => ['pdf', 'jpg', 'jpeg', 'png', 'webp'],
     ],
 
     'board-meeting' => [
         'max_file_size' => env('BOARD_MEETING_DOC_MAX_SIZE', 20 * 1024 * 1024),
-        'max_files' => env('BOARD_MEETING_DOC_MAX_FILES', 50),
+        'max_files' => env('BOARD_MEETING_DOC_MAX_FILES', 100),
         'allowed_mime_types' => ['pdf', 'jpg', 'jpeg', 'png', 'webp'],
     ],
 
@@ -45,11 +45,11 @@ return [
     ],
 
     'employee' => [
-        'max_file_size' => env('EMPLOYEE_DOC_MAX_SIZE', 10 * 1024 * 1024),
+        'max_file_size' => env('EMPLOYEE_DOC_MAX_SIZE', 25 * 1024 * 1024),
         // Raised for dependents documents: each dependent may carry up to 7
         // identity pages (national-card x2 + birth-certificate x5) on top of
         // the employee's own documents. Override per-environment via env.
-        'max_files' => env('EMPLOYEE_DOC_MAX_FILES', 60),
+        'max_files' => env('EMPLOYEE_DOC_MAX_FILES', 120),
         'allowed_mime_types' => ['pdf', 'jpg', 'jpeg', 'png', 'webp'],
     ],
 
@@ -81,6 +81,6 @@ return [
      */
     'zip' => [
         'max_files' => (int) env('DOCUMENTS_ZIP_MAX_FILES', 100),
-        'max_bytes' => (int) env('DOCUMENTS_ZIP_MAX_BYTES', 536_870_912),
+        'max_bytes' => (int) env('DOCUMENTS_ZIP_MAX_BYTES', 2_147_483_648),
     ],
 ];

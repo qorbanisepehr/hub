@@ -52,7 +52,6 @@ return [
     'documents' => [
         'missing' => 'Uploading :document is required.',
         'max_files_reached' => 'Maximum :count items allowed for this category.',
-        'total_max_files_reached' => 'Maximum :count files allowed.',
         'fields' => [
             'front' => 'Front',
             'back' => 'Back',

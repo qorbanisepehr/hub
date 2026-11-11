@@ -7,6 +7,7 @@ use App\Domains\Document\Events\DocumentDeleted;
 use App\Domains\Document\Events\DocumentPlaced;
 use App\Domains\Document\Events\DocumentRestored;
 use App\Domains\Document\Events\DocumentUploaded;
+use App\Domains\Document\Exceptions\DocumentLimitExceeded;
 use App\Domains\Document\Jobs\GenerateDocumentThumbnail;
 use App\Domains\Document\Models\Document;
 use App\Domains\Document\Models\DocumentCategory;
@@ -18,6 +19,7 @@ use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -164,24 +166,55 @@ class DocumentService
             $disk,
         );
 
-        $document = $this->repository->create([
-            'category_id' => $category->id,
-            'original_name' => $file->getClientOriginalName(),
-            'mime_type' => $file->getMimeType(),
-            'size' => $file->getSize(),
-            'disk' => $disk,
-            'path' => $storedPath,
-            'hash' => $hash,
-        ]);
+        try {
+            $document = DB::transaction(function () use ($entity, $file, $category, $sectionKey, $fieldKey, $metadata, $disk, $hash, $storedPath): Document {
+                // Serialize concurrent uploads for the same entity: the row
+                // lock holds every racing transaction at this point until the
+                // current one commits, so the cap below is checked against a
+                // count the winner's INSERT has already changed.
+                $entity::query()
+                    ->whereKey($entity->getKey())
+                    ->lockForUpdate()
+                    ->first();
+
+                $max = $this->maxFilesFor($entity);
+
+                if ($this->totalUsageCount($entity) >= $max) {
+                    throw new DocumentLimitExceeded($max);
+                }
+
+                $document = $this->repository->create([
+                    'category_id' => $category->id,
+                    'original_name' => $file->getClientOriginalName(),
+                    'mime_type' => $file->getMimeType(),
+                    'size' => $file->getSize(),
+                    'disk' => $disk,
+                    'path' => $storedPath,
+                    'hash' => $hash,
+                ]);
+
+                $this->repository->attachUsage($document, $entity, $sectionKey, $fieldKey, $metadata);
+
+                return $document->load('usages');
+            });
+        } catch (Throwable $exception) {
+            // The storage write is not transactional: on any failure the
+            // freshly stored file is removed again so a refused upload never
+            // leaves an orphan behind — unless a committed document already
+            // owns the same path, which identical content dedupes to (same
+            // hash → same storage name), in which case the file belongs to
+            // that row and must survive this request's refusal.
+            if (! $this->pathOwnedByCommittedDocument($storedPath, $disk)) {
+                Storage::disk($disk)->delete($storedPath);
+            }
+
+            throw $exception;
+        }
 
         // Generate thumbnail for images in the background
         if (str_starts_with($document->mime_type, 'image/')) {
             GenerateDocumentThumbnail::dispatch($document);
         }
-
-        $this->repository->attachUsage($document, $entity, $sectionKey, $fieldKey, $metadata);
-
-        $document = $document->load('usages');
 
         event(new DocumentUploaded($document, $entity, $category->name));
 
@@ -607,6 +640,24 @@ class DocumentService
             ->where('entity_type', $entity::class)
             ->where('entity_id', $entity->getKey())
             ->count();
+    }
+
+    /**
+     * Whether a committed document row already stores the given path — used
+     * by the upload failure path to decide whether the freshly written file
+     * is safe to remove (identical content dedupes to one storage name, so
+     * the file may belong to a sibling document that must keep it).
+     */
+    private function pathOwnedByCommittedDocument(string $path, string $disk): bool
+    {
+        // withTrashed matches the repository's own shared-file rule: a
+        // soft-deleted document still owns its file, because restoring it
+        // needs the bytes back.
+        return Document::query()
+            ->where('path', $path)
+            ->where('disk', $disk)
+            ->withTrashed()
+            ->exists();
     }
 
     /**
