@@ -896,4 +896,28 @@
         width: 100%;
         height: 100%;
     }
+
+    /* Scroll-reveal for the public home page — driven by the IntersectionObserver
+       in features/home/components/reveal.tsx, which flips data-visible once the
+       element enters the viewport. Reduced-motion users skip the animation. */
+    .reveal-item {
+        opacity: 0;
+        transform: translateY(24px);
+        transition:
+            opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+            transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .reveal-item[data-visible="true"] {
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .reveal-item {
+            opacity: 1;
+            transform: none;
+            transition: none;
+        }
+    }
 }
