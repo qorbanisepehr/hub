@@ -21,6 +21,10 @@ interface Window {
         logotype_is_svg?: boolean | null;
         primary_color: string;
         secondary_color: string;
+        radius?: string;
+        density?: string;
+        font?: string;
+        theme_url?: string;
         version: number;
     };
 }

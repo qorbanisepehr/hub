@@ -85,11 +85,20 @@ class Branding
     }
 
     /**
+     * Public immutable URL of the generated theme.css (versioned by mtime).
+     * The Blade layout links it instead of inlining CSS variables.
+     */
+    public static function themeUrl(): string
+    {
+        return self::settings()->themeUrl;
+    }
+
+    /**
      * Full branding payload injected into the SPA as window.__BRANDING__.
      * Carries no SVG markup — only the logo_is_svg / logotype_is_svg flags;
      * the sanitized markup itself is fetched from the immutable image URL.
      *
-     * @return array{name: string, sub_name: string, logo_url: string|null, logotype_url: string|null, favicon_url: string|null, og_image_url: string|null, logo_is_svg: bool, logotype_is_svg: bool, primary_color: string, secondary_color: string, version: int}
+     * @return array{name: string, sub_name: string, logo_url: string|null, logotype_url: string|null, favicon_url: string|null, og_image_url: string|null, logo_is_svg: bool, logotype_is_svg: bool, primary_color: string, secondary_color: string, radius: string, density: string, font: string, theme_url: string, version: int}
      */
     public static function data(): array
     {

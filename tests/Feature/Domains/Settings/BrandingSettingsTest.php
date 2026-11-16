@@ -102,6 +102,83 @@ describe('branding endpoints', function () {
             expect(Branding::secondaryColor())->toBe('#00ff00');
         });
 
+        it('persists the theme tokens and regenerates theme.css', function () {
+            $user = createUserWithPermissions(['branding.manage']);
+
+            $response = $this->actingAs($user)
+                ->putJson('/api/settings/branding', [
+                    'primary_color' => '#ff0000',
+                    'secondary_color' => '#00ff00',
+                    'radius' => '0.5rem',
+                    'density' => '18px',
+                    'font' => 'vazirmatn',
+                ])
+                ->assertStatus(200)
+                ->assertJsonPath('data.radius', '0.5rem')
+                ->assertJsonPath('data.density', '18px')
+                ->assertJsonPath('data.font', 'vazirmatn');
+
+            $themeUrl = $response->json('data.theme_url');
+
+            expect($themeUrl)->toContain('/api/settings/branding/theme')
+                ->toContain('v=');
+
+            $css = Storage::disk('branding')->get('theme.css');
+
+            expect($css)->toContain('--brand: #ff0000')
+                ->toContain('--brand-secondary: #00ff00')
+                ->toContain('--branding-radius: 0.5rem')
+                ->toContain('--branding-font: "Vazirmatn", "Arad", sans-serif')
+                ->toContain('font-size: 18px');
+        });
+
+        it('keeps the theme url stable when only non-theme fields change', function () {
+            $user = createUserWithPermissions(['branding.manage']);
+
+            $first = $this->actingAs($user)
+                ->putJson('/api/settings/branding', ['name' => 'یک', 'primary_color' => '#ff0000'])
+                ->assertStatus(200)
+                ->json('data.theme_url');
+
+            $second = $this->actingAs($user)
+                ->putJson('/api/settings/branding', ['name' => 'دو'])
+                ->assertStatus(200)
+                ->json('data.theme_url');
+
+            expect($second)->toBe($first);
+
+            $third = $this->actingAs($user)
+                ->putJson('/api/settings/branding', ['primary_color' => '#00ff00'])
+                ->assertStatus(200)
+                ->json('data.theme_url');
+
+            expect($third)->not->toBe($first);
+        });
+
+        it('validates the theme tokens', function () {
+            $user = createUserWithPermissions(['branding.manage']);
+
+            $this->actingAs($user)
+                ->putJson('/api/settings/branding', ['radius' => 'huge'])
+                ->assertStatus(422)
+                ->assertJsonValidationErrors(['radius']);
+
+            $this->actingAs($user)
+                ->putJson('/api/settings/branding', ['radius' => '5rem'])
+                ->assertStatus(422)
+                ->assertJsonValidationErrors(['radius']);
+
+            $this->actingAs($user)
+                ->putJson('/api/settings/branding', ['density' => '11px'])
+                ->assertStatus(422)
+                ->assertJsonValidationErrors(['density']);
+
+            $this->actingAs($user)
+                ->putJson('/api/settings/branding', ['font' => 'comic-sans'])
+                ->assertStatus(422)
+                ->assertJsonValidationErrors(['font']);
+        });
+
         it('validates the name length', function () {
             $user = createUserWithPermissions(['branding.manage']);
 
@@ -259,8 +336,13 @@ describe('branding endpoints', function () {
 
             $files = Storage::disk('branding')->files();
 
-            expect($files)->toHaveCount(1);
-            expect($files[0])->toBe('logo.png');
+            // theme.css lives on the same disk; only the logo variant matters.
+            $logoFiles = array_values(array_filter(
+                $files,
+                fn (string $path) => str_starts_with($path, 'logo.'),
+            ));
+
+            expect($logoFiles)->toBe(['logo.png']);
         });
 
         it('deletes the uploaded logo and falls back to the default', function () {
@@ -340,6 +422,51 @@ describe('branding endpoints', function () {
     });
 
     describe('public image serving', function () {
+        it('serves the generated theme stylesheet with immutable cache headers', function () {
+            $response = $this->get('/api/settings/branding/theme');
+
+            $response->assertStatus(200);
+
+            expect($response->headers->get('Content-Type'))->toContain('text/css');
+
+            $cacheControl = $response->headers->get('Cache-Control');
+
+            expect($cacheControl)->toContain('public')
+                ->toContain('max-age=31536000')
+                ->toContain('immutable');
+
+            $css = $response->streamedContent();
+
+            expect($css)->toContain('--brand:')
+                ->toContain('--brand-secondary:')
+                ->toContain('--branding-radius:')
+                ->toContain('--branding-font:')
+                ->toContain('font-size: 16px');
+        });
+
+        it('regenerates a missing theme stylesheet on demand', function () {
+            $this->get('/api/settings/branding/theme')->assertStatus(200);
+
+            Storage::disk('branding')->delete('theme.css');
+
+            $response = $this->get('/api/settings/branding/theme');
+
+            $response->assertStatus(200);
+            expect($response->streamedContent())->toContain('--branding-radius:');
+        });
+
+        it('links the theme stylesheet from the layout instead of inline variables', function () {
+            // Source-level contract (rendering the view in tests would need the
+            // built vite manifest): the layout must link the generated theme.css
+            // and must not inline any theme variables itself.
+            $blade = (string) file_get_contents(resource_path('views/app.blade.php'));
+
+            expect($blade)
+                ->toContain('data-theme-stylesheet')
+                ->toContain('Branding::themeUrl()')
+                ->not->toContain('--brand:');
+        });
+
         it('serves the uploaded logo with immutable cache headers', function () {
             $user = createUserWithPermissions(['branding.manage']);
             $file = UploadedFile::fake()->image('logo.png', 120, 120);

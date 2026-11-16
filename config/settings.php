@@ -17,12 +17,28 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Theme
+    |--------------------------------------------------------------------------
+    |
+    | Saving the branding/theme panel regenerates a small theme.css on the
+    | branding disk. It is served from a public immutable route versioned by
+    | the file mtime (same contract as the images), so a theme change swaps
+    | the versioned URL and browser caches refresh themselves.
+    |
+    */
+
+    'theme' => [
+        'filename' => 'theme.css',
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | Branding
     |--------------------------------------------------------------------------
     |
-    | The branding key holds name / sub_name / logo & logotype files. Files are
-    | stored on the dedicated "branding" disk and served with immutable cache
-    | headers, versioned by file mtime.
+    | The branding key holds name / sub_name / theme tokens (colors, radius,
+    | density, font). Files are stored on the dedicated "branding" disk and
+    | served with immutable cache headers, versioned by file mtime.
     |
     */
 
@@ -30,6 +46,24 @@ return [
         'key' => 'branding',
 
         'disk' => env('BRANDING_DISK', 'branding'),
+
+        // Selectable base fonts (label + CSS stack). The panel offers these
+        // keys only; the generated stylesheet emits the stacks verbatim, so
+        // the allowlist is also the injection guard for theme.css.
+        'fonts' => [
+            'arad' => [
+                'label' => 'آراد',
+                'stack' => '"Arad", "Vazirmatn", sans-serif',
+            ],
+            'vazirmatn' => [
+                'label' => 'وزیرمتن',
+                'stack' => '"Vazirmatn", "Arad", sans-serif',
+            ],
+            'doran' => [
+                'label' => 'دوران',
+                'stack' => '"Doran", "Vazirmatn", sans-serif',
+            ],
+        ],
 
         'logo' => [
             'filename' => 'logo',

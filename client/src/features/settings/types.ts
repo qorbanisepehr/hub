@@ -9,6 +9,10 @@ export type BrandingSettings = {
     logotype_is_svg: boolean;
     primary_color: string;
     secondary_color: string;
+    radius: string;
+    density: string;
+    font: string;
+    theme_url: string;
     version: number;
 };
 
@@ -17,4 +21,7 @@ export type UpdateBrandingData = {
     sub_name: string;
     primary_color: string;
     secondary_color: string;
+    radius?: string | null;
+    density?: string | null;
+    font?: string | null;
 };

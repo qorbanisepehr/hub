@@ -22,6 +22,7 @@ import {
 import { UnsavedChangesDialog } from "@/components/layout";
 import {
     FormColorField,
+    FormSelectField,
     FormTextField,
 } from "@/components/forms";
 import { ImageUpload } from "@/components/shared/image-upload";
@@ -53,9 +54,38 @@ const brandingSchema = z.object({
         .string()
         .trim()
         .regex(/^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/, "کد رنگ نامعتبر است"),
+    radius: z
+        .string()
+        .trim()
+        .regex(
+            /^[0-9]*\.?[0-9]+(rem|px)$/,
+            "قالب مجاز: عدد + واحد rem یا px (مثلاً 0.2rem یا 4px)",
+        )
+        .refine((value) => {
+            const amount = Number.parseFloat(value);
+            const limit = value.endsWith("rem") ? 2 : 32;
+
+            return amount >= 0 && amount <= limit;
+        }, "شعاع گردی باید بین ۰ تا ۲rem (یا ۰ تا ۳۲ پیکسل) باشد"),
+    density: z
+        .string()
+        .regex(/^(1[2-9]|20)px$/, "اندازهٔ فونت پایه باید بین ۱۲ تا ۲۰ پیکسل باشد"),
+    font: z.enum(["arad", "vazirmatn", "doran"]),
 });
 
 type BrandingFormValues = z.infer<typeof brandingSchema>;
+
+const FONT_OPTIONS = [
+    { value: "arad", label: "آراد (پیش‌فرض)" },
+    { value: "vazirmatn", label: "وزیرمتن" },
+    { value: "doran", label: "دوران" },
+];
+
+const DENSITY_OPTIONS = [
+    { value: "14px", label: "فشرده — ۱۴px" },
+    { value: "16px", label: "استاندارد — ۱۶px" },
+    { value: "18px", label: "راحت — ۱۸px" },
+];
 
 const IMAGE_SLOTS: {
     kind: BrandingImageKind;
@@ -176,6 +206,9 @@ export function BrandingSettingsSection() {
             sub_name: branding?.sub_name ?? "",
             primary_color: branding?.primary_color ?? "#db7868",
             secondary_color: branding?.secondary_color ?? "#1c2538",
+            radius: branding?.radius ?? "0.2rem",
+            density: branding?.density ?? "16px",
+            font: (branding?.font as BrandingFormValues["font"]) ?? "arad",
         }),
     );
 
@@ -295,6 +328,68 @@ export function BrandingSettingsSection() {
                                         field={field}
                                         label="رنگ ثانویه"
                                         hint="کد هگزادسیمال مانند #1c2538"
+                                    />
+                                )}
+                            </form.Field>
+                        </div>
+                    </CardContent>
+                </Card>
+
+                <Card>
+                    <CardHeader>
+                        <CardTitle className="text-base">
+                            تم و تراکم
+                        </CardTitle>
+                        <CardDescription>
+                            شعاع گردی، اندازهٔ فونت پایه (که فاصله‌گذاری کل
+                            سامانه را مقیاس می‌دهد) و قلم بدنه؛ پس از ذخیره
+                            بدون بارگذاری مجدد صفحه اعمال می‌شود.
+                        </CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                            <form.Field
+                                name="radius"
+                                validators={zodFieldValidators(
+                                    brandingSchema.shape.radius,
+                                )}
+                            >
+                                {(field) => (
+                                    <FormTextField
+                                        field={field}
+                                        label="شعاع گردی"
+                                        placeholder="0.2rem"
+                                        hint="عدد + rem یا px — بازهٔ ۰ تا ۲rem"
+                                    />
+                                )}
+                            </form.Field>
+
+                            <form.Field
+                                name="density"
+                                validators={zodFieldValidators(
+                                    brandingSchema.shape.density,
+                                )}
+                            >
+                                {(field) => (
+                                    <FormSelectField
+                                        field={field}
+                                        label="تراکم (فونت پایه)"
+                                        options={DENSITY_OPTIONS}
+                                    />
+                                )}
+                            </form.Field>
+
+                            <form.Field
+                                name="font"
+                                validators={zodFieldValidators(
+                                    brandingSchema.shape.font,
+                                )}
+                            >
+                                {(field) => (
+                                    <FormSelectField
+                                        field={field}
+                                        label="قلم بدنه"
+                                        options={FONT_OPTIONS}
                                     />
                                 )}
                             </form.Field>

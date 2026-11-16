@@ -763,6 +763,14 @@
     --radius-4xl: calc(var(--radius) * 2.6);
 }
 
+/* Body font is themeable via the generated theme.css — same var-indirection
+   pattern as --radius below. Declared in its own block (after the token
+   definitions above, which local font customizations may touch) so the
+   override merges cleanly regardless of local edits. */
+@theme inline {
+    --font-sans: var(--branding-font, "Arad", "Vazirmatn", sans-serif);
+}
+
 :root {
     --background: oklch(1 0 0);
     --foreground: oklch(0.141 0.005 285.823);
@@ -790,7 +798,9 @@
     --chart-3: oklch(0.646 0.222 41.116);
     --chart-4: oklch(0.553 0.195 38.402);
     --chart-5: oklch(0.47 0.157 37.304);
-    --radius: 0.2rem;
+    /* Themeable via the generated theme.css (var-indirection keeps load
+       order vs the Vite bundle irrelevant); literals are the fallbacks. */
+    --radius: var(--branding-radius, 0.2rem);
     --sidebar: oklch(0.985 0 0);
     --sidebar-foreground: oklch(0.141 0.005 285.823);
     --sidebar-primary: oklch(0.21 0.006 285.885);

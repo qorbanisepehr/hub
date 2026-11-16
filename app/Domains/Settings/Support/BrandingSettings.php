@@ -15,6 +15,10 @@ class BrandingSettings
      * @param  bool  $logotypeIsSvg  Whether the uploaded logotype is an SVG.
      * @param  string  $primaryColor  Brand color (hex), drives the fallback logo and theme accent.
      * @param  string  $secondaryColor  Secondary brand color (hex).
+     * @param  string  $radius  Border-radius token (e.g. "0.2rem"), emitted as --branding-radius by the generated theme.css.
+     * @param  string  $density  Base font size ("12px"…"20px"), emitted as :root font-size; rem-based Tailwind spacing scales with it.
+     * @param  string  $font  Base font key from the settings.branding.fonts allowlist; the CSS stack lives in config.
+     * @param  string  $themeUrl  Public immutable URL of the generated theme.css, versioned by its mtime.
      * @param  int  $version  Latest modification timestamp across branding data/files; changes whenever branding changes.
      */
     public function __construct(
@@ -28,11 +32,15 @@ class BrandingSettings
         public readonly bool $logotypeIsSvg,
         public readonly string $primaryColor,
         public readonly string $secondaryColor,
+        public readonly string $radius,
+        public readonly string $density,
+        public readonly string $font,
+        public readonly string $themeUrl,
         public readonly int $version,
     ) {}
 
     /**
-     * @return array{name: string, sub_name: string, logo_url: string|null, logotype_url: string|null, favicon_url: string|null, og_image_url: string|null, logo_is_svg: bool, logotype_is_svg: bool, primary_color: string, secondary_color: string, version: int}
+     * @return array{name: string, sub_name: string, logo_url: string|null, logotype_url: string|null, favicon_url: string|null, og_image_url: string|null, logo_is_svg: bool, logotype_is_svg: bool, primary_color: string, secondary_color: string, radius: string, density: string, font: string, theme_url: string, version: int}
      */
     public function toArray(): array
     {
@@ -47,6 +55,10 @@ class BrandingSettings
             'logotype_is_svg' => $this->logotypeIsSvg,
             'primary_color' => $this->primaryColor,
             'secondary_color' => $this->secondaryColor,
+            'radius' => $this->radius,
+            'density' => $this->density,
+            'font' => $this->font,
+            'theme_url' => $this->themeUrl,
             'version' => $this->version,
         ];
     }

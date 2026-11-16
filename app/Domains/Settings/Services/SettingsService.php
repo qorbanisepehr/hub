@@ -9,6 +9,7 @@ use App\Domains\Settings\Events\BrandingUpdated;
 use App\Domains\Settings\Repositories\SettingsRepositoryInterface;
 use App\Domains\Settings\Support\BrandingSettings;
 use App\Domains\Settings\Support\SvgSanitizer;
+use App\Domains\Settings\Support\ThemeStylesheet;
 use Illuminate\Contracts\Filesystem\Filesystem;
 use Illuminate\Filesystem\FilesystemAdapter;
 use Illuminate\Http\UploadedFile;
@@ -32,9 +33,11 @@ class SettingsService
     }
 
     /**
-     * Persist brand name / sub-name / colors over the stored settings.
+     * Persist brand name / sub-name / theme tokens over the stored settings.
+     * The generated theme.css is refreshed lazily by the next branding()
+     * build, which rewrites the file only when its content actually changes.
      *
-     * @param  array{name?: string, sub_name?: string, primary_color?: ?string, secondary_color?: ?string}  $data
+     * @param  array{name?: string, sub_name?: string, primary_color?: ?string, secondary_color?: ?string, radius?: ?string, density?: ?string, font?: ?string}  $data
      */
     public function updateBranding(array $data): BrandingSettings
     {
@@ -42,7 +45,7 @@ class SettingsService
         $stored = $this->repository->get($key);
         $old = [];
 
-        foreach (['name', 'sub_name', 'primary_color', 'secondary_color'] as $field) {
+        foreach (['name', 'sub_name', 'primary_color', 'secondary_color', 'radius', 'density', 'font'] as $field) {
             if (array_key_exists($field, $data)) {
                 $old[$field] = $stored[$field] ?? null;
                 $stored[$field] = $data[$field];
@@ -131,6 +134,27 @@ class SettingsService
     }
 
     /**
+     * Serve the generated theme stylesheet with immutable caching. The URL
+     * is versioned with the file mtime, so a theme change produces a fresh
+     * URL and browsers never serve a stale stylesheet.
+     */
+    public function serveTheme(): StreamedResponse
+    {
+        $this->ensureThemeFile();
+
+        $file = $this->themeFile();
+
+        if (! $this->disk()->exists($file)) {
+            abort(404);
+        }
+
+        return $this->disk()->response($file, null, [
+            'Cache-Control' => 'public, max-age=31536000, immutable',
+            'Content-Type' => 'text/css; charset=utf-8',
+        ]);
+    }
+
+    /**
      * Clear the memoized branding so the next call reads from the source of truth.
      */
     public function flush(): void
@@ -148,11 +172,16 @@ class SettingsService
 
         $primaryColor = (string) ($stored['primary_color'] ?? config('company.brand_color', '#db7868'));
         $secondaryColor = (string) ($stored['secondary_color'] ?? config('company.brand_secondary_color', '#1c2538'));
+        $radius = (string) ($stored['radius'] ?? config('company.brand_radius', '0.2rem'));
+        $density = (string) ($stored['density'] ?? config('company.brand_density', '16px'));
+        $font = (string) ($stored['font'] ?? config('company.brand_font', 'arad'));
 
         $logoFile = $this->findImageFile(BrandingImageType::Logo);
         $logotypeFile = $this->findImageFile(BrandingImageType::Logotype);
         $faviconFile = $this->findImageFile(BrandingImageType::Favicon);
         $ogImageFile = $this->findImageFile(BrandingImageType::OgImage);
+
+        $themeVersion = $this->ensureThemeFile();
 
         $version = max(
             $this->repository->lastModified($this->brandingKey()),
@@ -173,6 +202,10 @@ class SettingsService
             logotypeIsSvg: $this->isSvgFile($logotypeFile),
             primaryColor: $primaryColor,
             secondaryColor: $secondaryColor,
+            radius: $radius,
+            density: $density,
+            font: $font,
+            themeUrl: route('settings.branding.theme', ['v' => $themeVersion]),
             version: $version,
         );
     }
@@ -180,6 +213,49 @@ class SettingsService
     private function brandingKey(): string
     {
         return (string) config('settings.branding.key', 'branding');
+    }
+
+    private function themeFile(): string
+    {
+        return (string) config('settings.theme.filename', 'theme.css');
+    }
+
+    /**
+     * Make sure the on-disk theme.css matches the stored settings and return
+     * its content-hash version token (the URL version). The file is
+     * rewritten only when the rendered content differs, and the hash keys
+     * off the content itself — so the URL changes exactly when the theme
+     * changes (mtime would miss same-second saves) and stays byte-stable
+     * otherwise. Missing or stale files (fresh install, manual deletion,
+     * hand edits) self-heal on the next read.
+     */
+    private function ensureThemeFile(): string
+    {
+        $disk = $this->disk();
+        $file = $this->themeFile();
+        $rendered = $this->renderCurrentTheme();
+
+        if ($disk->get($file) !== $rendered) {
+            // Write through a temp file + rename so a concurrent read never
+            // observes a half-written stylesheet.
+            $disk->put($file.'.tmp', $rendered);
+            $disk->move($file.'.tmp', $file);
+        }
+
+        return substr(md5($rendered), 0, 10);
+    }
+
+    private function renderCurrentTheme(): string
+    {
+        $stored = $this->repository->get($this->brandingKey());
+
+        return ThemeStylesheet::render(
+            (string) ($stored['primary_color'] ?? config('company.brand_color', '#db7868')),
+            (string) ($stored['secondary_color'] ?? config('company.brand_secondary_color', '#1c2538')),
+            (string) ($stored['radius'] ?? config('company.brand_radius', '0.2rem')),
+            (string) ($stored['density'] ?? config('company.brand_density', '16px')),
+            (string) ($stored['font'] ?? config('company.brand_font', 'arad')),
+        );
     }
 
     private function disk(): FilesystemAdapter

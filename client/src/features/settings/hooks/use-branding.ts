@@ -1,4 +1,4 @@
-import { useCallback, useEffect } from "react";
+import { useCallback } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { QueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -9,7 +9,7 @@ import {
     uploadBrandingImage,
     type BrandingImageKind,
 } from "@/features/settings/api";
-import { applyBrandingCss } from "@/features/settings/branding-css";
+import { syncThemeLink } from "@/features/settings/theme-link";
 import type { BrandingSettings } from "@/features/settings/types";
 import type { UpdateBrandingData } from "@/features/settings/types";
 import { COMPANY_NAME, COMPANY_SUB_NAME } from "@/lib/brand";
@@ -27,6 +27,10 @@ const FALLBACK_BRANDING: BrandingSettings = {
     logotype_is_svg: false,
     primary_color: "#db7868",
     secondary_color: "#1c2538",
+    radius: "0.2rem",
+    density: "16px",
+    font: "arad",
+    theme_url: "",
     version: 0,
 };
 
@@ -46,13 +50,19 @@ function getInitialBranding(): BrandingSettings {
               logotype_is_svg: injected.logotype_is_svg ?? false,
               primary_color: injected.primary_color ?? "#db7868",
               secondary_color: injected.secondary_color ?? "#1c2538",
+              radius: injected.radius ?? "0.2rem",
+              density: injected.density ?? "16px",
+              font: injected.font ?? "arad",
+              theme_url: injected.theme_url ?? "",
               version: injected.version,
           }
         : FALLBACK_BRANDING;
 }
 
 function writeBranding(queryClient: QueryClient, branding: BrandingSettings) {
-    applyBrandingCss(branding);
+    // The theme tokens live in the server-generated theme.css; swapping the
+    // versioned link applies them (colors included) without a reload.
+    syncThemeLink(branding.theme_url);
     queryClient.setQueryData(settingsKeys.branding(), branding);
 }
 
@@ -60,7 +70,8 @@ function writeBranding(queryClient: QueryClient, branding: BrandingSettings) {
  * Current branding. Seeded from the server-injected window.__BRANDING__ payload
  * (set in the Blade layout) and treated as immutable for the session — admin
  * mutations write their response back into the cache so the same tab updates
- * instantly; other tabs converge on the next full page load.
+ * instantly (theme changes apply by swapping the theme.css link); other tabs
+ * converge on the next full page load.
  */
 export function useBranding() {
     const query = useQuery({
@@ -70,10 +81,6 @@ export function useBranding() {
         staleTime: Infinity,
         gcTime: Infinity,
     });
-
-    useEffect(() => {
-        applyBrandingCss(query.data);
-    }, [query.data]);
 
     return query;
 }

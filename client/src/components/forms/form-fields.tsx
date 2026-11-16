@@ -32,6 +32,7 @@ type FormTextFieldProps = {
     placeholder?: string;
     dir?: "ltr" | "rtl";
     autoComplete?: string;
+    hint?: string;
 };
 
 export function FormTextField({
@@ -40,6 +41,7 @@ export function FormTextField({
     placeholder,
     dir,
     autoComplete,
+    hint,
 }: FormTextFieldProps) {
     const isInvalid = field.state.meta.isTouched && !field.state.meta.isValid;
 
@@ -58,6 +60,9 @@ export function FormTextField({
                 autoComplete={autoComplete}
             />
             {isInvalid && <FieldError errors={field.state.meta.errors} />}
+            {hint && !isInvalid && (
+                <p className="text-xs text-muted-foreground">{hint}</p>
+            )}
         </Field>
     );
 }

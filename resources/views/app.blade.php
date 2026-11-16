@@ -34,12 +34,12 @@
         @viteReactRefresh
         @vite('client/src/main.tsx')
 
-        <style>
-            :root {
-                --brand: {{ \App\Domains\Settings\Support\Branding::primaryColor() }};
-                --brand-secondary: {{ \App\Domains\Settings\Support\Branding::secondaryColor() }};
-            }
-        </style>
+        {{-- Theme tokens (brand colors, radius, density, font) live in a
+              generated, immutable, versioned theme.css — the same caching
+              contract as the brand images. Saving the theme panel swaps the
+              versioned URL, so the browser cache refreshes itself without a
+              full reload. app.css keeps fallbacks for every variable. --}}
+        <link rel="stylesheet" data-theme-stylesheet href="{{ \App\Domains\Settings\Support\Branding::themeUrl() }}" />
 
         <script>
             window.__BRANDING__ = @json(\App\Domains\Settings\Support\Branding::data());

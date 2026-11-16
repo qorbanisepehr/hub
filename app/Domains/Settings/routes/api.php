@@ -14,6 +14,11 @@ Route::get('settings/branding/favicon', [BrandingController::class, 'favicon'])
 Route::get('settings/branding/og_image', [BrandingController::class, 'ogImage'])
     ->name('settings.branding.og_image');
 
+// Generated theme tokens (colors, radius, density, font). Immutable and
+// versioned like the images; saving the theme panel swaps the version.
+Route::get('settings/branding/theme', [BrandingController::class, 'theme'])
+    ->name('settings.branding.theme');
+
 // Admin management
 Route::middleware(['auth:sanctum', 'permission:branding.manage'])->group(function () {
     Route::put('settings/branding', [BrandingController::class, 'update']);

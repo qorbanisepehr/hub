@@ -12,8 +12,9 @@ Settings have **no database tables and no models**. Everything is:
 - **Branding images** → files on the dedicated `branding` filesystem disk (`storage/app/branding`, see `config/filesystems.php`). One file per image kind, named `<kind>.<uploaded-extension>` (e.g. `logo.svg`, `favicon.png`). The public URL has **no extension** — it is a fixed route path versioned by file mtime.
 
 ```
-storage/app/settings/branding.json   ← scalar settings (name, colors)
+storage/app/settings/branding.json   ← scalar settings (name, colors, theme tokens)
 storage/app/branding/logo.svg        ← uploaded image files (kind + extension)
+storage/app/branding/theme.css       ← generated theme tokens (do not edit)
 ```
 
 ### Data flow (public SPA)
@@ -21,13 +22,16 @@ storage/app/branding/logo.svg        ← uploaded image files (kind + extension)
 ```
 app.blade.php
   ├─ <link rel="preload"> the uploaded logo/logotype URLs (SVG + raster)
-  ├─ window.__BRANDING__ = @json(Branding::data())            (branding payload: URLs + logo_is_svg flags, no markup)
+  ├─ <link rel="stylesheet" data-theme-stylesheet> the generated, versioned theme.css
+  ├─ window.__BRANDING__ = @json(Branding::data())            (branding payload: URLs + logo_is_svg flags + theme tokens, no markup)
   └─ @vite bundle → useBranding() seeds React Query from window.__BRANDING__
-       └─ useBrandImage(url, is_svg) → fetches SVG markup from the immutable URL, recolors to currentColor
+       ├─ useBrandImage(url, is_svg) → fetches SVG markup from the immutable URL, recolors to currentColor
+       └─ writeBranding() → syncThemeLink(theme_url) swaps the theme.css link after a save
 ```
 
 - `resources/views/app.blade.php` renders server-side brand values directly (title, favicon link, og/twitter meta, preload links) and injects `window.__BRANDING__` **before** the bundle loads.
 - The client hook `useBranding()` (`client/src/features/settings/hooks/use-branding.ts`) reads that injected payload with `initialData` + `staleTime: Infinity`. There is **no public GET settings endpoint** — the server injects once; admin mutations write their own response back into the cache.
+- Theme tokens (brand colors, radius, density, font) live in a generated `theme.css` on the branding disk, served from the public immutable `settings/branding/theme` route. The URL version is a **hash of the stylesheet content**, so it changes exactly when the theme changes (even same-second saves) and stays stable otherwise. app.css consumes the variables through `--branding-*` var-indirection with literal fallbacks, so load order versus the Vite bundle never matters and a missing stylesheet degrades to defaults.
 - Brand colors flow to Tailwind via `--color-brand: var(--brand)` (see `client/src/assets/styles/app.css`), so utilities like `text-brand`, `bg-brand` follow the stored color automatically.
 - SVG marks are **not** in the HTML payload: the server sanitizes them at upload time (see `Support/SvgSanitizer.php`), and the SPA fetches the safe markup from the immutable, preloaded versioned URL when `logo_is_svg` / `logotype_is_svg` is set.
 
@@ -45,6 +49,7 @@ app.blade.php
 | `Support/BrandingSettings.php` | Immutable DTO; `toArray()` **is** the JSON contract sent to the client. |
 | `Support/Branding.php` | Static read facade for Blade (`name()`, `logoUrl()`, `data()`, …). |
 | `Support/SvgSanitizer.php` | Allowlist SVG sanitizer used by `uploadImage()`; rejects malformed XML / DOCTYPE with a 422. |
+| `Support/ThemeStylesheet.php` | Pure renderer: stored theme tokens → `theme.css` content (guards every value; font stacks come from the config allowlist). |
 | `Enums/BrandingImageType.php` | One case per image kind; `filename()`, `routeName()`, `config($key, $default)`. |
 | `Controllers/BrandingController.php` | Thin HTTP adapter over the service; one upload/delete/serve trio per image kind. |
 | `Requests/UpdateBrandingRequest.php` | Validation for scalar fields. |
@@ -61,7 +66,7 @@ Supporting config: `config/settings.php` (storage path + per-kind rules), `confi
 | `types.ts` | `BrandingSettings` (must mirror DTO `toArray()` keys), `UpdateBrandingData`. |
 | `api.ts` | `updateBranding`, `uploadBrandingImage(kind, file)`, `deleteBrandingImage(kind)`; `BrandingImageKind` union. |
 | `hooks/use-branding.ts` | `useBranding()` (seeds from `window.__BRANDING__`), mutations + `writeBranding`, `useBrandingImage(kind)`. |
-| `branding-css.ts` | `applyBrandingCss()` → sets `--brand` / `--brand-secondary`. |
+| `theme-link.ts` | `syncThemeLink(themeUrl)` → swaps the `<link data-theme-stylesheet>` after a save so theme changes apply without a reload. |
 | `pages/settings-page.tsx` | Tabbed `/settings` page (tabs driven by permissions). |
 | `pages/branding-settings-page.tsx` | The branding form; `IMAGE_SLOTS` config array + `BrandingImageSlot`. |
 
@@ -83,7 +88,7 @@ Other touch points: `resources/views/app.blade.php`, `client/vite-env.d.ts`, `cl
 8. **SVG logos are sanitized at upload, then fetched from their immutable URL.** `uploadImage()` runs every SVG through `SvgSanitizer` (element/attribute allowlist, DOM-based) before it touches the disk, so only safe markup is stored, served, and inlined. The SPA fetches the markup from the versioned URL (preloaded by Blade → warm HTTP cache) and rewrites fixed `fill`/`stroke`/`stop-color` to `currentColor` inside a `text-brand` element. The client-side regex sanitize (`sanitizeSvgContent`) stays only as a second line of defense for files stored before this gate existed — never as the primary mechanism.
 9. **No image upload/delete endpoint is public.** All mutations sit behind `auth:sanctum` + `permission:branding.manage`. Public GETs are unauthenticated (serving images).
 10. **Admin mutations return the full new `BrandingSettings`** (not a 204). The client writes that response into the React Query cache so the same tab updates instantly.
-11. **Blade sets `--brand` inline in `<head>`.** This prevents a color flash before React mounts. Keep it.
+11. **Theme tokens come from the generated theme.css.** Blade links the versioned stylesheet (`<link data-theme-stylesheet>`); saving swaps the URL via `syncThemeLink`. Never inline CSS variables in Blade again, and never set `--branding-*` from the client — the stylesheet is the single source. Values are injected only through `var(--branding-*, fallback)` indirection in app.css, so stylesheet/bundle load order is irrelevant and a missing file degrades to the built-in defaults.
 
 ---
 
@@ -130,7 +135,8 @@ Example: add an `address` field to branding.
 Rules:
 - Every scalar lives in the **same `branding` JSON key** unless you are genuinely building a second settings group (see §6).
 - Colors are **hex only** (`#rgb` or `#rrggbb`), validated server- and client-side.
-- Do not store computed/derived values (`version`, image URLs, SVG content) — those are derived at read time in `buildBranding()`.
+- Theme tokens (`radius` `0–2rem`/`0–32px`, `density` `12–20px`, `font` key from `settings.branding.fonts`) are re-validated in `ThemeStylesheet` before they reach the CSS — a tampered settings file degrades to defaults instead of injecting styles.
+- Do not store computed/derived values (`version`, image URLs, `theme_url`, SVG content) — those are derived at read time in `buildBranding()`.
 
 ---
 
