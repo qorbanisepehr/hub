@@ -1,5 +1,7 @@
 import {
+    IconApps,
     IconBell,
+    IconBrain,
     IconBuildingBank,
     IconChartBar,
     IconClipboardList,
@@ -9,6 +11,7 @@ import {
     IconFolderOpen,
     IconHeadset,
     IconHistory,
+    IconInbox,
     IconMail,
     IconPalette,
     IconQrcode,
@@ -18,9 +21,11 @@ import {
     IconSitemap,
     IconSparkles,
     IconTags,
+    IconTarget,
     IconUserCheck,
     IconUsers,
     IconSchema,
+    IconTopologyStar,
     type Icon,
 } from "@tabler/icons-react";
 
@@ -81,6 +86,126 @@ export const JOURNEY_STEPS: JourneyStep[] = [
         caption: "گزارش، مدرک و نواقص",
     },
 ];
+
+export type Pillar = {
+    /** Persian numeral watermark, e.g. "۰۱". */
+    no: string;
+    icon: Icon;
+    title: string;
+    /** One punchy line under the title. */
+    headline: string;
+    desc: string;
+    /** Sub-features riding on this pillar, shown as chips. */
+    chips: string[];
+    /** In-page anchor of the section that details this pillar. */
+    href: string;
+    hrefLabel: string;
+};
+
+/**
+ * The three load-bearing pillars of the product — the boldest statement of
+ * the page. Everything else (personnel files, documents, meetings, ...) is
+ * framed as a subsystem riding on one of these.
+ */
+export const PILLARS: Pillar[] = [
+    {
+        no: "۰۱",
+        icon: IconTopologyStar,
+        title: "هاب نرم‌افزارهای سازمانی",
+        headline: "همهٔ سیستم‌های سازمان، متصل",
+        desc: "اتوماسیون اداری، راهکاران، بیزاجی و هر سیستم دیگری که سازمان امروز دارد به HrHub وصل می‌شود؛ داده‌ها بدون ورود دوباره یک‌جا جمع می‌شوند و هاب همراه نیاز سازمان رشد می‌کند.",
+        chips: [
+            "اتوماسیون اداری",
+            "راهکاران",
+            "بیزاجی",
+            "همگام‌سازی و رصد رویدادها",
+        ],
+        href: "#integrations",
+        hrefLabel: "جزئیات یکپارچه‌سازی",
+    },
+    {
+        no: "۰۲",
+        icon: IconInbox,
+        title: "کارتابل یکپارچه",
+        headline: "همهٔ اقدام‌ها، در یک فهرست",
+        desc: "نامه‌ها، درخواست‌ها و اقدام‌ها از همهٔ منابع در یک کارتابل می‌آیند — دیده‌نشده، دیده‌شده، انجام‌شده — بدون جابه‌جایی بین نرم‌افزارها و بدون گم شدن هیچ موردی.",
+        chips: ["نامه‌ها و اقدام‌ها", "وضعیت هر مورد", "گزارش حضور و غیاب"],
+        href: "#reporting",
+        hrefLabel: "جزئیات کارتابل و گزارش‌ها",
+    },
+    {
+        no: "۰۳",
+        icon: IconBrain,
+        title: "هوشمندسازی",
+        headline: "از داده، تا تصمیم",
+        desc: "لایهٔ هوش مصنوعی روی داده‌های واقعی هاب می‌نشیند: خلاصهٔ هوشمند جلسات، تحلیل پرونده‌ها و پیشنهادهای بعدی — با هر پروایدر و مدلی، حتی کاملاً محلی.",
+        chips: [
+            "خلاصهٔ هوشمند جلسات",
+            "انتخاب پروایدر و مدل",
+            "اجرای کاملاً محلی",
+        ],
+        href: "#ai",
+        hrefLabel: "جزئیات هوش مصنوعی",
+    },
+];
+
+export type FlowStage = {
+    /** Where the node sits in the flow; core stages mirror the pillars. */
+    kind: "input" | "core" | "output";
+    /** Badge label; core stages carry their pillar number. */
+    badge: string;
+    icon: Icon;
+    title: string;
+    desc: string;
+};
+
+/**
+ * The stages of the data flowchart: the organization's existing software
+ * feeds the hub (pillar 01), actions land in the integrated worktop
+ * (pillar 02), the AI layer turns them into decisions (pillar 03), and the
+ * decision closes the loop.
+ */
+export const FLOW_STAGES: FlowStage[] = [
+    {
+        kind: "input",
+        badge: "ورودی",
+        icon: IconApps,
+        title: "سیستم‌های موجود سازمان",
+        desc: "اتوماسیون اداری، راهکاران، بیزاجی و…",
+    },
+    {
+        kind: "core",
+        badge: "ستون ۰۱",
+        icon: IconTopologyStar,
+        title: "هاب یکپارچهٔ داده",
+        desc: "داده‌ها بدون ورود دوباره یک‌جا جمع می‌شوند.",
+    },
+    {
+        kind: "core",
+        badge: "ستون ۰۲",
+        icon: IconInbox,
+        title: "کارتابل یکپارچه",
+        desc: "اقدام‌های همهٔ منابع در یک فهرست.",
+    },
+    {
+        kind: "core",
+        badge: "ستون ۰۳",
+        icon: IconBrain,
+        title: "هوشمندسازی",
+        desc: "خلاصه، تحلیل و پیشنهاد روی همان داده‌ها.",
+    },
+    {
+        kind: "output",
+        badge: "خروجی",
+        icon: IconTarget,
+        title: "تصمیم و اقدام",
+        desc: "سریع‌تر، دقیق‌تر، با پشتوانهٔ داده.",
+    },
+];
+
+/** Closing note under the flowchart. */
+export const FLOW_NOTE =
+    "خروجیِ هر مرحله، ورودیِ مرحلهٔ بعدی است؛ چرخهٔ داده در HrHub کامل می‌ماند.";
 
 export type AttendanceRow = {
     name: string;
@@ -394,10 +519,10 @@ export type SubnavSection = {
 };
 
 export const SUBNAV_SECTIONS: SubnavSection[] = [
+    { id: "pillars", label: "ستون‌های اصلی" },
+    { id: "flow", label: "فلوچارت" },
     { id: "reporting", label: "گزارش‌ها" },
     { id: "ai", label: "هوش مصنوعی" },
-    { id: "meetings", label: "جلسات هیئت‌مدیره" },
-    { id: "imports", label: "ورود انبوه" },
     { id: "integrations", label: "یکپارچه‌سازی" },
     { id: "roadmap", label: "مسیر پیش‌رو" },
 ];

@@ -4,9 +4,9 @@ import { JOURNEY_STEPS } from "../constants";
 import { Reveal, RevealGroup, RevealItem } from "./reveal";
 
 /**
- * The candidate→employee journey as a compact seven-step strip directly
- * under the hero — the story the old landing page told as a full section,
- * kept here as the bridge into the feature sections.
+ * The candidate→employee journey as a compact seven-step strip after the
+ * flowchart — the system-level flow above zooms into one person's story,
+ * and the strip stays the bridge into the per-capability sections.
  */
 export function JourneyStrip() {
     return (

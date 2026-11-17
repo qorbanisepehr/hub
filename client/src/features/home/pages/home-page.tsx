@@ -5,20 +5,24 @@ import { useAuth } from "@/features/auth";
 import { AiSection } from "../components/ai-section";
 import { BoardMeetingsSection } from "../components/board-meetings-section";
 import { CapabilitiesGrid } from "../components/capabilities-grid";
+import { FlowchartSection } from "../components/flowchart-section";
 import { HeroSection } from "../components/hero-section";
 import { HomeSubnav } from "../components/home-subnav";
 import { ImportSection } from "../components/import-section";
 import { IntegrationsSection } from "../components/integrations-section";
 import { JourneyStrip } from "../components/journey-strip";
 import { LandingCta } from "../components/landing-cta";
+import { PillarsSection } from "../components/pillars-section";
 import { Reveal } from "../components/reveal";
 import { ReportingSection } from "../components/reporting-section";
 import { RoadmapSection } from "../components/roadmap-section";
 
 /**
- * The public home page: the candidate→employee journey as the opening story,
- * then one section per new capability layer (reporting, AI, board meetings,
- * bulk import, integrations), the at-a-glance grid, and the AI roadmap.
+ * The public home page: the three core pillars as the boldest statement
+ * right after the hero, the data flowchart that connects them, then the
+ * candidate→employee journey and one section per capability layer (all
+ * framed as subsystems of the pillars), the at-a-glance grid, and the AI
+ * roadmap.
  *
  * LazyMotion loads only Motion's domAnimation feature bundle for the whole
  * page (no drag, no layout animations), keeping the lazy home chunk small;
@@ -31,6 +35,8 @@ export function HomePage() {
         <LazyMotion features={domAnimation} strict>
             <HomeSubnav />
             <HeroSection isAuthenticated={isAuthenticated} />
+            <PillarsSection />
+            <FlowchartSection />
             <JourneyStrip />
             <ReportingSection />
             <AiSection />

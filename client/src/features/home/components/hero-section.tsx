@@ -58,18 +58,26 @@ export function HeroSection({ isAuthenticated }: HeroSectionProps) {
                 </RevealItem>
 
                 <RevealItem>
-                    <p className="mt-4 font-heading text-2xl font-bold leading-snug md:text-3xl">
-                        از یک رزومه،
-                        <br className="sm:hidden" /> تا یک{" "}
-                        <span className="text-brand">پروندهٔ کامل سازمانی</span>.
+                    {/* The three-beat value line — one beat per pillar —
+                        names the foundation before any sub-feature. */}
+                    <p className="mt-4 font-heading text-2xl font-bold leading-relaxed md:text-3xl">
+                        همهٔ نرم‌افزارهای سازمان،{" "}
+                        <span className="text-brand">یک هاب</span>.
+                        <br />
+                        همهٔ اقدام‌ها،{" "}
+                        <span className="text-brand">یک کارتابل</span>.
+                        <br />
+                        همهٔ تصمیم‌ها،{" "}
+                        <span className="text-brand">هوشمند</span>.
                     </p>
                 </RevealItem>
 
                 <RevealItem>
                     <p className="mx-auto mt-5 max-w-xl text-base leading-relaxed text-muted-foreground">
-                        زیرساخت یکپارچهٔ منابع انسانی — جذب، پرسشنامه، پروندهٔ
-                        کارکنان و مدارک؛ حالا با گزارش‌های تحلیلی، هوش مصنوعی و
-                        اتصال به سیستم‌های سازمان.
+                        هاب نرم‌افزارهای سازمان شما — داده‌ها از همهٔ سیستم‌ها
+                        یک‌جا جمع می‌شوند، اقدام‌ها در یک کارتابل می‌رسند و
+                        هوش مصنوعی روی همان داده‌ها تصمیم می‌سازد؛ از جذب
+                        و رزومه تا پروندهٔ کامل پرسنلی.
                     </p>
                 </RevealItem>
 

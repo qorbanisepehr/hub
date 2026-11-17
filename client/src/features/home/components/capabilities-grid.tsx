@@ -2,7 +2,10 @@ import { CAPABILITIES } from "../constants";
 import { RevealGroup, RevealItem } from "./reveal";
 import { SectionHeading } from "./section-heading";
 
-/** The "at a glance" grid: everything else the platform ships today. */
+/**
+ * The "at a glance" grid: the subsystems riding on the three pillars —
+ * deliberately quieter than the pillars section, as befits sub-features.
+ */
 export function CapabilitiesGrid() {
     return (
         <section
@@ -13,9 +16,9 @@ export function CapabilitiesGrid() {
                 <SectionHeading
                     overline="AT A GLANCE"
                     tag="یک نگاه"
-                    title="همهٔ ابزارها، زیر یک سقف."
+                    title="همهٔ ابزارها، روی همان ستون‌ها."
                     id="capabilities-title"
-                    lead="گزارش‌ها، هوش مصنوعی و یکپارچه‌سازی تازه‌ترین لایه‌ها هستند؛ پایه‌ای که از روز اول کنارشان بوده هم سر جایش است."
+                    lead="پروندهٔ پرسنلی، مدارک، چارت سازمانی، برندینگ و… — این امکانات زیرسیستم‌های همان سه ستون‌اند و همه روی دادهٔ یکپارچهٔ هاب کار می‌کنند."
                 />
 
                 <RevealGroup
