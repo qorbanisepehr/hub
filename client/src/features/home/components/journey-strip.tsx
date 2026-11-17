@@ -1,7 +1,7 @@
 import { cn } from "@/lib/utils";
 
 import { JOURNEY_STEPS } from "../constants";
-import { Reveal } from "./reveal";
+import { Reveal, RevealGroup, RevealItem } from "./reveal";
 
 /**
  * The candidate→employee journey as a compact seven-step strip directly
@@ -39,11 +39,13 @@ export function JourneyStrip() {
                         className="absolute top-4 right-[8%] left-[8%] hidden h-px bg-border lg:block"
                         aria-hidden
                     />
-                    <div className="grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 lg:grid-cols-7">
+                    <RevealGroup
+                        stagger={0.06}
+                        className="grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 lg:grid-cols-7"
+                    >
                         {JOURNEY_STEPS.map((step, index) => (
-                            <Reveal
+                            <RevealItem
                                 key={step.no}
-                                delay={index * 60}
                                 className={cn(
                                     "flex flex-col items-center text-center",
                                     // 7 steps do not fill the 2/3-column rows on
@@ -66,9 +68,9 @@ export function JourneyStrip() {
                                 <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
                                     {step.caption}
                                 </p>
-                            </Reveal>
+                            </RevealItem>
                         ))}
-                    </div>
+                    </RevealGroup>
                 </div>
             </div>
         </section>

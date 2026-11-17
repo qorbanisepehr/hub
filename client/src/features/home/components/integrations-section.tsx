@@ -5,7 +5,7 @@ import {
     INTEGRATION_POINTS,
     INTEGRATION_SOURCES,
 } from "../constants";
-import { Reveal } from "./reveal";
+import { RevealGroup, RevealItem } from "./reveal";
 import { SectionHeading } from "./section-heading";
 import { SectionPoints } from "./section-points";
 
@@ -25,12 +25,14 @@ export function IntegrationsSection() {
                     lead="اتوماسیون اداری، راهکاران و بیزاجی به HrHub وصل می‌شوند؛ داده‌ها یک‌جا جمع می‌شوند و هر تغییر ثبت و قابل پیگیری است. و چون HrHub نرم‌افزار آمادهٔ خریداری‌شده نیست، همراه نیاز سازمان رشد می‌کند."
                 />
 
-                <div className="mt-14 grid gap-6 lg:grid-cols-[2fr_1fr]">
+                <RevealGroup
+                    stagger={0.08}
+                    className="mt-14 grid gap-6 lg:grid-cols-[2fr_1fr]"
+                >
                     <div className="grid gap-4 sm:grid-cols-3">
-                        {INTEGRATION_SOURCES.map((source, index) => (
-                            <Reveal
+                        {INTEGRATION_SOURCES.map((source) => (
+                            <RevealItem
                                 key={source.name}
-                                delay={index * 80}
                                 className="flex flex-col rounded-xl border bg-card p-5"
                             >
                                 <div className="flex items-center justify-between">
@@ -51,12 +53,11 @@ export function IntegrationsSection() {
                                 <p className="mt-auto pt-4 text-xs text-muted-foreground">
                                     آخرین همگام‌سازی: {source.lastSync}
                                 </p>
-                            </Reveal>
+                            </RevealItem>
                         ))}
                     </div>
 
-                    <Reveal
-                        delay={200}
+                    <RevealItem
                         className="rounded-xl border bg-card p-5"
                     >
                         <p className="flex items-center gap-2 text-sm font-medium">
@@ -84,8 +85,8 @@ export function IntegrationsSection() {
                             هر تغییر در سیستم با جزئیات مانیتور می‌شود؛
                             رویدادها قابل ثبت و پیگیری‌اند.
                         </p>
-                    </Reveal>
-                </div>
+                    </RevealItem>
+                </RevealGroup>
 
                 <SectionPoints points={INTEGRATION_POINTS} />
             </div>

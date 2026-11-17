@@ -1,5 +1,5 @@
 import { CAPABILITIES } from "../constants";
-import { Reveal } from "./reveal";
+import { RevealGroup, RevealItem } from "./reveal";
 import { SectionHeading } from "./section-heading";
 
 /** The "at a glance" grid: everything else the platform ships today. */
@@ -18,11 +18,13 @@ export function CapabilitiesGrid() {
                     lead="گزارش‌ها، هوش مصنوعی و یکپارچه‌سازی تازه‌ترین لایه‌ها هستند؛ پایه‌ای که از روز اول کنارشان بوده هم سر جایش است."
                 />
 
-                <div className="mt-14 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                    {CAPABILITIES.map((capability, index) => (
-                        <Reveal
+                <RevealGroup
+                    stagger={0.05}
+                    className="mt-14 grid gap-4 sm:grid-cols-2 lg:grid-cols-4"
+                >
+                    {CAPABILITIES.map((capability) => (
+                        <RevealItem
                             key={capability.title}
-                            delay={(index % 4) * 60}
                             className="group rounded-xl border bg-card p-4 transition-colors hover:border-brand/40"
                         >
                             <div className="flex size-10 items-center justify-center rounded-lg bg-brand/10 text-brand transition-colors group-hover:bg-brand group-hover:text-white">
@@ -37,9 +39,9 @@ export function CapabilitiesGrid() {
                             <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
                                 {capability.desc}
                             </p>
-                        </Reveal>
+                        </RevealItem>
                     ))}
-                </div>
+                </RevealGroup>
             </div>
         </section>
     );

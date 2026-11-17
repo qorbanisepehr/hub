@@ -1,5 +1,5 @@
 import { ROADMAP_ITEMS } from "../constants";
-import { Reveal } from "./reveal";
+import { Reveal, RevealGroup, RevealItem } from "./reveal";
 
 /**
  * The closing roadmap panel. Uses `brand-secondary` as a dark canvas — the
@@ -49,11 +49,10 @@ export function RoadmapSection() {
                             </p>
                         </Reveal>
 
-                        <div className="mt-10 grid gap-6 md:grid-cols-3">
-                            {ROADMAP_ITEMS.map((item, index) => (
-                                <Reveal
+                        <RevealGroup className="mt-10 grid gap-6 md:grid-cols-3" stagger={0.09}>
+                            {ROADMAP_ITEMS.map((item) => (
+                                <RevealItem
                                     key={item.title}
-                                    delay={index * 80}
                                     className="flex h-full flex-col rounded-2xl border border-white/10 bg-white/5 p-6"
                                 >
                                     <div className="flex items-center justify-between">
@@ -73,9 +72,9 @@ export function RoadmapSection() {
                                     <p className="mt-2 text-sm leading-relaxed text-white/70">
                                         {item.desc}
                                     </p>
-                                </Reveal>
+                                </RevealItem>
                             ))}
-                        </div>
+                        </RevealGroup>
                     </div>
                 </div>
             </div>

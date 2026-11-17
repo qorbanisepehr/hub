@@ -10,7 +10,7 @@ import {
     AI_PROVIDERS,
 } from "../constants";
 import { MockupShell } from "./mockup-shell";
-import { Reveal } from "./reveal";
+import { RevealGroup, RevealItem } from "./reveal";
 import { SectionHeading } from "./section-heading";
 import { SectionPoints } from "./section-points";
 
@@ -42,8 +42,8 @@ export function AiSection() {
                     lead="از خلاصهٔ جلسات تا تحلیل پرونده‌ها — عامل‌های هوش مصنوعی را به پروایدر و مدل دلخواه وصل کنید؛ از Ollama محلی تا OpenAI، Anthropic و Gemini."
                 />
 
-                <div className="mt-14 grid gap-6 lg:grid-cols-2">
-                    <Reveal>
+                <RevealGroup className="mt-14 grid gap-6 lg:grid-cols-2" stagger={0.1}>
+                    <RevealItem>
                         <MockupShell title="اتصال عامل — خلاصه‌ساز جلسات هیئت‌مدیره">
                             <div className="space-y-4">
                                 <BindingRow label="پروایدر">
@@ -84,9 +84,9 @@ export function AiSection() {
                                 </p>
                             </div>
                         </MockupShell>
-                    </Reveal>
+                    </RevealItem>
 
-                    <Reveal delay={100}>
+                    <RevealItem>
                         <MockupShell
                             title="اجرای عامل"
                             action={
@@ -116,8 +116,8 @@ export function AiSection() {
                                 </div>
                             </div>
                         </MockupShell>
-                    </Reveal>
-                </div>
+                    </RevealItem>
+                </RevealGroup>
 
                 <SectionPoints points={AI_POINTS} />
             </div>

@@ -1,3 +1,5 @@
+import { LazyMotion, domAnimation } from "motion/react";
+
 import { useAuth } from "@/features/auth";
 
 import { AiSection } from "../components/ai-section";
@@ -9,6 +11,7 @@ import { ImportSection } from "../components/import-section";
 import { IntegrationsSection } from "../components/integrations-section";
 import { JourneyStrip } from "../components/journey-strip";
 import { LandingCta } from "../components/landing-cta";
+import { Reveal } from "../components/reveal";
 import { ReportingSection } from "../components/reporting-section";
 import { RoadmapSection } from "../components/roadmap-section";
 
@@ -16,12 +19,16 @@ import { RoadmapSection } from "../components/roadmap-section";
  * The public home page: the candidate→employee journey as the opening story,
  * then one section per new capability layer (reporting, AI, board meetings,
  * bulk import, integrations), the at-a-glance grid, and the AI roadmap.
+ *
+ * LazyMotion loads only Motion's domAnimation feature bundle for the whole
+ * page (no drag, no layout animations), keeping the lazy home chunk small;
+ * `strict` guarantees no component silently pulls in the full motion bundle.
  */
 export function HomePage() {
     const { isAuthenticated } = useAuth();
 
     return (
-        <>
+        <LazyMotion features={domAnimation} strict>
             <HomeSubnav />
             <HeroSection isAuthenticated={isAuthenticated} />
             <JourneyStrip />
@@ -37,12 +44,14 @@ export function HomePage() {
             <section className="relative overflow-hidden bg-background">
                 <div className="absolute inset-0 bg-brand-glow" aria-hidden />
                 <div className="relative mx-auto max-w-3xl px-6 py-20 text-center md:py-24">
-                    <LandingCta
-                        isAuthenticated={isAuthenticated}
-                        variant="bottom"
-                    />
+                    <Reveal>
+                        <LandingCta
+                            isAuthenticated={isAuthenticated}
+                            variant="bottom"
+                        />
+                    </Reveal>
                 </div>
             </section>
-        </>
+        </LazyMotion>
     );
 }

@@ -1,7 +1,7 @@
 import { IconCircleCheck } from "@tabler/icons-react";
 
 import type { SectionPoint } from "../constants";
-import { Reveal } from "./reveal";
+import { RevealGroup, RevealItem } from "./reveal";
 
 type SectionPointsProps = {
     points: SectionPoint[];
@@ -10,11 +10,10 @@ type SectionPointsProps = {
 /** The three key points that close every feature section. */
 export function SectionPoints({ points }: SectionPointsProps) {
     return (
-        <div className="mt-12 grid gap-6 sm:grid-cols-3">
-            {points.map((point, index) => (
-                <Reveal
+        <RevealGroup className="mt-12 grid gap-6 sm:grid-cols-3" stagger={0.08}>
+            {points.map((point) => (
+                <RevealItem
                     key={point.title}
-                    delay={index * 80}
                     className="flex items-start gap-3"
                 >
                     <IconCircleCheck
@@ -27,8 +26,8 @@ export function SectionPoints({ points }: SectionPointsProps) {
                             {point.desc}
                         </p>
                     </div>
-                </Reveal>
+                </RevealItem>
             ))}
-        </div>
+        </RevealGroup>
     );
 }

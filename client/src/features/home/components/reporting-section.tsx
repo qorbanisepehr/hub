@@ -8,7 +8,7 @@ import {
     type InboxRow,
 } from "../constants";
 import { MockupShell } from "./mockup-shell";
-import { Reveal } from "./reveal";
+import { RevealGroup, RevealItem } from "./reveal";
 import { SectionHeading } from "./section-heading";
 import { SectionPoints } from "./section-points";
 
@@ -102,8 +102,8 @@ export function ReportingSection() {
                     lead="حضور و غیاب از سیستم‌های سازمان همگام می‌شود و کارتابل یکپارچه، نامه‌ها و اقدام‌های همهٔ منابع را در یک فهرست می‌آورد — بدون جابه‌جایی بین نرم‌افزارها."
                 />
 
-                <div className="mt-14 grid gap-6 lg:grid-cols-2">
-                    <Reveal>
+                <RevealGroup className="mt-14 grid gap-6 lg:grid-cols-2" stagger={0.1}>
+                    <RevealItem>
                         <MockupShell
                             title="گزارش حضور و غیاب"
                             action={
@@ -138,9 +138,9 @@ export function ReportingSection() {
                                 ))}
                             </div>
                         </MockupShell>
-                    </Reveal>
+                    </RevealItem>
 
-                    <Reveal delay={100}>
+                    <RevealItem>
                         <MockupShell
                             title="کارتابل یکپارچه"
                             action={
@@ -158,8 +158,8 @@ export function ReportingSection() {
                                 </p>
                             </div>
                         </MockupShell>
-                    </Reveal>
-                </div>
+                    </RevealItem>
+                </RevealGroup>
 
                 <SectionPoints points={REPORTING_POINTS} />
             </div>
