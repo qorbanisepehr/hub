@@ -5,7 +5,7 @@ import {
     INTEGRATION_POINTS,
     INTEGRATION_SOURCES,
 } from "../constants";
-import { RevealGroup, RevealItem } from "./reveal";
+import { RevealGroup, RevealItem } from "@/components/motion/reveal";
 import { SectionHeading } from "./section-heading";
 import { SectionPoints } from "./section-points";
 

@@ -69,7 +69,7 @@ export function AttendanceWidget() {
         data.metadata.reason === "no_linked_employee";
 
     return (
-        <Card>
+        <Card className="h-full">
             <CardHeader className="flex-row items-center justify-between">
                 <CardTitle className="flex items-center gap-2">
                     <IconCalendarStats className="size-5" />

@@ -1,5 +1,5 @@
 import { cn } from "@/lib/utils";
-import { Reveal } from "./reveal";
+import { Reveal } from "@/components/motion/reveal";
 
 type SectionHeadingProps = {
     /** Latin overline tag, e.g. "01 / REPORTING". */

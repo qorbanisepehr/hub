@@ -7,7 +7,7 @@ import {
     IMPORT_STATS,
 } from "../constants";
 import { MockupShell } from "./mockup-shell";
-import { Reveal } from "./reveal";
+import { Reveal } from "@/components/motion/reveal";
 import { SectionHeading } from "./section-heading";
 import { SectionPoints } from "./section-points";
 

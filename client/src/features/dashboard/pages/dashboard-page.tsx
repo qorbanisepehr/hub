@@ -1,6 +1,7 @@
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAuth } from "@/features/auth";
 import { getUserDisplayName } from "@/lib/user-display";
+import { RevealGroup, RevealItem } from "@/components/motion";
 import { CartableWidget } from "../widgets/cartable-widget";
 import { AttendanceWidget } from "../widgets/attendance-widget";
 
@@ -35,10 +36,22 @@ export function DashboardPage() {
                 <p className="text-sm text-muted-foreground mt-1">{user.email}</p>
             </div>
 
-            <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
-                <CartableWidget />
-                <AttendanceWidget />
-            </div>
+            {/* The dashboard's cards settle quickly — a short lift, not the
+                marketing page's cinematic reveal (see components/motion). */}
+            <RevealGroup
+                className="grid grid-cols-1 gap-4 xl:grid-cols-2"
+                trigger="mount"
+                stagger={0.06}
+                distance={12}
+                duration={0.4}
+            >
+                <RevealItem className="h-full">
+                    <CartableWidget />
+                </RevealItem>
+                <RevealItem className="h-full">
+                    <AttendanceWidget />
+                </RevealItem>
+            </RevealGroup>
         </div>
     );
 }

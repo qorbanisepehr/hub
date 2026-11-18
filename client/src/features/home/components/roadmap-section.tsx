@@ -1,5 +1,5 @@
 import { ROADMAP_ITEMS } from "../constants";
-import { Reveal, RevealGroup, RevealItem } from "./reveal";
+import { Reveal, RevealGroup, RevealItem } from "@/components/motion/reveal";
 
 /**
  * The closing roadmap panel. Uses `brand-secondary` as a dark canvas — the

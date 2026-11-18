@@ -4,7 +4,7 @@ import { Logo, LogoType } from "@/components/navigation";
 import { useBranding } from "@/features/settings/hooks/use-branding";
 import { COMPANY_NAME } from "@/lib/brand";
 import { LandingCta } from "./landing-cta";
-import { Reveal, RevealGroup, RevealItem } from "./reveal";
+import { Reveal, RevealGroup, RevealItem } from "@/components/motion/reveal";
 
 type HeroSectionProps = {
     isAuthenticated: boolean;

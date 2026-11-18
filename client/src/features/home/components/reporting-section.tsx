@@ -8,7 +8,7 @@ import {
     type InboxRow,
 } from "../constants";
 import { MockupShell } from "./mockup-shell";
-import { RevealGroup, RevealItem } from "./reveal";
+import { RevealGroup, RevealItem } from "@/components/motion/reveal";
 import { SectionHeading } from "./section-heading";
 import { SectionPoints } from "./section-points";
 

@@ -1,7 +1,7 @@
 import { cn } from "@/lib/utils";
 
 import { JOURNEY_STEPS } from "../constants";
-import { Reveal, RevealGroup, RevealItem } from "./reveal";
+import { Reveal, RevealGroup, RevealItem } from "@/components/motion/reveal";
 
 /**
  * The candidate→employee journey as a compact seven-step strip after the

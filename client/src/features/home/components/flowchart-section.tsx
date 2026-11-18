@@ -10,7 +10,7 @@ import { m, useReducedMotion } from "motion/react";
 import { cn } from "@/lib/utils";
 
 import { FLOW_NOTE, FLOW_STAGES } from "../constants";
-import { Reveal, RevealGroup, RevealItem } from "./reveal";
+import { Reveal, RevealGroup, RevealItem } from "@/components/motion/reveal";
 import { SectionHeading } from "./section-heading";
 
 /** Seconds between consecutive stage cards — mirrors RevealGroup's stagger. */

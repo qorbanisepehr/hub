@@ -1,7 +1,7 @@
 import { IconArrowLeft } from "@tabler/icons-react";
 
 import { PILLARS } from "../constants";
-import { Reveal, RevealGroup, RevealItem } from "./reveal";
+import { Reveal, RevealGroup, RevealItem } from "@/components/motion/reveal";
 
 /**
  * The three core pillars — the foundation the whole product stands on —

@@ -1,7 +1,7 @@
 import { IconCircleCheck } from "@tabler/icons-react";
 
 import type { SectionPoint } from "../constants";
-import { RevealGroup, RevealItem } from "./reveal";
+import { RevealGroup, RevealItem } from "@/components/motion/reveal";
 
 type SectionPointsProps = {
     points: SectionPoint[];

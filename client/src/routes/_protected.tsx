@@ -13,6 +13,7 @@ import { ensureFormOptions } from "@/features/form-options/hooks/use-form-option
 import { queryClient } from "@/lib/query-client";
 import { RunActivityListener } from "@/lib/run-activity";
 import { ErrorPage } from "@/components/layout";
+import { PageTransition } from "@/components/motion";
 
 export const Route = createRoute({
     getParentRoute: () => RootRoute,
@@ -67,7 +68,11 @@ function ProtectedLayout() {
                     session, not to whichever page happens to be mounted. */}
                 <NotificationListener />
                 <SiteHeader />
-                <Outlet />
+                {/* Route transition: each page's content fades in as it
+                    mounts; staying on a page never replays it. */}
+                <PageTransition>
+                    <Outlet />
+                </PageTransition>
             </SidebarInset>
         </SidebarProvider>
     );

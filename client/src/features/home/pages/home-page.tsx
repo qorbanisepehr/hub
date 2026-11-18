@@ -13,7 +13,7 @@ import { IntegrationsSection } from "../components/integrations-section";
 import { JourneyStrip } from "../components/journey-strip";
 import { LandingCta } from "../components/landing-cta";
 import { PillarsSection } from "../components/pillars-section";
-import { Reveal } from "../components/reveal";
+import { Reveal } from "@/components/motion/reveal";
 import { ReportingSection } from "../components/reporting-section";
 import { RoadmapSection } from "../components/roadmap-section";
 
@@ -24,9 +24,11 @@ import { RoadmapSection } from "../components/roadmap-section";
  * framed as subsystems of the pillars), the at-a-glance grid, and the AI
  * roadmap.
  *
- * LazyMotion loads only Motion's domAnimation feature bundle for the whole
- * page (no drag, no layout animations), keeping the lazy home chunk small;
- * `strict` guarantees no component silently pulls in the full motion bundle.
+ * The page keeps its own static LazyMotion (domAnimation) even though the
+ * app root provides an async one: the nearest provider wins, so the
+ * above-the-fold hero animations run the instant this lazy chunk loads,
+ * never racing the root's async feature fetch. Motion itself stays in a
+ * shared async chunk — no duplication.
  */
 export function HomePage() {
     const { isAuthenticated } = useAuth();

@@ -177,7 +177,7 @@ export function CartableWidget() {
     };
 
     return (
-        <Card>
+        <Card className="h-full">
             <CardHeader className="flex-row items-center justify-between">
                 <CardTitle className="flex items-center gap-2">
                     <IconInbox className="size-5" />
