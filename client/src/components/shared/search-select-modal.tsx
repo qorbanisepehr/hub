@@ -9,6 +9,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
+import { t } from "@/lib/i18n";
 import { EmptyState } from "@/components/layout/empty-state";
 import { ResponsiveDialog } from "@/components/ui/responsive-dialog";
 import { useInfiniteScroll } from "@/hooks/use-infinite-scroll";
@@ -120,11 +121,11 @@ export function SearchSelectModal<T>({
     value,
     onChange,
     onCreateNew,
-    searchPlaceholder = "جستجو...",
-    placeholder = "انتخاب کنید",
-    emptyText = "موردی یافت نشد",
+    searchPlaceholder = t("common.searchPlaceholder"),
+    placeholder = t("common.selectPlaceholder"),
+    emptyText = t("common.noItemsFound"),
     disabled = false,
-    modalTitle = "انتخاب",
+    modalTitle = t("common.selectTitle"),
     modalDescription,
     getItemKey,
     getItemLabel,
@@ -237,7 +238,7 @@ export function SearchSelectModal<T>({
                     ) : items.length === 0 ? (
                         <ModalEmptyState
                             text={
-                                searchQuery ? "نتیجه‌ای یافت نشد" : emptyText
+                                searchQuery ? t("common.noResults") : emptyText
                             }
                         />
                     ) : (

@@ -49,6 +49,7 @@ import {
     type DataTableViewOption,
 } from "./view-mode-switcher";
 import { DEBOUNCE } from "@/lib/constants";
+import { t } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import { useAuthorization } from "@/features/auth";
 import { allowedActions, type DataTableToolbarAction } from "./toolbar-types";
@@ -140,7 +141,7 @@ function SearchField({
                     variant="ghost"
                     size="icon-xs"
                     onClick={onClear}
-                    aria-label="پاککردن جستجو"
+                    aria-label={t("common.clearSearch")}
                     className="absolute inset-y-0 end-1 my-auto text-muted-foreground"
                 >
                     <IconX className="size-3.5" />
@@ -152,7 +153,7 @@ function SearchField({
 
 export function DataTableToolbar<TData extends RowData>({
     table,
-    searchPlaceholder = "جستجو...",
+    searchPlaceholder = t("common.searchPlaceholder"),
     searchKey,
     globalFilter,
     onGlobalFilterChange,
@@ -260,7 +261,7 @@ export function DataTableToolbar<TData extends RowData>({
                             onClick={commit}
                         >
                             <IconSearch className="size-4" />
-                            جستجو
+                            {t("common.search")}
                         </Button>
                     </div>
                 ) : (
@@ -333,7 +334,7 @@ export function DataTableToolbar<TData extends RowData>({
                                 variant="outline"
                                 className="h-8 shrink-0 lg:hidden"
                                 size="icon-sm"
-                                aria-label="عملیات"
+                                aria-label={t("common.actions")}
                             >
                                 <IconDotsVertical className="size-4" />
                             </Button>
@@ -343,7 +344,7 @@ export function DataTableToolbar<TData extends RowData>({
                         {hasSheet && (
                             <DropdownMenuItem onClick={() => setFiltersOpen(true)}>
                                 <IconFilter className="size-4" />
-                                فیلترها
+                                {t("dataTable.filters")}
                             </DropdownMenuItem>
                         )}
                         {actionList.map((action) => (
@@ -365,7 +366,7 @@ export function DataTableToolbar<TData extends RowData>({
                             <DropdownMenuSub>
                                 <DropdownMenuSubTrigger>
                                     <IconLayoutGrid className="size-4" />
-                                    حالت نمایش
+                                    {t("dataTable.viewMode")}
                                 </DropdownMenuSubTrigger>
                                 <DropdownMenuPortal>
                                     <DropdownMenuSubContent className="w-48">
@@ -391,7 +392,7 @@ export function DataTableToolbar<TData extends RowData>({
                             <DropdownMenuSub>
                                 <DropdownMenuSubTrigger>
                                     <IconSettings className="size-4" />
-                                    تنظیمات
+                                    {t("dataTable.settings")}
                                 </DropdownMenuSubTrigger>
                                 <DropdownMenuPortal>
                                     <DropdownMenuSubContent className="w-56">
@@ -414,7 +415,7 @@ export function DataTableToolbar<TData extends RowData>({
                         className="max-h-[80dvh] gap-0 overflow-y-auto rounded-t-2xl p-0"
                     >
                         <SheetHeader className="border-b px-4 py-3">
-                            <SheetTitle>فیلترها</SheetTitle>
+                            <SheetTitle>{t("dataTable.filters")}</SheetTitle>
                         </SheetHeader>
                         <div className="flex flex-col gap-2 p-4">
                             {filterBar}

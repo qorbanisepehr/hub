@@ -16,6 +16,7 @@ import { useAuth } from "@/features/auth";
 import { authKeys } from "@/lib/query-keys";
 import { switchActiveRole } from "@/features/auth/api";
 import { getApiError } from "@/lib/error-utils";
+import { t } from "@/lib/i18n";
 import { getUserDisplayName } from "@/lib/user-display";
 import { Link, useNavigate } from "@tanstack/react-router";
 import {
@@ -53,7 +54,7 @@ export function UserMenu({
         mutationFn: (roleId: number) => switchActiveRole(roleId),
         onSuccess: async () => {
             await queryClient.invalidateQueries({ queryKey: authKeys.me() });
-            toast.success("نقش فعال تغییر کرد.");
+            toast.success(t("userMenu.roleSwitched"));
         },
         onError: (err) => {
             toast.error(getApiError(err));
@@ -120,11 +121,11 @@ export function UserMenu({
                 <DropdownMenuGroup>
                     <DropdownMenuItem render={<Link to="/dashboard" />}>
                         <IconLayoutDashboard className="size-4" />
-                        داشبورد
+                        {t("common.dashboard")}
                     </DropdownMenuItem>
                     <DropdownMenuItem render={<Link to="/profile" />}>
                         <IconUserCircle className="size-4" />
-                        حساب کاربری
+                        {t("common.account")}
                     </DropdownMenuItem>
                 </DropdownMenuGroup>
                 {roles.length > 1 && (
@@ -133,7 +134,7 @@ export function UserMenu({
                         <DropdownMenuGroup>
                             <DropdownMenuLabel className="flex items-center gap-2 text-xs text-muted-foreground">
                                 <IconMasksTheater className="size-3.5" />
-                                نقش فعال
+                                {t("common.activeRole")}
                             </DropdownMenuLabel>
                             {roles.map((role) => {
                                 const isActive = user.active_role?.id === role.id;
@@ -163,7 +164,7 @@ export function UserMenu({
                         disabled={isLoggingOut}
                     >
                         <IconLogout className="size-4" />
-                        {isLoggingOut ? "در حال خروج..." : "خروج"}
+                        {isLoggingOut ? t("common.loggingOut") : t("common.logout")}
                     </DropdownMenuItem>
                 </DropdownMenuGroup>
             </DropdownMenuContent>

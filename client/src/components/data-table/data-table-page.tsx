@@ -26,6 +26,7 @@ import {
 } from "@/components/ui/table";
 import { TableSkeleton } from "@/components/layout";
 import { PageLayout } from "@/components/layout";
+import { t } from "@/lib/i18n";
 import { EmptyState } from "@/components/layout";
 import { ErrorSection } from "@/components/layout";
 import { DataTablePagination } from "./pagination";
@@ -108,7 +109,7 @@ export function DataTablePage<TData extends RowData>({
     isError = false,
     title,
     description,
-    totalLabel = "مورد",
+    totalLabel = t("dataTable.totalUnit"),
     icon: Icon,
     header,
     toolbar,
@@ -123,7 +124,7 @@ export function DataTablePage<TData extends RowData>({
     actions,
     settings,
     bulkActions,
-    emptyMessage = "هیچ موردی یافت نشد",
+    emptyMessage = t("dataTable.empty"),
     emptyAction,
     onRetry,
     colSpan,
@@ -325,7 +326,7 @@ export function DataTablePage<TData extends RowData>({
                     </CardTitle>
                     {description ?? (meta && (
                         <CardDescription>
-                            مجموع {meta.total.toLocaleString("fa-IR")} {totalLabel}
+                            {t("dataTable.totalSummary")} {meta.total.toLocaleString("fa-IR")} {totalLabel}
                         </CardDescription>
                     ))}
                 </CardHeader>

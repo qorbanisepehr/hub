@@ -7,6 +7,7 @@ import { useAuth } from "@/features/auth";
 import { useBranding } from "@/features/settings/hooks/use-branding";
 import { IconLogin } from "@tabler/icons-react";
 import { COMPANY_SUB_NAME } from "@/lib/brand";
+import { t } from "@/lib/i18n";
 
 export function PublicHeader() {
     const { isAuthenticated } = useAuth();
@@ -33,7 +34,7 @@ export function PublicHeader() {
                     <UserMenu />
                 ) : (
                     <Link to="/login" className={buttonVariants()}>
-                        <span>ورود</span>
+                        <span>{t("common.login")}</span>
                         <IconLogin className="size-4" />
                     </Link>
                 )}

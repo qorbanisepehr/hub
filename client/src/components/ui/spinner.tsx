@@ -1,4 +1,5 @@
 import { IconLoader2 } from "@tabler/icons-react";
+import { t } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
 function Spinner({ className, ...props }: React.ComponentProps<"svg">) {
@@ -6,7 +7,7 @@ function Spinner({ className, ...props }: React.ComponentProps<"svg">) {
         <IconLoader2
             data-slot="spinner"
             role="status"
-            aria-label="Loading"
+            aria-label={t("common.loading")}
             className={cn("size-4 animate-spin", className)}
             {...props}
         />

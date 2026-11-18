@@ -1,6 +1,7 @@
 import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { cn } from "@/lib/utils";
+import { t } from "@/lib/i18n";
 import { useBranding } from "@/features/settings/hooks/use-branding";
 import { settingsKeys } from "@/lib/query-keys";
 import type { SVGAttributes } from "react";
@@ -154,7 +155,7 @@ export function Logo({ className, ...props }: SVGAttributes<SVGSVGElement>) {
         return (
             <span
                 role="img"
-                aria-label="logo"
+                aria-label={t("a11y.logo")}
                 className={cn(
                     "brand-svg text-brand w-full h-full [&>svg]:w-full [&>svg]:h-full",
                     className,
@@ -198,7 +199,7 @@ export function LogoType({
         return (
             <span
                 role="img"
-                aria-label="logotype"
+                aria-label={t("a11y.logotype")}
                 className={cn(
                     "brand-svg text-primary w-full h-full [&>svg]:w-full [&>svg]:h-full",
                     className,

@@ -1,5 +1,6 @@
 import { Component, type ReactNode } from "react";
 
+import { t } from "@/lib/i18n";
 import { ErrorPage } from "@/components/layout";
 
 interface Props {
@@ -39,7 +40,7 @@ export class ErrorBoundary extends Component<Props, State> {
             return (
                 <ErrorPage
                     status={500}
-                    title="خطای غیرمنتظره در رابط کاربری"
+                    title={t("errors.uiTitle")}
                     homeTo={this.props.homeTo ?? "/"}
                 />
             );

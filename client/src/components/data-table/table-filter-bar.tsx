@@ -8,6 +8,7 @@ import type {
     FilterQuery,
 } from "@/components/reui/filters/filters-types";
 import { toPersianDate } from "@/lib/date-format";
+import { t } from "@/lib/i18n";
 import {
     columnFiltersToQuery,
     columnFiltersEqual,
@@ -67,14 +68,14 @@ export function TableFilterBar({
                     ...(field.type === "date"
                         ? ({
                               editor: FilterDateEditor,
-                              placeholder: "انتخاب تاریخ",
+                              placeholder: t("dataTable.datePlaceholder"),
                               valueText: ({ value }) => {
                                   const raw = Array.isArray(value)
                                       ? value[0]
                                       : value;
                                   return typeof raw === "string" && raw
                                       ? toPersianDate(new Date(raw))
-                                      : "انتخاب تاریخ";
+                                      : t("dataTable.datePlaceholder");
                               },
                           } as Partial<FilterField>)
                         : {}),

@@ -10,6 +10,7 @@ import {
     DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Switch } from "@/components/ui/switch";
+import { t } from "@/lib/i18n";
 import { PermissionGuard, usePermission } from "@/features/auth/components/permission-guard";
 
 export type ButtonAction = {
@@ -120,7 +121,7 @@ function DeleteDialogContent({
                     variant="outline"
                     onClick={() => onOpenChange(false)}
                 >
-                    انصراف
+                    {t("common.cancel")}
                 </Button>
                 <Button
                     variant="destructive"
@@ -206,7 +207,7 @@ function ActionMenu({
         <div className={className}>
             <DropdownMenu>
                 <DropdownMenuTrigger
-                    render={<Button variant="ghost" size="icon-sm" aria-label="عملیات" />}
+                    render={<Button variant="ghost" size="icon-sm" aria-label={t("common.actions")} />}
                     onClick={
                         stopPropagation
                             ? (event) => {
@@ -249,7 +250,7 @@ function MobileAction({ action }: { action: RowAction }) {
         return (
             <div className="flex items-center justify-between px-1.5 py-1">
                 <span className="text-sm">
-                    {action.checked ? "غیرفعال کردن" : "فعال کردن"}
+                    {action.checked ? t("common.disable") : t("common.enable")}
                 </span>
                 <Switch
                     size="sm"
@@ -276,8 +277,8 @@ function MobileAction({ action }: { action: RowAction }) {
 }
 
 function DeleteConfirmButton({
-    label = "حذف",
-    message = "آیا از حذف این مورد اطمینان دارید؟",
+    label = t("common.delete"),
+    message = t("common.deleteConfirmMessage"),
     onConfirm,
     isPending,
 }: {
@@ -311,8 +312,8 @@ function DeleteConfirmButton({
 }
 
 function DeleteConfirmMenuItem({
-    label = "حذف",
-    message = "آیا از حذف این مورد اطمینان دارید؟",
+    label = t("common.delete"),
+    message = t("common.deleteConfirmMessage"),
     onConfirm,
     isPending,
 }: {

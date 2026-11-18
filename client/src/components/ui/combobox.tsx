@@ -2,6 +2,7 @@ import * as React from "react"
 import { Combobox as ComboboxPrimitive } from "@base-ui/react/combobox"
 
 import { cn } from "@/lib/utils"
+import { t } from "@/lib/i18n"
 import { IconCheck, IconChevronDown, IconX } from "@tabler/icons-react"
 
 const Combobox = ComboboxPrimitive.Root
@@ -178,7 +179,7 @@ function ComboboxEmpty({
       )}
       {...props}
     >
-      {children ?? "نتیجه‌ای یافت نشد"}
+      {children ?? t("common.noResults")}
     </ComboboxPrimitive.Empty>
   )
 }

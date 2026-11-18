@@ -10,6 +10,7 @@ import {
 import { IconDownload, IconLoader2, IconTrash } from "@tabler/icons-react";
 
 import { Button } from "@/components/ui/button";
+import { t } from "@/lib/i18n";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Table, TableHeader, TableBody, TableHead, TableRow, TableCell } from "@/components/ui/table";
 import { ConfirmDeleteActions } from "./confirm-delete-actions";
@@ -93,7 +94,7 @@ export function DocumentTable({
                         onCheckedChange={(value) =>
                             table.toggleAllPageRowsSelected(!!value)
                         }
-                        aria-label="Select all"
+                        aria-label={t("dataTable.selectAllPageRows")}
                     />
                 ),
                 cell: ({ row }) => (
@@ -101,7 +102,7 @@ export function DocumentTable({
                         checked={row.getIsSelected()}
                         onCheckedChange={(value) => row.toggleSelected(!!value)}
                         onClick={(e) => e.stopPropagation()}
-                        aria-label="Select row"
+                        aria-label={t("dataTable.selectRow")}
                     />
                 ),
                 size: 40,

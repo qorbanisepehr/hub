@@ -4,6 +4,7 @@ import { IconCheck, IconLoader2, IconPhoto, IconX } from "@tabler/icons-react";
 import { Button } from "@/components/ui/button";
 import { ConfirmDeleteButton } from "@/components/ui/confirm-delete-button";
 import { cn } from "@/lib/utils";
+import { t } from "@/lib/i18n";
 import { FILE_UPLOAD } from "@/lib/constants";
 
 export type ImageUploadProps = {
@@ -50,11 +51,11 @@ export function ImageUpload({
     accept,
     acceptedTypes = DEFAULT_ACCEPTED_TYPES,
     maxSize = FILE_UPLOAD.MAX_SIZE_AVATAR,
-    typeErrorMessage = "فرمت فایل انتخاب‌شده مجاز نیست.",
-    sizeErrorMessage = "حجم فایل بیشتر از حد مجاز است.",
-    emptyLabel = "آپلود تصویر",
-    deleteLabel = "حذف",
-    deleteConfirmLabel = "تأیید حذف",
+    typeErrorMessage = t("uploads.typeError"),
+    sizeErrorMessage = t("uploads.sizeError"),
+    emptyLabel = t("uploads.emptyImage"),
+    deleteLabel = t("common.delete"),
+    deleteConfirmLabel = t("common.confirmDelete"),
     hoverOverlay,
 }: ImageUploadProps) {
     const inputRef = useRef<HTMLInputElement>(null);

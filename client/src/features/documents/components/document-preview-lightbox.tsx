@@ -14,6 +14,7 @@ import {
 } from "@tabler/icons-react";
 
 import { cn } from "@/lib/utils";
+import { t } from "@/lib/i18n";
 import { toPersianDate } from "@/lib/date-format";
 import {
     getFileColorClasses,
@@ -331,7 +332,7 @@ export function DocumentPreviewLightbox({
                         type="button"
                         onClick={() => setShowInfo((prev) => !prev)}
                         className="rounded-full p-2 text-white/80 hover:bg-white/10 hover:text-white"
-                        aria-label="Info"
+                        aria-label={t("viewer.info")}
                     >
                         <IconInfoCircle className="size-5" />
                     </button>
@@ -342,7 +343,7 @@ export function DocumentPreviewLightbox({
                             "rounded-full p-2 text-white/80 hover:bg-white/10 hover:text-white",
                             showThumbs && "bg-white/10 text-white",
                         )}
-                        aria-label="Thumbnails"
+                        aria-label={t("viewer.thumbnails")}
                     >
                         <IconFocus2 className="size-5" />
                     </button>
@@ -353,7 +354,7 @@ export function DocumentPreviewLightbox({
                             "rounded-full p-2 text-white/80 hover:bg-white/10 hover:text-white",
                             zoomed && "bg-white/10 text-white",
                         )}
-                        aria-label="Zoom"
+                        aria-label={t("viewer.zoom")}
                     >
                         {zoomed ? (
                             <IconZoomOut className="size-5" />
@@ -368,7 +369,7 @@ export function DocumentPreviewLightbox({
                             "rounded-full p-2 text-white/80 hover:bg-white/10 hover:text-white",
                             fullscreen && "bg-white/10 text-white",
                         )}
-                        aria-label="Fullscreen"
+                        aria-label={t("viewer.fullscreen")}
                     >
                         {fullscreen ? (
                             <IconMinimize className="size-5" />
@@ -381,7 +382,7 @@ export function DocumentPreviewLightbox({
                         onClick={handleDownload}
                         disabled={!doc.download_url && !doc.url}
                         className="rounded-full p-2 text-white/80 hover:bg-white/10 hover:text-white disabled:opacity-40"
-                        aria-label="Download"
+                        aria-label={t("viewer.download")}
                     >
                         <IconDownload className="size-5" />
                     </button>
@@ -389,7 +390,7 @@ export function DocumentPreviewLightbox({
                         type="button"
                         onClick={onClose}
                         className="rounded-full p-2 text-white/80 hover:bg-white/10 hover:text-white"
-                        aria-label="Close"
+                        aria-label={t("common.close")}
                     >
                         <IconX className="size-5" />
                     </button>
@@ -471,7 +472,7 @@ export function DocumentPreviewLightbox({
                                 ? "opacity-100"
                                 : "opacity-0 pointer-events-none",
                         )}
-                        aria-label="Previous"
+                        aria-label={t("viewer.previous")}
                     >
                         <IconChevronLeft className="size-5 rtl:-scale-x-100 sm:size-6" />
                     </button>
@@ -486,7 +487,7 @@ export function DocumentPreviewLightbox({
                                 ? "opacity-100"
                                 : "opacity-0 pointer-events-none",
                         )}
-                        aria-label="Next"
+                        aria-label={t("viewer.next")}
                     >
                         <IconChevronRight className="size-5 rtl:-scale-x-100 sm:size-6" />
                     </button>

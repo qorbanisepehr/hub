@@ -13,6 +13,7 @@ import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { ResponsiveDialog } from "@/components/ui/responsive-dialog";
 import { getApiError } from "@/lib/error-utils";
+import { t } from "@/lib/i18n";
 
 export type ExportFormat = "xlsx" | "csv" | "pdf" | "docx";
 
@@ -75,8 +76,8 @@ type ExportDialogProps = {
 };
 
 const DEFAULT_FORMATS: { value: ExportFormat; label: string }[] = [
-    { value: "xlsx", label: "اکسل (xlsx)" },
-    { value: "csv", label: "CSV (سازگار با Excel)" },
+    { value: "xlsx", label: t("export.formatXlsx") },
+    { value: "csv", label: t("export.formatCsv") },
 ];
 
 const NO_FILTERS: string[] = [];
@@ -99,7 +100,7 @@ export function ExportDialog({
     showDetailSheets = false,
     onExport,
     onTemplate,
-    successMessage = "خروجی با موفقیت ایجاد شد.",
+    successMessage = t("export.success"),
 }: ExportDialogProps) {
     const [format, setFormat] = useState<ExportFormat>(
         formats[0]?.value ?? "xlsx",
@@ -141,7 +142,7 @@ export function ExportDialog({
             toast.success(successMessage);
             onOpenChange(false);
         } catch (err) {
-            toast.error(getApiError(err) ?? "خطا در ایجاد خروجی.");
+            toast.error(getApiError(err) ?? t("export.failed"));
         } finally {
             setIsExporting(false);
         }
@@ -152,9 +153,9 @@ export function ExportDialog({
         setIsTemplateDownloading(true);
         try {
             await onTemplate(format);
-            toast.success("قالب خالی با موفقیت دانلود شد.");
+            toast.success(t("export.templateSuccess"));
         } catch (err) {
-            toast.error(getApiError(err) ?? "خطا در دانلود قالب.");
+            toast.error(getApiError(err) ?? t("export.templateFailed"));
         } finally {
             setIsTemplateDownloading(false);
         }
@@ -169,7 +170,7 @@ export function ExportDialog({
             footer={
                 <>
                     <Button variant="ghost" onClick={() => onOpenChange(false)}>
-                        انصراف
+                        {t("common.cancel")}
                     </Button>
                     {onTemplate && (
                         <Button
@@ -184,7 +185,7 @@ export function ExportDialog({
                             ) : (
                                 <IconFileText className="size-4" />
                             )}
-                            دانلود قالب
+                            {t("export.template")}
                         </Button>
                     )}
                     <Button onClick={handleExport} disabled={isExporting}>
@@ -193,7 +194,7 @@ export function ExportDialog({
                         ) : (
                             <IconDownload className="size-4" />
                         )}
-                        دریافت خروجی
+                        {t("export.download")}
                     </Button>
                 </>
             }
@@ -201,7 +202,7 @@ export function ExportDialog({
             <div className="space-y-6">
                 {activeFilters.length > 0 && (
                     <div className="space-y-2">
-                        <Label>فیلترهای اعمال‌شده</Label>
+                        <Label>{t("export.appliedFilters")}</Label>
                         <div className="flex flex-wrap gap-1.5">
                             {activeFilters.map((filter) => (
                                 <span

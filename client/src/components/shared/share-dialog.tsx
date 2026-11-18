@@ -11,6 +11,7 @@ import {
 } from "@tabler/icons-react";
 
 import { Button, buttonVariants } from "@/components/ui/button";
+import { t } from "@/lib/i18n";
 import { ResponsiveDialog } from "@/components/ui/responsive-dialog";
 import { QrCode, type QrCodeRef } from "@/components/shared/qr-code";
 
@@ -27,7 +28,7 @@ export function ShareDialog({
     open,
     onOpenChange,
     url,
-    title = "اشتراک‌گذاری",
+    title = t("share.title"),
     shareTitle,
     shareText,
 }: ShareDialogProps) {
@@ -38,7 +39,7 @@ export function ShareDialog({
 
     const handleCopyLink = async () => {
         await navigator.clipboard.writeText(url);
-        toast.success("لینک کپی شد.");
+        toast.success(t("share.linkCopied"));
     };
 
     const handleSystemShare = async () => {
@@ -50,7 +51,7 @@ export function ShareDialog({
             });
         } catch {
             await navigator.clipboard.writeText(url);
-            toast.success("لینک کپی شد.");
+            toast.success(t("share.linkCopied"));
         }
     };
 
@@ -74,7 +75,7 @@ export function ShareDialog({
                         onClick={() => qrRef.current?.download("qr-code")}
                     >
                         <IconDownload className="size-4" />
-                        دانلود QR
+                        {t("share.downloadQr")}
                     </Button>
                     <Button
                         size="sm"
@@ -82,7 +83,7 @@ export function ShareDialog({
                         onClick={handleCopyLink}
                     >
                         <IconLink className="size-4" />
-                        کپی لینک
+                        {t("share.copyLink")}
                     </Button>
                 </>
             }
@@ -110,7 +111,7 @@ export function ShareDialog({
                         onClick={handleSystemShare}
                     >
                         <IconShare className="size-4" />
-                        اشتراک‌گذاری
+                        {t("share.title")}
                     </Button>
                     <div className="grid grid-cols-2 gap-2">
                         <a
@@ -145,7 +146,7 @@ export function ShareDialog({
                             })}
                         >
                             <IconMail className="size-4" />
-                            ایمیل
+                            {t("share.email")}
                         </a>
                         <a
                             href={smsUrl}
@@ -155,7 +156,7 @@ export function ShareDialog({
                             })}
                         >
                             <IconDeviceMobile className="size-4" />
-                            پیامک
+                            {t("share.sms")}
                         </a>
                     </div>
                 </div>
