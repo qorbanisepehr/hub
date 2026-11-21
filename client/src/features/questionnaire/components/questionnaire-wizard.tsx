@@ -46,6 +46,7 @@ import { buildSubmitValidator } from "@/features/questionnaire/validation";
 import { useSectionForm } from "@/hooks/use-section-form";
 import { validateDocumentRequirements } from "@/lib/validation-helpers";
 import type { Questionnaire, QuestionnaireFormApi } from "@/features/questionnaire/types";
+import { t } from "@/lib/i18n";
 import {
     defaultPersonalInfo,
     toPersonalInfoPayload,
@@ -192,13 +193,13 @@ export function QuestionnaireWizard({
                     errors: () =>
                         questionnaire.email_verified
                             ? []
-                            : ["ایمیل تأیید نشده است."],
+                            : [t("questionnaire.wizard.emailUnverified")],
                 },
                 {
                     errors: () =>
                         questionnaire.mobile_verified
                             ? []
-                            : ["شماره موبایل تأیید نشده است."],
+                            : [t("questionnaire.wizard.mobileUnverified")],
                 },
             ],
             getDocumentErrors: () =>
@@ -208,12 +209,12 @@ export function QuestionnaireWizard({
                           documents,
                           QUESTIONNAIRE_DOC_REQUIREMENTS,
                       ),
-            reviewStepLabel: "خلاصه و تأیید",
+            reviewStepLabel: t("questionnaire.steps.summary"),
             submit: {
                 submitFn: () => submitQuestionnaire(questionnaire.uuid),
 detailQueryKey: () => questionnaireKeys.detail(questionnaire.uuid),
-                successMessage: "پرسشنامه با موفقیت ثبت شد.",
-                errorFallback: "خطا در ثبت پرسشنامه",
+                successMessage: t("questionnaire.wizard.submitSuccess"),
+                errorFallback: t("questionnaire.wizard.submitError"),
             },
         });
 
@@ -330,7 +331,7 @@ detailQueryKey: () => questionnaireKeys.detail(questionnaire.uuid),
 
             {saveMutation.error && (
                 <ErrorBanner
-                    message={getApiError(saveMutation.error) ?? "خطای ناشناخته"}
+                    message={getApiError(saveMutation.error) ?? t("errors.unknownTitle")}
                 />
             )}
             <SubmitErrors errors={submitErrors} />
@@ -349,7 +350,7 @@ detailQueryKey: () => questionnaireKeys.detail(questionnaire.uuid),
                             }
                         >
                             <IconArrowRight className="size-4 ms-1 ltr:-scale-x-100" />
-                            مرحله قبل
+                            {t("questionnaire.wizard.prevStep")}
                         </Button>
                     )}
                 </div>
@@ -371,7 +372,7 @@ detailQueryKey: () => questionnaireKeys.detail(questionnaire.uuid),
                             ) : (
                                 <IconChecks className="size-4" />
                             )}
-                            ذخیره
+                            {t("common.save")}
                         </Button>
                     )}
 
@@ -382,7 +383,7 @@ detailQueryKey: () => questionnaireKeys.detail(questionnaire.uuid),
                             onClick={handleValidateClick}
                         >
                             <IconClipboardCheck className="size-4" />
-                            بررسی اعتبار
+                            {t("forms.validationTitle")}
                         </Button>
                     )}
 
@@ -395,7 +396,7 @@ detailQueryKey: () => questionnaireKeys.detail(questionnaire.uuid),
                                 submitMutation.isPending
                             }
                         >
-                            مرحله بعد
+                            {t("questionnaire.wizard.nextStep")}
                             <IconArrowLeft className="size-4 me-1 ltr:-scale-x-100" />
                         </Button>
                     )}
@@ -414,16 +415,16 @@ detailQueryKey: () => questionnaireKeys.detail(questionnaire.uuid),
                                 ) : (
                                     <IconSend className="size-4" />
                                 )}
-                                ثبت نهایی
+                                {t("questionnaire.wizard.finalSubmit")}
                             </Button>
                             {!canSubmit && (
                                 <p className="text-xs text-muted-foreground">
                                     {!questionnaire.mobile_verified &&
-                                        "موبایل تأیید نشده • "}
+                                        t("questionnaire.wizard.mobileUnverifiedNote")}
                                     {!questionnaire.email_verified &&
-                                        "ایمیل تأیید نشده • "}
+                                        t("questionnaire.wizard.emailUnverifiedNote")}
                                     {!validation.success &&
-                                        "همه فیلدهای الزامی باید تکمیل شوند"}
+                                        t("questionnaire.wizard.requiredIncomplete")}
                                 </p>
                             )}
                         </div>

@@ -6,6 +6,7 @@ import {
     type OptionSource,
 } from "@/features/form-options/schema";
 import { numberField, requiredText, text } from "@/lib/zod-primitives";
+import { t } from "@/lib/i18n";
 
 export type JobRequestOptions = {
     employment_type: OptionSource[];
@@ -13,23 +14,23 @@ export type JobRequestOptions = {
 };
 
 export function buildJobRequestSchemas(options: JobRequestOptions) {
-    const employmentType = optionEnum(options.employment_type, "نوع استخدام الزامی است.");
+    const employmentType = optionEnum(options.employment_type, t("questionnaire.validation.employmentTypeRequired"));
     const preferredWorkplace = optionArrayEnum(options.preferred_workplace);
 
     const jobRequestFieldSchema = z.object({
         employment_type: employmentType,
-        expected_monthly_salary: numberField(0, "حقوق نمی‌تواند منفی باشد."),
-        minimum_hours_per_month: numberField(0, "ساعات کاری نمی‌تواند منفی باشد."),
-        expected_hourly_salary: numberField(0, "حقوق ساعتی نمی‌تواند منفی باشد."),
+        expected_monthly_salary: numberField(0, t("questionnaire.validation.salaryNegative")),
+        minimum_hours_per_month: numberField(0, t("questionnaire.validation.hoursNegative")),
+        expected_hourly_salary: numberField(0, t("questionnaire.validation.hourlySalaryNegative")),
         submitted_resume_before: z.boolean().optional(),
         interviewed_before: z.boolean().optional(),
         other_information: text(2000),
-        accept_information: z.literal(true, { message: "باید اطلاعات را تأیید کنید." }),
+        accept_information: z.literal(true, { message: t("questionnaire.validation.mustAccept") }),
         preferred_workplace: preferredWorkplace,
-        job_priority_1: requiredText("این فیلد الزامی است.", 100),
+        job_priority_1: requiredText(t("questionnaire.validation.required"), 100),
         job_priority_2: text(100),
         currently_employed: z.boolean().optional(),
-        available_start_date: requiredText("این فیلد الزامی است."),
+        available_start_date: requiredText(t("questionnaire.validation.required")),
     });
 
     /**
@@ -37,15 +38,15 @@ export function buildJobRequestSchemas(options: JobRequestOptions) {
      */
     const fieldSchemas = {
         employment_type: employmentType,
-        accept_information: z.literal(true, { message: "تأیید اطلاعات الزامی است." }),
-        job_priority_1: requiredText("اولویت شغلی الزامی است.", 100),
-        available_start_date: requiredText("تاریخ شروع به کار الزامی است."),
-        expected_monthly_salary: numberField(0, "حقوق نمی‌تواند منفی باشد."),
-        minimum_hours_per_month: numberField(0, "ساعات کاری نمی‌تواند منفی باشد."),
-        expected_hourly_salary: numberField(0, "حقوق ساعتی نمی‌تواند منفی باشد."),
+        accept_information: z.literal(true, { message: t("questionnaire.validation.acceptRequired") }),
+        job_priority_1: requiredText(t("questionnaire.validation.jobPriorityRequired"), 100),
+        available_start_date: requiredText(t("questionnaire.validation.workStartRequired")),
+        expected_monthly_salary: numberField(0, t("questionnaire.validation.salaryNegative")),
+        minimum_hours_per_month: numberField(0, t("questionnaire.validation.hoursNegative")),
+        expected_hourly_salary: numberField(0, t("questionnaire.validation.hourlySalaryNegative")),
         preferred_workplace: preferredWorkplace,
-        job_priority_2: text(100, "حداکثر ۱۰۰ کاراکتر."),
-        other_information: text(2000, "حداکثر ۲۰۰۰ کاراکتر."),
+        job_priority_2: text(100, t("questionnaire.validation.maxChars100")),
+        other_information: text(2000, t("questionnaire.validation.maxChars2000")),
         submitted_resume_before: z.boolean().optional(),
         interviewed_before: z.boolean().optional(),
         currently_employed: z.boolean().optional(),

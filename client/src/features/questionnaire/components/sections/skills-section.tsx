@@ -20,6 +20,7 @@ import { useEntityDocuments } from "@/hooks/use-entity-documents";
 import { zodFieldValidators } from "@/lib/validation-helpers";
 import { fieldSchemas } from "@/features/questionnaire/schemas/skills.schema";
 import type { QuestionnaireFormApi } from "@/features/questionnaire/types";
+import { t } from "@/lib/i18n";
 
 type SectionProps = {
     form: QuestionnaireFormApi;
@@ -30,24 +31,24 @@ type SectionProps = {
 };
 
 const LANGUAGE_COLUMNS: TableColumn[] = [
-    { key: "language", label: "زبان" },
-    { key: "reading", label: "خواندن" },
-    { key: "writing", label: "نوشتن" },
-    { key: "speaking", label: "صحبت کردن" },
-    { key: "comprehension", label: "درک مطلب" },
+    { key: "language", label: t("questionnaire.fields.language") },
+    { key: "reading", label: t("questionnaire.fields.reading") },
+    { key: "writing", label: t("questionnaire.fields.writing") },
+    { key: "speaking", label: t("questionnaire.fields.speaking") },
+    { key: "comprehension", label: t("questionnaire.fields.comprehension") },
 ];
 
 const SOFTWARE_COLUMNS: TableColumn[] = [
-    { key: "name", label: "نرم‌افزار" },
+    { key: "name", label: t("questionnaire.fields.software") },
     {
         key: "level",
-        label: "سطح مهارت",
+        label: t("questionnaire.fields.skillLevel"),
         render: (v: unknown) => {
             const labels: Record<string, string> = {
-                "1": "مبتدی",
-                "2": "متوسط",
-                "3": "خوب",
-                "4": "عالی",
+                "1": t("questionnaire.skills.levelBeginner"),
+                "2": t("questionnaire.skills.levelIntermediate"),
+                "3": t("questionnaire.skills.levelGood"),
+                "4": t("questionnaire.skills.levelExcellent"),
             };
             return labels[String(v)] ?? String(v ?? "—");
         },
@@ -55,8 +56,8 @@ const SOFTWARE_COLUMNS: TableColumn[] = [
 ];
 
 const CERTIFICATE_COLUMNS: TableColumn[] = [
-    { key: "title", label: "عنوان" },
-    { key: "expire_at", label: "تاریخ انقضا", type: "date" },
+    { key: "title", label: t("questionnaire.fields.title") },
+    { key: "expire_at", label: t("questionnaire.fields.expireAt"), type: "date" },
 ];
 
 function SoftwareItem({
@@ -76,13 +77,13 @@ function SoftwareItem({
                     fieldSchemas.software_skill_name,
                 )}
             >
-                {(f) => <FormTextField field={f} label="نام نرم‌افزار" />}
+                {(f) => <FormTextField field={f} label={t("questionnaire.fields.softwareName")} />}
             </form.Field>
             <form.Field name={`${prefix}.${index}.level`}>
                 {(f) => (
                     <FormSelectField
                         field={f}
-                        label="سطح مهارت"
+                        label={t("questionnaire.fields.skillLevel")}
                         options={SOFTWARE_LEVEL_OPTIONS}
                     />
                 )}
@@ -136,7 +137,7 @@ export function SkillsSection({ form, uuid, onPersist, entity = "questionnaire" 
             }),
     ];
     const specialSkillColumns: TableColumn[] = [
-        { key: "value", label: "مهارت" },
+        { key: "value", label: t("questionnaire.fields.skill") },
         repeaterAttachmentColumn({
             categorySlug: DOC_CATEGORY_SLUGS.SKILL_CERTIFICATE,
             fieldKeyPrefix: "spc-",
@@ -148,7 +149,7 @@ export function SkillsSection({ form, uuid, onPersist, entity = "questionnaire" 
     return (
         <Card>
             <CardHeader>
-                <CardTitle>مهارت‌ها</CardTitle>
+                <CardTitle>{t("questionnaire.steps.skills")}</CardTitle>
             </CardHeader>
             <CardContent className="space-y-2">
                 {/* Languages */}
@@ -156,7 +157,7 @@ export function SkillsSection({ form, uuid, onPersist, entity = "questionnaire" 
                     {(field) => (
                         <FormRepeater
                             field={field}
-                            label="زبان‌ها"
+                            label={t("questionnaire.skills.languages")}
                             columns={languageColumns}
                             onPersist={onPersist}
                             getSummary={(item) => ({
@@ -178,9 +179,9 @@ export function SkillsSection({ form, uuid, onPersist, entity = "questionnaire" 
                                             {(f) => (
                                                 <FormOptionSelectField
                                                     field={f}
-                                                    label="زبان"
+                                                    label={t("questionnaire.fields.language")}
                                                     group="language"
-                                                    placeholder="انتخاب زبان"
+                                                    placeholder={t("questionnaire.fields.selectLanguage")}
                                                 />
                                             )}
                                         </form.Field>
@@ -190,7 +191,7 @@ export function SkillsSection({ form, uuid, onPersist, entity = "questionnaire" 
                                             {(f) => (
                                                 <FormSelectField
                                                     field={f}
-                                                    label="خواندن"
+                                                    label={t("questionnaire.fields.reading")}
                                                     options={
                                                         LANGUAGE_LEVEL_OPTIONS
                                                     }
@@ -203,7 +204,7 @@ export function SkillsSection({ form, uuid, onPersist, entity = "questionnaire" 
                                             {(f) => (
                                                 <FormSelectField
                                                     field={f}
-                                                    label="نوشتن"
+                                                    label={t("questionnaire.fields.writing")}
                                                     options={
                                                         LANGUAGE_LEVEL_OPTIONS
                                                     }
@@ -216,7 +217,7 @@ export function SkillsSection({ form, uuid, onPersist, entity = "questionnaire" 
                                             {(f) => (
                                                 <FormSelectField
                                                     field={f}
-                                                    label="صحبت کردن"
+                                                    label={t("questionnaire.fields.speaking")}
                                                     options={
                                                         LANGUAGE_LEVEL_OPTIONS
                                                     }
@@ -229,7 +230,7 @@ export function SkillsSection({ form, uuid, onPersist, entity = "questionnaire" 
                                             {(f) => (
                                                 <FormSelectField
                                                     field={f}
-                                                    label="درک مطلب"
+                                                    label={t("questionnaire.fields.comprehension")}
                                                     options={
                                                         LANGUAGE_LEVEL_OPTIONS
                                                     }
@@ -244,7 +245,7 @@ export function SkillsSection({ form, uuid, onPersist, entity = "questionnaire" 
                                             categorySlug={
                                                 DOC_CATEGORY_SLUGS.LANGUAGE_CERTIFICATE
                                             }
-                                            label="گواهینامه زبان"
+                                            label={t("questionnaire.docs.languageCertificate")}
                                             fieldKey={`lang-${index}`}
                                         />
                                     )}
@@ -259,14 +260,14 @@ export function SkillsSection({ form, uuid, onPersist, entity = "questionnaire" 
                 {/* Software Skills — grouped under one heading */}
                 <div className="space-y-4">
                     <span className="text-sm font-medium">
-                        مهارت‌های نرم‌افزاری
+                        {t("questionnaire.skills.software")}
                     </span>
 
                     <form.Field name="skills.software_skills.specialized">
                         {(field) => (
                             <FormRepeater
                                 field={field}
-                                label="تخصصی"
+                                label={t("questionnaire.skills.specialized")}
                                 columns={specializedColumns}
                                 maxItems={8}
                                 onPersist={onPersist}
@@ -288,7 +289,7 @@ export function SkillsSection({ form, uuid, onPersist, entity = "questionnaire" 
                                                 categorySlug={
                                                     DOC_CATEGORY_SLUGS.SKILL_CERTIFICATE
                                                 }
-                                                label="گواهی مهارت نرم‌افزاری"
+                                                label={t("questionnaire.skills.softwareCertificate")}
                                                 fieldKey={`sw-spec-${index}`}
                                             />
                                         )}
@@ -302,7 +303,7 @@ export function SkillsSection({ form, uuid, onPersist, entity = "questionnaire" 
                         {(field) => (
                             <FormRepeater
                                 field={field}
-                                label="عمومی"
+                                label={t("questionnaire.skills.general")}
                                 columns={generalColumns}
                                 maxItems={4}
                                 onPersist={onPersist}
@@ -324,7 +325,7 @@ export function SkillsSection({ form, uuid, onPersist, entity = "questionnaire" 
                                                 categorySlug={
                                                     DOC_CATEGORY_SLUGS.SKILL_CERTIFICATE
                                                 }
-                                                label="گواهی مهارت نرم‌افزاری"
+                                                label={t("questionnaire.skills.softwareCertificate")}
                                                 fieldKey={`sw-gen-${index}`}
                                             />
                                         )}
@@ -342,7 +343,7 @@ export function SkillsSection({ form, uuid, onPersist, entity = "questionnaire" 
                     {(field) => (
                         <FormRepeater
                             field={field}
-                            label="گواهینامه‌ها"
+                            label={t("questionnaire.skills.certificates")}
                             columns={certificateColumns}
                             onPersist={onPersist}
                             getSummary={(item) => ({
@@ -361,7 +362,7 @@ export function SkillsSection({ form, uuid, onPersist, entity = "questionnaire" 
                                             {(f) => (
                                                 <FormTextField
                                                     field={f}
-                                                    label="عنوان"
+                                                    label={t("questionnaire.fields.title")}
                                                 />
                                             )}
                                         </form.Field>
@@ -371,7 +372,7 @@ export function SkillsSection({ form, uuid, onPersist, entity = "questionnaire" 
                                             {(f) => (
                                                 <FormDatePicker
                                                     field={f}
-                                                    label="تاریخ انقضا"
+                                                    label={t("questionnaire.fields.expireAt")}
                                                 />
                                             )}
                                         </form.Field>
@@ -383,7 +384,7 @@ export function SkillsSection({ form, uuid, onPersist, entity = "questionnaire" 
                                             categorySlug={
                                                 DOC_CATEGORY_SLUGS.COURSE_CERTIFICATES
                                             }
-                                            label="فایل گواهینامه"
+                                            label={t("questionnaire.skills.certificateFile")}
                                             fieldKey={`cert-${index}`}
                                         />
                                     )}
@@ -400,7 +401,7 @@ export function SkillsSection({ form, uuid, onPersist, entity = "questionnaire" 
                     {(field) => (
                         <FormRepeater
                             field={field}
-                            label="مهارت‌های خاص"
+                            label={t("questionnaire.skills.special")}
                             columns={specialSkillColumns}
                             onPersist={onPersist}
                             getSummary={(item) => ({
@@ -417,8 +418,8 @@ export function SkillsSection({ form, uuid, onPersist, entity = "questionnaire" 
                                         {(f) => (
                                             <FormTextField
                                                 field={f}
-                                                label={`مهارت ${(index + 1).toLocaleString("fa-IR")}`}
-                                                placeholder="نام مهارت"
+                                                label={t("questionnaire.skills.skillItem", { n: (index + 1).toLocaleString("fa-IR") })}
+                                                placeholder={t("questionnaire.fields.skillName")}
                                             />
                                         )}
                                     </form.Field>
@@ -429,7 +430,7 @@ export function SkillsSection({ form, uuid, onPersist, entity = "questionnaire" 
                                             categorySlug={
                                                 DOC_CATEGORY_SLUGS.SKILL_CERTIFICATE
                                             }
-                                            label="گواهی مهارت"
+                                            label={t("questionnaire.docs.skillCertificate")}
                                             fieldKey={`spc-${index}`}
                                         />
                                     )}

@@ -14,6 +14,7 @@ import {
 import type { QuestionnaireFormApi } from "@/features/questionnaire/types";
 
 import { YesNoWithDescription } from "./yes-no-with-description";
+import { t } from "@/lib/i18n";
 
 type SectionProps = {
     form: QuestionnaireFormApi;
@@ -41,36 +42,36 @@ export function AdditionalInfoSection({ form, onPersist }: SectionProps) {
     return (
         <Card>
             <CardHeader>
-                <CardTitle>اطلاعات تکمیلی</CardTitle>
+                <CardTitle>{t("questionnaire.steps.additional")}</CardTitle>
             </CardHeader>
             <CardContent className="space-y-2">
                 {/* ── Health ── */}
                 <span className="text-sm font-medium">
-                    وضعیت جسمانی و پزشکی
+                    {t("questionnaire.additional.healthTitle")}
                 </span>
 
                 <YesNoWithDescription
                     form={form}
                     booleanField="additional_info.has_chronic_disease"
                     descriptionField="additional_info.chronic_disease_description"
-                    booleanLabel="آیا بیماری مزمن دارید؟"
-                    descriptionLabel="توضیحات بیماری مزمن"
+                    booleanLabel={t("questionnaire.additional.chronicDisease")}
+                    descriptionLabel={t("questionnaire.additional.chronicDiseaseDescription")}
                 />
 
                 <YesNoWithDescription
                     form={form}
                     booleanField="additional_info.has_major_surgery"
                     descriptionField="additional_info.major_surgery_description"
-                    booleanLabel="آیا عمل جراحی سنگین داشته‌اید؟"
-                    descriptionLabel="توضیحات عمل جراحی"
+                    booleanLabel={t("questionnaire.additional.majorSurgery")}
+                    descriptionLabel={t("questionnaire.additional.majorSurgeryDescription")}
                 />
 
                 <YesNoWithDescription
                     form={form}
                     booleanField="additional_info.has_disability"
                     descriptionField="additional_info.disability_description"
-                    booleanLabel="آیا معلولیت دارید؟"
-                    descriptionLabel="توضیحات معلولیت"
+                    booleanLabel={t("questionnaire.additional.disability")}
+                    descriptionLabel={t("questionnaire.additional.disabilityDescription")}
                 />
 
                 <PhysicalConditionFields
@@ -82,7 +83,7 @@ export function AdditionalInfoSection({ form, onPersist }: SectionProps) {
                 <Separator />
 
                 {/* ── Background ── */}
-                <span className="text-sm font-medium">سابقه و انگیزه</span>
+                <span className="text-sm font-medium">{t("questionnaire.additional.backgroundTitle")}</span>
 
                 <form.Field
                     name="additional_info.company_introduction_method"
@@ -93,7 +94,7 @@ export function AdditionalInfoSection({ form, onPersist }: SectionProps) {
                     {(field) => (
                         <FormTextarea
                             field={field}
-                            label="نحوه آشنایی با شرکت"
+                            label={t("questionnaire.fields.companyIntroductionMethod")}
                         />
                     )}
                 </form.Field>
@@ -105,7 +106,7 @@ export function AdditionalInfoSection({ form, onPersist }: SectionProps) {
                     {(field) => (
                         <FormTextarea
                             field={field}
-                            label="دلیل تمایل به همکاری"
+                            label={t("questionnaire.fields.reasonForJoining")}
                         />
                     )}
                 </form.Field>
@@ -114,21 +115,21 @@ export function AdditionalInfoSection({ form, onPersist }: SectionProps) {
                     form={form}
                     booleanField="additional_info.has_criminal_record"
                     descriptionField="additional_info.criminal_record_description"
-                    booleanLabel="آیا سوءسابقه کیفری دارید؟"
-                    descriptionLabel="توضیحات سوءسابقه"
+                    booleanLabel={t("questionnaire.additional.criminalRecord")}
+                    descriptionLabel={t("questionnaire.additional.criminalRecordDescription")}
                 />
 
                 <Separator />
 
                 {/* ── Conditions ── */}
-                <span className="text-sm font-medium">شرایط و علایق</span>
+                <span className="text-sm font-medium">{t("questionnaire.additional.conditionsTitle")}</span>
 
                 <YesNoWithDescription
                     form={form}
                     booleanField="additional_info.can_travel"
                     descriptionField="additional_info.travel_description"
-                    booleanLabel="آیا امکان سفر دارید؟"
-                    descriptionLabel="توضیحات سفر"
+                    booleanLabel={t("questionnaire.additional.canTravel")}
+                    descriptionLabel={t("questionnaire.additional.travelDescription")}
                 />
 
                 <form.Field
@@ -138,7 +139,7 @@ export function AdditionalInfoSection({ form, onPersist }: SectionProps) {
                     {(field) => (
                         <FormTextarea
                             field={field}
-                            label="علاقه‌مندی‌ها و سرگرمی‌ها"
+                            label={t("questionnaire.fields.hobbies")}
                         />
                     )}
                 </form.Field>
@@ -152,7 +153,7 @@ export function AdditionalInfoSection({ form, onPersist }: SectionProps) {
                     {(field) => (
                         <FormTextarea
                             field={field}
-                            label="نقاط قوت و زمینه‌های قابل بهبود"
+                            label={t("questionnaire.fields.strengthsAndImprovements")}
                         />
                     )}
                 </form.Field>
@@ -164,12 +165,12 @@ export function AdditionalInfoSection({ form, onPersist }: SectionProps) {
                     {(field) => (
                         <FormRepeater
                             field={field}
-                            label="معرف‌ها"
+                            label={t("questionnaire.additional.references")}
                             onPersist={onPersist}
                             columns={[
-                                { key: "full_name", label: "نام" },
-                                { key: "relationship", label: "رابطه" },
-                                { key: "workplace_phone", label: "تلفن" },
+                                { key: "full_name", label: t("questionnaire.fields.firstName") },
+                                { key: "relationship", label: t("questionnaire.fields.relationship") },
+                                { key: "workplace_phone", label: t("questionnaire.fields.phone") },
                             ]}
                             getSummary={(item) => ({
                                 full_name: item.full_name,
@@ -188,7 +189,7 @@ export function AdditionalInfoSection({ form, onPersist }: SectionProps) {
                                         {(f) => (
                                             <FormTextField
                                                 field={f}
-                                                label="نام و نام خانوادگی"
+                                                label={t("questionnaire.fields.fullName")}
                                             />
                                         )}
                                     </form.Field>
@@ -202,7 +203,7 @@ export function AdditionalInfoSection({ form, onPersist }: SectionProps) {
                                         {(f) => (
                                             <FormTextField
                                                 field={f}
-                                                label="رابطه"
+                                                label={t("questionnaire.fields.relationship")}
                                             />
                                         )}
                                     </form.Field>
@@ -216,7 +217,7 @@ export function AdditionalInfoSection({ form, onPersist }: SectionProps) {
                                         {(f) => (
                                             <FormTextField
                                                 field={f}
-                                                label="تلفن محل کار"
+                                                label={t("questionnaire.fields.workplacePhone")}
                                                 dir="ltr"
                                             />
                                         )}

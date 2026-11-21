@@ -10,8 +10,9 @@ import {
 import type { QuestionnaireFormApi } from "@/features/questionnaire/types";
 import { getFormValuePath } from "@/lib/form-utils";
 import { zodFieldValidators } from "@/lib/validation-helpers";
+import { t } from "@/lib/i18n";
 
-const requiredDescription = z.string().min(1, "این فیلد الزامی است.").max(500);
+const requiredDescription = z.string().min(1, t("questionnaire.validation.required")).max(500);
 
 type YesNoWithDescriptionProps = {
     form: QuestionnaireFormApi;

@@ -1,26 +1,27 @@
 import { z } from "zod";
 
 import { numberField, requiredText, text } from "@/lib/zod-primitives";
+import { t } from "@/lib/i18n";
 
 export const workExperienceRecordSchema = z
     .object({
-        company: requiredText("نام شرکت الزامی است.", 100),
-        location: text(100, "حداکثر ۱۰۰ کاراکتر."),
-        industry: text(100, "حداکثر ۱۰۰ کاراکتر."),
-        position: requiredText("سمت شغلی الزامی است.", 100),
-        from: requiredText("تاریخ شروع الزامی است."),
-        to: requiredText("تاریخ پایان الزامی است."),
-        contract_type: text(50, "حداکثر ۵۰ کاراکتر."),
-        phone: text(15, "حداکثر ۱۵ کاراکتر."),
-        manager_name: text(100, "حداکثر ۱۰۰ کاراکتر."),
-        last_salary: numberField(0, "حقوق نمی‌تواند منفی باشد."),
-        leave_reason: text(255, "حداکثر ۲۵۵ کاراکتر."),
+        company: requiredText(t("questionnaire.validation.companyRequired"), 100),
+        location: text(100, t("questionnaire.validation.maxChars100")),
+        industry: text(100, t("questionnaire.validation.maxChars100")),
+        position: requiredText(t("questionnaire.validation.positionRequired"), 100),
+        from: requiredText(t("questionnaire.validation.startDateRequired")),
+        to: requiredText(t("questionnaire.validation.endDateRequired")),
+        contract_type: text(50, t("questionnaire.validation.maxChars50")),
+        phone: text(15, t("questionnaire.validation.maxChars15")),
+        manager_name: text(100, t("questionnaire.validation.maxChars100")),
+        last_salary: numberField(0, t("questionnaire.validation.salaryNegative")),
+        leave_reason: text(255, t("questionnaire.validation.maxChars255")),
     })
     .superRefine((data, ctx) => {
         if (data.from && data.to && data.to < data.from) {
             ctx.addIssue({
                 code: z.ZodIssueCode.custom,
-                message: "تاریخ پایان نباید قبل از تاریخ شروع باشد.",
+                message: t("questionnaire.validation.endBeforeStart"),
                 path: ["to"],
             });
         }
@@ -43,20 +44,20 @@ export type WorkExperienceFormData = z.infer<typeof workExperienceFieldSchema>;
 export const fieldSchemas = {
     work_experiences: z.array(workExperienceRecordSchema).optional(),
     work_experiences_item: workExperienceRecordSchema,
-    company: requiredText("نام شرکت الزامی است.", 100),
-    position: requiredText("سمت شغلی الزامی است.", 100),
-    from: requiredText("تاریخ شروع الزامی است."),
-    to: requiredText("تاریخ پایان الزامی است."),
-    location: text(100, "حداکثر ۱۰۰ کاراکتر."),
-    industry: text(100, "حداکثر ۱۰۰ کاراکتر."),
-    contract_type: text(50, "حداکثر ۵۰ کاراکتر."),
-    phone: text(15, "حداکثر ۱۵ کاراکتر."),
-    manager_name: text(100, "حداکثر ۱۰۰ کاراکتر."),
-    last_salary: numberField(0, "حقوق نمی‌تواند منفی باشد."),
-    leave_reason: text(255, "حداکثر ۲۵۵ کاراکتر."),
-    achievements: text(2000, "حداکثر ۲۰۰۰ کاراکتر."),
+    company: requiredText(t("questionnaire.validation.companyRequired"), 100),
+    position: requiredText(t("questionnaire.validation.positionRequired"), 100),
+    from: requiredText(t("questionnaire.validation.startDateRequired")),
+    to: requiredText(t("questionnaire.validation.endDateRequired")),
+    location: text(100, t("questionnaire.validation.maxChars100")),
+    industry: text(100, t("questionnaire.validation.maxChars100")),
+    contract_type: text(50, t("questionnaire.validation.maxChars50")),
+    phone: text(15, t("questionnaire.validation.maxChars15")),
+    manager_name: text(100, t("questionnaire.validation.maxChars100")),
+    last_salary: numberField(0, t("questionnaire.validation.salaryNegative")),
+    leave_reason: text(255, t("questionnaire.validation.maxChars255")),
+    achievements: text(2000, t("questionnaire.validation.maxChars2000")),
     allow_contact_previous_managers: z.boolean().optional(),
-    contact_restriction_description: text(500, "حداکثر ۵۰۰ کاراکتر."),
+    contact_restriction_description: text(500, t("questionnaire.validation.maxChars500")),
 } as const;
 
 /**

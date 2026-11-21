@@ -1,25 +1,26 @@
 import { z } from "zod";
 
 import { numberField, requiredText, text } from "@/lib/zod-primitives";
+import { t } from "@/lib/i18n";
 
 export const educationRecordSchema = z
     .object({
-        degree: requiredText("مدرک الزامی است.", 50),
-        field: requiredText("رشته تحصیلی الزامی است.", 100),
-        orientation: text(100, "گرایش موضوعی"),
-        institution: requiredText("دانشگاه الزامی است.", 100),
-        location: text(100, "حداکثر ۱۰۰ کاراکتر."),
-        from: requiredText("تاریخ شروع الزامی است."),
-        to: requiredText("تاریخ پایان الزامی است."),
-        thesis_title: text(255, "حداکثر ۲۵۵ کاراکتر."),
-        graduation_date: requiredText("تاریخ فارغ‌التحصیلی الزامی است."),
-        gpa: requiredText("معدل الزامی است.", 10),
+        degree: requiredText(t("questionnaire.validation.degreeRequired"), 50),
+        field: requiredText(t("questionnaire.validation.fieldOfStudyRequired"), 100),
+        orientation: text(100, t("questionnaire.validation.maxChars100")),
+        institution: requiredText(t("questionnaire.validation.universityRequired"), 100),
+        location: text(100, t("questionnaire.validation.maxChars100")),
+        from: requiredText(t("questionnaire.validation.startDateRequired")),
+        to: requiredText(t("questionnaire.validation.endDateRequired")),
+        thesis_title: text(255, t("questionnaire.validation.maxChars255")),
+        graduation_date: requiredText(t("questionnaire.validation.graduationDateRequired")),
+        gpa: requiredText(t("questionnaire.validation.gpaRequired"), 10),
     })
     .superRefine((data, ctx) => {
         if (data.from && data.to && data.to < data.from) {
             ctx.addIssue({
                 code: z.ZodIssueCode.custom,
-                message: "تاریخ پایان نباید قبل از تاریخ شروع تحصیل باشد.",
+                message: t("questionnaire.validation.endBeforeStudyStart"),
                 path: ["to"],
             });
         }
@@ -29,35 +30,35 @@ export type EducationRecordFormData = z.infer<typeof educationRecordSchema>;
 
 export const educationFieldSchema = z
     .object({
-        education_records: z.array(educationRecordSchema).min(1, "حداقل یک سابقه تحصیلی الزامی است."),
+        education_records: z.array(educationRecordSchema).min(1, t("questionnaire.validation.minOneEducationRecord")),
         is_student: z.boolean().optional(),
         student_degree: text(50),
         student_field: text(100),
         student_university: text(100),
         student_country: text(100),
         student_city: text(100),
-        student_semester: numberField(1, "ترم نمی‌تواند کمتر از ۱ باشد."),
-        passed_units: numberField(0, "تعداد واحد نمی‌تواند منفی باشد."),
-        remaining_units: numberField(0, "تعداد واحد نمی‌تواند منفی باشد."),
+        student_semester: numberField(1, t("questionnaire.validation.semesterMin")),
+        passed_units: numberField(0, t("questionnaire.validation.unitsNegative")),
+        remaining_units: numberField(0, t("questionnaire.validation.unitsNegative")),
         student_gpa: text(10),
         study_start: text(),
         expected_graduation: text(),
         thesis_submitted: z.boolean().optional(),
         student_thesis_title: text(255),
-        free_days_per_week: numberField(0, "روزهای آزاد نمی‌تواند منفی باشد.", 7),
+        free_days_per_week: numberField(0, t("questionnaire.validation.freeDaysNegative"), 7),
         education_description: text(1000),
     })
     .superRefine((data, ctx) => {
         if (data.is_student) {
             const studentFields = [
-                { key: "student_degree", msg: "مقطع تحصیلی الزامی است." },
-                { key: "student_field", msg: "رشته تحصیلی الزامی است." },
-                { key: "student_university", msg: "دانشگاه الزامی است." },
-                { key: "student_country", msg: "کشور الزامی است." },
-                { key: "student_city", msg: "شهر الزامی است." },
-                { key: "student_gpa", msg: "معدل الزامی است." },
-                { key: "study_start", msg: "تاریخ شروع تحصیل الزامی است." },
-                { key: "expected_graduation", msg: "تاریخ انتظار فارغ‌التحصیلی الزامی است." },
+                { key: "student_degree", msg: t("questionnaire.validation.studentDegreeRequired") },
+                { key: "student_field", msg: t("questionnaire.validation.fieldOfStudyRequired") },
+                { key: "student_university", msg: t("questionnaire.validation.universityRequired") },
+                { key: "student_country", msg: t("questionnaire.validation.countryRequired") },
+                { key: "student_city", msg: t("questionnaire.validation.cityRequired") },
+                { key: "student_gpa", msg: t("questionnaire.validation.gpaRequired") },
+                { key: "study_start", msg: t("questionnaire.validation.studyStartRequired") },
+                { key: "expected_graduation", msg: t("questionnaire.validation.expectedGraduationRequired") },
             ] as const;
             for (const field of studentFields) {
                 if (!data[field.key]) {
@@ -72,7 +73,7 @@ export const educationFieldSchema = z
         if (data.thesis_submitted && !data.student_thesis_title) {
             ctx.addIssue({
                 code: z.ZodIssueCode.custom,
-                message: "عنوان پایان‌نامه الزامی است.",
+                message: t("questionnaire.validation.thesisTitleRequired"),
                 path: ["student_thesis_title"],
             });
         }
@@ -86,17 +87,17 @@ export type EducationFormData = z.infer<typeof educationFieldSchema>;
 export const fieldSchemas = {
     education_records: z
         .array(z.object({}))
-        .min(1, "حداقل یک سابقه تحصیلی الزامی است."),
+        .min(1, t("questionnaire.validation.minOneEducationRecord")),
     education_records_item: educationRecordSchema,
-    student_degree: requiredText("مقطع تحصیلی الزامی است.", 50),
-    student_field: requiredText("رشته تحصیلی الزامی است.", 100),
-    student_university: requiredText("نام دانشگاه الزامی است.", 100),
-    student_country: requiredText("کشور الزامی است.", 100),
-    student_city: requiredText("شهر الزامی است.", 100),
-    student_gpa: requiredText("معدل الزامی است.", 10),
-    study_start: requiredText("تاریخ شروع تحصیل الزامی است."),
-    expected_graduation: requiredText("تاریخ انتظار فارغ‌التحصیلی الزامی است."),
-    student_thesis_title: requiredText("عنوان پایان‌نامه الزامی است.", 255),
+    student_degree: requiredText(t("questionnaire.validation.studentDegreeRequired"), 50),
+    student_field: requiredText(t("questionnaire.validation.fieldOfStudyRequired"), 100),
+    student_university: requiredText(t("questionnaire.validation.universityNameRequired"), 100),
+    student_country: requiredText(t("questionnaire.validation.countryRequired"), 100),
+    student_city: requiredText(t("questionnaire.validation.cityRequired"), 100),
+    student_gpa: requiredText(t("questionnaire.validation.gpaRequired"), 10),
+    study_start: requiredText(t("questionnaire.validation.studyStartRequired")),
+    expected_graduation: requiredText(t("questionnaire.validation.expectedGraduationRequired")),
+    student_thesis_title: requiredText(t("questionnaire.validation.thesisTitleRequired"), 255),
 } as const;
 
 /**

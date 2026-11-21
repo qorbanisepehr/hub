@@ -13,6 +13,7 @@ import { useEntityDocuments } from "@/hooks/use-entity-documents";
 import { zodFieldValidators } from "@/lib/validation-helpers";
 import { fieldSchemas } from "@/features/questionnaire/schemas/training.schema";
 import type { QuestionnaireFormApi } from "@/features/questionnaire/types";
+import { t } from "@/lib/i18n";
 
 type SectionProps = {
     form: QuestionnaireFormApi;
@@ -23,15 +24,15 @@ type SectionProps = {
 };
 
 const COURSE_COLUMNS: TableColumn[] = [
-    { key: "course_name", label: "نام دوره" },
-    { key: "institution", label: "سازمان" },
-    { key: "duration", label: "مدت زمان" },
-    { key: "held_at", label: "تاریخ برگزاری", type: "date" },
+    { key: "course_name", label: t("questionnaire.fields.courseName") },
+    { key: "institution", label: t("questionnaire.fields.organization") },
+    { key: "duration", label: t("questionnaire.fields.duration") },
+    { key: "held_at", label: t("questionnaire.fields.heldAt"), type: "date" },
 ];
 
 const RESEARCH_COLUMNS: TableColumn[] = [
-    { key: "title", label: "عنوان" },
-    { key: "_attachment", label: "پیوست" },
+    { key: "title", label: t("questionnaire.fields.title") },
+    { key: "_attachment", label: t("questionnaire.fields.attachment") },
 ];
 
 export function TrainingSection({ form, uuid, onPersist, entity = "questionnaire" }: SectionProps) {
@@ -58,7 +59,7 @@ export function TrainingSection({ form, uuid, onPersist, entity = "questionnaire
     return (
         <Card>
             <CardHeader>
-                <CardTitle>آموزشی و تحقیقاتی</CardTitle>
+                <CardTitle>{t("questionnaire.steps.training")}</CardTitle>
             </CardHeader>
             <CardContent className="space-y-6">
                 <form.Field name="training.training_courses">
@@ -66,7 +67,7 @@ export function TrainingSection({ form, uuid, onPersist, entity = "questionnaire
                         <FormRepeater
                             defaultMode="table"
                             field={field}
-                            label="دوره‌های آموزشی"
+                            label={t("questionnaire.training.courses")}
                             columns={courseColumns}
                             onPersist={onPersist}
                             getSummary={(item) => ({
@@ -87,7 +88,7 @@ export function TrainingSection({ form, uuid, onPersist, entity = "questionnaire
                                             {(f) => (
                                                 <FormTextField
                                                     field={f}
-                                                    label="نام دوره"
+                                                    label={t("questionnaire.fields.courseName")}
                                                 />
                                             )}
                                         </form.Field>
@@ -97,7 +98,7 @@ export function TrainingSection({ form, uuid, onPersist, entity = "questionnaire
                                             {(f) => (
                                                 <FormTextField
                                                     field={f}
-                                                    label="مدت زمان"
+                                                    label={t("questionnaire.fields.duration")}
                                                 />
                                             )}
                                         </form.Field>
@@ -107,7 +108,7 @@ export function TrainingSection({ form, uuid, onPersist, entity = "questionnaire
                                             {(f) => (
                                                 <FormTextField
                                                     field={f}
-                                                    label="سازمان برگزارکننده"
+                                                    label={t("questionnaire.fields.hostOrganization")}
                                                 />
                                             )}
                                         </form.Field>
@@ -117,7 +118,7 @@ export function TrainingSection({ form, uuid, onPersist, entity = "questionnaire
                                             {(f) => (
                                                 <FormDatePicker
                                                     field={f}
-                                                    label="تاریخ برگزاری"
+                                                    label={t("questionnaire.fields.heldAt")}
                                                 />
                                             )}
                                         </form.Field>
@@ -127,7 +128,7 @@ export function TrainingSection({ form, uuid, onPersist, entity = "questionnaire
                                             {(f) => (
                                                 <FormTextField
                                                     field={f}
-                                                    label="گواهینامه"
+                                                    label={t("questionnaire.fields.certificate")}
                                                 />
                                             )}
                                         </form.Field>
@@ -137,7 +138,7 @@ export function TrainingSection({ form, uuid, onPersist, entity = "questionnaire
                                             {(f) => (
                                                 <FormTextarea
                                                     field={f}
-                                                    label="ارزیابی دوره"
+                                                    label={t("questionnaire.fields.courseEvaluation")}
                                                 />
                                             )}
                                         </form.Field>
@@ -150,7 +151,7 @@ export function TrainingSection({ form, uuid, onPersist, entity = "questionnaire
                                             categorySlug={
                                                 DOC_CATEGORY_SLUGS.COURSE_CERTIFICATES
                                             }
-                                            label="گواهینامه دوره"
+                                            label={t("questionnaire.docs.courseCertificate")}
                                             fieldKey={`train-${index}`}
                                         />
                                     )}
@@ -162,7 +163,7 @@ export function TrainingSection({ form, uuid, onPersist, entity = "questionnaire
 
                 <form.Field name="training.professional_memberships">
                     {(field) => (
-                        <FormTextarea field={field} label="عضویت‌های حرفه‌ای" />
+                        <FormTextarea field={field} label={t("questionnaire.fields.professionalMemberships")} />
                     )}
                 </form.Field>
 
@@ -171,7 +172,7 @@ export function TrainingSection({ form, uuid, onPersist, entity = "questionnaire
                         <FormRepeater
                             defaultMode="table"
                             field={field}
-                            label="تحقیقات و پژوهش‌ها"
+                            label={t("questionnaire.training.researches")}
                             columns={researchColumns}
                             onPersist={onPersist}
                             getSummary={(item) => ({
@@ -179,7 +180,7 @@ export function TrainingSection({ form, uuid, onPersist, entity = "questionnaire
                             })}
                             renderHeader={(item, index) => (
                                 <span>
-                                    {String(item.title || `پژوهش ${(index + 1).toLocaleString("fa-IR")}`)}
+                                    {String(item.title || t("questionnaire.training.researchItem", { n: (index + 1).toLocaleString("fa-IR") }))}
                                 </span>
                             )}
                             renderItem={(index) => (
@@ -194,7 +195,7 @@ export function TrainingSection({ form, uuid, onPersist, entity = "questionnaire
                                             {(f) => (
                                                 <FormTextField
                                                     field={f}
-                                                    label="عنوان"
+                                                    label={t("questionnaire.fields.title")}
                                                 />
                                             )}
                                         </form.Field>
@@ -206,7 +207,7 @@ export function TrainingSection({ form, uuid, onPersist, entity = "questionnaire
                                             categorySlug={
                                                 DOC_CATEGORY_SLUGS.RESEARCH_DOCUMENTS
                                             }
-                                            label="مدرک پژوهشی"
+                                            label={t("questionnaire.docs.researchDocument")}
                                             fieldKey={`res-${index}`}
                                         />
                                     )}

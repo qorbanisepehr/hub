@@ -14,6 +14,7 @@ import {
     type SubmitValidationResult,
 } from "@/lib/submit-validation";
 import { requiredText } from "@/lib/zod-primitives";
+import { t } from "@/lib/i18n";
 
 export type SubmitOptions = {
     personal_info: PersonalInfoOptions;
@@ -25,8 +26,8 @@ export function buildSubmitSchema(options: SubmitOptions) {
     const { jobRequestFieldSchema } = buildJobRequestSchemas(options.job_request);
 
     return z.object({
-        first_name: requiredText("نام الزامی است.", 100),
-        last_name: requiredText("نام خانوادگی الزامی است.", 100),
+        first_name: requiredText(t("questionnaire.validation.firstNameRequired"), 100),
+        last_name: requiredText(t("questionnaire.validation.lastNameRequired"), 100),
         email: email(),
         mobile: mobile(),
         personal_info: personalInfoFieldSchema,

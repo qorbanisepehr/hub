@@ -20,32 +20,33 @@ import type { InitQuestionnaireResponse } from "@/features/questionnaire/types";
 import { getApiError } from "@/lib/error-utils";
 import { setGrantToken } from "@/lib/grant";
 import { MOBILE_ACCEPTED_REGEX } from "@/lib/field-rules";
+import { t } from "@/lib/i18n";
 
 const initSchema = z.object({
     first_name: z
         .string()
         .trim()
-        .min(1, "نام الزامی است")
-        .max(100, "حداکثر ۱۰۰ کاراکتر"),
+        .min(1, t("questionnaire.start.requiredFirstName"))
+        .max(100, t("questionnaire.start.maxChars100")),
     last_name: z
         .string()
         .trim()
-        .min(1, "نام خانوادگی الزامی است")
-        .max(100, "حداکثر ۱۰۰ کاراکتر"),
+        .min(1, t("questionnaire.start.requiredLastName"))
+        .max(100, t("questionnaire.start.maxChars100")),
     email: z
         .string()
         .trim()
-        .min(1, "ایمیل الزامی است")
-        .email("فرمت ایمیل نامعتبر است"),
+        .min(1, t("questionnaire.start.requiredEmail"))
+        .email(t("questionnaire.start.invalidEmail")),
     mobile: z
         .string()
         .trim()
-        .min(1, "شماره موبایل الزامی است")
+        .min(1, t("questionnaire.start.requiredMobile"))
         .regex(
             MOBILE_ACCEPTED_REGEX,
-            "فرمت شماره موبایل نامعتبر است (مثال: ۰۹۱۲۱۲۳۴۵۶۷)",
+            t("questionnaire.start.invalidMobile"),
         )
-        .max(15, "حداکثر ۱۵ کاراکتر"),
+        .max(15, t("questionnaire.start.maxChars15")),
 });
 
 export function QuestionnaireStartPage() {
@@ -83,17 +84,16 @@ export function QuestionnaireStartPage() {
         <div className="min-h-screen bg-background pt-16">
             <div className="mx-auto max-w-2xl px-4 py-12">
                 <div className="text-center mb-8">
-                    <h1 className="text-2xl font-bold">پرسشنامه استخدامی</h1>
+                    <h1 className="text-2xl font-bold">{t("questionnaire.title")}</h1>
                     <p className="text-muted-foreground mt-2">
-                        لطفاً اطلاعات زیر را تکمیل کنید تا فرم پرسشنامه برای شما
-                        ایجاد شود.
+                        {t("questionnaire.start.description")}
                     </p>
                 </div>
 
                 <Card>
                     <CardHeader>
                         <CardTitle>
-                            {otpUuid ? "تأیید شماره موبایل" : "اطلاعات تماس"}
+                            {otpUuid ? t("questionnaire.start.verifyMobileTitle") : t("questionnaire.steps.contact")}
                         </CardTitle>
                     </CardHeader>
                     <CardContent>
@@ -118,14 +118,14 @@ export function QuestionnaireStartPage() {
                                             );
                                         }
 
-                                        toast.success("شماره موبایل تأیید شد.");
+                                        toast.success(t("questionnaire.start.mobileVerified"));
                                         navigate({
                                             to: "/questionnaire/$uuid",
                                             params: { uuid: newUuid },
                                         });
                                     }}
-                                    description="کد تأیید ۶ رقمی به شماره موبایل شما ارسال شد. لطفاً کد را وارد کنید."
-                                    label="کد تأیید"
+                                    description={t("questionnaire.start.otpDescription")}
+                                    label={t("access.otpLabel")}
                                     initialCountdown={otpExpiresIn}
                                 />
                                 <Button
@@ -138,7 +138,7 @@ export function QuestionnaireStartPage() {
                                         initMutation.reset();
                                     }}
                                 >
-                                    بازگشت
+                                    {t("common.back")}
                                 </Button>
                             </div>
                         ) : (
@@ -154,7 +154,7 @@ export function QuestionnaireStartPage() {
                                     <ErrorBanner
                                         message={
                                             getApiError(initMutation.error) ??
-                                            "خطای ناشناخته"
+                                            t("errors.unknownTitle")
                                         }
                                     />
                                 )}
@@ -164,7 +164,7 @@ export function QuestionnaireStartPage() {
                                         {(field) => (
                                             <FormTextField
                                                 field={field}
-                                                label="نام"
+                                                label={t("questionnaire.fields.firstName")}
                                             />
                                         )}
                                     </form.Field>
@@ -173,7 +173,7 @@ export function QuestionnaireStartPage() {
                                         {(field) => (
                                             <FormTextField
                                                 field={field}
-                                                label="نام خانوادگی"
+                                                label={t("questionnaire.fields.lastName")}
                                             />
                                         )}
                                     </form.Field>
@@ -183,7 +183,7 @@ export function QuestionnaireStartPage() {
                                     {(field) => (
                                         <FormTextField
                                             field={field}
-                                            label="ایمیل"
+                                            label={t("questionnaire.fields.email")}
                                             dir="ltr"
                                         />
                                     )}
@@ -193,7 +193,7 @@ export function QuestionnaireStartPage() {
                                     {(field) => (
                                         <FormTextField
                                             field={field}
-                                            label="شماره موبایل"
+                                            label={t("forms.mobile")}
                                             dir="ltr"
                                         />
                                     )}
@@ -209,7 +209,7 @@ export function QuestionnaireStartPage() {
                                     ) : (
                                         <IconSend className="size-4 ms-2" />
                                     )}
-                                    شروع پرسشنامه
+                                    {t("questionnaire.start.submit")}
                                 </Button>
                             </form>
                         )}

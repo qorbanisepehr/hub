@@ -6,11 +6,12 @@ import {
     type OptionSource,
 } from "@/features/form-options/schema";
 import { DISABLED_PHYSICAL_CONDITIONS } from "@/features/questionnaire/constants";
+import { t } from "@/lib/i18n";
 
 export const referenceSchema = z.object({
-    full_name: requiredText("نام و نام خانوادگی الزامی است.", 100),
-    relationship: requiredText("رابطه الزامی است.", 50),
-    workplace_phone: requiredText("تلفن محل کار الزامی است.", 15),
+    full_name: requiredText(t("questionnaire.validation.fullNameRequired"), 100),
+    relationship: requiredText(t("questionnaire.validation.relationshipRequired"), 50),
+    workplace_phone: requiredText(t("questionnaire.validation.workplacePhoneRequired"), 15),
 });
 
 export type ReferenceFormData = z.infer<typeof referenceSchema>;
@@ -40,23 +41,23 @@ export const additionalInfoFieldSchema = z
             [
                 data.has_chronic_disease,
                 "chronic_disease_description",
-                "توضیحات بیماری مزمن الزامی است.",
+                t("questionnaire.validation.chronicDiseaseDescriptionRequired"),
             ],
             [
                 data.has_major_surgery,
                 "major_surgery_description",
-                "توضیحات جراحی الزامی است.",
+                t("questionnaire.validation.surgeryDescriptionRequired"),
             ],
             [
                 data.has_disability,
                 "disability_description",
-                "توضیحات معلولیت الزامی است.",
+                t("questionnaire.validation.disabilityDescriptionRequired"),
             ],
-            [data.can_travel, "travel_description", "توضیحات سفر الزامی است."],
+            [data.can_travel, "travel_description", t("questionnaire.validation.travelDescriptionRequired")],
             [
                 data.has_criminal_record,
                 "criminal_record_description",
-                "توضیحات سوءسابقه الزامی است.",
+                t("questionnaire.validation.criminalRecordDescriptionRequired"),
             ],
         ];
 
@@ -77,7 +78,7 @@ export const additionalInfoFieldSchema = z
         ) {
             ctx.addIssue({
                 code: "custom",
-                message: "نوع معلولیت الزامی است.",
+                message: t("questionnaire.validation.disabilityTypeRequired"),
                 path: ["disability_type"],
             });
         }
@@ -93,19 +94,19 @@ export const fieldSchemas = {
     references: z.array(referenceSchema).optional(),
     reference_item: referenceSchema,
     has_chronic_disease: z.boolean().optional(),
-    chronic_disease_description: text(500, "حداکثر ۵۰۰ کاراکتر."),
+    chronic_disease_description: text(500, t("questionnaire.validation.maxChars500")),
     has_major_surgery: z.boolean().optional(),
-    major_surgery_description: text(500, "حداکثر ۵۰۰ کاراکتر."),
+    major_surgery_description: text(500, t("questionnaire.validation.maxChars500")),
     has_disability: z.boolean().optional(),
-    disability_description: text(500, "حداکثر ۵۰۰ کاراکتر."),
+    disability_description: text(500, t("questionnaire.validation.maxChars500")),
     can_travel: z.boolean().optional(),
-    travel_description: text(500, "حداکثر ۵۰۰ کاراکتر."),
+    travel_description: text(500, t("questionnaire.validation.maxChars500")),
     has_criminal_record: z.boolean().optional(),
-    criminal_record_description: text(500, "حداکثر ۵۰۰ کاراکتر."),
-    reason_for_joining: text(1000, "حداکثر ۱۰۰۰ کاراکتر."),
-    hobbies: text(1000, "حداکثر ۱۰۰۰ کاراکتر."),
-    strengths_and_improvements: text(1000, "حداکثر ۱۰۰۰ کاراکتر."),
-    company_introduction_method: text(255, "حداکثر ۲۵۵ کاراکتر."),
+    criminal_record_description: text(500, t("questionnaire.validation.maxChars500")),
+    reason_for_joining: text(1000, t("questionnaire.validation.maxChars1000")),
+    hobbies: text(1000, t("questionnaire.validation.maxChars1000")),
+    strengths_and_improvements: text(1000, t("questionnaire.validation.maxChars1000")),
+    company_introduction_method: text(255, t("questionnaire.validation.maxChars255")),
 } as const;
 
 export type AdditionalInfoOptions = {
@@ -121,11 +122,11 @@ export type AdditionalInfoOptions = {
 export function buildAdditionalInfoSchemas(options: AdditionalInfoOptions) {
     const physicalCondition = optionEnumOptional(
         options.physical_condition,
-        "وضعیت جسمانی انتخاب‌شده معتبر نیست.",
+        t("forms.invalidPhysicalCondition"),
     );
     const disabilityType = optionEnumOptional(
         options.disability_type,
-        "نوع معلولیت انتخاب‌شده معتبر نیست.",
+        t("forms.invalidDisabilityType"),
     );
 
     return {

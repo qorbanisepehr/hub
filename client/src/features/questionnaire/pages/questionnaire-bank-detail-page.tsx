@@ -18,6 +18,7 @@ import {
 import { questionnaireKeys } from "@/lib/query-keys";
 import { getApiError } from "@/lib/error-utils";
 import { toPersianDate } from "@/lib/date-format";
+import { t } from "@/lib/i18n";
 import {
     QUESTIONNAIRE_STATUS_BADGE_VARIANTS,
     QUESTIONNAIRE_STATUS_LABELS,
@@ -64,7 +65,7 @@ export function QuestionnaireBankDetailPage() {
         return (
             <ErrorPage
                 status={404}
-                title="پرسشنامه مورد نظر یافت نشد"
+                title={t("questionnaire.detail.notFound")}
                 homeTo="/questionnaires"
             />
         );
@@ -99,18 +100,18 @@ export function QuestionnaireBankDetailPage() {
                                 questionnaire.status}
                         </Badge>
                         <Badge variant="outline">
-                            نسخه {questionnaire.version}
+                            {t("questionnaire.fields.versionBadge", { n: questionnaire.version })}
                         </Badge>
                     </div>
 
                     <div className="mt-4 grid grid-cols-1 gap-4 border-t pt-4 md:grid-cols-3">
-                        <MetaRow label="موبایل" value={questionnaire.mobile} />
+                        <MetaRow label={t("questionnaire.fields.mobile")} value={questionnaire.mobile} />
                         <MetaRow
-                            label="تاریخ ایجاد"
+                            label={t("questionnaire.fields.createdAt")}
                             value={toPersianDate(questionnaire.created_at)}
                         />
                         <MetaRow
-                            label="آخرین به‌روزرسانی"
+                            label={t("questionnaire.fields.updatedAt")}
                             value={toPersianDate(questionnaire.updated_at)}
                         />
                     </div>

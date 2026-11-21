@@ -1,20 +1,21 @@
 import { z } from "zod";
+import { t } from "@/lib/i18n";
 
 const dateRegex = /^\d{4}-\d{2}-\d{2}$/;
 
 export const employmentFieldSchema = z.object({
     employment_type: z
         .enum(["official", "contractual", "project-based"], {
-            message: "نوع استخدام نامعتبر است",
+            message: t("questionnaire.validation.employmentTypeInvalid"),
         })
         .or(z.literal("")),
     hire_date: z
         .string()
-        .regex(dateRegex, "فرمت تاریخ نامعتبر است (YYYY-MM-DD)")
+        .regex(dateRegex, t("questionnaire.validation.invalidDateFormat"))
         .or(z.literal("")),
     employment_status: z
         .enum(["active", "inactive", "suspended"], {
-            message: "وضعیت اشتغال نامعتبر است",
+            message: t("questionnaire.validation.employmentStatusInvalid"),
         })
         .or(z.literal("")),
 });

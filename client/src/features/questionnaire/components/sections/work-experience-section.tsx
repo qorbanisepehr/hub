@@ -19,6 +19,7 @@ import { useEntityDocuments } from "@/hooks/use-entity-documents";
 import { zodFieldValidators } from "@/lib/validation-helpers";
 import { fieldSchemas } from "@/features/questionnaire/schemas/work-experience.schema";
 import type { QuestionnaireFormApi } from "@/features/questionnaire/types";
+import { t } from "@/lib/i18n";
 
 type SectionProps = {
     form: QuestionnaireFormApi;
@@ -29,12 +30,12 @@ type SectionProps = {
 };
 
 const WORK_COLUMNS: TableColumn[] = [
-    { key: "company", label: "شرکت" },
-    { key: "position", label: "سمت" },
-    { key: "industry", label: "صنعت" },
-    { key: "from", label: "از تاریخ", type: "date" },
-    { key: "to", label: "تا تاریخ", type: "date" },
-    { key: "contract_type", label: "نوع قرارداد" },
+    { key: "company", label: t("questionnaire.fields.company") },
+    { key: "position", label: t("questionnaire.fields.position") },
+    { key: "industry", label: t("questionnaire.fields.industry") },
+    { key: "from", label: t("questionnaire.fields.fromDate"), type: "date" },
+    { key: "to", label: t("questionnaire.fields.toDate"), type: "date" },
+    { key: "contract_type", label: t("questionnaire.fields.contractType") },
 ];
 
 export function WorkExperienceSection({ form, uuid, onPersist, entity = "questionnaire" }: SectionProps) {
@@ -51,7 +52,7 @@ export function WorkExperienceSection({ form, uuid, onPersist, entity = "questio
     return (
         <Card>
             <CardHeader>
-                <CardTitle>سوابق شغلی</CardTitle>
+                <CardTitle>{t("questionnaire.steps.workExperience")}</CardTitle>
             </CardHeader>
             <CardContent className="space-y-6">
                 <form.Field name="work_experience.work_experiences">
@@ -59,7 +60,7 @@ export function WorkExperienceSection({ form, uuid, onPersist, entity = "questio
                         <FormRepeater
                             defaultMode="table"
                             field={field}
-                            label="سوابق شغلی"
+                            label={t("questionnaire.steps.workExperience")}
                             columns={workColumns}
                             onPersist={onPersist}
                             getSummary={(item) => ({
@@ -77,59 +78,59 @@ export function WorkExperienceSection({ form, uuid, onPersist, entity = "questio
                                             name={`work_experience.work_experiences.${index}.company`}
                                             validators={zodFieldValidators(fieldSchemas.company)}
                                         >
-                                            {(f) => <FormTextField field={f} label="شرکت" />}
+                                            {(f) => <FormTextField field={f} label={t("questionnaire.fields.company")} />}
                                         </form.Field>
                                         <form.Field
                                             name={`work_experience.work_experiences.${index}.location`}
                                         >
-                                            {(f) => <FormTextField field={f} label="محل کار" />}
+                                            {(f) => <FormTextField field={f} label={t("questionnaire.fields.workplace")} />}
                                         </form.Field>
                                         <form.Field
                                             name={`work_experience.work_experiences.${index}.industry`}
                                         >
-                                            {(f) => <FormTextField field={f} label="صنعت" />}
+                                            {(f) => <FormTextField field={f} label={t("questionnaire.fields.industry")} />}
                                         </form.Field>
                                         <form.Field
                                             name={`work_experience.work_experiences.${index}.position`}
                                             validators={zodFieldValidators(fieldSchemas.position)}
                                         >
-                                            {(f) => <FormTextField field={f} label="سمت شغلی" />}
+                                            {(f) => <FormTextField field={f} label={t("questionnaire.fields.jobPosition")} />}
                                         </form.Field>
                                         <form.Field
                                             name={`work_experience.work_experiences.${index}.from`}
                                             validators={zodFieldValidators(fieldSchemas.from)}
                                         >
-                                            {(f) => <FormDatePicker field={f} label="از تاریخ" />}
+                                            {(f) => <FormDatePicker field={f} label={t("questionnaire.fields.fromDate")} />}
                                         </form.Field>
                                         <form.Field
                                             name={`work_experience.work_experiences.${index}.to`}
                                             validators={zodFieldValidators(fieldSchemas.to)}
                                         >
-                                            {(f) => <FormDatePicker field={f} label="تا تاریخ" />}
+                                            {(f) => <FormDatePicker field={f} label={t("questionnaire.fields.toDate")} />}
                                         </form.Field>
                                         <form.Field
                                             name={`work_experience.work_experiences.${index}.contract_type`}
                                         >
-                                            {(f) => <FormTextField field={f} label="نوع قرارداد" />}
+                                            {(f) => <FormTextField field={f} label={t("questionnaire.fields.contractType")} />}
                                         </form.Field>
                                         <form.Field name={`work_experience.work_experiences.${index}.phone`}>
-                                            {(f) => <FormTextField field={f} label="تلفن" dir="ltr" />}
+                                            {(f) => <FormTextField field={f} label={t("questionnaire.fields.phone")} dir="ltr" />}
                                         </form.Field>
                                         <form.Field
                                             name={`work_experience.work_experiences.${index}.manager_name`}
                                         >
-                                            {(f) => <FormTextField field={f} label="نام مدیر" />}
+                                            {(f) => <FormTextField field={f} label={t("questionnaire.fields.managerName")} />}
                                         </form.Field>
                                         <form.Field
                                             name={`work_experience.work_experiences.${index}.last_salary`}
                                         >
-                                            {(f) => <FormNumberField field={f} label="آخرین حقوق" />}
+                                            {(f) => <FormNumberField field={f} label={t("questionnaire.fields.lastSalary")} />}
                                         </form.Field>
                                         <div className="md:col-span-3">
                                             <form.Field
                                                 name={`work_experience.work_experiences.${index}.leave_reason`}
                                             >
-                                                {(f) => <FormTextarea field={f} label="دلیل ترک" />}
+                                                {(f) => <FormTextarea field={f} label={t("questionnaire.fields.leaveReason")} />}
                                             </form.Field>
                                         </div>
                                     </div>
@@ -140,7 +141,7 @@ export function WorkExperienceSection({ form, uuid, onPersist, entity = "questio
                                             categorySlug={
                                                 DOC_CATEGORY_SLUGS.EMPLOYMENT_CERTIFICATE
                                             }
-                                            label="گواهی اشتغال به کار"
+                                            label={t("questionnaire.docs.employmentCertificate")}
                                             fieldKey={`work-${index}`}
                                         />
                                     )}
@@ -151,7 +152,7 @@ export function WorkExperienceSection({ form, uuid, onPersist, entity = "questio
                 </form.Field>
 
                 <form.Field name="work_experience.achievements">
-                    {(field) => <FormTextarea field={field} label="دستاوردها" />}
+                    {(field) => <FormTextarea field={field} label={t("questionnaire.fields.achievements")} />}
                 </form.Field>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -159,7 +160,7 @@ export function WorkExperienceSection({ form, uuid, onPersist, entity = "questio
                         {(field) => (
                             <FormRadioGroup
                                 field={field}
-                                label="اجازه تماس با مدیران قبلی"
+                                label={t("questionnaire.fields.allowContactManagers")}
                                 options={YES_NO_OPTIONS}
                                 parseValue={parseBoolean}
                             />
@@ -169,7 +170,7 @@ export function WorkExperienceSection({ form, uuid, onPersist, entity = "questio
 
                 <form.Field name="work_experience.contact_restriction_description">
                     {(field) => (
-                        <FormTextarea field={field} label="توضیحات محدودیت تماس" />
+                        <FormTextarea field={field} label={t("questionnaire.fields.contactRestrictionDescription")} />
                     )}
                 </form.Field>
             </CardContent>

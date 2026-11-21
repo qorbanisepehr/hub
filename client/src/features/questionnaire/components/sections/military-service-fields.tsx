@@ -11,6 +11,7 @@ import {
 import { zodFieldValidators } from "@/lib/validation-helpers";
 import { requiredText, text } from "@/lib/zod-primitives";
 import { getFormValuePath } from "@/lib/form-utils";
+import { t } from "@/lib/i18n";
 import type { QuestionnaireFormApi } from "@/features/questionnaire/types";
 
 type MilitaryServiceFieldsProps = {
@@ -44,22 +45,22 @@ export function MilitaryServiceFields({
     const reasonRequired = status === MILITARY_STATUS_OTHER;
 
     const statusSchema = useMemo(
-        () => optionEnum(militaryOptions ?? [], "وضعیت خدمت الزامی است."),
+        () => optionEnum(militaryOptions ?? [], t("questionnaire.validation.militaryStatusRequired")),
         [militaryOptions],
     );
-    const organizationSchema = requiredText("سازمان الزامی است.", 100);
+    const organizationSchema = requiredText(t("questionnaire.validation.organizationRequired"), 100);
     const fromSchema = useMemo(
         () =>
             requiresStartDate
-                ? requiredText("تاریخ شروع الزامی است.", 30)
+                ? requiredText(t("questionnaire.validation.startDateRequired"), 30)
                 : text(30),
         [requiresStartDate],
     );
-    const toSchema = requiredText("تاریخ پایان الزامی است.", 30);
+    const toSchema = requiredText(t("questionnaire.validation.endDateRequired"), 30);
     const reasonSchema = useMemo(
         () =>
             reasonRequired
-                ? requiredText("توضیحات الزامی است.", 255)
+                ? requiredText(t("questionnaire.validation.descriptionRequired"), 255)
                 : text(255),
         [reasonRequired],
     );
@@ -67,7 +68,6 @@ export function MilitaryServiceFields({
     if (mode === "simple") {
         return (
             <div className="rounded-lg border p-4 space-y-4">
-                {/* <span className="text-sm font-medium">وضعیت نظام وظیفه</span> */}
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <form.Field
                         name={`${basePath}.status`}
@@ -80,7 +80,7 @@ export function MilitaryServiceFields({
                         {(f) => (
                             <FormOptionSelectField
                                 field={f}
-                                label="وضعیت نظام وظیفه"
+                                label={t("questionnaire.fields.militaryStatus")}
                                 group="military_status"
                             />
                         )}
@@ -92,7 +92,7 @@ export function MilitaryServiceFields({
 
     return (
         <div className="rounded-lg border p-4 space-y-4">
-            <span className="text-sm font-medium">وضعیت نظام وظیفه</span>
+            <span className="text-sm font-medium">{t("questionnaire.fields.militaryStatus")}</span>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <form.Field
                     name={`${basePath}.status`}
@@ -105,7 +105,7 @@ export function MilitaryServiceFields({
                     {(f) => (
                         <FormOptionSelectField
                             field={f}
-                            label="وضعیت"
+                            label={t("questionnaire.fields.status")}
                             group="military_status"
                         />
                     )}
@@ -114,13 +114,13 @@ export function MilitaryServiceFields({
                     name={`${basePath}.organization`}
                     validators={zodFieldValidators(organizationSchema)}
                 >
-                    {(f) => <FormTextField field={f} label="سازمان" />}
+                    {(f) => <FormTextField field={f} label={t("questionnaire.fields.organization")} />}
                 </form.Field>
                 <form.Field
                     name={`${basePath}.from`}
                     validators={zodFieldValidators(fromSchema)}
                 >
-                    {(f) => <FormDatePicker field={f} label="تاریخ شروع" />}
+                    {(f) => <FormDatePicker field={f} label={t("questionnaire.fields.startDate")} />}
                 </form.Field>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -128,13 +128,13 @@ export function MilitaryServiceFields({
                     name={`${basePath}.to`}
                     validators={zodFieldValidators(toSchema)}
                 >
-                    {(f) => <FormDatePicker field={f} label="تاریخ پایان" />}
+                    {(f) => <FormDatePicker field={f} label={t("questionnaire.fields.endDate")} />}
                 </form.Field>
                 <form.Field
                     name={`${basePath}.reason`}
                     validators={zodFieldValidators(reasonSchema)}
                 >
-                    {(f) => <FormTextField field={f} label="توضیحات" />}
+                    {(f) => <FormTextField field={f} label={t("questionnaire.fields.description")} />}
                 </form.Field>
             </div>
         </div>

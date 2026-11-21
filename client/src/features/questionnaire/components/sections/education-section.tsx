@@ -36,6 +36,7 @@ import { useEntityDocuments } from "@/hooks/use-entity-documents";
 import { zodFieldValidators } from "@/lib/validation-helpers";
 import { fieldSchemas } from "@/features/questionnaire/schemas/education.schema";
 import type { QuestionnaireFormApi } from "@/features/questionnaire/types";
+import { t } from "@/lib/i18n";
 
 type SectionProps = {
     form: QuestionnaireFormApi;
@@ -70,19 +71,19 @@ export function EducationSection({ form, uuid, onPersist, entity = "questionnair
         universityOptions?.find((option) => option.value === value)?.label ?? value;
 
     const universitySchema = universityOptions
-        ? optionEnum(universityOptions, "دانشگاه الزامی است.")
+        ? optionEnum(universityOptions, t("questionnaire.validation.universityRequired"))
         : undefined;
 
     const educationColumns: TableColumn[] = [
-        { key: "degree", label: "مدرک" },
-        { key: "field", label: "رشته" },
-        { key: "institution", label: "دانشگاه" },
-        { key: "from", label: "از تاریخ", type: "date" },
-        { key: "to", label: "تا تاریخ", type: "date" },
-        { key: "gpa", label: "معدل" },
+        { key: "degree", label: t("questionnaire.fields.degree") },
+        { key: "field", label: t("questionnaire.fields.field") },
+        { key: "institution", label: t("questionnaire.fields.university") },
+        { key: "from", label: t("questionnaire.fields.fromDate"), type: "date" },
+        { key: "to", label: t("questionnaire.fields.toDate"), type: "date" },
+        { key: "gpa", label: t("questionnaire.fields.gpa") },
         {
             key: "_docs_status",
-            label: "وضعیت مدارک",
+            label: t("questionnaire.fields.docsStatus"),
             render: (_value, _item, index) => (
                 <MissingDocsBadge missing={getMissing(index)} />
             ),
@@ -97,7 +98,7 @@ export function EducationSection({ form, uuid, onPersist, entity = "questionnair
     return (
         <Card>
             <CardHeader>
-                <CardTitle>سوابق تحصیلی</CardTitle>
+                <CardTitle>{t("questionnaire.steps.education")}</CardTitle>
             </CardHeader>
             <CardContent className="space-y-6">
                 <form.Field
@@ -110,7 +111,7 @@ export function EducationSection({ form, uuid, onPersist, entity = "questionnair
                         <FormRepeater
                             defaultMode="table"
                             field={field}
-                            label="سوابق تحصیلی"
+                            label={t("questionnaire.steps.education")}
                             columns={educationColumns}
                             onPersist={onPersist}
                             getSummary={(item) => ({
@@ -146,7 +147,7 @@ export function EducationSection({ form, uuid, onPersist, entity = "questionnair
                                             {(f) => (
                                                 <FormOptionSelectField
                                                     field={f}
-                                                    label="مدرک"
+                                                    label={t("questionnaire.fields.degree")}
                                                     group="degree"
                                                 />
                                             )}
@@ -162,7 +163,7 @@ export function EducationSection({ form, uuid, onPersist, entity = "questionnair
                                             {(f) => (
                                                 <FormTextField
                                                     field={f}
-                                                    label="رشته تحصیلی"
+                                                    label={t("questionnaire.fields.fieldOfStudy")}
                                                 />
                                             )}
                                         </form.Field>
@@ -177,7 +178,7 @@ export function EducationSection({ form, uuid, onPersist, entity = "questionnair
                                             {(f) => (
                                                 <FormTextField
                                                     field={f}
-                                                    label="گرایش موضوعی"
+                                                    label={t("questionnaire.fields.orientation")}
                                                 />
                                             )}
                                         </form.Field>
@@ -192,7 +193,7 @@ export function EducationSection({ form, uuid, onPersist, entity = "questionnair
                                             {(f) => (
                                                 <FormTextField
                                                     field={f}
-                                                    label="دانشگاه"
+                                                    label={t("questionnaire.fields.university")}
                                                 />
                                             )}
                                         </form.Field>
@@ -202,7 +203,7 @@ export function EducationSection({ form, uuid, onPersist, entity = "questionnair
                                             {(f) => (
                                                 <FormTextField
                                                     field={f}
-                                                    label="محل"
+                                                    label={t("forms.placeLabel")}
                                                 />
                                             )}
                                         </form.Field>
@@ -217,7 +218,7 @@ export function EducationSection({ form, uuid, onPersist, entity = "questionnair
                                             {(f) => (
                                                 <FormDatePicker
                                                     field={f}
-                                                    label="از تاریخ"
+                                                    label={t("questionnaire.fields.fromDate")}
                                                 />
                                             )}
                                         </form.Field>
@@ -232,7 +233,7 @@ export function EducationSection({ form, uuid, onPersist, entity = "questionnair
                                             {(f) => (
                                                 <FormDatePicker
                                                     field={f}
-                                                    label="تا تاریخ"
+                                                    label={t("questionnaire.fields.toDate")}
                                                 />
                                             )}
                                         </form.Field>
@@ -242,7 +243,7 @@ export function EducationSection({ form, uuid, onPersist, entity = "questionnair
                                             {(f) => (
                                                 <FormTextField
                                                     field={f}
-                                                    label="عنوان پایان‌نامه"
+                                                    label={t("questionnaire.fields.thesisTitle")}
                                                 />
                                             )}
                                         </form.Field>
@@ -257,7 +258,7 @@ export function EducationSection({ form, uuid, onPersist, entity = "questionnair
                                             {(f) => (
                                                 <FormDatePicker
                                                     field={f}
-                                                    label="تاریخ فارغ‌التحصیلی"
+                                                    label={t("questionnaire.fields.graduationDate")}
                                                 />
                                             )}
                                         </form.Field>
@@ -272,13 +273,13 @@ export function EducationSection({ form, uuid, onPersist, entity = "questionnair
                                             {(f) => (
                                                 <FormTextField
                                                     field={f}
-                                                    label="معدل"
+                                                    label={t("questionnaire.fields.gpa")}
                                                 />
                                             )}
                                         </form.Field>
                                     </div>
                                     <RowDocsPanel
-                                        title="مدارک این سابقه"
+                                        title={t("questionnaire.education.rowDocs")}
                                         isLoading={docsLoading}
                                         missing={missing}
                                         columns={1}
@@ -290,7 +291,7 @@ export function EducationSection({ form, uuid, onPersist, entity = "questionnair
                                                 categorySlug={
                                                     DOC_CATEGORY_SLUGS.ACADEMIC_DEGREE
                                                 }
-                                                label="مدرک تحصیلی"
+                                                label={t("questionnaire.docs.academicDegree")}
                                                 fieldKey={`edu-${index}`}
                                                 sectionKey="education"
                                             />
@@ -304,7 +305,7 @@ export function EducationSection({ form, uuid, onPersist, entity = "questionnair
                 </form.Field>
 
                 <div className="rounded-lg border p-4 space-y-4">
-                    <span className="text-sm font-medium">وضعیت دانشجویی</span>
+                    <span className="text-sm font-medium">{t("questionnaire.education.studentStatus")}</span>
                     <form.Field name="education.is_student">
                         {(field) => (
                             <Field>
@@ -317,7 +318,7 @@ export function EducationSection({ form, uuid, onPersist, entity = "questionnair
                                         }
                                     />
                                     <FieldLabel htmlFor={field.name}>
-                                        در حال حاضر دانشجو هستم
+                                        {t("questionnaire.education.isStudent")}
                                     </FieldLabel>
                                 </div>
                             </Field>
@@ -338,7 +339,7 @@ export function EducationSection({ form, uuid, onPersist, entity = "questionnair
                                             {(f) => (
                                                 <FormTextField
                                                     field={f}
-                                                    label="مقطع تحصیلی"
+                                                    label={t("questionnaire.fields.studentDegree")}
                                                 />
                                             )}
                                         </form.Field>
@@ -351,7 +352,7 @@ export function EducationSection({ form, uuid, onPersist, entity = "questionnair
                                             {(f) => (
                                                 <FormTextField
                                                     field={f}
-                                                    label="رشته تحصیلی"
+                                                    label={t("questionnaire.fields.fieldOfStudy")}
                                                 />
                                             )}
                                         </form.Field>
@@ -366,7 +367,7 @@ export function EducationSection({ form, uuid, onPersist, entity = "questionnair
                                             {(f) => (
                                                 <FormOptionComboboxField
                                                     field={f}
-                                                    label="دانشگاه"
+                                                    label={t("questionnaire.fields.university")}
                                                     group="university"
                                                 />
                                             )}
@@ -382,7 +383,7 @@ export function EducationSection({ form, uuid, onPersist, entity = "questionnair
                                             {(f) => (
                                                 <FormTextField
                                                     field={f}
-                                                    label="کشور"
+                                                    label={t("questionnaire.fields.country")}
                                                 />
                                             )}
                                         </form.Field>
@@ -395,7 +396,7 @@ export function EducationSection({ form, uuid, onPersist, entity = "questionnair
                                             {(f) => (
                                                 <FormTextField
                                                     field={f}
-                                                    label="شهر"
+                                                    label={t("questionnaire.fields.city")}
                                                 />
                                             )}
                                         </form.Field>
@@ -403,7 +404,7 @@ export function EducationSection({ form, uuid, onPersist, entity = "questionnair
                                             {(f) => (
                                                 <FormCountField
                                                     field={f}
-                                                    label="ترم فعلی"
+                                                    label={t("questionnaire.fields.currentSemester")}
                                                 />
                                             )}
                                         </form.Field>
@@ -413,7 +414,7 @@ export function EducationSection({ form, uuid, onPersist, entity = "questionnair
                                             {(f) => (
                                                 <FormCountField
                                                     field={f}
-                                                    label="تعداد واحدهای گذرانده"
+                                                    label={t("questionnaire.fields.passedUnits")}
                                                 />
                                             )}
                                         </form.Field>
@@ -421,7 +422,7 @@ export function EducationSection({ form, uuid, onPersist, entity = "questionnair
                                             {(f) => (
                                                 <FormCountField
                                                     field={f}
-                                                    label="تعداد واحدهای باقی‌مانده"
+                                                    label={t("questionnaire.fields.remainingUnits")}
                                                 />
                                             )}
                                         </form.Field>
@@ -434,7 +435,7 @@ export function EducationSection({ form, uuid, onPersist, entity = "questionnair
                                             {(f) => (
                                                 <FormTextField
                                                     field={f}
-                                                    label="معدل"
+                                                    label={t("questionnaire.fields.gpa")}
                                                 />
                                             )}
                                         </form.Field>
@@ -449,7 +450,7 @@ export function EducationSection({ form, uuid, onPersist, entity = "questionnair
                                             {(f) => (
                                                 <FormDatePicker
                                                     field={f}
-                                                    label="تاریخ شروع تحصیل"
+                                                    label={t("questionnaire.fields.studyStartDate")}
                                                 />
                                             )}
                                         </form.Field>
@@ -462,7 +463,7 @@ export function EducationSection({ form, uuid, onPersist, entity = "questionnair
                                             {(f) => (
                                                 <FormDatePicker
                                                     field={f}
-                                                    label="تاریخ انتظار فارغ‌التحصیلی"
+                                                    label={t("questionnaire.fields.expectedGraduation")}
                                                 />
                                             )}
                                         </form.Field>
@@ -472,7 +473,7 @@ export function EducationSection({ form, uuid, onPersist, entity = "questionnair
                                             {(f) => (
                                                 <FormRadioGroup
                                                     field={f}
-                                                    label="آیا پایان‌نامه ارائه شده است؟"
+                                                    label={t("questionnaire.education.thesisSubmitted")}
                                                     options={YES_NO_OPTIONS}
                                                     parseValue={parseBoolean}
                                                 />
@@ -487,7 +488,7 @@ export function EducationSection({ form, uuid, onPersist, entity = "questionnair
                                             {(f) => (
                                                 <FormTextField
                                                     field={f}
-                                                    label="عنوان پایان‌نامه"
+                                                    label={t("questionnaire.fields.thesisTitle")}
                                                 />
                                             )}
                                         </form.Field>
@@ -497,7 +498,7 @@ export function EducationSection({ form, uuid, onPersist, entity = "questionnair
                                             {(f) => (
                                                 <FormCountField
                                                     field={f}
-                                                    label="روزهای آزاد در هفته"
+                                                    label={t("questionnaire.fields.freeDaysPerWeek")}
                                                 />
                                             )}
                                         </form.Field>
@@ -509,7 +510,7 @@ export function EducationSection({ form, uuid, onPersist, entity = "questionnair
 
                     <form.Field name="education.education_description">
                         {(f) => (
-                            <FormTextarea field={f} label="توضیحات تحصیلی" />
+                            <FormTextarea field={f} label={t("questionnaire.education.description")} />
                         )}
                     </form.Field>
                 </div>

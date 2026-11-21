@@ -28,6 +28,7 @@ import type {
 import { useSyncFormDefaults } from "@/hooks";
 import { zodFieldValidators } from "@/lib/validation-helpers";
 import { MilitaryServiceFields } from "./military-service-fields";
+import { t } from "@/lib/i18n";
 
 type SectionProps = {
     form: QuestionnaireFormApi;
@@ -207,7 +208,7 @@ export function PersonalInfoSection({
     return (
         <Card>
             <CardHeader>
-                <CardTitle>مشخصات فردی</CardTitle>
+                <CardTitle>{t("questionnaire.steps.personal")}</CardTitle>
             </CardHeader>
             <CardContent className="space-y-6">
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -224,7 +225,7 @@ export function PersonalInfoSection({
                         {(field) => (
                             <FormTextField
                                 field={field}
-                                label="کد ملی"
+                                label={t("questionnaire.fields.nationalId")}
                                 dir="ltr"
                             />
                         )}
@@ -242,7 +243,7 @@ export function PersonalInfoSection({
                         {(field) => (
                             <FormOptionRadioGroup
                                 field={field}
-                                label="جنسیت"
+                                label={t("questionnaire.fields.gender")}
                                 group="gender"
                             />
                         )}
@@ -252,7 +253,7 @@ export function PersonalInfoSection({
                             uuid={uuid}
                             entity={entity}
                             categorySlug={DOC_CATEGORY_SLUGS.PERSONNEL_PHOTO}
-                            label="تصویر پرسنلی"
+                            label={t("questionnaire.docs.personnelPhoto")}
                             fieldKey="photo"
                             variant="avatar"
                             aspectRatio={3 / 4}
@@ -273,7 +274,7 @@ export function PersonalInfoSection({
                                 : undefined
                         }
                     >
-                        {(field) => <FormTextField field={field} label="نام" />}
+                        {(field) => <FormTextField field={field} label={t("questionnaire.fields.firstName")} />}
                     </form.Field>
                     <form.Field
                         name="last_name"
@@ -286,7 +287,7 @@ export function PersonalInfoSection({
                         }
                     >
                         {(field) => (
-                            <FormTextField field={field} label="نام خانوادگی" />
+                            <FormTextField field={field} label={t("questionnaire.fields.lastName")} />
                         )}
                     </form.Field>
                 </div>
@@ -324,7 +325,7 @@ export function PersonalInfoSection({
                         }
                     >
                         {(field) => (
-                            <FormDatePicker field={field} label="تاریخ تولد" />
+                            <FormDatePicker field={field} label={t("questionnaire.fields.birthDate")} />
                         )}
                     </form.Field>
                     <form.Field
@@ -353,7 +354,7 @@ export function PersonalInfoSection({
                         {(field) => (
                             <FormTextField
                                 field={field}
-                                label="شماره شناسنامه"
+                                label={t("questionnaire.fields.birthCertificateNumber")}
                             />
                         )}
                     </form.Field>
@@ -371,7 +372,7 @@ export function PersonalInfoSection({
                         }
                     >
                         {(field) => (
-                            <FormTextField field={field} label="نام پدر" />
+                            <FormTextField field={field} label={t("questionnaire.fields.fatherName")} />
                         )}
                     </form.Field>
                     <form.Field
@@ -402,11 +403,11 @@ export function PersonalInfoSection({
                                         childField={sectField}
                                         parentGroup="religion"
                                         childGroup="religion_sect"
-                                        parentLabel="دین"
-                                        childLabel="مذهب"
+                                        parentLabel={t("questionnaire.fields.religion")}
+                                        childLabel={t("questionnaire.fields.religionSect")}
                                         childValueMode="plain"
-                                        label="دین و مذهب"
-                                        placeholder="انتخاب دین و مذهب"
+                                        label={t("questionnaire.fields.religionAndSect")}
+                                        placeholder={t("questionnaire.fields.selectReligionAndSect")}
                                         deepSearch
                                     />
                                 )}
@@ -426,7 +427,7 @@ export function PersonalInfoSection({
                         {(field) => (
                             <FormOptionSelectField
                                 field={field}
-                                label="گروه خونی"
+                                label={t("questionnaire.fields.bloodGroup")}
                                 group="blood_group"
                             />
                         )}
@@ -447,7 +448,7 @@ export function PersonalInfoSection({
                         {(field) => (
                             <FormOptionRadioGroup
                                 field={field}
-                                label="وضعیت تأهل"
+                                label={t("questionnaire.fields.maritalStatus")}
                                 group="marital_status"
                             />
                         )}
@@ -456,7 +457,7 @@ export function PersonalInfoSection({
                         {(field) => (
                             <FormCountField
                                 field={field}
-                                label="تعداد افراد تحت تکفل"
+                                label={t("questionnaire.fields.dependentsCount")}
                             />
                         )}
                     </form.Field>
@@ -464,7 +465,7 @@ export function PersonalInfoSection({
                         {(field) => (
                             <FormCountField
                                 field={field}
-                                label="تعداد فرزندان"
+                                label={t("questionnaire.fields.childrenCount")}
                             />
                         )}
                     </form.Field>
@@ -476,7 +477,7 @@ export function PersonalInfoSection({
                             {(field) => (
                                 <FormOptionRadioGroup
                                     field={field}
-                                    label="وضعیت اشتغال همسر"
+                                    label={t("questionnaire.fields.spouseEmploymentStatus")}
                                     group="spouse_employment_status"
                                 />
                             )}
@@ -495,7 +496,7 @@ export function PersonalInfoSection({
                                 {(field) => (
                                     <FormTextField
                                         field={field}
-                                        label="شغل همسر"
+                                        label={t("questionnaire.fields.spouseJob")}
                                     />
                                 )}
                             </form.Field>

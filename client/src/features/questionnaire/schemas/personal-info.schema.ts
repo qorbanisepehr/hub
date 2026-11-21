@@ -13,6 +13,7 @@ import {
     type PlaceOption,
 } from "@/features/form-options/schema";
 import { numberField, requiredText, text } from "@/lib/zod-primitives";
+import { t } from "@/lib/i18n";
 import {
     MILITARY_STATUS_OTHER,
     MILITARY_STATUS_REQUIRES_START_DATE,
@@ -41,55 +42,55 @@ export type PersonalInfoOptions = {
     birth_place: PlaceOption[];
 };
 
-export const requiredString = requiredText("این فیلد الزامی است.");
+export const requiredString = requiredText(t("questionnaire.validation.required"));
 
 export function buildPersonalInfoSchemas(options: PersonalInfoOptions) {
-    const gender = optionEnum(options.gender, "جنسیت الزامی است.");
-    const bloodGroup = optionEnum(options.blood_group, "گروه خونی الزامی است.");
-    const maritalStatus = optionEnum(options.marital_status, "وضعیت تأهل الزامی است.");
+    const gender = optionEnum(options.gender, t("questionnaire.validation.genderRequired"));
+    const bloodGroup = optionEnum(options.blood_group, t("questionnaire.validation.bloodGroupRequired"));
+    const maritalStatus = optionEnum(options.marital_status, t("questionnaire.validation.maritalStatusRequired"));
     const spouseEmployment = optionEnumOptional(
         options.spouse_employment_status,
-        "وضعیت اشتغال همسر الزامی است.",
+        t("questionnaire.validation.spouseEmploymentRequired"),
     );
     const militaryStatusValue = optionEnum(
         options.military_status,
-        "وضعیت خدمت الزامی است.",
+        t("questionnaire.validation.militaryStatusRequired"),
     );
-    const religion = optionEnum(options.religion, "دین الزامی است.");
-    const religionSect = optionEnum(options.religion_sect, "مذهب الزامی است.");
+    const religion = optionEnum(options.religion, t("questionnaire.validation.religionRequired"));
+    const religionSect = optionEnum(options.religion_sect, t("questionnaire.validation.religionSectRequired"));
     const birthPlace = placeEnum(
         options.province,
         options.birth_place,
-        "محل تولد الزامی است.",
+        t("questionnaire.validation.birthPlaceRequired"),
     );
 
     const militaryStatusSchema = z
         .object({
             status: militaryStatusValue,
-            organization: requiredText("سازمان الزامی است.", 100),
+            organization: requiredText(t("questionnaire.validation.organizationRequired"), 100),
             from: text(30),
-            to: requiredText("تاریخ پایان الزامی است.", 30),
+            to: requiredText(t("questionnaire.validation.endDateRequired"), 30),
             reason: text(255),
         })
         .superRefine((data, ctx) => {
             if (MILITARY_STATUS_REQUIRES_START_DATE.has(data.status) && !data.from) {
                 ctx.addIssue({
                     code: z.ZodIssueCode.custom,
-                    message: "تاریخ شروع الزامی است.",
+                    message: t("questionnaire.validation.startDateRequired"),
                     path: ["from"],
                 });
             }
             if (data.status === MILITARY_STATUS_OTHER && !data.reason) {
                 ctx.addIssue({
                     code: z.ZodIssueCode.custom,
-                    message: "توضیحات الزامی است.",
+                    message: t("questionnaire.validation.descriptionRequired"),
                     path: ["reason"],
                 });
             }
             if (data.from && data.to && data.to < data.from) {
                 ctx.addIssue({
                     code: z.ZodIssueCode.custom,
-                    message: "تاریخ پایان نباید قبل از تاریخ شروع باشد.",
+                    message: t("questionnaire.validation.endBeforeStart"),
                     path: ["to"],
                 });
             }
@@ -102,16 +103,16 @@ export function buildPersonalInfoSchemas(options: PersonalInfoOptions) {
             birth_date: requiredString,
             birth_place: birthPlace,
             birth_certificate_number: birthCertificateNumber(),
-            father_name: requiredText("این فیلد الزامی است.", 100),
+            father_name: requiredText(t("questionnaire.validation.required"), 100),
             religion,
             religion_sect: religionSect,
             marital_status: maritalStatus,
-            first_name_en: text(100, "حداکثر ۱۰۰ کاراکتر."),
-            last_name_en: text(100, "حداکثر ۱۰۰ کاراکتر."),
-            dependents_count: numberField(0, "تعداد افراد تحت تکفل نمی‌تواند منفی باشد."),
-            children_count: numberField(0, "تعداد فرزندان نمی‌تواند منفی باشد."),
+            first_name_en: text(100, t("questionnaire.validation.maxChars100")),
+            last_name_en: text(100, t("questionnaire.validation.maxChars100")),
+            dependents_count: numberField(0, t("questionnaire.validation.dependentsNegative")),
+            children_count: numberField(0, t("questionnaire.validation.childrenNegative")),
             spouse_employment_status: spouseEmployment,
-            spouse_job: text(100, "حداکثر ۱۰۰ کاراکتر."),
+            spouse_job: text(100, t("questionnaire.validation.maxChars100")),
             military_status: militaryStatusSchema.optional(),
             id_number: idNumber(),
         })
@@ -119,21 +120,21 @@ export function buildPersonalInfoSchemas(options: PersonalInfoOptions) {
             if (data.marital_status === MARITAL_MARRIED && !data.spouse_employment_status) {
                 ctx.addIssue({
                     code: z.ZodIssueCode.custom,
-                    message: "وضعیت اشتغال همسر الزامی است.",
+                    message: t("questionnaire.validation.spouseEmploymentRequired"),
                     path: ["spouse_employment_status"],
                 });
             }
             if (data.spouse_employment_status === SPOUSE_EMPLOYED && !data.spouse_job?.trim()) {
                 ctx.addIssue({
                     code: z.ZodIssueCode.custom,
-                    message: "شغل همسر الزامی است.",
+                    message: t("questionnaire.validation.spouseJobRequired"),
                     path: ["spouse_job"],
                 });
             }
             if (data.gender === GENDER_MALE && !data.military_status) {
                 ctx.addIssue({
                     code: z.ZodIssueCode.custom,
-                    message: "وضعیت نظام وظیفه الزامی است.",
+                    message: t("questionnaire.validation.militaryServiceRequired"),
                     path: ["military_status"],
                 });
             }
@@ -143,30 +144,30 @@ export function buildPersonalInfoSchemas(options: PersonalInfoOptions) {
      * Per-field schemas for use with TanStack Form validators.
      */
     const fieldSchemas = {
-        first_name: requiredText("نام الزامی است.", 100),
-        last_name: requiredText("نام خانوادگی الزامی است.", 100),
+        first_name: requiredText(t("questionnaire.validation.firstNameRequired"), 100),
+        last_name: requiredText(t("questionnaire.validation.lastNameRequired"), 100),
         gender,
-        birth_date: requiredText("تاریخ تولد الزامی است.").refine(
+        birth_date: requiredText(t("questionnaire.validation.birthDateRequired")).refine(
             (val) => {
                 if (!val) return true;
                 return getAge(val) >= 18;
             },
-            "حداقل سن الزامی ۱۸ سال است.",
+            t("questionnaire.validation.minAge18"),
         ),
         marital_status: maritalStatus,
         id_number: idNumber(),
         blood_group: bloodGroup,
         birth_place: birthPlace,
         birth_certificate_number: birthCertificateNumber(),
-        father_name: requiredText("نام پدر الزامی است.", 100),
+        father_name: requiredText(t("questionnaire.validation.fatherNameRequired"), 100),
         religion,
         religion_sect: religionSect,
-        first_name_en: text(100, "حداکثر ۱۰۰ کاراکتر."),
-        last_name_en: text(100, "حداکثر ۱۰۰ کاراکتر."),
-        dependents_count: numberField(0, "تعداد افراد تحت تکفل نمی‌تواند منفی باشد."),
-        children_count: numberField(0, "تعداد فرزندان نمی‌تواند منفی باشد."),
+        first_name_en: text(100, t("questionnaire.validation.maxChars100")),
+        last_name_en: text(100, t("questionnaire.validation.maxChars100")),
+        dependents_count: numberField(0, t("questionnaire.validation.dependentsNegative")),
+        children_count: numberField(0, t("questionnaire.validation.childrenNegative")),
         spouse_employment_status: spouseEmployment,
-        spouse_job: requiredText("شغل همسر الزامی است.", 100),
+        spouse_job: requiredText(t("questionnaire.validation.spouseJobRequired"), 100),
         military_status: militaryStatusSchema,
     } as const;
 

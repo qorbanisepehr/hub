@@ -2,16 +2,17 @@ import { z } from "zod";
 
 import { email, landline, mobile, mobileOrLandline, postalCode } from "@/lib/field-rules";
 import { requiredText, text } from "@/lib/zod-primitives";
+import { t } from "@/lib/i18n";
 
 export const addressSchema = z.object({
     postal_code: postalCode(),
-    province: requiredText("استان الزامی است.", 50),
-    city: requiredText("شهر الزامی است.", 50),
-    neighborhood: text(100, "حداکثر ۱۰۰ کاراکتر."),
-    address: requiredText("آدرس الزامی است.", 500),
-    plaque: text(10, "حداکثر ۱۰ کاراکتر."),
-    floor: text(10, "حداکثر ۱۰ کاراکتر."),
-    unit: text(10, "حداکثر ۱۰ کاراکتر."),
+    province: requiredText(t("questionnaire.validation.provinceRequired"), 50),
+    city: requiredText(t("questionnaire.validation.cityRequired"), 50),
+    neighborhood: text(100, t("questionnaire.validation.maxChars100")),
+    address: requiredText(t("questionnaire.validation.addressRequired"), 500),
+    plaque: text(10, t("questionnaire.validation.maxChars10")),
+    floor: text(10, t("questionnaire.validation.maxChars10")),
+    unit: text(10, t("questionnaire.validation.maxChars10")),
 });
 
 export type AddressFormData = z.infer<typeof addressSchema>;
@@ -34,10 +35,10 @@ export const fieldSchemas = {
     emergency_phone: mobileOrLandline(),
     address: z.object({}),
     address_postal_code: postalCode(),
-    address_province: requiredText("استان الزامی است.", 50),
-    address_city: requiredText("شهر الزامی است.", 50),
-    address_neighborhood: text(100, "حداکثر ۱۰۰ کاراکتر."),
-    address_address: requiredText("آدرس الزامی است.", 500),
+    address_province: requiredText(t("questionnaire.validation.provinceRequired"), 50),
+    address_city: requiredText(t("questionnaire.validation.cityRequired"), 50),
+    address_neighborhood: text(100, t("questionnaire.validation.maxChars100")),
+    address_address: requiredText(t("questionnaire.validation.addressRequired"), 500),
 } as const;
 
 /**

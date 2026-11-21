@@ -11,9 +11,10 @@ import { AdditionalInfoView } from "@/components/section-views/additional-info-v
 import { useOptionLabel, useOptionLabels } from "@/components/section-views/use-option-label";
 import type { Questionnaire } from "@/features/questionnaire/types";
 import { toPersianDate } from "@/lib/date-format";
+import { t } from "@/lib/i18n";
 
 function YesNo({ value }: { value: boolean | undefined }) {
-    return <span>{value ? "بله" : "خیر"}</span>;
+    return <span>{value ? t("questionnaire.fields.yes") : t("questionnaire.fields.no")}</span>;
 }
 
 /**
@@ -47,66 +48,66 @@ export function QuestionnaireResumeView({ questionnaire }: { questionnaire: Ques
         <div className="space-y-4">
             <PersonalInfoView
                 data={personal}
-                title="مشخصات فردی"
+                title={t("questionnaire.steps.personal")}
             />
 
             <ContactInfoView
                 data={contact}
-                title="اطلاعات تماس"
+                title={t("questionnaire.steps.contact")}
             />
 
-            <EducationView data={education} title="سوابق تحصیلی" />
-            <WorkExperienceView data={work} title="سوابق شغلی" />
-            <SkillsView data={skills} title="مهارت‌ها" />
-            <TrainingView data={training} title="آموزشی و تحقیقاتی" />
-            <AdditionalInfoView data={additional} title="اطلاعات تکمیلی" />
+            <EducationView data={education} title={t("questionnaire.steps.education")} />
+            <WorkExperienceView data={work} title={t("questionnaire.steps.workExperience")} />
+            <SkillsView data={skills} title={t("questionnaire.steps.skills")} />
+            <TrainingView data={training} title={t("questionnaire.steps.training")} />
+            <AdditionalInfoView data={additional} title={t("questionnaire.steps.additional")} />
 
             {/* ── نوع درخواست همکاری ── */}
-            <SectionCard title="نوع درخواست همکاری">
+            <SectionCard title={t("questionnaire.steps.jobRequest")}>
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                    <SectionRow variant="column" label="نوع اشتغال" value={employmentTypeLabel} />
-                    <SectionRow variant="column" label="حقوق ماهانه مورد انتظار" value={job.expected_monthly_salary} />
-                    <SectionRow variant="column" label="حقوق ساعتی مورد انتظار" value={job.expected_hourly_salary} />
-                    <SectionRow variant="column" label="حداقل ساعات کاری در ماه" value={job.minimum_hours_per_month} />
-                    <SectionRow variant="column" label="ارسال رزومه قبلی" value={<YesNo value={job.submitted_resume_before as boolean | undefined} />} />
-                    <SectionRow variant="column" label="مصاحبه قبلی" value={<YesNo value={job.interviewed_before as boolean | undefined} />} />
-                    <SectionRow variant="column" label="شاغل در حال حاضر" value={<YesNo value={job.currently_employed as boolean | undefined} />} />
-                    <SectionRow variant="column" label="تاریخ شروع به کار" value={toPersianDate(job.available_start_date as string | undefined)} />
-                    <SectionRow variant="column" label="محل کار مورد نظر" value={preferredWorkplaceLabels} />
-                    <SectionRow variant="column" label="اولویت شغلی ۱" value={job.job_priority_1} />
-                    <SectionRow variant="column" label="اولویت شغلی ۲" value={job.job_priority_2} />
+                    <SectionRow variant="column" label={t("questionnaire.fields.employmentKind")} value={employmentTypeLabel} />
+                    <SectionRow variant="column" label={t("questionnaire.fields.expectedMonthlySalary")} value={job.expected_monthly_salary} />
+                    <SectionRow variant="column" label={t("questionnaire.fields.expectedHourlySalary")} value={job.expected_hourly_salary} />
+                    <SectionRow variant="column" label={t("questionnaire.fields.minimumHoursPerMonth")} value={job.minimum_hours_per_month} />
+                    <SectionRow variant="column" label={t("questionnaire.fields.resumeSubmittedBefore")} value={<YesNo value={job.submitted_resume_before as boolean | undefined} />} />
+                    <SectionRow variant="column" label={t("questionnaire.fields.interviewedBefore")} value={<YesNo value={job.interviewed_before as boolean | undefined} />} />
+                    <SectionRow variant="column" label={t("questionnaire.fields.currentlyEmployed")} value={<YesNo value={job.currently_employed as boolean | undefined} />} />
+                    <SectionRow variant="column" label={t("questionnaire.fields.availableStartDate")} value={toPersianDate(job.available_start_date as string | undefined)} />
+                    <SectionRow variant="column" label={t("questionnaire.fields.preferredWorkplace")} value={preferredWorkplaceLabels} />
+                    <SectionRow variant="column" label={t("questionnaire.fields.jobPriority1")} value={job.job_priority_1} />
+                    <SectionRow variant="column" label={t("questionnaire.fields.jobPriority2")} value={job.job_priority_2} />
                 </div>
                 <div className="mt-4 pt-4 border-t">
-                    <SectionRow variant="column" label="سایر اطلاعات" value={job.other_information} />
+                    <SectionRow variant="column" label={t("questionnaire.fields.otherInformation")} value={job.other_information} />
                 </div>
             </SectionCard>
 
             {/* ── وضعیت تأیید ── */}
             <Card>
                 <CardHeader>
-                    <CardTitle>وضعیت تأیید</CardTitle>
+                    <CardTitle>{t("questionnaire.review.verificationTitle")}</CardTitle>
                 </CardHeader>
                 <CardContent>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <SectionRow
                             variant="column"
-                            label="ایمیل"
+                            label={t("questionnaire.fields.email")}
                             value={
                                 questionnaire.email_verified ? (
-                                    <span className="text-green-600 font-medium">تأیید شده</span>
+                                    <span className="text-green-600 font-medium">{t("questionnaire.fields.verified")}</span>
                                 ) : (
-                                    <span className="text-muted-foreground">تأیید نشده</span>
+                                    <span className="text-muted-foreground">{t("questionnaire.fields.unverified")}</span>
                                 )
                             }
                         />
                         <SectionRow
                             variant="column"
-                            label="موبایل"
+                            label={t("questionnaire.fields.mobile")}
                             value={
                                 questionnaire.mobile_verified ? (
-                                    <span className="text-green-600 font-medium">تأیید شده</span>
+                                    <span className="text-green-600 font-medium">{t("questionnaire.fields.verified")}</span>
                                 ) : (
-                                    <span className="text-muted-foreground">تأیید نشده</span>
+                                    <span className="text-muted-foreground">{t("questionnaire.fields.unverified")}</span>
                                 )
                             }
                         />

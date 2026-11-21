@@ -2,42 +2,16 @@ import type {
     ValidationSection,
     DocumentRequirementSpec,
 } from "@/lib/validation-helpers";
-
-export const BLOOD_GROUPS = [
-    { value: "A+", label: "A+" },
-    { value: "A-", label: "A-" },
-    { value: "B+", label: "B+" },
-    { value: "B-", label: "B-" },
-    { value: "AB+", label: "AB+" },
-    { value: "AB-", label: "AB-" },
-    { value: "O+", label: "O+" },
-    { value: "O-", label: "O-" },
-];
+import { t } from "@/lib/i18n";
 
 export const GENDER_OPTIONS = [
-    { value: "male", label: "مرد" },
-    { value: "female", label: "زن" },
+    { value: "male", label: t("questionnaire.options.gender.male") },
+    { value: "female", label: t("questionnaire.options.gender.female") },
 ];
 
 export const MARITAL_STATUS_OPTIONS = [
-    { value: "single", label: "مجرد" },
-    { value: "married", label: "متاهل" },
-];
-
-export const SPOUSE_EMPLOYMENT_OPTIONS = [
-    { value: "employed", label: "شاغل" },
-    { value: "housewife", label: "خانه دار" },
-];
-
-export const MILITARY_STATUS_OPTIONS = [
-    { value: "completed", label: "پایان خدمت" },
-    { value: "amrieh", label: "امریه" },
-    { value: "guardian_exemption", label: "معافیت کفالت" },
-    { value: "medical_exemption", label: "معافیت پزشکی" },
-    { value: "education_exemption", label: "معافیت تحصیلی" },
-    { value: "leader_pardon", label: "عفو رهبری" },
-    { value: "service_purchase", label: "خرید خدمت" },
-    { value: "other", label: "سایر" },
+    { value: "single", label: t("questionnaire.options.maritalStatus.single") },
+    { value: "married", label: t("questionnaire.options.maritalStatus.married") },
 ];
 
 /** Statuses treated as «معافیت» (exemptions); their start date is required. */
@@ -61,76 +35,61 @@ export const DISABLED_PHYSICAL_CONDITIONS: ReadonlySet<string> = new Set([
     "severely_disabled",
 ]);
 
-export const DEGREE_OPTIONS = [
-    { value: "doctorate", label: "دکتری" },
-    { value: "master", label: "کارشناسی ارشد" },
-    { value: "bachelor", label: "کارشناسی" },
-    { value: "associate", label: "فوق دیپلم" },
-    { value: "diploma", label: "دیپلم" },
-];
-
 export const LANGUAGE_LEVEL_OPTIONS = [
-    { value: "10", label: "۱۰٪ مقدماتی" },
-    { value: "30", label: "۳۰٪ پایین‌تر از متوسط" },
-    { value: "50", label: "۵۰٪ متوسط" },
-    { value: "70", label: "۷۰٪ بالاتر از متوسط" },
-    { value: "90", label: "۹۰٪ پیشرفته" },
-    { value: "100", label: "۱۰۰٪ در حد زبان مادری" },
+    { value: "10", label: t("questionnaire.options.languageLevel.p10") },
+    { value: "30", label: t("questionnaire.options.languageLevel.p30") },
+    { value: "50", label: t("questionnaire.options.languageLevel.p50") },
+    { value: "70", label: t("questionnaire.options.languageLevel.p70") },
+    { value: "90", label: t("questionnaire.options.languageLevel.p90") },
+    { value: "100", label: t("questionnaire.options.languageLevel.p100") },
 ];
 
 export const SOFTWARE_LEVEL_OPTIONS = [
-    { value: "1", label: "۱" },
-    { value: "2", label: "۲" },
-    { value: "3", label: "۳" },
-    { value: "4", label: "۴" },
+    { value: "1", label: t("questionnaire.options.softwareLevel.l1") },
+    { value: "2", label: t("questionnaire.options.softwareLevel.l2") },
+    { value: "3", label: t("questionnaire.options.softwareLevel.l3") },
+    { value: "4", label: t("questionnaire.options.softwareLevel.l4") },
 ];
 
 /** Jalali (Persian) month names, in calendar order. */
 export const JALALI_MONTH_OPTIONS = [
-    { value: "farvardin", label: "فروردین" },
-    { value: "ordibehesht", label: "اردیبهشت" },
-    { value: "khordad", label: "خرداد" },
-    { value: "tir", label: "تیر" },
-    { value: "mordad", label: "مرداد" },
-    { value: "shahrivar", label: "شهریور" },
-    { value: "mehr", label: "مهر" },
-    { value: "aban", label: "آبان" },
-    { value: "azar", label: "آذر" },
-    { value: "dey", label: "دی" },
-    { value: "bahman", label: "بهمن" },
-    { value: "esfand", label: "اسفند" },
+    { value: "farvardin", label: t("questionnaire.options.jalaliMonth.farvardin") },
+    { value: "ordibehesht", label: t("questionnaire.options.jalaliMonth.ordibehesht") },
+    { value: "khordad", label: t("questionnaire.options.jalaliMonth.khordad") },
+    { value: "tir", label: t("questionnaire.options.jalaliMonth.tir") },
+    { value: "mordad", label: t("questionnaire.options.jalaliMonth.mordad") },
+    { value: "shahrivar", label: t("questionnaire.options.jalaliMonth.shahrivar") },
+    { value: "mehr", label: t("questionnaire.options.jalaliMonth.mehr") },
+    { value: "aban", label: t("questionnaire.options.jalaliMonth.aban") },
+    { value: "azar", label: t("questionnaire.options.jalaliMonth.azar") },
+    { value: "dey", label: t("questionnaire.options.jalaliMonth.dey") },
+    { value: "bahman", label: t("questionnaire.options.jalaliMonth.bahman") },
+    { value: "esfand", label: t("questionnaire.options.jalaliMonth.esfand") },
 ];
 
 export const YES_NO_OPTIONS = [
-    { value: "true", label: "بلی" },
-    { value: "false", label: "خیر" },
+    { value: "true", label: t("questionnaire.options.yesNo.yes") },
+    { value: "false", label: t("questionnaire.options.yesNo.no") },
 ];
 
 export const parseBoolean = (val: string): boolean => val === "true";
 
 export const EMPLOYMENT_TYPE_OPTIONS = [
-    { value: "full_time", label: "تمام وقت" },
-    { value: "part_time", label: "پاره وقت" },
+    { value: "full_time", label: t("questionnaire.options.employmentType.fullTime") },
+    { value: "part_time", label: t("questionnaire.options.employmentType.partTime") },
 ];
 
 export const CURRENTLY_EMPLOYED_OPTIONS = [
-    { value: "true", label: "هستم" },
-    { value: "false", label: "نیستم" },
-];
-
-export const PREFERRED_WORKPLACE_OPTIONS = [
-    { value: "tehran", label: "دفتر تهران" },
-    { value: "kerman", label: "دفتر کرمان" },
-    { value: "site", label: "سایت" },
-    { value: "other", label: "سایر" },
+    { value: "true", label: t("questionnaire.options.currentlyEmployed.yes") },
+    { value: "false", label: t("questionnaire.options.currentlyEmployed.no") },
 ];
 
 export type QuestionnaireStatus = "draft" | "submitted" | "reviewed";
 
 export const QUESTIONNAIRE_STATUS_LABELS: Record<QuestionnaireStatus, string> = {
-    draft: "پیش‌نویس",
-    submitted: "در انتظار بررسی",
-    reviewed: "بررسی‌شده",
+    draft: t("questionnaire.status.draft"),
+    submitted: t("questionnaire.status.submitted"),
+    reviewed: t("questionnaire.status.reviewed"),
 };
 
 export const QUESTIONNAIRE_STATUS_BADGE_VARIANTS: Record<
@@ -153,62 +112,62 @@ export const QUESTIONNAIRE_STATUS_OPTIONS = (
 export const WIZARD_STEPS = [
     {
         id: 0,
-        label: "مشخصات فردی",
-        description: "اطلاعات شخصی و شناسایی",
+        label: t("questionnaire.steps.personal"),
+        description: t("questionnaire.steps.personalDescription"),
         key: "personal_info",
     },
     {
         id: 1,
-        label: "اطلاعات تماس",
-        description: "تلفن، ایمیل و آدرس",
+        label: t("questionnaire.steps.contact"),
+        description: t("questionnaire.steps.contactDescription"),
         key: "contact_info",
     },
     {
         id: 2,
-        label: "سوابق تحصیلی",
-        description: "مدارک و سوابق تحصیلی",
+        label: t("questionnaire.steps.education"),
+        description: t("questionnaire.steps.educationDescription"),
         key: "education",
     },
     {
         id: 3,
-        label: "سوابق شغلی",
-        description: "تجربیات کاری قبلی",
+        label: t("questionnaire.steps.workExperience"),
+        description: t("questionnaire.steps.workExperienceDescription"),
         key: "work_experience",
     },
     {
         id: 4,
-        label: "مهارت‌ها",
-        description: "زبان‌ها و مهارت‌های نرم‌افزاری",
+        label: t("questionnaire.steps.skills"),
+        description: t("questionnaire.steps.skillsDescription"),
         key: "skills",
     },
     {
         id: 5,
-        label: "آموزشی و تحقیقاتی",
-        description: "دوره‌ها و پژوهش‌ها",
+        label: t("questionnaire.steps.training"),
+        description: t("questionnaire.steps.trainingDescription"),
         key: "training",
     },
     {
         id: 6,
-        label: "اطلاعات تکمیلی",
-        description: "جزئیات اضافی",
+        label: t("questionnaire.steps.additional"),
+        description: t("questionnaire.steps.additionalDescription"),
         key: "additional_info",
     },
     {
         id: 7,
-        label: "نوع درخواست همکاری",
-        description: "شرایط و انتظارات شغلی",
+        label: t("questionnaire.steps.jobRequest"),
+        description: t("questionnaire.steps.jobRequestDescription"),
         key: "job_request",
     },
     {
         id: 8,
-        label: "بارگذاری مدارک",
-        description: "آپلود فایل‌ها و مدارک",
+        label: t("questionnaire.steps.documents"),
+        description: t("questionnaire.steps.documentsDescription"),
         key: "documents",
     },
     {
         id: 9,
-        label: "خلاصه و تأیید",
-        description: "بررسی و ارسال نهایی",
+        label: t("questionnaire.steps.summary"),
+        description: t("questionnaire.steps.summaryDescription"),
         key: "summary",
     },
 ] as const;
@@ -247,14 +206,14 @@ export const DOC_CATEGORY_SLUGS = {
 } as const;
 
 export const FIELD_KEY_LABELS: Record<string, string> = {
-    front: "رو",
-    back: "پشت",
-    "page-1": "صفحه اول",
-    "page-2": "صفحه دوم",
-    "page-3": "صفحه سوم",
-    "page-4": "صفحه چهارم",
-    "page-extra": "صفحه پنجم",
-    photo: "تصویر پرسنلی",
+    front: t("questionnaire.docs.front"),
+    back: t("questionnaire.docs.back"),
+    "page-1": t("questionnaire.docs.page1"),
+    "page-2": t("questionnaire.docs.page2"),
+    "page-3": t("questionnaire.docs.page3"),
+    "page-4": t("questionnaire.docs.page4"),
+    "page-extra": t("questionnaire.docs.page5"),
+    photo: t("questionnaire.docs.personnelPhoto"),
 };
 
 export function getFieldKeyLabel(fieldKey?: string | null): string | null {
@@ -282,51 +241,51 @@ export const QUESTIONNAIRE_VALIDATION_SECTIONS: ValidationSection[] =
 export const QUESTIONNAIRE_DOC_REQUIREMENTS: DocumentRequirementSpec[] = [
     {
         slug: DOC_CATEGORY_SLUGS.NATIONAL_CARD,
-        label: "کارت ملی",
+        label: t("questionnaire.docs.nationalCard"),
         required: true,
         max: 1,
         requiredFields: [
-            { fieldKey: "front", label: "رو" },
-            { fieldKey: "back", label: "پشت" },
+            { fieldKey: "front", label: t("questionnaire.docs.front") },
+            { fieldKey: "back", label: t("questionnaire.docs.back") },
         ],
     },
     {
         slug: DOC_CATEGORY_SLUGS.BIRTH_CERTIFICATE,
-        label: "شناسنامه",
+        label: t("questionnaire.docs.birthCertificate"),
         required: true,
         max: 1,
         requiredFields: [
-            { fieldKey: "page-1", label: "صفحه اول" },
-            { fieldKey: "page-2", label: "صفحه دوم" },
-            { fieldKey: "page-3", label: "صفحه سوم" },
-            { fieldKey: "page-4", label: "صفحه چهارم" },
+            { fieldKey: "page-1", label: t("questionnaire.docs.page1") },
+            { fieldKey: "page-2", label: t("questionnaire.docs.page2") },
+            { fieldKey: "page-3", label: t("questionnaire.docs.page3") },
+            { fieldKey: "page-4", label: t("questionnaire.docs.page4") },
         ],
     },
     {
         slug: DOC_CATEGORY_SLUGS.PERSONNEL_PHOTO,
-        label: "تصویر پرسنلی",
+        label: t("questionnaire.docs.personnelPhoto"),
         required: true,
         max: 1,
     },
-    { slug: DOC_CATEGORY_SLUGS.RESUME, label: "رزومه", required: true },
-    { slug: DOC_CATEGORY_SLUGS.ACADEMIC_DEGREE, label: "مدرک تحصیلی" },
-    { slug: DOC_CATEGORY_SLUGS.LANGUAGE_CERTIFICATE, label: "گواهینامه زبان" },
-    { slug: DOC_CATEGORY_SLUGS.COURSE_CERTIFICATES, label: "گواهینامه دوره" },
+    { slug: DOC_CATEGORY_SLUGS.RESUME, label: t("questionnaire.docs.resume"), required: true },
+    { slug: DOC_CATEGORY_SLUGS.ACADEMIC_DEGREE, label: t("questionnaire.docs.academicDegree") },
+    { slug: DOC_CATEGORY_SLUGS.LANGUAGE_CERTIFICATE, label: t("questionnaire.docs.languageCertificate") },
+    { slug: DOC_CATEGORY_SLUGS.COURSE_CERTIFICATES, label: t("questionnaire.docs.courseCertificate") },
     {
         slug: DOC_CATEGORY_SLUGS.SKILL_CERTIFICATE,
-        label: "گواهی مهارت",
+        label: t("questionnaire.docs.skillCertificate"),
         max: 1,
     },
     {
         slug: DOC_CATEGORY_SLUGS.EMPLOYMENT_CERTIFICATE,
-        label: "گواهی اشتغال به کار",
+        label: t("questionnaire.docs.employmentCertificate"),
         max: 1,
     },
     {
         slug: DOC_CATEGORY_SLUGS.RESEARCH_DOCUMENTS,
-        label: "مدارک پژوهشی",
+        label: t("questionnaire.docs.researchDocuments"),
         max: 1,
     },
-    { slug: DOC_CATEGORY_SLUGS.COVER_LETTER, label: "نامه معرفی", max: 1 },
-    { slug: DOC_CATEGORY_SLUGS.OTHER_DOCUMENTS, label: "سایر مدارک", max: 3 },
+    { slug: DOC_CATEGORY_SLUGS.COVER_LETTER, label: t("questionnaire.docs.coverLetter"), max: 1 },
+    { slug: DOC_CATEGORY_SLUGS.OTHER_DOCUMENTS, label: t("questionnaire.docs.otherDocuments"), max: 3 },
 ];

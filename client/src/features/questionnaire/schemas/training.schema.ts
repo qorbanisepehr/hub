@@ -1,20 +1,21 @@
 import { z } from "zod";
 
 import { requiredText, text } from "@/lib/zod-primitives";
+import { t } from "@/lib/i18n";
 
 export const trainingCourseSchema = z.object({
-    course_name: requiredText("نام دوره الزامی است.", 100),
-    duration: text(50, "حداکثر ۵۰ کاراکتر."),
-    institution: text(100, "حداکثر ۱۰۰ کاراکتر."),
+    course_name: requiredText(t("questionnaire.validation.courseNameRequired"), 100),
+    duration: text(50, t("questionnaire.validation.maxChars50")),
+    institution: text(100, t("questionnaire.validation.maxChars100")),
     held_at: text(),
-    certificate: text(100, "حداکثر ۱۰۰ کاراکتر."),
-    evaluation: text(1000, "ارزیابی دوره"),
+    certificate: text(100, t("questionnaire.validation.maxChars100")),
+    evaluation: text(1000, t("questionnaire.validation.maxChars1000")),
 });
 
 export type TrainingCourseFormData = z.infer<typeof trainingCourseSchema>;
 
 export const researchSchema = z.object({
-    title: requiredText("عنوان تحقیق الزامی است.", 255),
+    title: requiredText(t("questionnaire.validation.researchTitleRequired"), 255),
 });
 
 export type ResearchFormData = z.infer<typeof researchSchema>;
@@ -33,15 +34,15 @@ export type TrainingFormData = z.infer<typeof trainingFieldSchema>;
 export const fieldSchemas = {
     training_courses: z.array(trainingCourseSchema).optional(),
     training_course_item: trainingCourseSchema,
-    course_name: requiredText("نام دوره الزامی است.", 100),
-    duration: text(50, "حداکثر ۵۰ کاراکتر."),
-    institution: text(100, "حداکثر ۱۰۰ کاراکتر."),
+    course_name: requiredText(t("questionnaire.validation.courseNameRequired"), 100),
+    duration: text(50, t("questionnaire.validation.maxChars50")),
+    institution: text(100, t("questionnaire.validation.maxChars100")),
     held_at: text(),
-    certificate: text(100, "حداکثر ۱۰۰ کاراکتر."),
+    certificate: text(100, t("questionnaire.validation.maxChars100")),
     researches: z.array(researchSchema).optional(),
     research_item: researchSchema,
-    research_title: requiredText("عنوان تحقیق الزامی است.", 255),
-    professional_memberships: text(1000, "حداکثر ۱۰۰۰ کاراکتر."),
+    research_title: requiredText(t("questionnaire.validation.researchTitleRequired"), 255),
+    professional_memberships: text(1000, t("questionnaire.validation.maxChars1000")),
 } as const;
 
 /**
