@@ -55,6 +55,21 @@ export const fa = {
         logo: "لوگو",
         logotype: "لوگوتایپ",
     },
+    theme: {
+        light: "روشن",
+        dark: "تاریک",
+        system: "سیستم",
+    },
+    palette: {
+        title: "پالت فرمان",
+        open: "باز کردن پالت فرمان",
+        placeholder: "جستجوی مسیرها و عملیات…",
+        pages: "صفحات",
+        actions: "عملیات",
+        themeLight: "پوستهٔ روشن",
+        themeDark: "پوستهٔ تاریک",
+        themeSystem: "پوستهٔ سیستم",
+    },
     viewer: {
         info: "اطلاعات",
         thumbnails: "تصاویر بندانگشتی",

@@ -14,6 +14,7 @@ import { queryClient } from "@/lib/query-client";
 import { RunActivityListener } from "@/lib/run-activity";
 import { ErrorPage } from "@/components/layout";
 import { PageTransition } from "@/components/motion";
+import { CommandPaletteProvider } from "@/components/command-palette";
 
 export const Route = createRoute({
     getParentRoute: () => RootRoute,
@@ -56,24 +57,27 @@ function ProtectedLayout() {
                 } as React.CSSProperties
             }
         >
-            <AppSidebar variant="inset" side="right" collapsible="icon" />
-            <SidebarInset className="max-w-svw overflow-hidden md:peer-data-[variant=inset]:peer-data-[state=collapsed]:ms-0">
-                {/* One subscription for the signed-in app: a page that was never
-                    opened still knows which agents are running, and an unmounted
-                    page cannot silence the rest. Mounted here rather than in
-                    `main` so it starts with the session and drops with it. */}
-                <RunActivityListener />
-                {/* Same reason as above, for the other user channel: the
-                    feed and the "this page was opened" sweep belong to the
-                    session, not to whichever page happens to be mounted. */}
-                <NotificationListener />
-                <SiteHeader />
-                {/* Route transition: each page's content fades in as it
-                    mounts; staying on a page never replays it. */}
-                <PageTransition>
-                    <Outlet />
-                </PageTransition>
-            </SidebarInset>
+            <CommandPaletteProvider>
+                <AppSidebar variant="inset" side="right" collapsible="icon" />
+                <SidebarInset className="max-w-svw overflow-hidden md:peer-data-[variant=inset]:peer-data-[state=collapsed]:ms-0">
+                    {/* One subscription for the signed-in app: a page that was
+                        never opened still knows which agents are running, and
+                        an unmounted page cannot silence the rest. Mounted here
+                        rather than in `main` so it starts with the session and
+                        drops with it. */}
+                    <RunActivityListener />
+                    {/* Same reason as above, for the other user channel: the
+                        feed and the "this page was opened" sweep belong to the
+                        session, not to whichever page happens to be mounted. */}
+                    <NotificationListener />
+                    <SiteHeader />
+                    {/* Route transition: each page's content fades in as it
+                        mounts; staying on a page never replays it. */}
+                    <PageTransition>
+                        <Outlet />
+                    </PageTransition>
+                </SidebarInset>
+            </CommandPaletteProvider>
         </SidebarProvider>
     );
 }
