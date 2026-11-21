@@ -2,7 +2,7 @@ import * as React from "react"
 import { Command as CommandPrimitive } from "cmdk"
 
 import { cn } from "@/lib/utils"
-import { IconSearch, IconCheck } from "@tabler/icons-react"
+import { IconSearch } from "@tabler/icons-react"
 
 function Command({
   className,
@@ -112,7 +112,6 @@ function CommandItem({
       {...props}
     >
       {children}
-      <IconCheck className="ms-auto size-4 opacity-0 data-[selected=true]:opacity-100" />
     </CommandPrimitive.Item>
   )
 }

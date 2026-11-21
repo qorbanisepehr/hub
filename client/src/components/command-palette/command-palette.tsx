@@ -117,7 +117,7 @@ export function CommandPaletteTrigger({ className }: { className?: string }) {
             onPointerEnter={prewarm}
             onFocus={prewarm}
             className={cn(
-                "size-8 p-0 text-muted-foreground sm:h-8 sm:w-56 sm:justify-start sm:gap-2 sm:ps-3",
+                "size-8 p-0 text-muted-foreground sm:h-8 sm:w-56 sm:justify-start sm:gap-2 sm:ps-3 sm:pe-2",
                 className,
             )}
         >
