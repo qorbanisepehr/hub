@@ -14,6 +14,7 @@ import {
 } from "@/features/employees/constants";
 import { useEmployeeDocuments } from "@/features/employees/hooks/use-employee-documents";
 import { useEmployeeSubmitOptions } from "@/features/employees/hooks/use-employee-submit-options";
+import { t } from "@/lib/i18n";
 import { buildSubmitValidator } from "@/features/employees/validation";
 import {
     groupFieldErrorsBySection,
@@ -347,7 +348,7 @@ data={sectionValue(values, "work_experience")}
             {hasAnyDoc && (
                 <Card>
                     <CardHeader>
-                        <CardTitle>همه مدارک بارگذاری شده</CardTitle>
+                        <CardTitle>{t("employees.profile.allDocs")}</CardTitle>
                     </CardHeader>
                     <CardContent>
                         <DocumentViewer documents={documents} />

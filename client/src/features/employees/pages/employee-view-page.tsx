@@ -14,6 +14,7 @@ import {
     deleteEmployee,
 } from "@/features/employees/api";
 import { getApiError } from "@/lib/error-utils";
+import { t } from "@/lib/i18n";
 import { EmployeeProfileView } from "@/features/employees/components/employee-profile-view";
 import { profileViewStore } from "@/features/employees/profile-view-store";
 import { ViewSkeleton } from "@/components/layout";
@@ -49,7 +50,7 @@ export function EmployeeViewPage() {
         mutationFn: () => deleteEmployee(employeeId),
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: employeeKeys.all });
-            toast.success("کارمند حذف شد");
+            toast.success(t("employees.list.deleted"));
             navigate({ to: "/employees" });
         },
         onError: (err: unknown) => {
@@ -69,7 +70,7 @@ export function EmployeeViewPage() {
                 status={status}
                 title={getApiError(error) ?? undefined}
                 homeTo="/employees"
-                homeLabel="بازگشت به لیست"
+                homeLabel={t("employees.list.backToList")}
             />
         );
     }
@@ -78,9 +79,9 @@ export function EmployeeViewPage() {
         return (
             <ErrorPage
                 status={404}
-                title="کارمند مورد نظر یافت نشد"
+                title={t("employees.list.notFound")}
                 homeTo="/employees"
-                homeLabel="بازگشت به لیست"
+                homeLabel={t("employees.list.backToList")}
             />
         );
     }
@@ -89,7 +90,7 @@ export function EmployeeViewPage() {
         <PageLayout>
             <PageHeader
                 title={`${employee.first_name} ${employee.last_name}`}
-                description={`کد پرسنلی: ${employee.personnel_code}`}
+                description={t("employees.list.codePrefix", { code: employee.personnel_code })}
                 backTo="/employees"
             >
                 <div className="flex items-center gap-2">
@@ -115,7 +116,7 @@ export function EmployeeViewPage() {
                             }
                         >
                             <IconPencil className="size-4" />
-                            ویرایش
+                            {t("common.edit")}
                         </Button>
                     )}
                     {employee.capabilities.delete && (

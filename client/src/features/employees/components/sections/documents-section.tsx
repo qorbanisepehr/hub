@@ -15,6 +15,7 @@ import { useEmployeeDocuments } from "@/features/employees/hooks/use-employee-do
 import type { EmployeeDocument } from "@/features/employees/hooks/use-employee-documents";
 import { EmployeeDocumentTrashModal } from "./employee-document-trash-modal";
 import { EmployeeDocumentReplaceModal } from "./employee-document-replace-modal";
+import { t } from "@/lib/i18n";
 
 type SectionProps = {
     employeeId: number;
@@ -87,7 +88,7 @@ export function DocumentsSection({ employeeId, gender }: SectionProps) {
                         uuid={uuid}
                         entity="employees"
                         categorySlug={DOC_CATEGORY_SLUGS.SIGNATURE_SAMPLE}
-                        label="نمونه امضا"
+                        label={t("employees.docs.signature")}
                         maxFiles={1}
                         fieldKey="signature"
                         required
@@ -102,10 +103,10 @@ export function DocumentsSection({ employeeId, gender }: SectionProps) {
                             uuid={uuid}
                             entity="employees"
                             categorySlug={DOC_CATEGORY_SLUGS.MILITARY_CARD}
-                            label="کارت پایان خدمت"
+                            label={t("employees.docs.militaryCard")}
                             maxFiles={1}
                             accept="application/pdf,image/jpeg,image/png,image/webp"
-                            description="برای آقایان؛ در صورت وجود بارگذاری شود."
+                            description={t("employees.docs.militaryCardHint")}
                             replaceEnabled={capabilities.replace}
                             onReplace={(doc) =>
                                 dispatch({ type: "SET_REPLACE_TARGET", doc })
@@ -124,7 +125,7 @@ export function DocumentsSection({ employeeId, gender }: SectionProps) {
                     }
                 >
                     <IconTrash className="size-3.5 ms-1" />
-                    سطل زباله
+                    {t("employees.docs.trash")}
                 </Button>
             }
             modals={

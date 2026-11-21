@@ -19,6 +19,7 @@ import {
     parseBoolean,
 } from "@/features/questionnaire/constants";
 import { zodFieldValidators } from "@/lib/validation-helpers";
+import { t } from "@/lib/i18n";
 import { socialInsuranceFieldSchema } from "@/features/employees/schemas/social-insurance.schema";
 import type { EmployeeFormApi } from "@/features/employees/types";
 import { useEffect } from "react";
@@ -30,22 +31,22 @@ type SectionProps = {
 };
 
 const HISTORY_COLUMNS: TableColumn[] = [
-    { key: "workshop_name", label: "کارگاه / کارفرما" },
-    { key: "job_title", label: "عنوان شغلی" },
-    { key: "start_date", label: "از تاریخ", type: "date" },
-    { key: "end_date", label: "تا تاریخ", type: "date" },
+    { key: "workshop_name", label: t("employees.fields.workshopName") },
+    { key: "job_title", label: t("employees.fields.jobTitle") },
+    { key: "start_date", label: t("employees.fields.fromDate"), type: "date" },
+    { key: "end_date", label: t("employees.fields.toDate"), type: "date" },
 ];
 
 const JOB_TITLE_COLUMNS: TableColumn[] = [
-    { key: "insurance_number", label: "شماره بیمه" },
-    { key: "job_title", label: "عنوان شغلی" },
-    { key: "start_date", label: "از تاریخ", type: "date" },
+    { key: "insurance_number", label: t("employees.fields.insuranceNumber") },
+    { key: "job_title", label: t("employees.fields.jobTitle") },
+    { key: "start_date", label: t("employees.fields.fromDate"), type: "date" },
 ];
 
 const MONTHLY_BREAKDOWN_COLUMNS: TableColumn[] = [
-    { key: "month", label: "ماه" },
-    { key: "days", label: "روز" },
-    { key: "wage", label: "دستمزد" },
+    { key: "month", label: t("employees.fields.month") },
+    { key: "days", label: t("employees.fields.days") },
+    { key: "wage", label: t("employees.fields.wage") },
 ];
 
 /** Card title for a job-title row: «عنوان شغلی — از تاریخ». */
@@ -66,7 +67,7 @@ function jobTitleRowTitle(item: Record<string, unknown>): string {
     if (start) {
         return start;
     }
-    return "سابقه عنوان شغلی";
+    return t("employees.socialInsurance.jobTitleFallback");
 }
 
 export function SocialInsuranceSection({ form, uuid }: SectionProps) {
@@ -97,7 +98,7 @@ export function SocialInsuranceSection({ form, uuid }: SectionProps) {
     return (
         <Card>
             <CardHeader>
-                <CardTitle>بیمه تأمین اجتماعی</CardTitle>
+                <CardTitle>{t("employees.sections.socialInsurance")}</CardTitle>
             </CardHeader>
 
             <CardContent className="space-y-6">
@@ -112,7 +113,7 @@ export function SocialInsuranceSection({ form, uuid }: SectionProps) {
                         {(field) => (
                             <FormTextField
                                 field={field}
-                                label="شماره بیمه"
+                                label={t("employees.fields.insuranceNumber")}
                                 dir="ltr"
                             />
                         )}
@@ -122,9 +123,9 @@ export function SocialInsuranceSection({ form, uuid }: SectionProps) {
                         {(field) => (
                             <FormOptionSelectField
                                 field={field}
-                                label="وضعیت بیمه"
+                                label={t("employees.socialInsurance.insuranceStatus")}
                                 group="insurance_type"
-                                placeholder="انتخاب کنید"
+                                placeholder={t("common.selectPlaceholder")}
                             />
                         )}
                     </form.Field>
@@ -139,7 +140,7 @@ export function SocialInsuranceSection({ form, uuid }: SectionProps) {
                         {(field) => (
                             <FormDatePicker
                                 field={field}
-                                label="تاریخ شروع بیمه"
+                                label={t("employees.socialInsurance.startDate")}
                             />
                         )}
                     </form.Field>
@@ -153,7 +154,7 @@ export function SocialInsuranceSection({ form, uuid }: SectionProps) {
                         {(field) => (
                             <FormTextField
                                 field={field}
-                                label="شعبه بازنشستگی"
+                                label={t("employees.socialInsurance.branch")}
                             />
                         )}
                     </form.Field>
@@ -167,7 +168,7 @@ export function SocialInsuranceSection({ form, uuid }: SectionProps) {
                         {(field) => (
                             <FormCountField
                                 field={field}
-                                label="تعداد روزهای بیمه"
+                                label={t("employees.socialInsurance.daysCount")}
                             />
                         )}
                     </form.Field>
@@ -176,7 +177,7 @@ export function SocialInsuranceSection({ form, uuid }: SectionProps) {
                         {(field) => (
                             <FormRadioGroup
                                 field={field}
-                                label="آیا سابقه بیمه تأمین اجتماعی دارید؟"
+                                label={t("employees.socialInsurance.historyQuestion")}
                                 options={YES_NO_OPTIONS}
                                 parseValue={parseBoolean}
                             />
@@ -190,9 +191,9 @@ export function SocialInsuranceSection({ form, uuid }: SectionProps) {
                             <FormRepeater
                                 defaultMode="table"
                                 field={field}
-                                label="سوابق بیمه"
+                                label={t("employees.socialInsurance.histories")}
                                 columns={HISTORY_COLUMNS}
-                                emptyMessage="هنوز سابقه بیمه‌ای اضافه نشده است."
+                                emptyMessage={t("employees.socialInsurance.historiesEmpty")}
                                 getSummary={(item) => ({
                                     workshop_name: item.workshop_name,
                                     job_title: item.job_title,
@@ -208,7 +209,7 @@ export function SocialInsuranceSection({ form, uuid }: SectionProps) {
                                                 {(f) => (
                                                     <FormTextField
                                                         field={f}
-                                                        label="کارگاه / کارفرما"
+                                                        label={t("employees.fields.workshopName")}
                                                     />
                                                 )}
                                             </form.Field>
@@ -219,7 +220,7 @@ export function SocialInsuranceSection({ form, uuid }: SectionProps) {
                                                 {(f) => (
                                                     <FormTextField
                                                         field={f}
-                                                        label="کد کارگاه"
+                                                        label={t("employees.fields.workshopCode")}
                                                         dir="ltr"
                                                     />
                                                 )}
@@ -231,7 +232,7 @@ export function SocialInsuranceSection({ form, uuid }: SectionProps) {
                                                 {(f) => (
                                                     <FormTextField
                                                         field={f}
-                                                        label="عنوان شغلی"
+                                                        label={t("employees.fields.jobTitle")}
                                                     />
                                                 )}
                                             </form.Field>
@@ -242,7 +243,7 @@ export function SocialInsuranceSection({ form, uuid }: SectionProps) {
                                                 {(f) => (
                                                     <FormDatePicker
                                                         field={f}
-                                                        label="از تاریخ"
+                                                        label={t("employees.fields.fromDate")}
                                                     />
                                                 )}
                                             </form.Field>
@@ -253,7 +254,7 @@ export function SocialInsuranceSection({ form, uuid }: SectionProps) {
                                                 {(f) => (
                                                     <FormDatePicker
                                                         field={f}
-                                                        label="تا تاریخ"
+                                                        label={t("employees.fields.toDate")}
                                                     />
                                                 )}
                                             </form.Field>
@@ -265,7 +266,7 @@ export function SocialInsuranceSection({ form, uuid }: SectionProps) {
                                                     {(f) => (
                                                         <FormTextarea
                                                             field={f}
-                                                            label="توضیحات"
+                                                            label={t("employees.fields.description")}
                                                         />
                                                     )}
                                                 </form.Field>
@@ -278,16 +279,16 @@ export function SocialInsuranceSection({ form, uuid }: SectionProps) {
                                             {(breakdownField) => (
                                                 <div className="rounded-lg border bg-muted/30 p-4 space-y-3">
                                                     <p className="text-sm font-medium text-muted-foreground">
-                                                        تفکیک ماهانه این سابقه
+                                                        {t("employees.socialInsurance.monthlyBreakdownOfRow")}
                                                     </p>
                                                     <FormRepeater
                                                         defaultMode="table"
                                                         field={breakdownField}
-                                                        label="ماه‌ها"
+                                                        label={t("employees.socialInsurance.months")}
                                                         columns={
                                                             MONTHLY_BREAKDOWN_COLUMNS
                                                         }
-                                                        emptyMessage="هنوز ماهی اضافه نشده است."
+                                                        emptyMessage={t("employees.socialInsurance.monthsEmpty")}
                                                         getSummary={(item) => ({
                                                             month:
                                                                 JALALI_MONTH_OPTIONS.find(
@@ -311,11 +312,11 @@ export function SocialInsuranceSection({ form, uuid }: SectionProps) {
                                                                             field={
                                                                                 f
                                                                             }
-                                                                            label="ماه"
+                                                                            label={t("employees.fields.month")}
                                                                             options={
                                                                                 JALALI_MONTH_OPTIONS
                                                                             }
-                                                                            placeholder="انتخاب کنید"
+                                                                            placeholder={t("common.selectPlaceholder")}
                                                                         />
                                                                     )}
                                                                 </form.Field>
@@ -327,7 +328,7 @@ export function SocialInsuranceSection({ form, uuid }: SectionProps) {
                                                                             field={
                                                                                 f
                                                                             }
-                                                                            label="روز"
+                                                                            label={t("employees.fields.days")}
                                                                         />
                                                                     )}
                                                                 </form.Field>
@@ -339,7 +340,7 @@ export function SocialInsuranceSection({ form, uuid }: SectionProps) {
                                                                             field={
                                                                                 f
                                                                             }
-                                                                            label="دستمزد"
+                                                                            label={t("employees.fields.wage")}
                                                                         />
                                                                     )}
                                                                 </form.Field>
@@ -367,9 +368,9 @@ export function SocialInsuranceSection({ form, uuid }: SectionProps) {
                             <FormRepeater
                                 defaultMode="table"
                                 field={field}
-                                label="سوابق عناوین شغلی"
+                                label={t("employees.socialInsurance.jobTitles")}
                                 columns={JOB_TITLE_COLUMNS}
-                                emptyMessage="هنوز عنوان شغلی ثبت نشده است."
+                                emptyMessage={t("employees.socialInsurance.jobTitlesEmpty")}
                                 getSummary={(item) => ({
                                     insurance_number: item.insurance_number,
                                     job_title: item.job_title,
@@ -388,7 +389,7 @@ export function SocialInsuranceSection({ form, uuid }: SectionProps) {
                                             {(f) => (
                                                 <FormTextField
                                                     field={f}
-                                                    label="شماره بیمه"
+                                                    label={t("employees.fields.insuranceNumber")}
                                                     dir="ltr"
                                                 />
                                             )}
@@ -399,7 +400,7 @@ export function SocialInsuranceSection({ form, uuid }: SectionProps) {
                                             {(f) => (
                                                 <FormDatePicker
                                                     field={f}
-                                                    label="از تاریخ"
+                                                    label={t("employees.fields.fromDate")}
                                                 />
                                             )}
                                         </form.Field>
@@ -409,7 +410,7 @@ export function SocialInsuranceSection({ form, uuid }: SectionProps) {
                                             {(f) => (
                                                 <FormTextField
                                                     field={f}
-                                                    label="عنوان شغلی"
+                                                    label={t("employees.fields.jobTitle")}
                                                 />
                                             )}
                                         </form.Field>
@@ -419,7 +420,7 @@ export function SocialInsuranceSection({ form, uuid }: SectionProps) {
                                             {(f) => (
                                                 <FormTextField
                                                     field={f}
-                                                    label="کد کارگاه"
+                                                    label={t("employees.fields.workshopCode")}
                                                     dir="ltr"
                                                 />
                                             )}
@@ -430,7 +431,7 @@ export function SocialInsuranceSection({ form, uuid }: SectionProps) {
                                             {(f) => (
                                                 <FormTextField
                                                     field={f}
-                                                    label="نام کارگاه / کارفرما"
+                                                    label={t("employees.fields.workshopNameFull")}
                                                 />
                                             )}
                                         </form.Field>
@@ -445,10 +446,10 @@ export function SocialInsuranceSection({ form, uuid }: SectionProps) {
                     uuid={uuid}
                     entity="employees"
                     categorySlug="insurance-history"
-                    label="مدرک سابقه بیمه"
+                    label={t("employees.socialInsurance.docLabel")}
                     maxFiles={1}
                     accept="application/pdf,image/jpeg,image/png,image/webp"
-                    description="در صورت وجود، تصویر یا فایل سابقه بیمه تأمین اجتماعی را بارگذاری کنید."
+                    description={t("employees.socialInsurance.docDescription")}
                 />
             </CardContent>
         </Card>

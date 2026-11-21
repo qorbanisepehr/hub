@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { t } from "@/lib/i18n";
 
 const dateRegex = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -24,11 +25,11 @@ const historySchema = z.object({
     job_title: z.string().max(255).or(z.literal("")),
     start_date: z
         .string()
-        .regex(dateRegex, "فرمت تاریخ نامعتبر است (YYYY-MM-DD)")
+        .regex(dateRegex, t("employees.validation.invalidDate"))
         .or(z.literal("")),
     end_date: z
         .string()
-        .regex(dateRegex, "فرمت تاریخ نامعتبر است (YYYY-MM-DD)")
+        .regex(dateRegex, t("employees.validation.invalidDate"))
         .or(z.literal("")),
     description: z.string().max(1000).or(z.literal("")).default(""),
     monthly_breakdown: z.array(monthlyBreakdownRowSchema).default([]),
@@ -37,7 +38,7 @@ const historySchema = z.object({
 export const socialInsuranceFieldSchema = z.object({
     social_insurance_number: z
         .string()
-        .max(30, "شماره بیمه حداکثر ۳۰ کاراکتر است")
+        .max(30, t("employees.validation.insuranceNumberMax"))
         .or(z.literal(""))
         .default(""),
 
@@ -50,7 +51,7 @@ export const socialInsuranceFieldSchema = z.object({
 
     insurance_start_date: z
         .string()
-        .regex(dateRegex, "فرمت تاریخ نامعتبر است (YYYY-MM-DD)")
+        .regex(dateRegex, t("employees.validation.invalidDate"))
         .or(z.literal(""))
         .default(""),
 
@@ -64,7 +65,7 @@ export const socialInsuranceFieldSchema = z.object({
             insurance_number: z.string().max(30).or(z.literal("")).default(""),
             start_date: z
                 .string()
-                .regex(dateRegex, "فرمت تاریخ نامعتبر است (YYYY-MM-DD)")
+                .regex(dateRegex, t("employees.validation.invalidDate"))
                 .or(z.literal(""))
                 .default(""),
             job_title: z.string().max(255).or(z.literal("")).default(""),
@@ -84,7 +85,7 @@ export const socialInsuranceSubmitSchema =
                     code: "custom",
                     path: ["histories"],
                     message:
-                        "در صورت نداشتن سابقه بیمه، لیست سوابق باید خالی باشد.",
+                        t("employees.validation.historyMustBeEmpty"),
                 });
             }
 
@@ -95,7 +96,7 @@ export const socialInsuranceSubmitSchema =
             ctx.addIssue({
                 code: "custom",
                 path: ["histories"],
-                message: "حداقل یک سابقه بیمه وارد کنید.",
+                message: t("employees.validation.historyRequired"),
             });
             return;
         }
@@ -107,7 +108,7 @@ export const socialInsuranceSubmitSchema =
                 ctx.addIssue({
                     code: "custom",
                     path: ["histories", index, "start_date"],
-                    message: "تاریخ شروع سابقه الزامی است.",
+                    message: t("employees.validation.historyStartRequired"),
                 });
                 return;
             }
@@ -116,7 +117,7 @@ export const socialInsuranceSubmitSchema =
                 ctx.addIssue({
                     code: "custom",
                     path: ["histories", index, "start_date"],
-                    message: "تاریخ شروع نمی‌تواند در آینده باشد.",
+                    message: t("employees.validation.startDateFuture"),
                 });
             }
 
@@ -125,7 +126,7 @@ export const socialInsuranceSubmitSchema =
                     ctx.addIssue({
                         code: "custom",
                         path: ["histories", index, "end_date"],
-                        message: "تاریخ پایان نمی‌تواند در آینده باشد.",
+                        message: t("employees.validation.endDateFuture"),
                     });
                 }
 
@@ -134,7 +135,7 @@ export const socialInsuranceSubmitSchema =
                         code: "custom",
                         path: ["histories", index, "end_date"],
                         message:
-                            "تاریخ پایان نمی‌تواند قبل از تاریخ شروع باشد.",
+                            t("employees.validation.endBeforeStart"),
                     });
                 }
             }

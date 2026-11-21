@@ -16,6 +16,7 @@ import {
     SubmitErrors,
 } from "@/components/wizards";
 import { SectionTabNav } from "@/components/wizards/section-tab-nav";
+import { t } from "@/lib/i18n";
 import type { WizardStep } from "@/components/wizards";
 import { Tabs, TabsContent } from "@/components/ui/tabs";
 import { PersonalInfoSection } from "@/features/questionnaire/components/sections/personal-info-section";
@@ -259,7 +260,7 @@ export function EmployeeProfileForm({ employee, header }: EmployeeProfileFormPro
                 personal_info: ["first_name", "last_name"],
                 contact_info: ["email", "mobile"],
             },
-            successMessage: "بخش ذخیره شد.",
+            successMessage: t("employees.profile.sectionSaved"),
         });
 
     const handlePersist = useCallback(() => {
@@ -316,14 +317,14 @@ export function EmployeeProfileForm({ employee, header }: EmployeeProfileFormPro
             guards: [
                 {
                     errors: () => rowDocErrors,
-                    message: "مدارک بارگذاری‌شده ناقص است.",
+                    message: t("employees.profile.docsIncomplete"),
                 },
             ],
             submit: {
                 submitFn: () => submitEmployee(employee.id),
                 detailQueryKey: () => employeeKeys.detail(employee.id),
-                successMessage: "پروفایل کارمند با موفقیت ثبت شد.",
-                errorFallback: "خطا در ثبت پروفایل",
+                successMessage: t("employees.profile.submitted"),
+                errorFallback: t("employees.profile.submitError"),
             },
         });
 
@@ -492,7 +493,7 @@ export function EmployeeProfileForm({ employee, header }: EmployeeProfileFormPro
                     size="icon-sm"
                     onClick={handleValidateClick}
                     disabled={saveMutation.isPending || submitMutation.isPending}
-                    title="همه فیلدهای الزامی باید تکمیل شوند"
+                    title={t("employees.profile.missingRequired")}
                 >
                     <IconExclamationCircle className="size-4" />
                 </Button>
@@ -507,7 +508,7 @@ export function EmployeeProfileForm({ employee, header }: EmployeeProfileFormPro
                 ) : (
                     <IconSend className="size-4" />
                 )}
-                ثبت نهایی
+                {t("employees.profile.finalSubmit")}
             </Button>
         </>
     );
@@ -528,7 +529,7 @@ export function EmployeeProfileForm({ employee, header }: EmployeeProfileFormPro
                     <div>
                         {!validation.success && (
                             <p className="text-sm text-muted-foreground">
-                                همه فیلدهای الزامی باید تکمیل شوند
+                                {t("employees.profile.missingRequired")}
                             </p>
                         )}
                     </div>
@@ -565,7 +566,7 @@ export function EmployeeProfileForm({ employee, header }: EmployeeProfileFormPro
                                 <ErrorBanner
                                     message={
                                         getApiError(saveMutation.error) ??
-                                        "خطای ناشناخته"
+                                        t("employees.profile.unknownError")
                                     }
                                 />
                             )}
@@ -588,7 +589,7 @@ export function EmployeeProfileForm({ employee, header }: EmployeeProfileFormPro
                                         ) : (
                                             <IconChecks className="size-4" />
                                         )}
-                                        ذخیره این بخش
+                                        {t("employees.profile.saveSection")}
                                     </Button>
                                     <Button
                                         type="button"
@@ -600,7 +601,7 @@ export function EmployeeProfileForm({ employee, header }: EmployeeProfileFormPro
                                         }
                                     >
                                         <IconClipboardCheck className="size-4" />
-                                        بررسی اعتبار
+                                        {t("employees.profile.validate")}
                                     </Button>
                                 </div>
                             )}

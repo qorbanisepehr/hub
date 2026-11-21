@@ -7,6 +7,7 @@ import { DOC_CATEGORY_SLUGS } from "@/features/questionnaire/constants";
 import type { Employee } from "@/features/employees/types";
 import { useEmployeeDocuments } from "@/features/employees/hooks/use-employee-documents";
 import { useOptionLabelResolver } from "@/components/section-views/use-option-label";
+import { t } from "@/lib/i18n";
 
 type InsuranceDependentRow = {
     first_name?: string;
@@ -31,7 +32,7 @@ type SupplementaryInsuranceViewProps = {
 export function SupplementaryInsuranceView({
     employee,
     data,
-    title = "بیمه تکمیلی",
+    title = t("employees.sections.supplementary"),
     action,
     extra,
 }: SupplementaryInsuranceViewProps) {
@@ -77,22 +78,22 @@ export function SupplementaryInsuranceView({
                 <SectionRow
                     variant="between"
                     hideEmpty
-                    label="حساب بانکی بیمه"
+                    label={t("employees.supplementary.bankAccount")}
                     value={selectedAccountLabel}
                 />
             </div>
 
             <SectionRepeaterTable
                 items={dependents}
-                emptyLabel="فردی تحت پوشش ثبت نشده است."
+                emptyLabel={t("employees.supplementary.coveredEmptyView")}
                 columns={[
                     {
-                        label: "نام",
+                        label: t("employees.fields.firstName"),
                         render: (i) =>
                             `${String(i.first_name ?? "")} ${String(i.last_name ?? "")}`.trim(),
                     },
                     {
-                        label: "نسبت",
+                        label: t("employees.fields.relationship"),
                         render: (i) =>
                             resolveRelationship(
                                 typeof i.relationship === "string"
@@ -101,7 +102,7 @@ export function SupplementaryInsuranceView({
                             ),
                     },
                     {
-                        label: "توضیحات",
+                        label: t("employees.fields.description"),
                         render: (i) =>
                             typeof i.note === "string" && i.note !== ""
                                 ? i.note
@@ -111,11 +112,11 @@ export function SupplementaryInsuranceView({
             />
 
             <div className="space-y-3">
-                <h3 className="text-sm font-medium">فرم بیمه تکمیلی</h3>
+                <h3 className="text-sm font-medium">{t("employees.docs.supplementaryForm")}</h3>
 
                 {documents.length === 0 ? (
                     <p className="text-sm text-muted-foreground">
-                        مدرکی برای بیمه تکمیلی بارگذاری نشده است.
+                        {t("employees.supplementary.docsEmptyView")}
                     </p>
                 ) : (
                     <div className="flex flex-wrap gap-4">

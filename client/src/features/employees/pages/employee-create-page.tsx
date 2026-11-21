@@ -3,6 +3,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 
 import { EmployeeForm } from "@/features/employees/components/employee-form";
+import { t } from "@/lib/i18n";
 import { createEmployee } from "@/features/employees/api";
 import { getApiError } from "@/lib/error-utils";
 import { PageLayout } from "@/components/layout";
@@ -18,7 +19,7 @@ export function EmployeeCreatePage() {
             createEmployee(data),
         onSuccess: ({ data }) => {
             queryClient.invalidateQueries({ queryKey: employeeKeys.all });
-            toast.success("کارمند جدید ثبت شد");
+            toast.success(t("employees.list.created"));
             navigate({
                 to: "/employees/$id/edit",
                 params: { id: String(data.data.id) },
@@ -32,8 +33,8 @@ export function EmployeeCreatePage() {
     return (
         <PageLayout>
             <PageHeader
-                title="کارمند جدید"
-                description="ثبت اطلاعات کارمند جدید در سیستم"
+                title={t("employees.form.newTitle")}
+                description={t("employees.form.newDescription")}
                 backTo="/employees"
             />
 

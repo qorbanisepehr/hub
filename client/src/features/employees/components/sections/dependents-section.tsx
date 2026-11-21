@@ -15,6 +15,7 @@ import {
 } from "@/components/documents";
 import type { MissingRowDoc } from "@/features/documents/docs-feedback";
 import { dependentRowLabel } from "@/features/employees/dependents-docs";
+import { t } from "@/lib/i18n";
 import { useDependentDocsFeedback } from "@/features/employees/hooks/use-dependent-docs-feedback";
 import type { EmployeeFormApi } from "@/features/employees/types";
 
@@ -92,9 +93,9 @@ function DependentRowFields({
                     {(f) => (
                         <FormOptionSelectField
                             field={f}
-                            label="نسبت"
+                            label={t("employees.fields.relationship")}
                             group="relationship_type"
-                            placeholder="انتخاب کنید"
+                            placeholder={t("common.selectPlaceholder")}
                         />
                     )}
                 </form.Field>
@@ -106,24 +107,24 @@ function DependentRowFields({
                         {(f) => (
                             <FormTextField
                                 field={f}
-                                label="نسبت (سایر)"
-                                placeholder="نسبت را بنویسید"
+                                label={t("employees.fields.relationshipOther")}
+                                placeholder={t("employees.dependents.writeRelationship")}
                             />
                         )}
                     </form.Field>
                 )}
 
                 <form.Field name={`dependents.dependents.${index}.first_name`}>
-                    {(f) => <FormTextField field={f} label="نام" />}
+                    {(f) => <FormTextField field={f} label={t("employees.fields.firstName")} />}
                 </form.Field>
 
                 <form.Field name={`dependents.dependents.${index}.last_name`}>
-                    {(f) => <FormTextField field={f} label="نام خانوادگی" />}
+                    {(f) => <FormTextField field={f} label={t("employees.fields.lastName")} />}
                 </form.Field>
 
                 <form.Field name={`dependents.dependents.${index}.id_number`}>
                     {(f) => (
-                        <FormTextField field={f} label="کد ملی" dir="ltr" />
+                        <FormTextField field={f} label={t("employees.fields.nationalId")} dir="ltr" />
                     )}
                 </form.Field>
 
@@ -131,9 +132,9 @@ function DependentRowFields({
                     {(f) => (
                         <FormOptionSelectField
                             field={f}
-                            label="جنسیت"
+                            label={t("employees.fields.gender")}
                             group="gender"
-                            placeholder="انتخاب کنید"
+                            placeholder={t("common.selectPlaceholder")}
                             disabled={
                                 RELATIONSHIP_GENDER[relationshipType] !==
                                 undefined
@@ -143,7 +144,7 @@ function DependentRowFields({
                 </form.Field>
 
                 <form.Field name={`dependents.dependents.${index}.birth_date`}>
-                    {(f) => <FormDatePicker field={f} label="تاریخ تولد" />}
+                    {(f) => <FormDatePicker field={f} label={t("employees.fields.birthDate")} />}
                 </form.Field>
 
                 {relationshipType === "spouse" && (
@@ -151,7 +152,7 @@ function DependentRowFields({
                         name={`dependents.dependents.${index}.marriage_date`}
                     >
                         {(f) => (
-                            <FormDatePicker field={f} label="تاریخ ازدواج" />
+                            <FormDatePicker field={f} label={t("employees.fields.marriageDate")} />
                         )}
                     </form.Field>
                 )}
@@ -160,8 +161,8 @@ function DependentRowFields({
             <RowDocsPanel
                 title={
                     `${row.first_name ?? ""} ${row.last_name ?? ""}`.trim()
-                        ? `مدارک ${`${row.first_name ?? ""} ${row.last_name ?? ""}`.trim()}`
-                        : "مدارک این وابسته"
+                        ? t("employees.dependents.docsOf", { name: `${row.first_name ?? ""} ${row.last_name ?? ""}`.trim() })
+                        : t("employees.dependents.docsFallback")
                 }
                 isLoading={docsLoading}
                 missing={missing}
@@ -170,7 +171,7 @@ function DependentRowFields({
                     uuid={uuid}
                     entity="employees"
                     categorySlug="national-card"
-                    label="کارت ملی"
+                    label={t("employees.docs.nationalCard")}
                     variant="default"
                     multiple
                     fieldKey={`dependent-${index}`}
@@ -180,7 +181,7 @@ function DependentRowFields({
                     uuid={uuid}
                     entity="employees"
                     categorySlug="birth-certificate"
-                    label="شناسنامه"
+                    label={t("employees.docs.birthCertificate")}
                     variant="default"
                     multiple
                     fieldKey={`dependent-${index}`}
@@ -207,7 +208,7 @@ export function DependentsSection({ form, uuid, onPersist }: SectionProps) {
     return (
         <Card>
             <CardHeader>
-                <CardTitle>بستگان و افراد تحت تکفل</CardTitle>
+                <CardTitle>{t("employees.sections.dependents")}</CardTitle>
             </CardHeader>
 
             <CardContent className="space-y-6">
@@ -216,20 +217,20 @@ export function DependentsSection({ form, uuid, onPersist }: SectionProps) {
                         <FormRepeater
                             defaultMode="table"
                             field={field}
-                            label="بستگان"
+                            label={t("employees.dependents.rows")}
                             columns={[
-                                { key: "relationship_type", label: "نسبت" },
-                                { key: "first_name", label: "نام" },
-                                { key: "last_name", label: "نام خانوادگی" },
-                                { key: "id_number", label: "کد ملی" },
+                                { key: "relationship_type", label: t("employees.fields.relationship") },
+                                { key: "first_name", label: t("employees.fields.firstName") },
+                                { key: "last_name", label: t("employees.fields.lastName") },
+                                { key: "id_number", label: t("employees.fields.nationalId") },
                                 {
                                     key: "birth_date",
-                                    label: "تاریخ تولد",
+                                    label: t("employees.fields.birthDate"),
                                     type: "date",
                                 },
                                 {
                                     key: "_docs_status",
-                                    label: "وضعیت مدارک",
+                                    label: t("employees.dependents.docsStatus"),
                                     render: (_value, _item, index) => (
                                         <MissingDocsBadge
                                             missing={getMissing(index)}
@@ -237,7 +238,7 @@ export function DependentsSection({ form, uuid, onPersist }: SectionProps) {
                                     ),
                                 },
                             ]}
-                            emptyMessage="هنوز وابسته‌ای اضافه نشده است."
+                            emptyMessage={t("employees.dependents.rowsEmpty")}
                             onPersist={onPersist}
                             getSummary={(item) => ({
                                 relationship_type:

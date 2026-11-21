@@ -18,6 +18,7 @@ import type { TableColumn } from "@/components/forms";
 import { useFormOptionsByGroup } from "@/features/form-options/hooks/use-form-options";
 import type { EmployeeFormApi } from "@/features/employees/types";
 import { toPersianDate } from "@/lib/date-format";
+import { t } from "@/lib/i18n";
 
 type SectionProps = {
     form: EmployeeFormApi;
@@ -41,9 +42,9 @@ type InsuranceDependentRow = {
 };
 
 const DEPENDENT_COLUMNS: TableColumn[] = [
-    { key: "first_name", label: "نام" },
-    { key: "last_name", label: "نام خانوادگی" },
-    { key: "relationship", label: "نسبت" },
+    { key: "first_name", label: t("employees.fields.firstName") },
+    { key: "last_name", label: t("employees.fields.lastName") },
+    { key: "relationship", label: t("employees.fields.relationship") },
 ];
 
 /**
@@ -145,7 +146,7 @@ export function SupplementaryInsuranceSection({
     return (
         <Card>
             <CardHeader>
-                <CardTitle>بیمه تکمیلی</CardTitle>
+                <CardTitle>{t("employees.sections.supplementary")}</CardTitle>
             </CardHeader>
 
             <CardContent className="space-y-6">
@@ -154,12 +155,12 @@ export function SupplementaryInsuranceSection({
                         {(field) => (
                             <FormSelectField
                                 field={field}
-                                label="حساب بانکی بیمه"
+                                label={t("employees.supplementary.bankAccount")}
                                 options={accountOptions}
                                 placeholder={
                                     accountOptions.length === 0
-                                        ? "ابتدا در بخش اطلاعات مالی حساب بانکی اضافه کنید"
-                                        : "انتخاب کنید"
+                                        ? t("employees.supplementary.addBankFirst")
+                                        : t("common.selectPlaceholder")
                                 }
                                 disabled={accountOptions.length === 0}
                             />
@@ -172,9 +173,9 @@ export function SupplementaryInsuranceSection({
                         <FormRepeater
                             defaultMode="table"
                             field={field}
-                            label="افراد تحت پوشش بیمه تکمیلی"
+                            label={t("employees.supplementary.covered")}
                             columns={DEPENDENT_COLUMNS}
-                            emptyMessage="هنوز فردی تحت پوشش اضافه نشده است."
+                            emptyMessage={t("employees.supplementary.coveredEmpty")}
                             onPersist={onPersist}
                             getSummary={(item) => ({
                                 first_name: item.first_name,
@@ -206,7 +207,7 @@ export function SupplementaryInsuranceSection({
                                         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                                             <Field>
                                                 <FieldLabel>
-                                                    انتخاب از بستگان
+                                                    {t("employees.supplementary.pickFromDependents")}
                                                 </FieldLabel>
                                                 <Select
                                                     value={
@@ -218,7 +219,7 @@ export function SupplementaryInsuranceSection({
                                                             label: coveredElsewhere.has(
                                                                 option.value,
                                                             )
-                                                                ? `${option.label} (قبلاً انتخاب شده)`
+                                                                ? `${option.label}${t("employees.supplementary.alreadySelectedSuffix")}`
                                                                 : option.label,
                                                         }),
                                                     )}
@@ -253,8 +254,8 @@ export function SupplementaryInsuranceSection({
                                                             placeholder={
                                                                 dependentOptions.length ===
                                                                 0
-                                                                    ? "ابتدا در بخش بستگان وابسته اضافه کنید"
-                                                                    : "انتخاب کنید"
+                                                                    ? t("employees.supplementary.addDependentFirst")
+                                                                    : t("common.selectPlaceholder")
                                                             }
                                                         />
                                                     </SelectTrigger>
@@ -288,7 +289,7 @@ export function SupplementaryInsuranceSection({
                                                                         ) &&
                                                                             selectedValue !==
                                                                                 option.value &&
-                                                                            " (قبلاً انتخاب شده)"}
+                                                                            t("employees.supplementary.alreadySelectedSuffix")}
                                                                     </SelectItem>
                                                                 );
                                                             },
@@ -303,7 +304,7 @@ export function SupplementaryInsuranceSection({
                                                 {(f) => (
                                                     <FormTextarea
                                                         field={f}
-                                                        label="توضیحات"
+                                                        label={t("employees.fields.description")}
                                                         rows={2}
                                                     />
                                                 )}

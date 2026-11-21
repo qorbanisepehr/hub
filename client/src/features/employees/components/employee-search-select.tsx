@@ -4,6 +4,7 @@ import { useNavigate } from "@tanstack/react-router";
 import { fetchEmployees } from "@/features/employees/api";
 import { SearchSelectModal } from "@/components/shared/search-select-modal";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
+import { t } from "@/lib/i18n";
 import { employeeKeys } from "@/lib/query-keys";
 import { PAGINATION, DEBOUNCE } from "@/lib/constants";
 import type { Employee } from "@/features/employees/types";
@@ -22,7 +23,7 @@ const EMPTY_EXCLUDE_IDS: number[] = [];
 export function EmployeeSearchSelect({
     value,
     onChange,
-    placeholder = "انتخاب کارمند",
+    placeholder = t("employees.searchSelect.placeholder"),
     disabled = false,
     excludeIds = EMPTY_EXCLUDE_IDS,
     className,
@@ -69,14 +70,14 @@ export function EmployeeSearchSelect({
                 navigate({ to: "/employees/create" })
             }
             placeholder={placeholder}
-            modalTitle="انتخاب کارمند"
-            modalDescription="کارمند مورد نظر را جستجو و انتخاب کنید"
-            searchPlaceholder="جستجو بر اساس نام، نام خانوادگی یا کد پرسنلی..."
-            emptyText="کارمندی یافت نشد"
+            modalTitle={t("employees.searchSelect.placeholder")}
+            modalDescription={t("employees.searchSelect.modalDescription")}
+            searchPlaceholder={t("employees.searchSelect.searchPlaceholder")}
+            emptyText={t("employees.searchSelect.empty")}
             disabled={disabled}
             getItemKey={(e) => e.id}
             getItemLabel={(e) => `${e.first_name} ${e.last_name}`}
-            getItemSubLabel={(e) => `کد پرسنلی: ${e.personnel_code}`}
+            getItemSubLabel={(e) => t("employees.list.codePrefix", { code: e.personnel_code })}
             className={className}
         />
     );

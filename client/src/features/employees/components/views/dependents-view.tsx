@@ -10,6 +10,7 @@ import { useOptionLabelResolver } from "@/components/section-views/use-option-la
 import { useEmployeeDocuments } from "@/features/employees/hooks/use-employee-documents";
 import { toPersianDate } from "@/lib/date-format";
 import type { Employee } from "@/features/employees/types";
+import { t } from "@/lib/i18n";
 
 type DependentRow = {
     relationship_type?: string;
@@ -39,7 +40,7 @@ const DEPENDENT_DOC_SLUGS = ["national-card", "birth-certificate"] as const;
 export function DependentsView({
     employee,
     data,
-    title = "بستگان و افراد تحت تکفل",
+    title = t("employees.sections.dependents"),
     action,
     extra,
 }: DependentsViewProps) {
@@ -71,7 +72,7 @@ export function DependentsView({
                 {dependents.length === 0 ? (
                     <EmptyState
                         icon={IconUsers}
-                        message="وابسته‌ای ثبت نشده است."
+                        message={t("employees.dependents.emptyView")}
                         variant="compact"
                     />
                 ) : (
@@ -101,27 +102,27 @@ export function DependentsView({
                                     </div>
                                     <div className="grid grid-cols-1 gap-x-6 gap-y-3 md:grid-cols-2">
                                         <SectionRow
-                                            label="نسبت"
+                                            label={t("employees.fields.relationship")}
                                             value={resolveRelationship(
                                                 dependent.relationship_type,
                                             )}
                                         />
                                         <SectionRow
-                                            label="نام و نام خانوادگی"
+                                            label={t("employees.fields.fullName")}
                                             value={`${dependent.first_name ?? ""} ${dependent.last_name ?? ""}`.trim()}
                                         />
                                         <SectionRow
-                                            label="کد ملی"
+                                            label={t("employees.fields.nationalId")}
                                             value={dependent.id_number}
                                         />
                                         <SectionRow
-                                            label="جنسیت"
+                                            label={t("employees.fields.gender")}
                                             value={resolveGender(
                                                 dependent.gender,
                                             )}
                                         />
                                         <SectionRow
-                                            label="تاریخ تولد"
+                                            label={t("employees.fields.birthDate")}
                                             value={
                                                 dependent.birth_date
                                                     ? toPersianDate(dependent.birth_date)
@@ -131,7 +132,7 @@ export function DependentsView({
                                         {dependent.relationship_type ===
                                             "spouse" && (
                                             <SectionRow
-                                                label="تاریخ ازدواج"
+                                                label={t("employees.fields.marriageDate")}
                                                 value={
                                                     dependent.marriage_date
                                                         ? toPersianDate(
@@ -145,7 +146,7 @@ export function DependentsView({
                                             "other" &&
                                             dependent.custom_relationship && (
                                                 <SectionRow
-                                                    label="نسبت (سایر)"
+                                                    label={t("employees.fields.relationshipOther")}
                                                     value={
                                                         dependent.custom_relationship
                                                     }

@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import { isValidIdNumber } from "@/lib/field-rules";
+import { t } from "@/lib/i18n";
 
 const dateRegex = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -13,12 +14,12 @@ const dependentRowSchema = z.object({
     gender: z.string().or(z.literal("")).default(""),
     birth_date: z
         .string()
-        .regex(dateRegex, "فرمت تاریخ نامعتبر است (YYYY-MM-DD)")
+        .regex(dateRegex, t("employees.validation.invalidDate"))
         .or(z.literal(""))
         .default(""),
     marriage_date: z
         .string()
-        .regex(dateRegex, "فرمت تاریخ نامعتبر است (YYYY-MM-DD)")
+        .regex(dateRegex, t("employees.validation.invalidDate"))
         .or(z.literal(""))
         .default(""),
 });
@@ -49,12 +50,12 @@ export const dependentsSubmitSchema = dependentsFieldSchema.superRefine(
                 }
             };
 
-            require("relationship_type", "نوع رابطه الزامی است.");
-            require("first_name", "نام وابسته الزامی است.");
-            require("last_name", "نام خانوادگی وابسته الزامی است.");
-            require("id_number", "کد ملی وابسته الزامی است.");
-            require("gender", "جنسیت وابسته الزامی است.");
-            require("birth_date", "تاریخ تولد وابسته الزامی است.");
+            require("relationship_type", t("employees.validation.relationshipTypeRequired"));
+            require("first_name", t("employees.validation.dependentFirstNameRequired"));
+            require("last_name", t("employees.validation.dependentLastNameRequired"));
+            require("id_number", t("employees.validation.dependentIdRequired"));
+            require("gender", t("employees.validation.dependentGenderRequired"));
+            require("birth_date", t("employees.validation.dependentBirthDateRequired"));
 
             if (
                 row.relationship_type === "spouse" &&
@@ -63,7 +64,7 @@ export const dependentsSubmitSchema = dependentsFieldSchema.superRefine(
                 ctx.addIssue({
                     code: "custom",
                     path: ["dependents", index, "marriage_date"],
-                    message: "برای همسر، تاریخ ازدواج الزامی است.",
+                    message: t("employees.validation.marriageRequiredForSpouse"),
                 });
             }
 
@@ -74,7 +75,7 @@ export const dependentsSubmitSchema = dependentsFieldSchema.superRefine(
                 ctx.addIssue({
                     code: "custom",
                     path: ["dependents", index, "custom_relationship"],
-                    message: "برای سایر، نوشتن نسبت الزامی است.",
+                    message: t("employees.validation.relationshipRequiredForOther"),
                 });
             }
 
@@ -82,13 +83,13 @@ export const dependentsSubmitSchema = dependentsFieldSchema.superRefine(
                 ctx.addIssue({
                     code: "custom",
                     path: ["dependents", index, "id_number"],
-                    message: "کد ملی باید دقیقاً ۱۰ رقم باشد.",
+                    message: t("employees.validation.nationalIdDigits"),
                 });
             } else if (row.id_number && !isValidIdNumber(row.id_number)) {
                 ctx.addIssue({
                     code: "custom",
                     path: ["dependents", index, "id_number"],
-                    message: "کد ملی معتبر نیست.",
+                    message: t("employees.validation.nationalIdInvalid"),
                 });
             }
 
@@ -96,7 +97,7 @@ export const dependentsSubmitSchema = dependentsFieldSchema.superRefine(
                 ctx.addIssue({
                     code: "custom",
                     path: ["dependents", index, "birth_date"],
-                    message: "تاریخ تولد نمی‌تواند در آینده باشد.",
+                    message: t("employees.validation.birthDateFuture"),
                 });
             }
         });

@@ -4,6 +4,7 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { SectionRow } from "@/components/shared/section-row";
 import { toPersianDate } from "@/lib/date-format";
+import { t } from "@/lib/i18n";
 import { LinkedUserRolesView } from "./linked-user-roles-view";
 import {
     employmentLabels,
@@ -23,7 +24,7 @@ type EmploymentInfoViewProps = {
 export function EmploymentInfoView({
     data,
     user,
-    title = "اطلاعات شغلی",
+    title = t("employees.sections.employment"),
     action,
     extra,
 }: EmploymentInfoViewProps) {
@@ -38,9 +39,9 @@ export function EmploymentInfoView({
                     {action}
                 </CardHeader>
                 <CardContent className="divide-y">
-                    <SectionRow label="کد پرسنلی" value={data.personnel_code} />
+                    <SectionRow label={t("employees.fields.personnelCode")} value={data.personnel_code} />
                     <SectionRow
-                        label="نوع استخدام"
+                        label={t("employees.fields.employmentType")}
                         value={
                             employmentType
                                 ? (employmentLabels[employmentType] ??
@@ -49,13 +50,13 @@ export function EmploymentInfoView({
                         }
                     />
                     <SectionRow
-                        label="تاریخ استخدام"
+                        label={t("employees.fields.hireDate")}
                         value={toPersianDate(
                             data.hire_date as string | null | undefined,
                         )}
                     />
                     <SectionRow
-                        label="وضعیت اشتغال"
+                        label={t("employees.fields.employmentStatus")}
                         value={
                             <Badge
                                 variant={
@@ -76,11 +77,11 @@ export function EmploymentInfoView({
             ) : (
                 <Card>
                     <CardHeader>
-                        <CardTitle>نقش‌های کاربر</CardTitle>
+                        <CardTitle>{t("employees.linkedUser.rolesTitle")}</CardTitle>
                     </CardHeader>
                     <CardContent>
                         <p className="text-sm text-muted-foreground">
-                            کاربری به این کارمند متصل نیست
+                            {t("employees.linkedUser.notConnectedView")}
                         </p>
                     </CardContent>
                 </Card>

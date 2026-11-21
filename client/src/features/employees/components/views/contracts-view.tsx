@@ -7,6 +7,7 @@ import { RepeaterAttachmentCell } from "@/components/forms";
 import type { Employee } from "@/features/employees/types";
 import { useEmployeeDocuments } from "@/features/employees/hooks/use-employee-documents";
 import { DOC_CATEGORY_SLUGS } from "@/features/questionnaire/constants";
+import { t } from "@/lib/i18n";
 
 type ContractRow = {
     start_date?: string;
@@ -24,7 +25,7 @@ type ContractsViewProps = {
 export function ContractsView({
     employee,
     data,
-    title = "قراردادها",
+    title = t("employees.sections.contracts"),
     action,
     extra,
 }: ContractsViewProps) {
@@ -42,18 +43,18 @@ export function ContractsView({
         <SectionCard title={title} action={action}>
             <SectionRepeaterTable
                 items={contracts}
-                emptyLabel="دوره‌ای قراردادی ثبت نشده است."
+                emptyLabel={t("employees.contracts.emptyView")}
                 columns={[
                     {
-                        label: "از تاریخ",
+                        label: t("employees.fields.fromDate"),
                         render: (item) => dateValue(item.start_date),
                     },
                     {
-                        label: "تا تاریخ",
+                        label: t("employees.fields.toDate"),
                         render: (item) => dateValue(item.end_date),
                     },
                     {
-                        label: "مدت",
+                        label: t("employees.fields.duration"),
                         render: (item) => {
                             const row = item as ContractRow;
 
@@ -66,7 +67,7 @@ export function ContractsView({
                         },
                     },
                     {
-                        label: "پیوست",
+                        label: t("employees.fields.attachment"),
                         render: (_item, index) => (
                             <RepeaterAttachmentCell
                                 docs={rowDocs(index)}

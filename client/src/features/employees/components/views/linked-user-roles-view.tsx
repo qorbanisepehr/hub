@@ -10,6 +10,7 @@ import { fetchUserRoles } from "@/features/rbac/api";
 import { userKeys } from "@/lib/query-keys";
 import { PERMISSIONS } from "@/lib/permissions";
 import type { Employee } from "@/features/employees/types";
+import { t } from "@/lib/i18n";
 
 export function LinkedUserRolesView({
     user,
@@ -31,12 +32,12 @@ export function LinkedUserRolesView({
         return (
             <Card>
                 <CardHeader>
-                    <CardTitle>نقش‌های کاربر</CardTitle>
+                    <CardTitle>{t("employees.linkedUser.rolesTitle")}</CardTitle>
                 </CardHeader>
                 <CardContent>
                     <EmptyState
                         icon={IconLock}
-                        message="برای مشاهده نقش‌های کاربر دسترسی کافی ندارید"
+                        message={t("employees.linkedUser.rolesNoPermission")}
                         variant="compact"
                     />
                 </CardContent>
@@ -50,7 +51,7 @@ export function LinkedUserRolesView({
     return (
         <Card>
             <CardHeader>
-                <CardTitle>نقش‌های کاربر</CardTitle>
+                <CardTitle>{t("employees.linkedUser.rolesTitle")}</CardTitle>
             </CardHeader>
             <CardContent className="space-y-3">
                 {isLoading ? (
@@ -61,7 +62,7 @@ export function LinkedUserRolesView({
                 ) : roles.length === 0 ? (
                     <EmptyState
                         icon={IconMasksTheater}
-                        message="هیچ نقشی تخصیص داده نشده است"
+                        message={t("employees.linkedUser.rolesEmpty")}
                         variant="compact"
                     />
                 ) : (
@@ -74,7 +75,7 @@ export function LinkedUserRolesView({
                                 {role.display_name}
                             </span>
                             {activeRoleId === role.id && (
-                                <Badge variant="default">نقش فعال</Badge>
+                                <Badge variant="default">{t("common.activeRole")}</Badge>
                             )}
                         </div>
                     ))

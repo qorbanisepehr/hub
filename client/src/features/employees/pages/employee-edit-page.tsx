@@ -2,6 +2,7 @@ import { useParams } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 
 import { fetchEmployee } from "@/features/employees/api";
+import { t } from "@/lib/i18n";
 import { EmployeeProfileForm } from "@/features/employees/components/employee-profile-form";
 import { PageLayout } from "@/components/layout";
 import { ErrorPage } from "@/components/layout";
@@ -31,9 +32,9 @@ export function EmployeeEditPage() {
     if (isError) {
         return (
             <ErrorPage
-                title="خطا در بارگذاری اطلاعات کارمند"
+                title={t("employees.list.loadError")}
                 homeTo="/employees"
-                homeLabel="بازگشت به لیست"
+                homeLabel={t("employees.list.backToList")}
             />
         );
     }
@@ -42,9 +43,9 @@ export function EmployeeEditPage() {
         return (
             <ErrorPage
                 status={404}
-                title="کارمند مورد نظر یافت نشد"
+                title={t("employees.list.notFound")}
                 homeTo="/employees"
-                homeLabel="بازگشت به لیست"
+                homeLabel={t("employees.list.backToList")}
             />
         );
     }
@@ -58,8 +59,8 @@ export function EmployeeEditPage() {
                 employee={employee}
                 header={(actions) => (
                     <PageHeader
-                        title="پروفایل کارمند"
-                        description={`${employee.first_name} ${employee.last_name} — کد پرسنلی: ${employee.personnel_code}`}
+                        title={t("employees.list.profileTitle")}
+                        description={t("employees.list.profileDescription", { first: employee.first_name, last: employee.last_name, code: employee.personnel_code })}
                         backTo="/employees"
                     >
                         {actions}

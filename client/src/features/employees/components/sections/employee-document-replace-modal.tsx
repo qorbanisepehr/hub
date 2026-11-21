@@ -4,6 +4,7 @@ import { IconFileUpload, IconLoader2, IconX } from "@tabler/icons-react";
 import { toast } from "sonner";
 
 import { getApiError } from "@/lib/error-utils";
+import { t } from "@/lib/i18n";
 import { documentKeys } from "@/lib/query-keys";
 import { FILE_UPLOAD } from "@/lib/constants";
 import { Button } from "@/components/ui/button";
@@ -23,11 +24,11 @@ const ACCEPT = ".pdf,.jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp";
 
 function validateReplaceFile(file: File): string | null {
     if (file.size > FILE_UPLOAD.MAX_SIZE) {
-        return "حداکثر اندازه مجاز ۵۰ مگابایت است";
+        return t("employees.docs.sizeLimit");
     }
     const ext = file.name.split(".").pop()?.toLowerCase() ?? "";
     if (["pdf", "jpg", "jpeg", "png", "webp"].includes(ext)) return null;
-    return "فرمت پشتیبانی نمی‌شود";
+    return t("employees.docs.unsupportedFormat");
 }
 
 /**
@@ -60,14 +61,14 @@ export function EmployeeDocumentReplaceModal({
             queryClient.invalidateQueries({
                 queryKey: documentKeys.trashed("employees", String(employeeId)),
             });
-            toast.success("مدرک جایگزین شد");
+            toast.success(t("employees.docs.replaced"));
             setFile(null);
             setServerError(null);
             onOpenChange(false);
         },
         onError: (error: unknown) => {
-            setServerError(getApiError(error) ?? "خطا در جایگزینی مدرک");
-            toast.error(getApiError(error) ?? "خطا در جایگزینی مدرک");
+            setServerError(getApiError(error) ?? t("employees.docs.replaceError"));
+            toast.error(getApiError(error) ?? t("employees.docs.replaceError"));
         },
     });
 
@@ -91,9 +92,9 @@ export function EmployeeDocumentReplaceModal({
         <ResponsiveDialog
             open={open}
             onOpenChange={handleClose}
-            title="جایگزینی مدرک"
+            title={t("employees.docs.replaceTitle")}
             description={
-                doc ? `جایگزینی «${doc.structure_name}» با فایل جدید` : undefined
+                doc ? t("employees.docs.replaceDescription", { name: doc.structure_name }) : undefined
             }
         >
             <div className="space-y-4">
@@ -102,7 +103,7 @@ export function EmployeeDocumentReplaceModal({
                     multiple={false}
                     showFileList={false}
                     accept={ACCEPT}
-                    browseLabel="انتخاب فایل جدید"
+                    browseLabel={t("employees.docs.replaceBrowse")}
                     onFilesAccepted={(files) => {
                         const selected = files[0];
                         if (!selected) return;
@@ -147,7 +148,7 @@ export function EmployeeDocumentReplaceModal({
                     ) : (
                         <IconFileUpload className="size-4" />
                     )}
-                    جایگزینی مدرک
+                    {t("employees.docs.replaceTitle")}
                 </Button>
             </div>
         </ResponsiveDialog>

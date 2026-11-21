@@ -1,3 +1,5 @@
+import { t } from "@/lib/i18n";
+
 export type FormOptionLite = { value: string; label: string };
 
 /**
@@ -14,5 +16,5 @@ export function dependentRowLabel(
         (option) => option.value === value,
     )?.label;
 
-    return relationshipLabel ?? "وابسته";
+    return relationshipLabel ?? t("employees.dependents.dependent");
 }

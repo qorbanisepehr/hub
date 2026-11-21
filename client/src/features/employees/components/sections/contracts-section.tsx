@@ -6,6 +6,7 @@ import { repeaterAttachmentColumn } from "@/components/forms";
 import { useEntityDocuments } from "@/hooks/use-entity-documents";
 import { toPersianDateRange, toPersianDayCount } from "@/lib/date-format";
 import { DOC_CATEGORY_SLUGS } from "@/features/questionnaire/constants";
+import { t } from "@/lib/i18n";
 import type { EmployeeFormApi } from "@/features/employees/types";
 
 type SectionProps = {
@@ -20,7 +21,7 @@ function contractRowTitle(item: Record<string, unknown>): string {
     return toPersianDateRange(
         item.start_date as string | undefined,
         item.end_date as string | undefined,
-        "قرارداد",
+        t("employees.docs.contract"),
     );
 }
 
@@ -41,8 +42,8 @@ export function ContractsSection({ form, uuid, onPersist }: SectionProps) {
     const { getDocumentsBySlug } = useEntityDocuments("employees", uuid);
 
     const columns: TableColumn[] = [
-        { key: "start_date", label: "از تاریخ", type: "date" },
-        { key: "end_date", label: "تا تاریخ", type: "date" },
+        { key: "start_date", label: t("employees.fields.fromDate"), type: "date" },
+        { key: "end_date", label: t("employees.fields.toDate"), type: "date" },
         repeaterAttachmentColumn({
             categorySlug: DOC_CATEGORY_SLUGS.CONTRACT,
             fieldKeyPrefix: "con-",
@@ -54,7 +55,7 @@ export function ContractsSection({ form, uuid, onPersist }: SectionProps) {
     return (
         <Card>
             <CardHeader>
-                <CardTitle>قراردادها</CardTitle>
+                <CardTitle>{t("employees.sections.contracts")}</CardTitle>
             </CardHeader>
 
             <CardContent className="space-y-6">
@@ -63,9 +64,9 @@ export function ContractsSection({ form, uuid, onPersist }: SectionProps) {
                         <FormRepeater
                             defaultMode="table"
                             field={field}
-                            label="قراردادها"
+                            label={t("employees.sections.contracts")}
                             columns={columns}
-                            emptyMessage="هنوز دوره‌ای قراردادی اضافه نشده است."
+                            emptyMessage={t("employees.contracts.rowsEmpty")}
                             onPersist={onPersist}
                             getSummary={(item) => ({
                                 start_date: item.start_date,
@@ -94,7 +95,7 @@ export function ContractsSection({ form, uuid, onPersist }: SectionProps) {
                                             {(f) => (
                                                 <FormDatePicker
                                                     field={f}
-                                                    label="تاریخ شروع"
+                                                    label={t("employees.fields.startDate")}
                                                 />
                                             )}
                                         </form.Field>
@@ -105,7 +106,7 @@ export function ContractsSection({ form, uuid, onPersist }: SectionProps) {
                                             {(f) => (
                                                 <FormDatePicker
                                                     field={f}
-                                                    label="تاریخ پایان"
+                                                    label={t("employees.fields.endDate")}
                                                 />
                                             )}
                                         </form.Field>
@@ -117,7 +118,7 @@ export function ContractsSection({ form, uuid, onPersist }: SectionProps) {
                                         categorySlug={
                                             DOC_CATEGORY_SLUGS.CONTRACT
                                         }
-                                        label="اسکن قرارداد"
+                                        label={t("employees.contracts.scan")}
                                         variant="default"
                                         multiple
                                         maxFiles={5}
