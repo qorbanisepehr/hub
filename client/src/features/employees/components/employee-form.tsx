@@ -138,6 +138,7 @@ export function EmployeeForm({
                                     label="کد پرسنلی"
                                     placeholder="۰۰۰۰۱"
                                     dir="ltr"
+                                    required
                                 />
                             )}
                         </form.Field>
@@ -156,6 +157,7 @@ export function EmployeeForm({
                                     field={field}
                                     label="نام"
                                     placeholder="محمدرضا"
+                                    required
                                 />
                             )}
                         </form.Field>
@@ -174,6 +176,7 @@ export function EmployeeForm({
                                     field={field}
                                     label="نام خانوادگی"
                                     placeholder="احمدی"
+                                    required
                                 />
                             )}
                         </form.Field>
@@ -191,6 +194,7 @@ export function EmployeeForm({
                                     field={field}
                                     label="جنسیت"
                                     options={genderSelectOptions}
+                                    required
                                 />
                             )}
                         </form.Field>

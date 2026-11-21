@@ -185,7 +185,7 @@ export function DocumentInquiriesView({
 
     const nodes = [
         ...educationEntries.map(([index, entry]) => ({
-            label: `استعلام مدرک تحصیلی ${Number(index) + 1}`,
+            label: `استعلام مدرک تحصیلی ${(Number(index) + 1).toLocaleString("fa-IR")}`,
             fieldKey: `inq-edu-${index}`,
             entry,
         })),

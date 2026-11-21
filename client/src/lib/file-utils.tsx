@@ -84,7 +84,7 @@ export function getFileIcon(
 // ─── File Size ────────────────────────────────────────────────────────────────
 
 export function formatBytes(bytes: number): string {
-    if (bytes === 0) return "0 بایت";
+    if (bytes === 0) return "۰ بایت";
 
     const units = ["بایت", "کیلوبایت", "مگابایت", "گیگابایت"];
     const index = Math.min(
@@ -92,7 +92,11 @@ export function formatBytes(bytes: number): string {
         units.length - 1,
     );
 
-    return `${(bytes / 1024 ** index).toFixed(index === 0 ? 0 : 1)} ${units[index]}`;
+    const size = Number(
+        (bytes / 1024 ** index).toFixed(index === 0 ? 0 : 1),
+    );
+
+    return `${size.toLocaleString("fa-IR")} ${units[index]}`;
 }
 
 // ─── File Type Labels ─────────────────────────────────────────────────────────

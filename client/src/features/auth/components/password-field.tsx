@@ -2,7 +2,7 @@ import { useState } from "react";
 import type { AnyFieldApi } from "@tanstack/react-form";
 import { IconEye, IconEyeOff } from "@tabler/icons-react";
 
-import { Field, FieldError, FieldLabel } from "@/components/ui/field";
+import { Field, FieldError, FieldLabel, RequiredMark } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 
@@ -12,6 +12,8 @@ type Props = {
     placeholder?: string;
     autoComplete?: string;
     showStrength?: boolean;
+    /** Marks the label with the required asterisk (defaults to true — every current use is a required field). */
+    required?: boolean;
 };
 
 export function PasswordField({
@@ -20,13 +22,17 @@ export function PasswordField({
     placeholder = "••••••••",
     autoComplete = "new-password",
     showStrength = false,
+    required = true,
 }: Props) {
     const [visible, setVisible] = useState(false);
     const isInvalid = field.state.meta.isTouched && !field.state.meta.isValid;
 
     return (
         <Field data-invalid={isInvalid}>
-            <FieldLabel htmlFor={field.name}>{label}</FieldLabel>
+            <FieldLabel htmlFor={field.name}>
+                {label}
+                {required && <RequiredMark />}
+            </FieldLabel>
             <div className="relative">
                 <Input
                     id={field.name}
@@ -38,6 +44,7 @@ export function PasswordField({
                     placeholder={placeholder}
                     dir="ltr"
                     autoComplete={autoComplete}
+                    aria-required={required || undefined}
                     className="ps-7"
                 />
                 <Button

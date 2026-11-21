@@ -36,6 +36,7 @@ import {
 import { cn } from "@/lib/utils";
 
 import type { BoardMeetingDto } from "../types";
+import { toPersianDigits } from "@/lib/jalali";
 
 /** Which rendering the calendar shows: one month's days, or the whole year. */
 export type CalendarSpan = "month" | "year";
@@ -472,12 +473,14 @@ export function MeetingCalendar({
                                                             meeting.id,
                                                         ),
                                                     }}
-                                                    title={
-                                                        meeting.registry_label
-                                                    }
+                                                    title={toPersianDigits(
+                                                        meeting.registry_label,
+                                                    )}
                                                     className="truncate rounded-md bg-primary/10 px-1.5 py-1 text-xs text-primary transition-colors hover:bg-primary/20"
                                                 >
-                                                    {meeting.registry_label}
+                                                    {toPersianDigits(
+                                                        meeting.registry_label,
+                                                    )}
                                                 </Link>
                                             ))}
                                         </div>
@@ -609,7 +612,9 @@ function YearMonth({
                                 key={key}
                                 to="/board-meetings/$meetingId"
                                 params={{ meetingId: String(meeting.id) }}
-                                title={meeting.registry_label}
+                                title={toPersianDigits(
+                                    meeting.registry_label,
+                                )}
                                 className={className}
                             >
                                 {label}
@@ -623,7 +628,9 @@ function YearMonth({
                                 key={key}
                                 type="button"
                                 title={dayMeetings
-                                    .map((meeting) => meeting.registry_label)
+                                    .map((meeting) =>
+                                        toPersianDigits(meeting.registry_label),
+                                    )
                                     .join("، ")}
                                 onClick={() =>
                                     onOpenMonth({ year, month: monthNumber })

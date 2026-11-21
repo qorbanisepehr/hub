@@ -2,6 +2,7 @@ import { DataTableColumnHeader } from "@/components/data-table";
 import { RowActions } from "@/components/shared/row-actions";
 import { Badge } from "@/components/ui/badge";
 import { toPersianDate } from "@/lib/date-format";
+import { toPersianDigits } from "@/lib/jalali";
 import { activityOfSubject, useAgentActivity } from "@/lib/run-activity";
 import { IconEye, IconMessage2Ai } from "@tabler/icons-react";
 import { Link } from "@tanstack/react-router";
@@ -57,7 +58,7 @@ export const boardMeetingColumns: ColumnDef<StockFeatures, BoardMeetingDto>[] =
             ),
             cell: ({ row }) => (
                 <span dir="ltr" className="text-sm font-medium">
-                    {row.original.registry_label}
+                    {toPersianDigits(row.original.registry_label)}
                 </span>
             ),
             meta: { displayName: "شمارهٔ جلسه" },

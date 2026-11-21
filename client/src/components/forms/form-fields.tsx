@@ -10,9 +10,7 @@ import {
 } from "@/components/reui/number-field";
 import { Checkbox } from "@/components/ui/checkbox";
 import { DatePicker } from "@/components/ui/date-picker";
-import { Field, FieldError, FieldLabel } from "@/components/ui/field";
-import { Input } from "@/components/ui/input";
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { Field, FieldError, FieldLabel, RequiredMark } from "@/components/ui/field";
 import {
     Select,
     SelectContent,
@@ -22,6 +20,9 @@ import {
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { ColorPicker, ColorPickerContent, ColorPickerInput } from "@/components/reui/color-picker";
+import { Input } from "@/components/ui/input";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { t } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
 // ── Text Input ──
@@ -33,6 +34,8 @@ type FormTextFieldProps = {
     dir?: "ltr" | "rtl";
     autoComplete?: string;
     hint?: string;
+    /** Marks the label with the required asterisk and the input with aria-required. */
+    required?: boolean;
 };
 
 export function FormTextField({
@@ -42,12 +45,16 @@ export function FormTextField({
     dir,
     autoComplete,
     hint,
+    required,
 }: FormTextFieldProps) {
     const isInvalid = field.state.meta.isTouched && !field.state.meta.isValid;
 
     return (
         <Field data-invalid={isInvalid}>
-            <FieldLabel htmlFor={field.name}>{label}</FieldLabel>
+            <FieldLabel htmlFor={field.name}>
+                {label}
+                {required && <RequiredMark />}
+            </FieldLabel>
             <Input
                 id={field.name}
                 name={field.name}
@@ -58,6 +65,7 @@ export function FormTextField({
                 placeholder={placeholder}
                 dir={dir}
                 autoComplete={autoComplete}
+                aria-required={required || undefined}
             />
             {isInvalid && <FieldError errors={field.state.meta.errors} />}
             {hint && !isInvalid && (
@@ -75,6 +83,7 @@ type FormNumberFieldProps = {
     placeholder?: string;
     min?: number;
     max?: number;
+    required?: boolean;
 };
 
 export function FormNumberField({
@@ -83,12 +92,16 @@ export function FormNumberField({
     placeholder,
     min,
     max,
+    required,
 }: FormNumberFieldProps) {
     const isInvalid = field.state.meta.isTouched && !field.state.meta.isValid;
 
     return (
         <Field data-invalid={isInvalid}>
-            <FieldLabel htmlFor={field.name}>{label}</FieldLabel>
+            <FieldLabel htmlFor={field.name}>
+                {label}
+                {required && <RequiredMark />}
+            </FieldLabel>
             <Input
                 id={field.name}
                 name={field.name}
@@ -103,6 +116,7 @@ export function FormNumberField({
                 min={min}
                 max={max}
                 dir="ltr"
+                aria-required={required || undefined}
             />
             {isInvalid && <FieldError errors={field.state.meta.errors} />}
         </Field>
@@ -117,6 +131,7 @@ type FormCountFieldProps = {
     min?: number;
     max?: number;
     step?: number;
+    required?: boolean;
 };
 
 export function FormCountField({
@@ -125,12 +140,16 @@ export function FormCountField({
     min = 0,
     max,
     step = 1,
+    required,
 }: FormCountFieldProps) {
     const isInvalid = field.state.meta.isTouched && !field.state.meta.isValid;
 
     return (
         <Field data-invalid={isInvalid}>
-            <FieldLabel htmlFor={field.name}>{label}</FieldLabel>
+            <FieldLabel htmlFor={field.name}>
+                {label}
+                {required && <RequiredMark />}
+            </FieldLabel>
             <NumberField
                 id={field.name}
                 name={field.name}
@@ -142,6 +161,7 @@ export function FormCountField({
             >
                 <NumberFieldGroup
                     aria-invalid={isInvalid || undefined}
+                    aria-required={required || undefined}
                     data-invalid={isInvalid || undefined}
                     className={cn(
                         isInvalid &&
@@ -168,6 +188,7 @@ type FormDatePickerProps = {
     label: string;
     placeholder?: string;
     disabled?: boolean;
+    required?: boolean;
 };
 
 export function FormDatePicker({
@@ -175,11 +196,15 @@ export function FormDatePicker({
     label,
     placeholder,
     disabled,
+    required,
 }: FormDatePickerProps) {
     const isInvalid = field.state.meta.isTouched && !field.state.meta.isValid;
     return (
         <Field data-invalid={isInvalid}>
-            <FieldLabel htmlFor={field.name}>{label}</FieldLabel>
+            <FieldLabel htmlFor={field.name}>
+                {label}
+                {required && <RequiredMark />}
+            </FieldLabel>
             <DatePicker
                 id={field.name}
                 value={field.state.value || null}
@@ -187,6 +212,7 @@ export function FormDatePicker({
                 placeholder={placeholder}
                 disabled={disabled}
                 aria-invalid={isInvalid}
+                aria-required={required || undefined}
             />
             {isInvalid && <FieldError errors={field.state.meta.errors} />}
         </Field>
@@ -237,6 +263,7 @@ type FormTextareaProps = {
     label: string;
     placeholder?: string;
     rows?: number;
+    required?: boolean;
 };
 
 export function FormTextarea({
@@ -244,12 +271,16 @@ export function FormTextarea({
     label,
     placeholder,
     rows = 3,
+    required,
 }: FormTextareaProps) {
     const isInvalid = field.state.meta.isTouched && !field.state.meta.isValid;
 
     return (
         <Field data-invalid={isInvalid}>
-            <FieldLabel htmlFor={field.name}>{label}</FieldLabel>
+            <FieldLabel htmlFor={field.name}>
+                {label}
+                {required && <RequiredMark />}
+            </FieldLabel>
             <Textarea
                 id={field.name}
                 name={field.name}
@@ -258,6 +289,7 @@ export function FormTextarea({
                 onChange={(e) => field.handleChange(e.target.value)}
                 placeholder={placeholder}
                 rows={rows}
+                aria-required={required || undefined}
             />
             {isInvalid && <FieldError errors={field.state.meta.errors} />}
         </Field>
@@ -279,21 +311,26 @@ type FormSelectFieldProps = {
     disabled?: boolean;
     /** Shows a spinner in the trigger and blocks interaction (option fetch in flight). */
     loading?: boolean;
+    required?: boolean;
 };
 
 export function FormSelectField({
     field,
     label,
     options,
-    placeholder = "انتخاب کنید",
+    placeholder = t("common.selectPlaceholder"),
     disabled,
     loading,
+    required,
 }: FormSelectFieldProps) {
     const isInvalid = field.state.meta.isTouched && !field.state.meta.isValid;
 
     return (
         <Field data-invalid={isInvalid} data-loading={loading || undefined}>
-            <FieldLabel htmlFor={field.name}>{label}</FieldLabel>
+            <FieldLabel htmlFor={field.name}>
+                {label}
+                {required && <RequiredMark />}
+            </FieldLabel>
             <Select
                 value={field.state.value || null}
                 onValueChange={(val) => field.handleChange(val ?? "")}
@@ -307,12 +344,13 @@ export function FormSelectField({
                 <SelectTrigger
                     id={field.name}
                     disabled={disabled || loading}
+                    aria-required={required || undefined}
                     className="gap-2"
                 >
                     {loading ? (
                         <span className="flex items-center gap-2 truncate text-sm text-muted-foreground">
                             <IconLoader2 className="size-4 shrink-0 animate-spin" />
-                            در حال بارگذاری…
+                            {t("common.loadingEllipsis")}
                         </span>
                     ) : (
                         <SelectValue placeholder={placeholder} />
@@ -346,6 +384,7 @@ type FormRadioGroupProps = {
     parseValue?: (value: string) => unknown;
     /** Blocks interaction and shows a muted hint (option fetch in flight). */
     loading?: boolean;
+    required?: boolean;
 };
 
 export function FormRadioGroup({
@@ -355,17 +394,21 @@ export function FormRadioGroup({
     disabled,
     parseValue,
     loading,
+    required,
 }: FormRadioGroupProps) {
     const isInvalid = field.state.meta.isTouched && !field.state.meta.isValid;
     const stringValue = String(field.state.value ?? "");
 
     return (
         <Field data-invalid={isInvalid} data-loading={loading || undefined}>
-            <FieldLabel>{label}</FieldLabel>
+            <FieldLabel>
+                {label}
+                {required && <RequiredMark />}
+            </FieldLabel>
             {loading ? (
                 <p className="text-muted-foreground flex items-center gap-2 py-1 text-sm">
                     <IconLoader2 className="size-4 animate-spin" />
-                    در حال بارگذاری گزینه‌ها…
+                    {t("common.loadingOptions")}
                 </p>
             ) : (
                 <RadioGroup
@@ -374,6 +417,7 @@ export function FormRadioGroup({
                         field.handleChange(parseValue ? parseValue(val) : val)
                     }
                     disabled={disabled}
+                    aria-required={required || undefined}
                     className="flex flex-row flex-wrap gap-4"
                 >
                     {options.map((opt) => (
@@ -413,6 +457,7 @@ type FormCheckboxGroupProps = {
     options: CheckboxOption[];
     /** Blocks interaction and shows a muted hint (option fetch in flight). */
     loading?: boolean;
+    required?: boolean;
 };
 
 export function FormCheckboxGroup({
@@ -420,6 +465,7 @@ export function FormCheckboxGroup({
     label,
     options,
     loading,
+    required,
 }: FormCheckboxGroupProps) {
     const isInvalid = field.state.meta.isTouched && !field.state.meta.isValid;
     const selected: string[] = field.state.value ?? [];
@@ -433,11 +479,14 @@ export function FormCheckboxGroup({
 
     return (
         <Field data-invalid={isInvalid} data-loading={loading || undefined}>
-            <FieldLabel>{label}</FieldLabel>
+            <FieldLabel>
+                {label}
+                {required && <RequiredMark />}
+            </FieldLabel>
             {loading ? (
                 <p className="text-muted-foreground flex items-center gap-2 py-1 text-sm">
                     <IconLoader2 className="size-4 animate-spin" />
-                    در حال بارگذاری گزینه‌ها…
+                    {t("common.loadingOptions")}
                 </p>
             ) : (
                 <div className="flex flex-row flex-wrap gap-4">
@@ -476,18 +525,23 @@ type FormSearchSelectFieldProps = {
         onChange: (item: never) => void;
     }) => React.ReactNode;
     placeholder?: string;
+    required?: boolean;
 };
 
 export function FormSearchSelectField({
     field,
     label,
     renderSelect,
+    required,
 }: FormSearchSelectFieldProps) {
     const isInvalid = field.state.meta.isTouched && !field.state.meta.isValid;
 
     return (
         <Field data-invalid={isInvalid}>
-            <FieldLabel>{label}</FieldLabel>
+            <FieldLabel>
+                {label}
+                {required && <RequiredMark />}
+            </FieldLabel>
             {renderSelect({
                 value: field.state.value,
                 onChange: (item: never) => {

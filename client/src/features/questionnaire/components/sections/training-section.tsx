@@ -179,7 +179,7 @@ export function TrainingSection({ form, uuid, onPersist, entity = "questionnaire
                             })}
                             renderHeader={(item, index) => (
                                 <span>
-                                    {String(item.title || `پژوهش ${index + 1}`)}
+                                    {String(item.title || `پژوهش ${(index + 1).toLocaleString("fa-IR")}`)}
                                 </span>
                             )}
                             renderItem={(index) => (

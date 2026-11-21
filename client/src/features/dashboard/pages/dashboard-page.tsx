@@ -22,7 +22,7 @@ export function DashboardPage() {
     if (!user) {
         return (
             <div className="flex flex-1 flex-col items-center justify-center p-6">
-                <p className="text-muted-foreground">لطفا وارد شوید</p>
+                <p className="text-muted-foreground">لطفاً وارد شوید</p>
             </div>
         );
     }

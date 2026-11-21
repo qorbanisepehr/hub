@@ -1,6 +1,7 @@
 import { IconAlertTriangle } from "@tabler/icons-react";
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { t } from "@/lib/i18n";
 import { describeField } from "@/lib/field-labels";
 import type { SectionErrorsGroup } from "@/lib/validation-helpers";
 
@@ -39,10 +40,12 @@ export function FormValidationSummary({
             <CardHeader className="flex flex-row items-center justify-between gap-2">
                 <CardTitle className="flex items-center gap-2 text-base">
                     <IconAlertTriangle className="size-4 text-destructive" />
-                    بررسی اعتبار
+                    {t("forms.validationTitle")}
                 </CardTitle>
                 <span className="text-sm font-medium text-destructive">
-                    {total} مورد نیاز به اصلاح
+                    {t("forms.needsFixCount", {
+                        n: total.toLocaleString("fa-IR"),
+                    })}
                 </span>
             </CardHeader>
             <CardContent className="space-y-4">
@@ -63,7 +66,7 @@ export function FormValidationSummary({
                                         }
                                     }}
                                 >
-                                    ویرایش
+                                    {t("common.edit")}
                                 </button>
                             )}
                         </div>
@@ -84,7 +87,9 @@ export function FormValidationSummary({
                 {docMessages.length > 0 && (
                     <div className="space-y-1">
                         <div className="flex items-center justify-between">
-                            <p className="text-sm font-medium">بارگذاری مدارک</p>
+                            <p className="text-sm font-medium">
+                                {t("forms.documentUploads")}
+                            </p>
                             {steps && onNavigateToStep && (
                                 <button
                                     type="button"
@@ -98,7 +103,7 @@ export function FormValidationSummary({
                                         }
                                     }}
                                 >
-                                    ویرایش
+                                    {t("common.edit")}
                                 </button>
                             )}
                         </div>

@@ -606,12 +606,17 @@ function MeetingBulkUploadDialog({
                                 <IconCircleCheck className="size-4 shrink-0 text-emerald-500" />
                                 <span
                                     className="truncate text-sm font-medium"
-                                    dir="ltr"
+                                    dir={
+                                        typeof doc.metadata?.registry_number ===
+                                        "string"
+                                            ? "ltr"
+                                            : "rtl"
+                                    }
                                 >
                                     {typeof doc.metadata
                                         ?.registry_number === "string"
                                         ? doc.metadata.registry_number
-                                        : `سند ${index + 1}`}
+                                        : `سند ${(index + 1).toLocaleString("fa-IR")}`}
                                 </span>
                             </div>
                             {typeof doc.metadata?.title === "string" && (

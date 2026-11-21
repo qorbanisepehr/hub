@@ -154,7 +154,7 @@ export function ExportChartDialog({
                     </RadioGroup>
                     <p className="text-xs text-muted-foreground">
                         CSV با جداکننده و رمزگذاری مخصوص واردسازی Visio ساخته
-                        میشود؛ xlsx برای بازکردن در اکسل.
+                        می‌شود؛ xlsx برای بازکردن در اکسل.
                     </p>
                 </div>
 

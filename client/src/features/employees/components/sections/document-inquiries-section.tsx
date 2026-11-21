@@ -132,7 +132,7 @@ export function DocumentInquiriesSection({
 
     const degreeLabel = (value: unknown, index: number) =>
         degreeOptions?.find((option) => option.value === value)?.label ??
-        `مدرک ${index + 1}`;
+        `مدرک ${(index + 1).toLocaleString("fa-IR")}`;
 
     return (
         <Card>

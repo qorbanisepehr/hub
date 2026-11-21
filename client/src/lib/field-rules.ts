@@ -25,7 +25,7 @@ const MAX_PHONE_LENGTH = 15;
 /** Required mobile accepting 09…, +989… or 00989… formats. */
 export function mobile(
     message = "شماره موبایل الزامی است.",
-    invalidMessage = "شماره موبایل نامعتبر است (مثال: 09121234567).",
+    invalidMessage = "شماره موبایل نامعتبر است (مثال: ۰۹۱۲۱۲۳۴۵۶۷).",
 ) {
     return requiredText(message, MAX_PHONE_LENGTH).refine(
         (v) => MOBILE_ACCEPTED_REGEX.test(v),

@@ -2,7 +2,7 @@ import { useMemo } from "react";
 import type { AnyFieldApi } from "@tanstack/react-form";
 import { IconLoader2, IconX } from "@tabler/icons-react";
 
-import { Field, FieldError, FieldLabel } from "@/components/ui/field";
+import { Field, FieldError, FieldLabel, RequiredMark } from "@/components/ui/field";
 import { Button } from "@/components/ui/button";
 import {
     Cascader,
@@ -21,6 +21,7 @@ import {
     type CascaderNode,
 } from "@/components/reui/cascader";
 import { cn } from "@/lib/utils";
+import { t } from "@/lib/i18n";
 import { fetchFormOptionsByGroup } from "@/features/form-options/api";
 import {
     useFormOptionsByGroup,
@@ -63,6 +64,8 @@ type OptionHierarchyFieldProps = {
     label?: string;
     placeholder?: string;
     disabled?: boolean;
+    /** Marks the label with the required asterisk and the trigger with aria-required. */
+    required?: boolean;
     /**
      * Opt in to «deep search across every level with path-annotated results».
      * Off by default: children load per-parent on demand instead of loading
@@ -92,6 +95,7 @@ type OptionHierarchyFieldProps = {
     placeholder,
     disabled,
     deepSearch = false,
+    required,
 }: OptionHierarchyFieldProps) {
     const combined = combinedField !== undefined;
     if (
@@ -285,7 +289,12 @@ type OptionHierarchyFieldProps = {
 
     return (
         <Field data-invalid={isInvalid}>
-            {label && <FieldLabel>{label}</FieldLabel>}
+            {label && (
+                <FieldLabel>
+                    {label}
+                    {required && <RequiredMark />}
+                </FieldLabel>
+            )}
             <div className="relative">
                 <Cascader
                     items={items}
@@ -315,6 +324,7 @@ type OptionHierarchyFieldProps = {
                             <Button
                                 variant="outline"
                                 aria-label={placeholder ?? label ?? ""}
+                                aria-required={required || undefined}
                                 data-invalid={isInvalid || undefined}
                                 className={cn(
                                     "h-8 w-full justify-between font-normal",
@@ -344,7 +354,7 @@ type OptionHierarchyFieldProps = {
                                     return (
                                         <span className="flex items-center gap-2 text-muted-foreground truncate">
                                             <IconLoader2 className="size-3.5 animate-spin" />
-                                            <span>در حال بارگذاری…</span>
+                                            <span>{t("common.loadingEllipsis")}</span>
                                         </span>
                                     );
                                 }
@@ -371,7 +381,7 @@ type OptionHierarchyFieldProps = {
                     <CascaderContent className="w-72">
                         <CascaderPanel>
                             <CascaderNav>
-                                <CascaderInput placeholder="جستجو…" />
+                                <CascaderInput placeholder={t("common.searchEllipsis")} />
                             </CascaderNav>
                             <CascaderBreadcrumb />
                             <CascaderEmpty />
@@ -385,7 +395,7 @@ type OptionHierarchyFieldProps = {
                 {treeValue && !disabled ? (
                     <button
                         type="button"
-                        aria-label="پاک کردن"
+                        aria-label={t("common.clear")}
                         onClick={handleClear}
                         className="absolute end-2 top-1/2 -translate-y-1/2 flex size-4 shrink-0 cursor-pointer items-center justify-center rounded-sm text-muted-foreground transition-colors outline-none select-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50"
                     >
@@ -451,13 +461,13 @@ function buildHierarchyLabels(
         error: "خطا در بارگذاری موارد",
         retry: "تلاش مجدد",
         empty: "نتیجه‌ای یافت نشد",
-        selectedCount: (count) => `${count} انتخاب شده`,
+        selectedCount: (count) => `${count.toLocaleString("fa-IR")} انتخاب شده`,
         breadcrumbLabel: "مسیر",
         chipsLabel: "موارد انتخاب شده",
         removeChip: (label) => `حذف ${label}`,
         pathSeparator: " / ",
         rootLevel: parentLabel,
-        itemCount: (count) => `${count} مورد`,
+        itemCount: (count) => `${count.toLocaleString("fa-IR")} مورد`,
         branchAffordance: "باز کردن زیرشاخه",
         selectedState: "انتخاب شده",
         partiallySelectedState: "انتخاب جزئی",
@@ -466,16 +476,21 @@ function buildHierarchyLabels(
         submenuAffordance: "باز کردن منو",
         panelLabel: panelLabel ?? `انتخاب ${parentLabel} و ${childLabel}`,
         keyboardHint: () => "",
-        rootAnnouncement: (count) => `${parentLabel}، ${count} مورد`,
-        expandedAnnouncement: (value, count) => `${value} باز شد، ${count} مورد`,
+        rootAnnouncement: (count) =>
+            `${parentLabel}، ${count.toLocaleString("fa-IR")} مورد`,
+        expandedAnnouncement: (value, count) =>
+            `${value} باز شد، ${count.toLocaleString("fa-IR")} مورد`,
         collapsedAnnouncement: (value) => `${value} بسته شد`,
-        levelAnnouncement: (parent, _depth, count) => `${parent}، ${count} مورد`,
-        resultsAnnouncement: (count) => `${count} نتیجه`,
-        maxReachedAnnouncement: (max) => `حداکثر ${max} مورد انتخاب شده است`,
+        levelAnnouncement: (parent, _depth, count) =>
+            `${parent}، ${count.toLocaleString("fa-IR")} مورد`,
+        resultsAnnouncement: (count) =>
+            `${count.toLocaleString("fa-IR")} نتیجه`,
+        maxReachedAnnouncement: (max) =>
+            `حداکثر ${max.toLocaleString("fa-IR")} مورد انتخاب شده است`,
         cascadeAnnouncement: (value, count, selecting) =>
             selecting
-                ? `${value} و ${count} مورد زیرمجموعه انتخاب شد`
-                : `${value} و ${count} مورد زیرمجموعه حذف شد`,
+                ? `${value} و ${count.toLocaleString("fa-IR")} مورد زیرمجموعه انتخاب شد`
+                : `${value} و ${count.toLocaleString("fa-IR")} مورد زیرمجموعه حذف شد`,
         searchingAnnouncement: "در حال جستجو…",
     };
 }

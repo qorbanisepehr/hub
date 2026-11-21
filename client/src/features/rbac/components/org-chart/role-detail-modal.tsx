@@ -155,7 +155,7 @@ function memberSummary(users: RoleChartUser[]): string {
     const remaining = names.length - Math.min(2, names.length);
 
     return remaining > 0
-        ? `${shown} و ${String(remaining)} عضو دیگر`
+        ? `${shown} و ${remaining.toLocaleString("fa-IR")} عضو دیگر`
         : `${shown} و ${names[1]!}`;
 }
 
@@ -203,7 +203,7 @@ function MemberCard({ user }: { user: RoleChartUser }) {
                 </p>
                 {employee?.personnel_code && (
                     <p className="truncate text-xs text-muted-foreground">
-                        کدپرسنلی: {employee.personnel_code}
+                        کد پرسنلی: {employee.personnel_code}
                     </p>
                 )}
                 {educationParts.length > 0 && (
@@ -213,7 +213,7 @@ function MemberCard({ user }: { user: RoleChartUser }) {
                 )}
                 {employee?.org_tenure_years != null && (
                     <p className="truncate text-xs text-muted-foreground">
-                        سابقه در سازمان: {employee.org_tenure_years} سال
+                        سابقه در سازمان: {employee.org_tenure_years.toLocaleString("fa-IR")} سال
                     </p>
                 )}
             </div>

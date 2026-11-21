@@ -6,6 +6,7 @@ import { useFormOptionsByGroup } from "@/features/form-options/hooks/use-form-op
 import { optionEnumOptional } from "@/features/form-options/schema";
 import { DISABLED_PHYSICAL_CONDITIONS } from "@/features/questionnaire/constants";
 import { getFormValuePath } from "@/lib/form-utils";
+import { t } from "@/lib/i18n";
 import { zodFieldValidators } from "@/lib/validation-helpers";
 import type { SectionFormApi } from "@/types/form-types";
 
@@ -29,8 +30,8 @@ export function PhysicalConditionFields({
     form,
     conditionField,
     typeField,
-    conditionLabel = "وضعیت جسمانی",
-    typeLabel = "نوع معلولیت",
+    conditionLabel = t("forms.physicalCondition"),
+    typeLabel = t("forms.disabilityType"),
 }: PhysicalConditionFieldsProps) {
     const condition = useStore(form.store, (s) =>
         getFormValuePath(s.values, conditionField) as string | undefined,
@@ -62,11 +63,11 @@ export function PhysicalConditionFields({
 
     const conditionSchema = optionEnumOptional(
         conditionOptions ?? [],
-        "وضعیت جسمانی انتخاب‌شده معتبر نیست.",
+        t("forms.invalidPhysicalCondition"),
     );
     const typeSchema = optionEnumOptional(
         typeOptions ?? [],
-        "نوع معلولیت انتخاب‌شده معتبر نیست.",
+        t("forms.invalidDisabilityType"),
     );
 
     return (

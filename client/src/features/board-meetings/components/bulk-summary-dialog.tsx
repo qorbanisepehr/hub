@@ -30,6 +30,7 @@ import type {
     MeetingSummaryAction,
     SummaryWriteMode,
 } from "../types";
+import { toPersianDigits } from "@/lib/jalali";
 
 /** How many candidates to pull at a time; the server caps a page at 200. */
 const PAGE_SIZE = 100;
@@ -530,7 +531,7 @@ export function BulkSummaryDialog({
                                                     dir="ltr"
                                                     className="font-medium"
                                                 >
-                                                    {row.registry_label}
+                                                    {toPersianDigits(row.registry_label)}
                                                 </span>
                                                 <span className="text-muted-foreground">
                                                     {toPersianDate(row.held_on)}

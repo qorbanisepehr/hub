@@ -4,6 +4,7 @@ import { IconCalendarStats, IconUsers } from "@tabler/icons-react";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { toPersianDate } from "@/lib/date-format";
+import { toPersianDigits } from "@/lib/jalali";
 
 import type { AgentActivity } from "@/lib/run-activity";
 import type { BoardMeetingDto } from "../types";
@@ -38,7 +39,7 @@ export function MeetingCard({
             <Card className="h-full gap-3 transition-colors hover:border-ring">
                 <CardHeader className="gap-1">
                     <CardTitle className="flex flex-wrap items-center justify-between gap-2 text-sm">
-                        <span>{meeting.registry_label}</span>
+                        <span>{toPersianDigits(meeting.registry_label)}</span>
                         <span className="inline-flex items-center gap-1.5 text-xs font-normal text-muted-foreground">
                             <MeetingRunState
                                 hasSummary={meeting.has_summary}

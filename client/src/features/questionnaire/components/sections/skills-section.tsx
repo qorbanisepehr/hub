@@ -417,7 +417,7 @@ export function SkillsSection({ form, uuid, onPersist, entity = "questionnaire" 
                                         {(f) => (
                                             <FormTextField
                                                 field={f}
-                                                label={`مهارت ${index + 1}`}
+                                                label={`مهارت ${(index + 1).toLocaleString("fa-IR")}`}
                                                 placeholder="نام مهارت"
                                             />
                                         )}

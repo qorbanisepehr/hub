@@ -227,6 +227,7 @@ export function ProfileEditPage() {
                                                     field={field}
                                                     label="نام"
                                                     placeholder="نام کاربر"
+                                                    required
                                                 />
                                             )}
                                         </profileForm.Field>
@@ -246,6 +247,7 @@ export function ProfileEditPage() {
                                                     label="ایمیل"
                                                     placeholder="user@example.com"
                                                     dir="ltr"
+                                                    required
                                                 />
                                             )}
                                         </profileForm.Field>

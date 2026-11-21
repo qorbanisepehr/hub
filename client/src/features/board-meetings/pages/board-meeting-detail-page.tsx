@@ -58,6 +58,7 @@ import type {
     BoardMeetingDetailResponse,
     MeetingSummaryFieldName,
 } from "../types";
+import { toPersianDigits } from "@/lib/jalali";
 
 const route = getRouteApi("/protected/board-meetings/$meetingId");
 
@@ -239,7 +240,7 @@ export function BoardMeetingDetailPage() {
         <PageLayout>
             <PageHeader
                 title={`جلسه ${toPersianDate(meeting.held_on)}`}
-                description={meeting.title ?? meeting.registry_label}
+                description={meeting.title ?? toPersianDigits(meeting.registry_label)}
                 backTo="/board-meetings"
                 actions={[
                     {

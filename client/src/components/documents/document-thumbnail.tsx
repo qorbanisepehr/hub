@@ -344,7 +344,7 @@ export function DocumentThumbnail({
                                         onConfirmDelete(doc.id);
                                     }}
                                     disabled={isDeleting}
-                                    aria-label="تایید حذف"
+                                    aria-label="تأیید حذف"
                                 >
                                     {isDeleting ? (
                                         <span className="text-xs font-bold">✓</span>

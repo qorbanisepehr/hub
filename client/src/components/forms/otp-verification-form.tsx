@@ -14,6 +14,7 @@ import type {
     OtpSendPayload,
     OtpVerifyPayload,
 } from "@/hooks/use-otp-verification";
+import { t } from "@/lib/i18n";
 
 type OtpVerificationFormProps = {
     sendOtp: () => Promise<{ data?: OtpSendPayload }>;
@@ -32,7 +33,7 @@ export function OtpVerificationForm({
     sendOtp,
     verifyOtp,
     onVerified,
-    label = "کد تأیید",
+    label = t("access.otpLabel"),
     description,
     cooldownSeconds = 120,
     otpLength = 6,
@@ -114,7 +115,11 @@ export function OtpVerificationForm({
                     ) : (
                         <IconSend className="size-4 ms-2" />
                     )}
-                    {countdown > 0 ? `${countdown} ثانیه` : "ارسال کد"}
+                    {countdown > 0
+                        ? t("forms.secondsUnit", {
+                              n: countdown.toLocaleString("fa-IR"),
+                          })
+                        : t("forms.sendCode")}
                 </Button>
 
                 <Button
@@ -127,7 +132,7 @@ export function OtpVerificationForm({
                     ) : (
                         <IconCheck className="size-4 ms-2" />
                     )}
-                    تأیید
+                    {t("common.confirm")}
                 </Button>
             </div>
         </div>

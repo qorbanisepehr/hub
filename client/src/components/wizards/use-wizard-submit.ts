@@ -150,14 +150,16 @@ export function useWizardSubmit({
             scrollToFirstInvalidField();
         }
 
+        const faCurrent = currentCount.toLocaleString("fa-IR");
+        const faOther = otherCount.toLocaleString("fa-IR");
         const inThisSection =
             currentCount > 0
-                ? `${currentCount} خطا در این بخش${
+                ? `${faCurrent} خطا در این بخش${
                       otherCount > 0
-                          ? ` و ${otherCount} خطا در سایر بخش‌ها`
+                          ? ` و ${faOther} خطا در سایر بخش‌ها`
                           : ""
                   }`
-                : `${otherCount} خطا در سایر بخش‌ها وجود دارد`;
+                : `${faOther} خطا در سایر بخش‌ها وجود دارد`;
         const hint = reviewStepLabel
             ? currentCount > 0
                 ? ` (در «${reviewStepLabel}» قابل مشاهده است).`

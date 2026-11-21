@@ -29,8 +29,8 @@ import { cn } from "@/lib/utils";
 import { IconLoader2, IconMail, IconPhone } from "@tabler/icons-react";
 
 const identifierSchema = z.string().min(1, "این فیلد الزامی است");
-const codeSchema = z.string().length(6, "لطفا کد تایید را وارد کنید");
-const passwordSchema = z.string().min(1, "لطفا رمز عبور را وارد کنید");
+const codeSchema = z.string().length(6, "لطفاً کد تأیید را وارد کنید");
+const passwordSchema = z.string().min(1, "لطفاً رمز عبور را وارد کنید");
 
 export function LoginForm({
     className,
@@ -149,7 +149,7 @@ export function LoginForm({
                             <div className="relative flex justify-center text-xs uppercase">
                                 <span className="bg-card px-2 text-muted-foreground">
                                     {otpSent
-                                        ? `کد تایید به ${otpDestination} ارسال شد`
+                                        ? `کد تأیید به ${otpDestination} ارسال شد`
                                         : "ورود به حساب کاربری"}
                                 </span>
                             </div>
@@ -210,7 +210,7 @@ export function LoginForm({
                                         >
                                             {isVerifying
                                                 ? "در حال بررسی..."
-                                                : "تایید کد"}
+                                                : "تأیید کد"}
                                         </Button>
 
                                         <Button
@@ -226,7 +226,7 @@ export function LoginForm({
                                             {isSending
                                                 ? "در حال ارسال..."
                                                 : countdown > 0
-                                                  ? `ارسال مجدد کد (${countdown} ثانیه)`
+                                                  ? `ارسال مجدد کد (${countdown.toLocaleString("fa-IR")} ثانیه)`
                                                   : "ارسال مجدد کد"}
                                         </Button>
 

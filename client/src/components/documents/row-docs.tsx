@@ -50,7 +50,7 @@ export function RowDocsPanel({
                     {missing
                         .map(
                             ({ label, count, min }) =>
-                                `${label} (${count} از ${min})`,
+                                `${label} (${count.toLocaleString("fa-IR")} از ${min.toLocaleString("fa-IR")})`,
                         )
                         .join("، ")}
                 </p>
