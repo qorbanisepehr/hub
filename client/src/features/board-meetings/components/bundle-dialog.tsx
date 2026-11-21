@@ -3,6 +3,7 @@ import { IconFileZip } from "@tabler/icons-react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
+import { t } from "@/lib/i18n";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
 import { ResponsiveDialog } from "@/components/ui/responsive-dialog";
@@ -77,7 +78,7 @@ export function BundleDialog({
                     ),
                 );
             })
-            .catch(() => toast.error("دریافت قالب‌ها ناموفق بود."));
+            .catch(() => toast.error(t("boardMeetings.bundle.formatsFailed")));
     }, [open]);
 
     const toggle = (key: string, checked: boolean) =>
@@ -109,10 +110,10 @@ export function BundleDialog({
                 // holding a spinner the user cannot act on. The notification is
                 // what tells them it finished — which is why the message says
                 // where to look instead of implying it has already arrived.
-                toast.success("بسته در پس‌زمینه ساخته می‌شود.", {
-                    description: `${result.meetingCount.toLocaleString(
-                        "fa-IR",
-                    )} جلسه؛ پس از آماده شدن در اعلان‌ها خبر داده می‌شود.`,
+                toast.success(t("boardMeetings.bundle.queued"), {
+                    description: t("boardMeetings.bundle.queuedDescription", {
+                        count: result.meetingCount.toLocaleString("fa-IR"),
+                    }),
                 });
 
                 onOpenChange(false);
@@ -132,8 +133,8 @@ export function BundleDialog({
             onOpenChange(false);
             onComplete?.();
         } catch {
-            toast.error("ساخت بسته انجام نشد.", {
-                description: "لطفاً انتخاب را محدودتر کنید یا دوباره تلاش کنید.",
+            toast.error(t("boardMeetings.bundle.failed"), {
+                description: t("boardMeetings.bundle.failedDescription"),
             });
         } finally {
             setIsExporting(false);
@@ -144,11 +145,13 @@ export function BundleDialog({
         <ResponsiveDialog
             open={open}
             onOpenChange={onOpenChange}
-            title="دانلود بستهٔ جلسات"
+            title={t("boardMeetings.bundle.title")}
             description={
                 meetingCount === undefined
-                    ? "همهٔ جلساتی که در نمای فعلی می‌بینید در یک بسته قرار می‌گیرند."
-                    : `${meetingCount.toLocaleString("fa-IR")} جلسهٔ انتخاب‌شده در یک بسته قرار می‌گیرد.`
+                    ? t("boardMeetings.bundle.descriptionAll")
+                    : t("boardMeetings.bundle.descriptionSelected", {
+                          count: meetingCount.toLocaleString("fa-IR"),
+                      })
             }
             footer={
                 <>
@@ -156,7 +159,7 @@ export function BundleDialog({
                         variant="outline"
                         onClick={() => onOpenChange(false)}
                     >
-                        انصراف
+                        {t("common.cancel")}
                     </Button>
                     <Button disabled={!canSubmit} onClick={submit}>
                         {isExporting ? (
@@ -164,7 +167,7 @@ export function BundleDialog({
                         ) : (
                             <IconFileZip />
                         )}
-                        ساخت بسته
+                        {t("boardMeetings.bundle.build")}
                     </Button>
                 </>
             }
@@ -172,7 +175,7 @@ export function BundleDialog({
             <div className="flex flex-col gap-4">
                 <fieldset className="flex flex-col gap-3">
                     <legend className="text-sm font-medium">
-                        قالب‌های فایل
+                        {t("boardMeetings.bundle.formatsLegend")}
                     </legend>
 
                     {formats.map((format) => (
@@ -210,13 +213,13 @@ export function BundleDialog({
                         htmlFor="bundle-documents"
                         className="font-normal"
                     >
-                        افزودن اسناد و پیوست‌ها
+                        {t("boardMeetings.bundle.includeDocuments")}
                     </Label>
                 </div>
 
                 {!canDownloadDocuments && (
                     <p className="text-xs text-muted-foreground">
-                        برای افزودن اسناد، اجازهٔ دانلود اسناد لازم است.
+                        {t("boardMeetings.bundle.includeDocumentsHint")}
                     </p>
                 )}
             </div>

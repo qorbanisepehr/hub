@@ -8,6 +8,7 @@ import {
 } from "@tabler/icons-react";
 
 import { Badge } from "@/components/ui/badge";
+import { t } from "@/lib/i18n";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { ResponsiveDialog } from "@/components/ui/responsive-dialog";
@@ -90,11 +91,11 @@ function modelValue(model: {
  * «پیشنهاد بده» and the model's name.
  */
 const MODE_LABELS: Record<SummaryWriteMode, string> = {
-    review: "پیشنهاد بده",
-    apply: "مستقیم بنویس",
+    review: t("boardMeetings.summary.modes.review"),
+    apply: t("boardMeetings.summary.modes.apply"),
 };
 
-const MODEL_DEFAULT_LABEL = "مدل پیش‌فرضِ ایجنت";
+const MODEL_DEFAULT_LABEL = t("boardMeetings.summary.modelDefault");
 
 /** `provider/model` — the shape a run's attribution reads like. */
 function modelLabel(model: {
@@ -271,8 +272,8 @@ export function MeetingSummarySection({
                         icon={IconRobot}
                         message={
                             summary === null
-                                ? "هنوز خلاصه‌ای برای این جلسه تولید نشده است."
-                                : "این جلسه خلاصهٔ پذیرفته‌شده‌ای ندارد."
+                                ? t("boardMeetings.summary.emptyNotGenerated")
+                                : t("boardMeetings.summary.emptyNotAccepted")
                         }
                     />
                 )}
@@ -323,14 +324,14 @@ export function MeetingSummarySection({
                                             <Badge variant="outline">
                                                 {reasonText(
                                                     reading.state.error,
-                                                ) ?? "تولید نشد"}
+                                                ) ?? t("boardMeetings.summary.fieldStatuses.failed")}
                                             </Badge>
                                         )}
 
                                         {isStale && (
                                             <Badge variant="warning">
                                                 <IconAlertCircle data-icon="inline-start" />
-                                                از اجرای بعدی به‌روز نشده
+                                                {t("boardMeetings.summary.stale")}
                                             </Badge>
                                         )}
 
@@ -342,7 +343,9 @@ export function MeetingSummarySection({
                                                 disabled={
                                                     isGenerating || isInFlight
                                                 }
-                                                title={`بازتولید ${config.label}`}
+                                                title={t("boardMeetings.summary.regenerateField", {
+                                                      label: config.label,
+                                                  })}
                                                 onClick={() =>
                                                     onGenerate({
                                                         fields: [
@@ -366,8 +369,8 @@ export function MeetingSummarySection({
                                         ) : (
                                             <p className="text-muted-foreground text-sm">
                                                 {reading.state === null
-                                                    ? "هنوز تولید نشده است."
-                                                    : "این اجرا چیزی برای این بخش ننوشت."}
+                                                    ? t("boardMeetings.summary.fieldNotGenerated")
+                                                    : t("boardMeetings.summary.fieldWroteNothing")}
                                             </p>
                                         )}
                                     </div>
@@ -379,8 +382,11 @@ export function MeetingSummarySection({
 
                     <p className="text-muted-foreground text-xs">
                         {summary?.provider && summary.model
-                            ? `مدل: ${summary.provider}/${summary.model}`
-                            : "مدل اجرا مشخص نیست"}
+                            ? t("boardMeetings.summary.modelLine", {
+                                  provider: summary.provider,
+                                  model: summary.model,
+                              })
+                            : t("boardMeetings.summary.modelUnknown")}
                         {summary?.generated_at
                             ? ` · ${summary.generated_at}`
                             : ""}
@@ -530,7 +536,7 @@ function RunControls({
                 ) : (
                     <IconSparkles data-icon="inline-start" />
                 )}
-                تولید خلاصه
+                {t("boardMeetings.summary.generate")}
             </Button>
 
             <RegenerateFields
@@ -590,24 +596,24 @@ function RegenerateFields({
                     setPicked([]);
                 }
             }}
-            title="بازتولید بخش‌های انتخابی"
-            description="فقط همین بخش‌ها دوباره ساخته می‌شوند و به‌صورت پیشنهاد ثبت می‌شوند؛ بقیهٔ خلاصه دست‌نخورده می‌ماند."
+            title={t("boardMeetings.summary.regenerateTitle")}
+            description={t("boardMeetings.summary.regenerateDescription")}
             trigger={
                 <Button variant="outline" disabled={!canRun || isRunning}>
                     <IconChevronDown data-icon="inline-end" />
-                    بازتولید بخش‌ها
+                    {t("boardMeetings.summary.regenerateFields")}
                 </Button>
             }
             footer={
                 <>
                     <Button variant="outline" onClick={() => setOpen(false)}>
-                        انصراف
+                        {t("common.cancel")}
                     </Button>
                     <Button
                         onClick={submit}
                         disabled={picked.length === 0 || isRunning}
                     >
-                        بازتولید
+                        {t("boardMeetings.summary.regenerate")}
                         {picked.length > 0 &&
                             ` (${picked.length.toLocaleString("fa-IR")})`}
                     </Button>
@@ -615,7 +621,7 @@ function RegenerateFields({
             }
         >
             <FieldSet>
-                <FieldLegend variant="label">بخش‌ها</FieldLegend>
+                <FieldLegend variant="label">{t("boardMeetings.summary.fieldsLegend")}</FieldLegend>
                 <div className="flex flex-col gap-2">
                     {SUMMARY_FIELDS.map((field) => {
                         const Icon = field.icon;
@@ -646,7 +652,7 @@ function RegenerateFields({
                 </div>
                 {picked.length === 0 && (
                     <FieldDescription>
-                        دست‌کم یک بخش را انتخاب کنید.
+                        {t("boardMeetings.summary.pickAtLeastOne")}
                     </FieldDescription>
                 )}
 
@@ -667,11 +673,11 @@ function RegenerateFields({
                     />
                     <FieldLabel className="font-normal">
                         <span className="flex flex-col gap-0.5">
-                            <span>ترکیب با نسخهٔ فعلی</span>
+                            <span>{t("boardMeetings.summary.mergeLabel")}</span>
                             <FieldDescription>
                                 {merge
-                                    ? "مدل نسخهٔ پذیرفته‌شده را هم می‌بیند و آن را با صورتجلسه تطبیق می‌دهد."
-                                    : "فیلدهای انتخابی از نو و فقط از روی صورتجلسه نوشته می‌شوند."}
+                                    ? t("boardMeetings.summary.mergeOnHint")
+                                    : t("boardMeetings.summary.mergeOffHint")}
                             </FieldDescription>
                         </span>
                     </FieldLabel>

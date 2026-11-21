@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 
 import { getApiError } from "@/lib/error-utils";
+import { t } from "@/lib/i18n";
 import {
     clearMeetingSectionTemplate,
     fetchMeetingSectionTemplate,
@@ -60,7 +61,7 @@ export function useUpdateSectionTemplate() {
         mutationFn: updateSectionTemplate,
         onSuccess: () => {
             void invalidate();
-            toast.success("قالب ذخیره شد.");
+            toast.success(t("boardMeetings.toasts.templateSaved"));
         },
         onError: (error) => toast.error(getApiError(error)),
     });
@@ -76,7 +77,7 @@ export function useUpdateMeetingSectionTemplate(meetingId: number | string) {
             updateMeetingSectionTemplate(meetingId, sections),
         onSuccess: () => {
             void invalidate();
-            toast.success("قالب این جلسه ذخیره شد.");
+            toast.success(t("boardMeetings.toasts.meetingTemplateSaved"));
         },
         onError: (error) => toast.error(getApiError(error)),
     });
@@ -89,7 +90,7 @@ export function useClearMeetingSectionTemplate(meetingId: number | string) {
         mutationFn: () => clearMeetingSectionTemplate(meetingId),
         onSuccess: () => {
             void invalidate();
-            toast.success("قالب این جلسه پاک شد و از قالب دامنه پیروی می‌کند.");
+            toast.success(t("boardMeetings.toasts.meetingTemplateCleared"));
         },
         onError: (error) => toast.error(getApiError(error)),
     });

@@ -3,6 +3,7 @@ import { IconFileText } from "@tabler/icons-react";
 
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/layout";
+import { t } from "@/lib/i18n";
 
 /**
  * The first lines of the minutes, with a way into the rest.
@@ -29,7 +30,7 @@ export function MeetingMinutesPreview({ minutes }: { minutes: string | null }) {
         return (
             <EmptyState
                 icon={IconFileText}
-                message="صورتجلسه‌ای برای این جلسه ثبت نشده است"
+                message={t("boardMeetings.minutes.empty")}
             />
         );
     }
@@ -62,11 +63,11 @@ export function MeetingMinutesPreview({ minutes }: { minutes: string | null }) {
                         size="sm"
                         onClick={() => setExpanded((open) => !open)}
                     >
-                        {expanded ? "بستن به نمای کوتاه" : "خواندن کل صورتجلسه"}
+                        {expanded ? t("boardMeetings.minutes.collapse") : t("boardMeetings.minutes.expand")}
                     </Button>
                     <span>
                         {(text.length - preview.length).toLocaleString("fa-IR")}{" "}
-                        کاراکتر دیگر
+                        {t("boardMeetings.minutes.remaining")}
                     </span>
                 </div>
             )}

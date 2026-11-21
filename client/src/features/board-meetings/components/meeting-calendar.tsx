@@ -34,6 +34,7 @@ import {
     type JalaliMonthDay,
 } from "@/lib/jalali";
 import { cn } from "@/lib/utils";
+import { t } from "@/lib/i18n";
 
 import type { BoardMeetingDto } from "../types";
 import { toPersianDigits } from "@/lib/jalali";
@@ -66,8 +67,8 @@ const YEAR_LOOKBACK = 20;
 const YEAR_LOOKAHEAD = 3;
 
 const SPAN_VIEWS: DataTableViewOption[] = [
-    { mode: "month", label: "نمای ماه", icon: IconCalendarMonth },
-    { mode: "year", label: "نمای سال", icon: IconCalendar },
+    { mode: "month", label: t("boardMeetings.calendar.monthView"), icon: IconCalendarMonth },
+    { mode: "year", label: t("boardMeetings.calendar.yearView"), icon: IconCalendar },
 ];
 
 /**
@@ -228,7 +229,7 @@ export function MeetingCalendar({
                 value ? JALALI_MONTHS[Number(value as string) - 1] : ""
             }
         >
-            <SelectTrigger size="sm" className="w-28" aria-label="ماه">
+            <SelectTrigger size="sm" className="w-28" aria-label={t("boardMeetings.calendar.month")}>
                 <SelectValue placeholder={JALALI_MONTHS[month.month - 1]} />
             </SelectTrigger>
             <SelectContent>
@@ -254,7 +255,7 @@ export function MeetingCalendar({
                 value ? formatJalaliYear(Number(value as string)) : ""
             }
         >
-            <SelectTrigger size="sm" className="w-24" aria-label="سال">
+            <SelectTrigger size="sm" className="w-24" aria-label={t("boardMeetings.calendar.year")}>
                 <SelectValue placeholder={formatJalaliYear(month.year)} />
             </SelectTrigger>
             <SelectContent>
@@ -272,19 +273,19 @@ export function MeetingCalendar({
     const navigation =
         picker === "years" ? (
             <>
-                <NavButton label="۱۲ سال قبل" onClick={() => step(-1)}>
+                <NavButton label={t("boardMeetings.calendar.prevDozenYears")} onClick={() => step(-1)}>
                     <IconChevronRight className="size-4" />
                 </NavButton>
                 <span className="min-w-28 text-center text-sm font-medium">
                     {decadeLabel}
                 </span>
-                <NavButton label="۱۲ سال بعد" onClick={() => step(1)}>
+                <NavButton label={t("boardMeetings.calendar.nextDozenYears")} onClick={() => step(1)}>
                     <IconChevronLeft className="size-4" />
                 </NavButton>
             </>
         ) : picker === "months" ? (
             <>
-                <NavButton label="سال قبل" onClick={() => step(-1)}>
+                <NavButton label={t("boardMeetings.calendar.prevYear")} onClick={() => step(-1)}>
                     <IconChevronRight className="size-4" />
                 </NavButton>
                 <Button
@@ -296,14 +297,18 @@ export function MeetingCalendar({
                     {formatJalaliYear(month.year)}
                     <IconChevronDown className="size-3.5 text-muted-foreground" />
                 </Button>
-                <NavButton label="سال بعد" onClick={() => step(1)}>
+                <NavButton label={t("boardMeetings.calendar.nextYear")} onClick={() => step(1)}>
                     <IconChevronLeft className="size-4" />
                 </NavButton>
             </>
         ) : (
             <>
                 <NavButton
-                    label={span === "month" ? "ماه قبل" : "سال قبل"}
+                    label={
+                        span === "month"
+                            ? t("boardMeetings.calendar.prevMonth")
+                            : t("boardMeetings.calendar.prevYear")
+                    }
                     onClick={() => step(-1)}
                 >
                     <IconChevronRight className="size-4" />
@@ -320,7 +325,11 @@ export function MeetingCalendar({
                     <IconChevronDown className="size-3.5 text-muted-foreground" />
                 </Button>
                 <NavButton
-                    label={span === "month" ? "ماه بعد" : "سال بعد"}
+                    label={
+                        span === "month"
+                            ? t("boardMeetings.calendar.nextMonth")
+                            : t("boardMeetings.calendar.nextYear")
+                    }
                     onClick={() => step(1)}
                 >
                     <IconChevronLeft className="size-4" />
@@ -340,7 +349,7 @@ export function MeetingCalendar({
                             size="sm"
                             onClick={() => setPicker(null)}
                         >
-                            بازگشت
+                            {t("common.back")}
                         </Button>
                     )}
                     {monthSelect}
@@ -362,7 +371,7 @@ export function MeetingCalendar({
                             setPicker(null);
                         }}
                     >
-                        ماه جاری
+                        {t("boardMeetings.calendar.currentMonth")}
                     </Button>
                 </div>
             </div>
@@ -514,8 +523,8 @@ export function MeetingCalendar({
             {picker === null && meetings.length === 0 && (
                 <p className="text-center text-xs text-muted-foreground">
                     {span === "month"
-                        ? "در این ماه جلسه‌ای ثبت نشده است."
-                        : "در این سال جلسه‌ای ثبت نشده است."}
+                        ? t("boardMeetings.calendar.emptyMonth")
+                        : t("boardMeetings.calendar.emptyYear")}
                 </p>
             )}
         </div>

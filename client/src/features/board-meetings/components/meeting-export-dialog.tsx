@@ -9,6 +9,7 @@ import {
 import { toast } from "sonner";
 
 import { Badge } from "@/components/ui/badge";
+import { t } from "@/lib/i18n";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
@@ -99,7 +100,8 @@ export function MeetingExportDialog({
     // box silently meant "print everything" while the screen showed nothing checked.
     const chosen = picked ?? allKeys;
 
-    const defaultTemplate = templates?.find((t) => t.is_default) ?? null;
+    const defaultTemplate =
+        templates?.find((option) => option.is_default) ?? null;
     const selected =
         template === undefined ? (defaultTemplate?.slug ?? null) : template;
 
@@ -162,8 +164,8 @@ export function MeetingExportDialog({
         <ResponsiveDialog
             open={open}
             onOpenChange={close}
-            title="خروجی گرفتن"
-            description="این انتخاب‌ها فقط برای همین یک خروجی است و جایی ذخیره نمی‌شود."
+            title={t("boardMeetings.exportDialog.title")}
+            description={t("boardMeetings.exportDialog.description")}
             footer={
                 <>
                     <Button
@@ -172,7 +174,7 @@ export function MeetingExportDialog({
                         onClick={() => close(false)}
                         disabled={isExporting}
                     >
-                        انصراف
+                        {t("common.cancel")}
                     </Button>
                     <Button
                         type="button"
@@ -184,7 +186,7 @@ export function MeetingExportDialog({
                         ) : (
                             <ActiveIcon className="size-4" />
                         )}
-                        دریافت فایل
+                        {t("boardMeetings.exportDialog.download")}
                     </Button>
                 </>
             }
@@ -192,7 +194,7 @@ export function MeetingExportDialog({
             <div className="grid gap-5">
                 <fieldset className="grid gap-2">
                     <legend className="text-sm font-medium">
-                        فرمت خروجی
+                        {t("boardMeetings.exportDialog.formatLegend")}
                     </legend>
 
                     <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
@@ -216,12 +218,11 @@ export function MeetingExportDialog({
                 </fieldset>
 
                 <fieldset className="grid gap-2">
-                    <legend className="text-sm font-medium">قالب سند</legend>
+                    <legend className="text-sm font-medium">{t("boardMeetings.exportDialog.templateLegend")}</legend>
 
                     {format === "pdf" ? (
                         <p className="text-xs text-muted-foreground">
-                            PDF همیشه از سند تولیدی ساخته می‌شود و قالب فایل
-                            نمی‌گیرد.
+                            {t("boardMeetings.exportDialog.pdfNote")}
                         </p>
                     ) : templatesLoading ? (
                         <div className="flex justify-center py-3">
@@ -231,8 +232,10 @@ export function MeetingExportDialog({
                         <>
                             <p className="text-xs text-muted-foreground">
                                 {defaultTemplate
-                                    ? `قالب پیش‌فرضِ این فرمت «${defaultTemplate.name}» است؛ برای همین خروجی می‌توانید عوضش کنید.`
-                                    : "برای این فرمت پیش‌فرضی تعیین نشده؛ سند تولیدی انتخاب شده است."}
+                                    ? t("boardMeetings.exportDialog.defaultTemplateNote", {
+                                          name: defaultTemplate.name,
+                                      })
+                                    : t("boardMeetings.exportDialog.noDefaultNote")}
                             </p>
 
                             <ul className="grid gap-1.5">
@@ -253,7 +256,7 @@ export function MeetingExportDialog({
                                         />
 
                                         <span>
-                                            بدون قالب — سند تولیدی
+                                            {t("boardMeetings.exportDialog.noTemplate")}
                                         </span>
                                     </label>
                                 </li>
@@ -286,7 +289,7 @@ export function MeetingExportDialog({
                                             {option.is_default && (
                                                 <Badge variant="info">
                                                     <IconStar className="size-3" />
-                                                    پیش‌فرض
+                                                    {t("boardMeetings.exportDialog.defaultBadge")}
                                                 </Badge>
                                             )}
                                         </label>
@@ -296,18 +299,16 @@ export function MeetingExportDialog({
                         </>
                     ) : (
                         <p className="text-xs text-muted-foreground">
-                            برای این فرمت قالبی ثبت نشده؛ سند تولیدی استفاده
-                            می‌شود.
+                            {t("boardMeetings.exportDialog.noTemplatesNote")}
                         </p>
                     )}
                 </fieldset>
 
                 <fieldset className="grid gap-2">
-                    <legend className="text-sm font-medium">بخش‌ها</legend>
+                    <legend className="text-sm font-medium">{t("boardMeetings.exportDialog.sectionsLegend")}</legend>
 
                     <p className="text-xs text-muted-foreground">
-                        همهٔ بخش‌ها به ترتیب همیشگی چاپ می‌شوند مگر آنکه چیزی را
-                        بردارید.
+                        {t("boardMeetings.exportDialog.sectionsNote")}
                     </p>
 
                     <ul className="grid gap-1.5">
@@ -357,8 +358,7 @@ export function MeetingExportDialog({
 
                     {chosen.length === 0 && (
                         <p className="text-xs text-amber-700">
-                            هیچ بخشی انتخاب نشده — فایل فقط عنوان و سربرگ را
-                            خواهد داشت.
+                            {t("boardMeetings.exportDialog.noneSelected")}
                         </p>
                     )}
 
@@ -370,7 +370,7 @@ export function MeetingExportDialog({
                             className="justify-self-start"
                             onClick={() => setPicked(null)}
                         >
-                            برگرداندن به همه
+                            {t("boardMeetings.exportDialog.reset")}
                         </Button>
                     )}
                 </fieldset>

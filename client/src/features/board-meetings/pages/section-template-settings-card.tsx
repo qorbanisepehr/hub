@@ -9,6 +9,7 @@ import {
     CardTitle,
 } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { t } from "@/lib/i18n";
 import { Spinner } from "@/components/ui/spinner";
 import { usePermission } from "@/features/auth/components/permission-guard";
 import { TemplateSectionEditor } from "@/features/board-meetings/components/template-section-editor";
@@ -65,20 +66,19 @@ export function SectionTemplateSettingsCard() {
             <CardHeader>
                 <CardTitle className="flex items-center gap-2">
                     <IconAdjustments className="size-5" />
-                    بخش‌های سند چاپی
+                    {t("boardMeetings.templates.sectionsTitle")}
                 </CardTitle>
                 <CardDescription>
-                    این‌ها <strong>پیش‌فرضِ همیشگی</strong> هستند: هر جلسه با همین
-                    بخش‌ها چاپ می‌شود، مگر آنکه در پنجرهٔ خروجی چیز دیگری انتخاب
-                    شود. آن پنجره برای <em>همان یک خروجی</em> است و چیزی ذخیره
-                    نمی‌کند. ترتیب همین است که در خروجی می‌آید؛ یک جلسه می‌تواند
-                    قالبِ خودش را داشته باشد.
+                    {t("boardMeetings.templates.sectionsDescriptionLead")}{" "}
+                    <strong>{t("boardMeetings.templates.sectionsDescriptionAlways")}</strong>{" "}
+                    {t("boardMeetings.templates.sectionsDescriptionBody")}{" "}
+                    <em>{t("boardMeetings.templates.sectionsDescriptionOnce")}</em>{" "}
+                    {t("boardMeetings.templates.sectionsDescriptionTail")}
                     {data.stored === null && (
                         <>
                             {" "}
                             <span className="text-muted-foreground">
-                                (هنوز قالبی ذخیره نشده؛ فهرست بالا همان پیش‌فرضِ
-                                برنامه است.)
+                                {t("boardMeetings.templates.sectionsNoDefault")}
                             </span>
                         </>
                     )}
@@ -104,7 +104,7 @@ export function SectionTemplateSettingsCard() {
                             }
                         >
                             <IconRestore className="size-4" />
-                            بازگشت
+                            {t("common.back")}
                         </Button>
 
                         <Button
@@ -115,15 +115,16 @@ export function SectionTemplateSettingsCard() {
                             {save.isPending && (
                                 <Spinner className="size-4" />
                             )}
-                            ذخیره
+                            {t("common.save")}
                         </Button>
                     </div>
                 )}
 
                 {data.overrides.length > 0 && (
                     <p className="text-xs text-muted-foreground">
-                        {data.overrides.length.toLocaleString("fa-IR")} جلسه قالبِ
-                        مخصوص خود را دارد و از این فهرست پیروی نمی‌کند.
+                        {t("boardMeetings.templates.overrideCount", {
+                            count: data.overrides.length.toLocaleString("fa-IR"),
+                        })}
                     </p>
                 )}
             </CardContent>

@@ -7,6 +7,7 @@ import {
 } from "@tabler/icons-react";
 import type { ElementType } from "react";
 
+import { t } from "@/lib/i18n";
 import type {
     MeetingSummaryFieldName,
     MeetingSummaryFieldStatus,
@@ -46,31 +47,31 @@ export interface SummaryFieldConfig {
 export const SUMMARY_FIELDS: readonly SummaryFieldConfig[] = [
     {
         name: "executive_summary",
-        label: "خلاصهٔ مدیریتی",
+        label: t("boardMeetings.summary.fields.executiveSummary"),
         icon: IconSparkles,
         isList: false,
     },
     {
         name: "topics",
-        label: "موضوعات مطرح‌شده",
+        label: t("boardMeetings.summary.fields.topics"),
         icon: IconSignLeft,
         isList: true,
     },
     {
         name: "bullet_points",
-        label: "نکات کلیدی",
+        label: t("boardMeetings.summary.fields.bulletPoints"),
         icon: IconTextCaption,
         isList: true,
     },
     {
         name: "key_decisions",
-        label: "تصمیمات و مصوبات",
+        label: t("boardMeetings.summary.fields.keyDecisions"),
         icon: IconChecks,
         isList: true,
     },
     {
         name: "suggested_tags",
-        label: "برچسب‌های پیشنهادی",
+        label: t("boardMeetings.summary.fields.suggestedTags"),
         icon: IconHash,
         isList: true,
     },
@@ -84,11 +85,11 @@ export const SUMMARY_FIELD_LABELS: Readonly<
 
 export const SUMMARY_STATUSES: Readonly<Record<MeetingSummaryStatus, string>> =
     {
-        ok: "کامل",
-        partial: "ناقص",
-        failed: "ناموفق",
-        pending: "در حال پردازش",
-        none: "بدون خلاصهٔ پذیرفته‌شده",
+        ok: t("boardMeetings.summary.statuses.ok"),
+        partial: t("boardMeetings.summary.statuses.partial"),
+        failed: t("boardMeetings.summary.statuses.failed"),
+        pending: t("boardMeetings.summary.statuses.pending"),
+        none: t("boardMeetings.summary.statuses.none"),
     };
 
 /** The Badge variant each row state gets, so colour means the same thing here. */
@@ -112,22 +113,19 @@ export const SUMMARY_STATUS_VARIANTS: Readonly<
  * regenerate.
  */
 export const SUMMARY_REASONS: Readonly<Record<MeetingSummaryReason, string>> = {
-    not_configured: "هیچ ارائه‌دهندهٔ فعالی برای هوش مصنوعی تنظیم نشده است.",
-    no_structured_output: "مدل به‌جای ساختار خواسته‌شده، متن آزاد برگرداند.",
-    no_fields_returned:
-        "مدل ساختار درستی برگرداند اما همهٔ فیلدها خالی بودند.",
-    unavailable:
-        "ارائه‌دهندهٔ هوش مصنوعی پاسخ نداد؛ اتصال قطع شد یا مدل هنوز آماده نبود.",
-    abandoned:
-        "اجرای این خلاصه هرگز به پایان نرسید؛ احتمالاً پردازش صف متوقف شده بود.",
-    empty: "مدل برای این فیلد چیزی ننوشت.",
+    not_configured: t("boardMeetings.summary.reasons.notConfigured"),
+    no_structured_output: t("boardMeetings.summary.reasons.noStructuredOutput"),
+    no_fields_returned: t("boardMeetings.summary.reasons.noFieldsReturned"),
+    unavailable: t("boardMeetings.summary.reasons.unavailable"),
+    abandoned: t("boardMeetings.summary.reasons.abandoned"),
+    empty: t("boardMeetings.summary.reasons.empty"),
 };
 
 export const SUMMARY_FIELD_STATUSES: Readonly<
     Record<MeetingSummaryFieldStatus, string>
 > = {
-    ok: "تولید شد",
-    failed: "تولید نشد",
+    ok: t("boardMeetings.summary.fieldStatuses.ok"),
+    failed: t("boardMeetings.summary.fieldStatuses.failed"),
 };
 
 /** Shown instead of a field label the server has introduced since this build. */
@@ -142,7 +140,7 @@ export function reasonText(reason: string | null): string | null {
 
     return (
         SUMMARY_REASONS[reason as MeetingSummaryReason] ??
-        "دلیل نامشخصی ثبت شده است."
+        t("boardMeetings.summary.reasons.unknown")
     );
 }
 

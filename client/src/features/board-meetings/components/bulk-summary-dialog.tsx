@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { IconInbox, IconRobot } from "@tabler/icons-react";
 
 import { Badge } from "@/components/ui/badge";
+import { t } from "@/lib/i18n";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Field, FieldLabel, FieldSet } from "@/components/ui/field";
@@ -46,8 +47,8 @@ const PAGE_SIZE = 100;
 const ACTION_BADGES: Partial<
     Record<MeetingSummaryAction, { label: string; variant: "secondary" | "warning" }>
 > = {
-    regenerate: { label: "خلاصه دارد", variant: "secondary" },
-    blocked: { label: "قابل اجرا نیست", variant: "warning" },
+    regenerate: { label: t("boardMeetings.bulkSummary.hasSummaryBadge"), variant: "secondary" },
+    blocked: { label: t("boardMeetings.bulkSummary.blockedBadge"), variant: "warning" },
 };
 
 /**
@@ -72,11 +73,11 @@ function modelValue(model: {
 }
 
 const MODE_LABELS: Record<SummaryWriteMode, string> = {
-    review: "پیشنهاد بده",
-    apply: "مستقیم بنویس",
+    review: t("boardMeetings.summary.modes.review"),
+    apply: t("boardMeetings.summary.modes.apply"),
 };
 
-const MODEL_DEFAULT_LABEL = "مدل پیش‌فرضِ ایجنت";
+const MODEL_DEFAULT_LABEL = t("boardMeetings.summary.modelDefault");
 
 function modelLabel(model: {
     provider_name?: string | null;
@@ -316,27 +317,35 @@ export function BulkSummaryDialog({
             onOpenChange={onOpenChange}
             title={
                 isPreset
-                    ? "خلاصهٔ جلسات انتخاب‌شده"
+                    ? t("boardMeetings.bulkSummary.titleSelected")
                     : regenerate
-                      ? "بازتولید خلاصه برای جلسات دارای خلاصه"
-                      : "تولید خلاصه برای جلسات تولیدنشده"
+                      ? t("boardMeetings.bulkSummary.titleRegenerate")
+                      : t("boardMeetings.bulkSummary.titleGenerate")
             }
             description={
                 isPreset
                     ? [
-                          `${total.toLocaleString("fa-IR")} جلسهٔ انتخاب‌شده؛ هر جلسه یک اجرای مدل است و زمان می‌برد.`,
+                          t("boardMeetings.bulkSummary.selectedHint", {
+                              count: total.toLocaleString("fa-IR"),
+                          }),
                           regeneratableRows > 0
-                              ? "جلساتی که خلاصه دارند انتخاب نشده‌اند؛ برای بازتولید، خودتان تیک بزنید."
+                              ? t("boardMeetings.bulkSummary.regenerateHint")
                               : null,
                           blockedRows > 0
-                              ? `${blockedRows.toLocaleString("fa-IR")} جلسه در حال حاضر قابل اجرا نیست.`
+                              ? t("boardMeetings.bulkSummary.blockedHint", {
+                                    count: blockedRows.toLocaleString("fa-IR"),
+                                })
                               : null,
                       ]
                           .filter((part) => part !== null)
                           .join(" ")
                     : regenerate
-                      ? `${total.toLocaleString("fa-IR")} جلسه خلاصه دارد. موارد دلخواه را برای بازتولید انتخاب کنید؛ هر جلسه یک اجرای مدل است و زمان می‌برد.`
-                      : `${total.toLocaleString("fa-IR")} جلسه خلاصه ندارد. موارد دلخواه را انتخاب کنید؛ هر جلسه یک اجرای مدل است و زمان می‌برد.`
+                      ? t("boardMeetings.bulkSummary.allHaveSummary", {
+                            count: total.toLocaleString("fa-IR"),
+                        })
+                      : t("boardMeetings.bulkSummary.noneHaveSummary", {
+                            count: total.toLocaleString("fa-IR"),
+                        })
             }
             footer={
                 <>
@@ -344,7 +353,7 @@ export function BulkSummaryDialog({
                         variant="outline"
                         onClick={() => onOpenChange(false)}
                     >
-                        انصراف
+                        {t("common.cancel")}
                     </Button>
                     <BulkSubmit
                         generateIds={generateIds}
@@ -373,7 +382,7 @@ export function BulkSummaryDialog({
                         <Input
                             value={search}
                             onChange={(event) => setSearch(event.target.value)}
-                            placeholder="جستجو در شماره یا عنوان جلسه…"
+                            placeholder={t("boardMeetings.bulkSummary.searchPlaceholder")}
                             className="h-9 min-w-48 flex-1"
                         />
                     )}
@@ -458,15 +467,19 @@ export function BulkSummaryDialog({
                                     }
                                 />
                                 {isPreset
-                                    ? "انتخاب همهٔ قابل‌اجرا"
-                                    : "انتخاب همهٔ نمایش‌داده‌شده‌ها"}
+                                    ? t("boardMeetings.bulkSummary.selectRunnable")
+                                    : t("boardMeetings.bulkSummary.selectVisible")}
                             </span>
                         </FieldLabel>
 
                         <span className="text-muted-foreground text-xs">
-                            {picked.size.toLocaleString("fa-IR")} انتخاب شده
+                            {t("boardMeetings.bulkSummary.selectedCount", {
+                                picked: picked.size.toLocaleString("fa-IR"),
+                            })}
                             {total > rows.length &&
-                                ` از ${total.toLocaleString("fa-IR")} جلسه`}
+                                t("boardMeetings.bulkSummary.selectedOfTotal", {
+                                    total: total.toLocaleString("fa-IR"),
+                                })}
                         </span>
                     </div>
 
@@ -483,12 +496,12 @@ export function BulkSummaryDialog({
                                 icon={IconInbox}
                                 message={
                                     isPreset
-                                        ? "جلسه‌ای برای نمایش نیست."
+                                        ? t("boardMeetings.bulkSummary.emptyList")
                                         : search !== ""
-                                          ? "جلسه‌ای با این عبارت پیدا نشد."
+                                          ? t("boardMeetings.bulkSummary.emptySearch")
                                           : regenerate
-                                            ? "هیچ جلسهٔ دارای خلاصه‌ای در این فیلتر نیست."
-                                            : "همهٔ جلسات این فیلتر خلاصه دارند."
+                                            ? t("boardMeetings.bulkSummary.emptyNoSummary")
+                                            : t("boardMeetings.bulkSummary.emptyAllSummarized")
                                 }
                             />
                         ) : (
@@ -568,7 +581,7 @@ export function BulkSummaryDialog({
                         {isFetchingNextPage && (
                             <Spinner data-icon="inline-start" />
                         )}
-                        نمایش جلسات بیشتر
+                        {t("boardMeetings.bulkSummary.showMore")}
                     </Button>
                 )}
             </div>
@@ -606,10 +619,10 @@ function BulkSubmit({
     // about to run.
     const action =
         regenerateIds.length === 0
-            ? "تولید برای"
+            ? t("boardMeetings.bulkSummary.generateFor")
             : generateIds.length === 0
-              ? "بازتولید برای"
-              : "اجرا برای";
+              ? t("boardMeetings.bulkSummary.regenerateFor")
+              : t("boardMeetings.bulkSummary.runFor");
 
     return (
         <Button
@@ -639,7 +652,10 @@ function BulkSubmit({
             ) : (
                 <IconRobot data-icon="inline-start" />
             )}
-            {action} {count.toLocaleString("fa-IR")} جلسه
+            {t("boardMeetings.bulkSummary.runSummary", {
+                action,
+                count: count.toLocaleString("fa-IR"),
+            })}
         </Button>
     );
 }

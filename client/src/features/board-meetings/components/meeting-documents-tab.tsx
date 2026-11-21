@@ -11,6 +11,7 @@ import {
 } from "@tabler/icons-react";
 
 import { Badge } from "@/components/ui/badge";
+import { t } from "@/lib/i18n";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ResponsiveDialog } from "@/components/ui/responsive-dialog";
@@ -61,7 +62,7 @@ export function MeetingDocumentsTab({ meetingId }: { meetingId: string }) {
             <CardHeader className="flex flex-row items-center justify-between">
                 <CardTitle className="flex items-center gap-2 text-lg">
                     <IconPaperclip />
-                    اسناد و مصوبات
+                    {t("boardMeetings.sections.documents")}
                     {documents.length > 0 && (
                         <Badge variant="outline">
                             {documents.length.toLocaleString("fa-IR")}
@@ -77,7 +78,7 @@ export function MeetingDocumentsTab({ meetingId }: { meetingId: string }) {
                             onClick={() => setBulkUploadOpen(true)}
                         >
                             <IconFiles data-icon="inline-start" />
-                            بارگذاری گروهی
+                            {t("boardMeetings.documents.bulkUpload")}
                         </Button>
                         <Button
                             type="button"
@@ -85,7 +86,7 @@ export function MeetingDocumentsTab({ meetingId }: { meetingId: string }) {
                             onClick={() => setUploadOpen(true)}
                         >
                             <IconFileUpload data-icon="inline-start" />
-                            بارگذاری سند
+                            {t("boardMeetings.documents.upload")}
                         </Button>
                     </div>
                 )}
@@ -100,7 +101,7 @@ export function MeetingDocumentsTab({ meetingId }: { meetingId: string }) {
                 ) : documents.length === 0 ? (
                     <EmptyState
                         icon={IconPaperclip}
-                        message="سندی برای این جلسه بارگذاری نشده است"
+                        message={t("boardMeetings.documents.empty")}
                     />
                 ) : (
                     <ul className="divide-y">
@@ -185,12 +186,12 @@ function MeetingUploadDialog({
 
     function handleSubmit() {
         if (!file) {
-            setError("انتخاب فایل الزامی است");
+            setError(t("boardMeetings.documents.fileRequired"));
             return;
         }
 
         if (registryNumber.trim() === "") {
-            setError("شمارهٔ مصوبه الزامی است");
+            setError(t("boardMeetings.documents.decisionNumberRequired"));
             return;
         }
 
@@ -211,7 +212,7 @@ function MeetingUploadDialog({
                 onOpenChange(false);
             },
             onError: (err) =>
-                setError(getApiError(err) ?? "بارگذاری ناموفق بود"),
+                setError(getApiError(err) ?? t("boardMeetings.documents.uploadFailed")),
         });
     }
 
@@ -219,10 +220,9 @@ function MeetingUploadDialog({
         <ResponsiveDialog
             open={open} onOpenChange={onOpenChange}
             size="md"
-            title={<>بارگذاری سند جلسه</>}
+            title={<>{t("boardMeetings.documents.uploadTitle")}</>}
             description={<>
-                مصوبات و پیوست‌های جلسه در آرشیو اسناد هاب نگهداری
-                می‌شوند.
+                {t("boardMeetings.documents.uploadDescription")}
             </>}
             footer={
                 <>
@@ -231,7 +231,7 @@ function MeetingUploadDialog({
                         variant="outline"
                         onClick={() => onOpenChange(false)}
                     >
-                        انصراف
+                        {t("common.cancel")}
                     </Button>
                     <Button
                         type="button"
@@ -243,14 +243,14 @@ function MeetingUploadDialog({
                         }
                     >
                         <IconFileUpload data-icon="inline-start" />
-                        بارگذاری
+                        {t("boardMeetings.documents.uploadAction")}
                     </Button>
                 </>
             }
         >
             <div className="grid gap-4 py-2">
                 <div className="grid gap-2">
-                    <Label>فایل</Label>
+                    <Label>{t("boardMeetings.documents.fileLabel")}</Label>
                     <Input
                         ref={fileInputRef}
                         type="file"
@@ -263,12 +263,12 @@ function MeetingUploadDialog({
 
                 <div className="grid gap-2">
                     <Label htmlFor="meeting-doc-registry">
-                        شمارهٔ مصوبه
+                        {t("boardMeetings.documents.decisionNumberLabel")}
                     </Label>
                     <Input
                         id="meeting-doc-registry"
                         dir="ltr"
-                        placeholder="مثلاً ۱۰۰۱/ص/۱۴۰۴"
+                        placeholder={t("boardMeetings.documents.decisionNumberPlaceholder")}
                         value={registryNumber}
                         onChange={(e) =>
                             setRegistryNumber(e.target.value)
@@ -278,7 +278,7 @@ function MeetingUploadDialog({
 
                 <div className="grid gap-2">
                     <Label htmlFor="meeting-doc-title">
-                        عنوان (اختیاری)
+                        {t("boardMeetings.documents.titleLabel")}
                     </Label>
                     <Input
                         id="meeting-doc-title"
@@ -289,7 +289,7 @@ function MeetingUploadDialog({
 
                 <div className="grid gap-2">
                     <Label htmlFor="meeting-doc-notes">
-                        یادداشت (اختیاری)
+                        {t("boardMeetings.documents.noteLabel")}
                     </Label>
                     <Textarea
                         id="meeting-doc-notes"
@@ -371,7 +371,9 @@ function MeetingBulkUploadDialog({
 
         if (rows.length + incoming.length > BULK_MAX_FILES) {
             setError(
-                `در هر بارگذاری گروهی حداکثر ${BULK_MAX_FILES.toLocaleString("fa-IR")} فایل مجاز است`,
+                t("boardMeetings.documents.bulkMaxFiles", {
+                    n: BULK_MAX_FILES.toLocaleString("fa-IR"),
+                }),
             );
 
             return;
@@ -406,7 +408,7 @@ function MeetingBulkUploadDialog({
 
     function handleSubmit() {
         if (rows.some((row) => row.registryNumber.trim() === "")) {
-            setError("شمارهٔ مصوبه برای همهٔ فایلها الزامی است");
+            setError(t("boardMeetings.documents.bulkDecisionRequired"));
             return;
         }
 
@@ -427,7 +429,7 @@ function MeetingBulkUploadDialog({
         upload.mutate(formData, {
             onSuccess: (result) => setReport(result.data.data),
             onError: (err) =>
-                setError(getApiError(err) ?? "بارگذاری گروهی ناموفق بود"),
+                setError(getApiError(err) ?? t("boardMeetings.documents.bulkFailed")),
         });
     }
 
@@ -442,11 +444,9 @@ function MeetingBulkUploadDialog({
                     }
                 }}
                 size="lg"
-                title={<>بارگذاری گروهی اسناد</>}
+                title={<>{t("boardMeetings.documents.bulkTitle")}</>}
                 description={<>
-                    چندین مصوبه را یکجا برای این جلسه بارگذاری کنید؛
-                    شمارهٔ مصوبهٔ هر فایل جداگانه ثبت می‌شود و نتیجهٔ
-                    هر فایل در پایان گزارش داده می‌شود.
+                    {t("boardMeetings.documents.bulkDescription")}
                 </>}
                 footer={
                     <>
@@ -455,7 +455,7 @@ function MeetingBulkUploadDialog({
                             variant="outline"
                             onClick={() => onOpenChange(false)}
                         >
-                            انصراف
+                            {t("common.cancel")}
                         </Button>
                         <Button
                             type="button"
@@ -470,14 +470,14 @@ function MeetingBulkUploadDialog({
                             ) : (
                                 <IconFileUpload data-icon="inline-start" />
                             )}
-                            بارگذاری گروهی
+                            {t("boardMeetings.documents.bulkUpload")}
                         </Button>
                     </>
                 }
             >
                 <div className="grid gap-4 py-2">
                     <div className="grid gap-2">
-                        <Label>فایل‌ها</Label>
+                        <Label>{t("boardMeetings.documents.filesLabel")}</Label>
                         <Input
                             ref={fileInputRef}
                             type="file"
@@ -486,8 +486,7 @@ function MeetingBulkUploadDialog({
                             onChange={(event) => addFiles(event.target.files)}
                         />
                         <p className="text-xs text-muted-foreground">
-                            پس از انتخاب، شمارهٔ مصوبهٔ هر فایل را وارد
-                            کنید.
+                            {t("boardMeetings.documents.bulkHint")}
                         </p>
                     </div>
 
@@ -524,10 +523,10 @@ function MeetingBulkUploadDialog({
                                     </div>
                                     <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                                         <div className="grid gap-1">
-                                            <Label>شمارهٔ مصوبه</Label>
+                                            <Label>{t("boardMeetings.documents.decisionNumberLabel")}</Label>
                                             <Input
                                                 dir="ltr"
-                                                placeholder="۱۰۰۱/ص/۱۴۰۴"
+                                                placeholder={t("boardMeetings.documents.decisionNumberPlaceholderShort")}
                                                 value={row.registryNumber}
                                                 onChange={(event) =>
                                                     updateRow(row.key, {
@@ -539,7 +538,7 @@ function MeetingBulkUploadDialog({
                                             />
                                         </div>
                                         <div className="grid gap-1">
-                                            <Label>عنوان (اختیاری)</Label>
+                                            <Label>{t("boardMeetings.documents.titleLabel")}</Label>
                                             <Input
                                                 value={row.title}
                                                 onChange={(event) =>
@@ -571,15 +570,21 @@ function MeetingBulkUploadDialog({
                     }
                 }}
                 size="lg"
-                title={<>گزارش بارگذاری</>}
+                title={<>{t("boardMeetings.documents.reportTitle")}</>}
                 description={
                     [
-                        `${report.imported.length.toLocaleString("fa-IR")} فایل بارگذاری شد`,
+                        t("boardMeetings.documents.reportImported", {
+                            n: report.imported.length.toLocaleString("fa-IR"),
+                        }),
                         report.skipped.length > 0
-                            ? `${report.skipped.length.toLocaleString("fa-IR")} تکراری رد شد`
+                            ? t("boardMeetings.documents.reportSkipped", {
+                                  n: report.skipped.length.toLocaleString("fa-IR"),
+                              })
                             : null,
                         report.failed.length > 0
-                            ? `${report.failed.length.toLocaleString("fa-IR")} ناموفق بود`
+                            ? t("boardMeetings.documents.reportFailed", {
+                                  n: report.failed.length.toLocaleString("fa-IR"),
+                              })
                             : null,
                     ]
                         .filter(Boolean)
@@ -591,7 +596,7 @@ function MeetingBulkUploadDialog({
                             type="button"
                             onClick={() => onOpenChange(false)}
                         >
-                            پایان
+                            {t("boardMeetings.documents.reportDone")}
                         </Button>
                     </>
                 }
@@ -616,7 +621,9 @@ function MeetingBulkUploadDialog({
                                     {typeof doc.metadata
                                         ?.registry_number === "string"
                                         ? doc.metadata.registry_number
-                                        : `سند ${(index + 1).toLocaleString("fa-IR")}`}
+                                        : t("boardMeetings.documents.reportItemLabel", {
+                                              n: (index + 1).toLocaleString("fa-IR"),
+                                          })}
                                 </span>
                             </div>
                             {typeof doc.metadata?.title === "string" && (
@@ -647,7 +654,7 @@ function MeetingBulkUploadDialog({
                                 </span>
                             </div>
                             <span className="shrink-0 text-xs text-muted-foreground">
-                                تکراری
+                                {t("boardMeetings.documents.reportDuplicate")}
                             </span>
                         </div>
                     ))}
@@ -681,7 +688,7 @@ function MeetingBulkUploadDialog({
                         report.skipped.length === 0 &&
                         report.failed.length === 0 && (
                             <p className="text-sm text-muted-foreground">
-                                چیزی بارگذاری نشد.
+                                {t("boardMeetings.documents.reportNothing")}
                             </p>
                         )}
                 </div>

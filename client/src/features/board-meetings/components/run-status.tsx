@@ -9,6 +9,7 @@ import {
     AlertTitle,
 } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
+import { t } from "@/lib/i18n";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import type { RunProgress, RunState, RunStep } from "@/features/realtime/types";
@@ -138,17 +139,17 @@ export function RunStatus({
         announced.current = signature;
 
         if (shown === "finished") {
-            toast.success("اجرا تمام شد", {
-                description: "نتیجه در همین‌جا به‌روز شد.",
+            toast.success(t("boardMeetings.run.finished"), {
+                description: t("boardMeetings.run.finishedDescription"),
             });
 
             return;
         }
 
-        toast.error("اجرا ناموفق بود", {
+        toast.error(t("boardMeetings.run.failed"), {
             description:
                 errorReason ??
-                "این اجرا تلاش دوباره نمی‌شود؛ می‌توانید دوباره اجرا بگیرید.",
+                t("boardMeetings.run.retryHint"),
         });
     }, [terminal, shown, signature, run, errorReason]);
 
@@ -178,10 +179,10 @@ export function RunStatus({
 
             <AlertTitle>
                 {waiting
-                    ? "در صف اجرا"
+                    ? t("boardMeetings.run.queuedLong")
                     : current !== undefined
                       ? summaryStepLabel(current)
-                      : "در حال تولید خلاصه"}
+                      : t("boardMeetings.run.generating")}
             </AlertTitle>
 
             <AlertAction>
@@ -190,7 +191,7 @@ export function RunStatus({
                         size="icon-xs"
                         disabled={isCancelling}
                         onClick={onCancel}
-                        aria-label="توقف اجرا"
+                        aria-label={t("boardMeetings.run.stop")}
                         className="me-1"
                     >
                         {isCancelling ? (
@@ -204,7 +205,7 @@ export function RunStatus({
                 <Button
                     variant="outline"
                     size="icon-xs"
-                    aria-label="بستن این پیام"
+                    aria-label={t("boardMeetings.run.close")}
                     onClick={() => setDismissed(signature)}
                 >
                     <IconX />
@@ -214,12 +215,12 @@ export function RunStatus({
             <AlertDescription className="flex flex-col gap-1">
                 <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                     {waiting ? (
-                        <span>هنوز کارگری این اجرا را برنداشته است.</span>
+                        <span>{t("boardMeetings.run.noWorker")}</span>
                     ) : current !== undefined &&
                       summaryStepHint(current) !== null ? (
                         <span>{summaryStepHint(current)}</span>
                     ) : (
-                        <span>نتیجه همین‌جا به‌روز می‌شود.</span>
+                        <span>{t("boardMeetings.run.willUpdate")}</span>
                     )}
 
                     {!waiting && since !== null && <Elapsed since={since} />}
@@ -238,8 +239,11 @@ export function RunStatus({
                 {!waiting && requestedFields !== null && (
                     <span className="text-xs">
                         {requestedFields.length === 0
-                            ? "همهٔ بخش‌ها دوباره نوشته می‌شوند."
-                            : `${requestedFields.length.toLocaleString("fa-IR")} بخش: ${requestedFields.map(fieldLabel).join("، ")}`}
+                            ? t("boardMeetings.run.allFields")
+                            : t("boardMeetings.run.fieldsLine", {
+                                  count: requestedFields.length.toLocaleString("fa-IR"),
+                                  fields: requestedFields.map(fieldLabel).join("، "),
+                              })}
                     </span>
                 )}
             </AlertDescription>

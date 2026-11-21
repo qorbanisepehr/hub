@@ -2,6 +2,7 @@ import { IconCheck, IconClock, IconLoader2 } from "@tabler/icons-react";
 
 import { Badge } from "@/components/ui/badge";
 import type { AgentActivity } from "@/lib/run-activity";
+import { t } from "@/lib/i18n";
 
 /**
  * The summary state of one row, as a list can afford to show it.
@@ -41,7 +42,7 @@ export function MeetingRunState({
                 ) : (
                     <IconLoader2 className="size-3 animate-spin" />
                 )}
-                {queued ? "در صف" : "در حال اجرا"}
+                {queued ? t("boardMeetings.run.queued") : t("boardMeetings.run.running")}
             </Badge>
         );
     }
@@ -50,7 +51,7 @@ export function MeetingRunState({
         return (
             <Badge variant="success" className={className}>
                 <IconCheck className="size-3" />
-                آماده
+                {t("boardMeetings.run.ready")}
             </Badge>
         );
     }

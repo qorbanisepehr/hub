@@ -3,6 +3,7 @@ import { useNavigate } from "@tanstack/react-router";
 
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
+import { t } from "@/lib/i18n";
 import type { BoardMeetingTagDto } from "../types";
 
 /**
@@ -30,7 +31,7 @@ export function MeetingTagChips({
 
     if (tags.length === 0) {
         return (
-            <span className="text-muted-foreground text-sm">بدون برچسب</span>
+            <span className="text-muted-foreground text-sm">{t("boardMeetings.tags.none")}</span>
         );
     }
 
@@ -54,7 +55,7 @@ export function MeetingTagChips({
                             search: { tags: [tag.slug] },
                         });
                     }}
-                    title={`نمایش جلسات دیگر با برچسب ${tag.name}`}
+                    title={t("boardMeetings.tags.showOthers", { name: tag.name })}
                     className="cursor-pointer"
                 >
                     <Badge

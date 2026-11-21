@@ -25,6 +25,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
 import { usePermission } from "@/features/auth/components/permission-guard";
 import { PERMISSIONS } from "@/lib/permissions";
+import { t } from "@/lib/i18n";
 import { useAttachTags, useTagOptions } from "@/features/tags/hooks";
 import { useUpdateBoardMeeting } from "../hooks";
 import type { BoardMeetingTagDto } from "../types";
@@ -137,15 +138,15 @@ export function MeetingEditDialog({
         <ResponsiveDialog
             open={open}
             onOpenChange={onOpenChange}
-            title="ویرایش جلسه"
-            description="فیلدهایی که در اختیار انسان است. ستون‌های رجیستری با همگام‌سازی به‌روز می‌شوند و خلاصهٔ هوش مصنوعی از تب تحلیل هوشمند می‌آید."
+            title={t("boardMeetings.edit.title")}
+            description={t("boardMeetings.edit.description")}
             footer={
                 <>
                     <Button
                         variant="outline"
                         onClick={() => onOpenChange(false)}
                     >
-                        انصراف
+                        {t("common.cancel")}
                     </Button>
                     <Button
                         onClick={save}
@@ -156,24 +157,24 @@ export function MeetingEditDialog({
                         // button that opened it having been allowed.
                         disabled={isPending || !canUpdate}
                     >
-                        {isPending ? "در حال ذخیره…" : "ذخیرهٔ تغییرات"}
+                        {isPending ? t("boardMeetings.edit.saving") : t("boardMeetings.edit.save")}
                     </Button>
                 </>
             }
         >
             <FieldGroup>
                 <Field>
-                    <FieldLabel htmlFor="meeting-title">عنوان</FieldLabel>
+                    <FieldLabel htmlFor="meeting-title">{t("boardMeetings.edit.titleLabel")}</FieldLabel>
                     <Input
                         id="meeting-title"
                         value={draftTitle}
                         onChange={(event) => setDraftTitle(event.target.value)}
-                        placeholder="عنوان جلسه"
+                        placeholder={t("boardMeetings.edit.titlePlaceholder")}
                     />
                 </Field>
 
                 <Field>
-                    <FieldLabel htmlFor="meeting-minutes">صورتجلسه</FieldLabel>
+                    <FieldLabel htmlFor="meeting-minutes">{t("boardMeetings.sections.minutes")}</FieldLabel>
                     <Textarea
                         id="meeting-minutes"
                         value={draftMinutes}
@@ -184,7 +185,9 @@ export function MeetingEditDialog({
                         className="font-normal"
                     />
                     <FieldDescription>
-                        {draftMinutes.length.toLocaleString("fa-IR")} کاراکتر
+                        {t("boardMeetings.edit.charCount", {
+                            n: draftMinutes.length.toLocaleString("fa-IR"),
+                        })}
                     </FieldDescription>
                 </Field>
 
@@ -193,7 +196,7 @@ export function MeetingEditDialog({
                         <FieldLabel>
                             <span className="flex items-center gap-1.5">
                                 <IconTag />
-                                برچسب‌ها
+                                {t("boardMeetings.tags.label")}
                             </span>
                         </FieldLabel>
                         <Combobox
@@ -202,7 +205,7 @@ export function MeetingEditDialog({
                             onValueChange={setDraftTags}
                         >
                             <ComboboxInputGroup>
-                                <ComboboxInput placeholder="افزودن برچسب…" />
+                                <ComboboxInput placeholder={t("boardMeetings.tags.addPlaceholder")} />
                             </ComboboxInputGroup>
                             <ComboboxContent>
                                 <ComboboxList>
@@ -238,7 +241,7 @@ export function MeetingEditDialog({
                                         ))
                                     )}
                                     <ComboboxEmpty>
-                                        برچسبی یافت نشد
+                                        {t("boardMeetings.tags.noneFound")}
                                     </ComboboxEmpty>
                                 </ComboboxList>
                             </ComboboxContent>
@@ -254,13 +257,12 @@ export function MeetingEditDialog({
                                 ))
                             ) : (
                                 <span className="text-muted-foreground text-sm">
-                                    برچسبی انتخاب نشده است
+                                    {t("boardMeetings.tags.noneSelected")}
                                 </span>
                             )}
                         </div>
                         <FieldDescription>
-                            فهرست کامل برچسب‌های جلسه ذخیره می‌شود؛ آنچه تیک
-                            بخورد همان برچسب‌های نهایی است.
+                            {t("boardMeetings.tags.editHint")}
                         </FieldDescription>
                     </Field>
                 )}

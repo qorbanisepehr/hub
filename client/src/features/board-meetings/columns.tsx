@@ -2,6 +2,7 @@ import { DataTableColumnHeader } from "@/components/data-table";
 import { RowActions } from "@/components/shared/row-actions";
 import { Badge } from "@/components/ui/badge";
 import { toPersianDate } from "@/lib/date-format";
+import { t } from "@/lib/i18n";
 import { toPersianDigits } from "@/lib/jalali";
 import { activityOfSubject, useAgentActivity } from "@/lib/run-activity";
 import { IconEye, IconMessage2Ai } from "@tabler/icons-react";
@@ -36,7 +37,7 @@ export const boardMeetingColumns: ColumnDef<StockFeatures, BoardMeetingDto>[] =
         {
             accessorKey: "held_on",
             header: ({ column }) => (
-                <DataTableColumnHeader column={column} title="تاریخ جلسه" />
+                <DataTableColumnHeader column={column} title={t("boardMeetings.columns.date")} />
             ),
             cell: ({ row }) => (
                 <Link
@@ -48,36 +49,36 @@ export const boardMeetingColumns: ColumnDef<StockFeatures, BoardMeetingDto>[] =
                     {toPersianDate(row.original.held_on)}
                 </Link>
             ),
-            meta: { displayName: "تاریخ جلسه" },
+            meta: { displayName: t("boardMeetings.columns.date") },
         },
         {
             accessorKey: "registry_label",
             enableSorting: false,
             header: () => (
-                <span className="text-sm font-medium">شمارهٔ جلسه</span>
+                <span className="text-sm font-medium">{t("boardMeetings.columns.number")}</span>
             ),
             cell: ({ row }) => (
                 <span dir="ltr" className="text-sm font-medium">
                     {toPersianDigits(row.original.registry_label)}
                 </span>
             ),
-            meta: { displayName: "شمارهٔ جلسه" },
+            meta: { displayName: t("boardMeetings.columns.number") },
         },
         {
             accessorKey: "attendee_count",
             enableSorting: false,
-            header: () => <span className="text-sm font-medium">حاضران</span>,
+            header: () => <span className="text-sm font-medium">{t("boardMeetings.columns.attendees")}</span>,
             cell: ({ row }) => (
                 <span className="text-sm text-muted-foreground">
                     {countOrDash(row.original.attendee_count)}
                 </span>
             ),
-            meta: { displayName: "حاضران" },
+            meta: { displayName: t("boardMeetings.columns.attendees") },
         },
         {
             accessorKey: "tags",
             enableSorting: false,
-            header: () => <span className="text-sm font-medium">برچسبها</span>,
+            header: () => <span className="text-sm font-medium">{t("boardMeetings.tags.label")}</span>,
             cell: ({ row }) => {
                 const visibleTags = row.original.tags.slice(0, 3);
                 const hiddenTagCount =
@@ -97,7 +98,7 @@ export const boardMeetingColumns: ColumnDef<StockFeatures, BoardMeetingDto>[] =
                     </div>
                 );
             },
-            meta: { displayName: "برچسب‌ها" },
+            meta: { displayName: t("boardMeetings.tags.label") },
         },
         {
             accessorKey: "has_summary",
@@ -129,17 +130,17 @@ export const boardMeetingColumns: ColumnDef<StockFeatures, BoardMeetingDto>[] =
                     </div>
                 );
             },
-            meta: { displayName: "خلاصه هوشمند" },
+            meta: { displayName: t("boardMeetings.columns.smartSummary") },
         },
         {
             id: "actions",
-            header: "عملیات",
+            header: t("common.actions"),
             cell: ({ row }) => (
                 <RowActions
                     actions={[
                         {
                             icon: <IconEye className="size-4" />,
-                            label: "مشاهده",
+                            label: t("boardMeetings.columns.view"),
                             href: `/board-meetings/${row.original.id}`,
                         },
                     ]}

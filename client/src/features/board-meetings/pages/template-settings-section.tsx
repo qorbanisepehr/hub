@@ -22,6 +22,7 @@ import {
     CardTitle,
 } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { t } from "@/lib/i18n";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { FileUpload } from "@/components/ui/file-upload";
@@ -166,11 +167,11 @@ export function TemplateSettingsSection() {
                 <TabsList className="inline-flex w-full max-w-full items-center gap-1 rounded-xl bg-muted/60 p-1 sm:w-auto">
                     <TabsTrigger value="templates" className="gap-1.5 rounded-lg px-4 py-2">
                         <IconFileText className="size-4" />
-                        قالب‌ها
+                        {t("boardMeetings.templates.tabs.library")}
                     </TabsTrigger>
                     <TabsTrigger value="guide" className="gap-1.5 rounded-lg px-4 py-2">
                         <IconBook className="size-4" />
-                        راهنمای نگارش
+                        {t("boardMeetings.templates.tabs.guide")}
                     </TabsTrigger>
                 </TabsList>
 
@@ -191,20 +192,17 @@ export function TemplateSettingsSection() {
 
                                     <div className="grid gap-1">
                                         <CardTitle className="text-base">
-                                            کتابخانهٔ قالب‌ها
+                                            {t("boardMeetings.templates.libraryTitle")}
                                         </CardTitle>
                                         <CardDescription className="max-w-2xl">
-                                            هر فرمت کتابخانهٔ خودش را دارد. خودِ فایل
-                                            تصمیم می‌گیرد چه چاپ شود: اگر{" "}
+                                            {t("boardMeetings.templates.libraryDescriptionLead")}{" "}
                                             <span
                                                 className="mx-1 font-medium"
                                                 dir="ltr"
                                             >
                                                 {"{{content}}"}
                                             </span>{" "}
-                                            داشته باشد سند تولیدی همان‌جا نوشته می‌شود،
-                                            و اگر نداشته باشد خودِ فایل سند است و فقط
-                                            نام‌های داخلش پر می‌شوند.
+                                            {t("boardMeetings.templates.libraryDescriptionTail")}
                                         </CardDescription>
                                     </div>
                                 </div>
@@ -214,8 +212,8 @@ export function TemplateSettingsSection() {
                                         type="button"
                                         variant="outline"
                                         size="icon-sm"
-                                        title="بازخوانی"
-                                        aria-label="بازخوانی"
+                                        title={t("boardMeetings.templates.refresh")}
+                                        aria-label={t("boardMeetings.templates.refresh")}
                                         onClick={() => void refetch()}
                                         disabled={isFetching}
                                     >
@@ -232,7 +230,7 @@ export function TemplateSettingsSection() {
                                             onClick={() => setUploadOpen(true)}
                                         >
                                             <IconUpload className="size-4" />
-                                            بارگذاری
+                                            {t("boardMeetings.templates.upload")}
                                         </Button>
                                     )}
                                 </div>
@@ -261,10 +259,13 @@ export function TemplateSettingsSection() {
                         <CardContent className="p-0">
                             <div className="flex items-center justify-between gap-2 border-b bg-muted/10 px-5 py-3 text-xs text-muted-foreground">
                                 <span>
-                                    {current.label} · {templates?.length ?? 0} قالب
+                                    {current.label} ·{" "}
+                                    {t("boardMeetings.templates.templateCount", {
+                                        count: templates?.length ?? 0,
+                                    })}
                                 </span>
                                 <span className="hidden sm:inline">
-                                    بدون قالب، خروجی پیش‌فرض تولید می‌شود.
+                                    {t("boardMeetings.templates.noTemplateHint")}
                                 </span>
                             </div>
 
@@ -380,21 +381,21 @@ function JsonTemplateHint({ className }: { className?: string }) {
 
             <div className="grid gap-1">
                 <p className="font-medium text-amber-900 dark:text-amber-200">
-                    در JSON، مقدار متنی را داخل گیومه بگذارید
+                    {t("boardMeetings.templates.jsonHintTitle")}
                 </p>
                 <p className="text-muted-foreground">
                     <code dir="ltr" className="font-mono">
                         {'"title": "{{title}}"'}
                     </code>{" "}
-                    درست است؛{" "}
+                    {t("boardMeetings.templates.jsonHintRight")}{" "}
                     <code dir="ltr" className="font-mono">
                         {'"meeting": {{content}}'}
                     </code>{" "}
-                    تنها استثناست و بدون گیومه می‌آید. نوشتن{" "}
+                    {t("boardMeetings.templates.jsonHintException")}{" "}
                     <code dir="ltr" className="font-mono">
                         {"{{title}}"}
                     </code>{" "}
-                    بدون گیومه خروجی را نامعتبر می‌کند و خطای ۴۲۲ می‌گیرد.
+                    {t("boardMeetings.templates.jsonHintInvalid")}
                 </p>
             </div>
         </div>
@@ -440,18 +441,22 @@ function EmptyTemplateState({
             </div>
 
             <div className="grid gap-1">
-                <p className="font-medium">هنوز قالب {format.label} ندارید</p>
+                <p className="font-medium">
+                    {t("boardMeetings.templates.emptyTitle", {
+                        format: format.label,
+                    })}
+                </p>
                 <p className="max-w-sm text-sm text-muted-foreground">
-                    بدون قالب، خروجی همان سند تولیدی همیشگی است. یک فایل{" "}
-                    {format.accept} بارگذاری کنید تا چیدمان خودتان را داشته
-                    باشید.
+                    {t("boardMeetings.templates.emptyDescription", {
+                        accept: format.accept,
+                    })}
                 </p>
             </div>
 
             {canManage && (
                 <Button onClick={onUpload}>
                     <IconUpload className="size-4" />
-                    بارگذاری اولین قالب
+                    {t("boardMeetings.templates.emptyUpload")}
                 </Button>
             )}
         </div>
@@ -512,7 +517,7 @@ function TemplateRow({
                     {template.is_default && (
                         <Badge variant="info">
                             <IconStar className="size-3" />
-                            پیش‌فرض
+                            {t("boardMeetings.templates.defaultBadge")}
                         </Badge>
                     )}
                 </div>
@@ -522,12 +527,14 @@ function TemplateRow({
                     {new Intl.NumberFormat("fa-IR", {
                         maximumFractionDigits: 0,
                     }).format(template.size / 1024)}{" "}
-                    کیلوبایت
+                    {t("boardMeetings.templates.sizeUnit")}
                     {template.updated_at && (
                         <>
                             {" · "}
-                            آخرین تغییر:{" "}
-                            {template.updated_by_name ?? "کاربر حذف‌شده"}،{" "}
+                            {t("boardMeetings.templates.lastChanged")}{" "}
+                            {template.updated_by_name ??
+                                t("boardMeetings.templates.deletedUser")}
+                            ،{" "}
                             {toPersianRelative(template.updated_at)}
                         </>
                     )}
@@ -548,7 +555,7 @@ function TemplateRow({
                                             type="button"
                                             variant="ghost"
                                             size="icon-sm"
-                                            aria-label="پیش‌نمایش با جدیدترین جلسه"
+                                            aria-label={t("boardMeetings.templates.preview")}
                                             onClick={onPreview}
                                             disabled={isPending || isPreviewing}
                                         >
@@ -561,7 +568,7 @@ function TemplateRow({
                                     }
                                 />
                                 <TooltipContent>
-                                    پیش‌نمایش با جدیدترین جلسه
+                                    {t("boardMeetings.templates.preview")}
                                 </TooltipContent>
                             </Tooltip>
                         )}
@@ -574,7 +581,7 @@ function TemplateRow({
                                             type="button"
                                             variant="ghost"
                                             size="icon-sm"
-                                            aria-label="پیش‌فرض کردن"
+                                            aria-label={t("boardMeetings.templates.makeDefault")}
                                             onClick={onMakeDefault}
                                             disabled={isPending}
                                         >
@@ -582,7 +589,9 @@ function TemplateRow({
                                         </Button>
                                     }
                                 />
-                                <TooltipContent>پیش‌فرض کردن</TooltipContent>
+                                <TooltipContent>
+                                    {t("boardMeetings.templates.makeDefault")}
+                                </TooltipContent>
                             </Tooltip>
                         )}
 
@@ -593,7 +602,7 @@ function TemplateRow({
                                         type="button"
                                         variant="ghost"
                                         size="icon-sm"
-                                        aria-label="دانلود فایل"
+                                        aria-label={t("boardMeetings.templates.download")}
                                         onClick={onDownload}
                                         disabled={isPending}
                                     >
@@ -605,7 +614,9 @@ function TemplateRow({
                                     </Button>
                                 }
                             />
-                            <TooltipContent>دانلود فایل</TooltipContent>
+                            <TooltipContent>
+                                {t("boardMeetings.templates.download")}
+                            </TooltipContent>
                         </Tooltip>
 
                         <Tooltip>
@@ -615,7 +626,7 @@ function TemplateRow({
                                         type="button"
                                         variant="ghost"
                                         size="icon-sm"
-                                        aria-label="جایگزینی فایل"
+                                        aria-label={t("boardMeetings.templates.replace")}
                                         onClick={onReplace}
                                         disabled={isPending}
                                     >
@@ -623,7 +634,9 @@ function TemplateRow({
                                     </Button>
                                 }
                             />
-                            <TooltipContent>جایگزینی فایل</TooltipContent>
+                            <TooltipContent>
+                                {t("boardMeetings.templates.replace")}
+                            </TooltipContent>
                         </Tooltip>
 
                         <ConfirmDeleteButton
@@ -694,11 +707,13 @@ function UploadTemplateDialog({
         <ResponsiveDialog
             open={open}
             onOpenChange={close}
-            title="بارگذاری قالب"
+            title={t("boardMeetings.templates.uploadTitle")}
             description={
                 format === "json"
-                    ? "فایل JSON را انتخاب کنید. مقدارهای متنی را داخل گیومه بگذارید؛ {{content}} تنها استثناست و بدون گیومه می‌آید."
-                    : `فایل ${current.label} را انتخاب کنید. اگر در آن {{content}} بنویسید، سند تولیدی همان‌جا نوشته می‌شود؛ اگر نه، خودِ فایل سند است و فقط نام‌ها پر می‌شوند.`
+                    ? t("boardMeetings.templates.uploadJsonDescription")
+                    : t("boardMeetings.templates.uploadFileDescription", {
+                          format: current.label,
+                      })
             }
             footer={
                 <>
@@ -707,7 +722,7 @@ function UploadTemplateDialog({
                         variant="outline"
                         onClick={() => close(false)}
                     >
-                        انصراف
+                        {t("common.cancel")}
                     </Button>
                     <Button
                         type="button"
@@ -719,7 +734,7 @@ function UploadTemplateDialog({
                         ) : (
                             <IconUpload className="size-4" />
                         )}
-                        بارگذاری
+                        {t("boardMeetings.templates.upload")}
                     </Button>
                 </>
             }
@@ -733,9 +748,13 @@ function UploadTemplateDialog({
                         { label: current.label, icon: current.icon },
                     ]}
                     multiple={false}
-                    title={`فایل ${current.label} را اینجا رها کنید`}
-                    description={`فقط ${current.accept} — نام فایل در کلید ذخیره‌سازی می‌آید و تغییر نمی‌کند.`}
-                    browseLabel="انتخاب فایل"
+                    title={t("boardMeetings.templates.dropTitle", {
+                        format: current.label,
+                    })}
+                    description={t("boardMeetings.templates.dropDescription", {
+                        accept: current.accept,
+                    })}
+                    browseLabel={t("boardMeetings.templates.browse")}
                     onFilesAccepted={(files) =>
                         setFile(files[0] ?? null)
                     }
@@ -749,12 +768,16 @@ function UploadTemplateDialog({
                 {format === "json" && <JsonTemplateHint />}
 
                 <div className="grid gap-2">
-                    <Label htmlFor="template-name">نام قالب</Label>
+                    <Label htmlFor="template-name">{t("boardMeetings.templates.nameLabel")}</Label>
                     <Input
                         id="template-name"
                         value={name}
                         onChange={(event) => setName(event.target.value)}
-                        placeholder={file ? file.name : "مثلاً نامهٔ رسمی جلسه"}
+                        placeholder={
+                            file
+                                ? file.name
+                                : t("boardMeetings.templates.namePlaceholder")
+                        }
                     />
                 </div>
 
@@ -767,14 +790,14 @@ function UploadTemplateDialog({
                         }
                     />
                     <Label htmlFor="template-default">
-                        پیش‌فرضِ {current.label} باشد
+                        {t("boardMeetings.templates.defaultForFormat", {
+                            format: current.label,
+                        })}
                     </Label>
                 </div>
 
                 <p className="text-xs text-muted-foreground">
-                    نام فایلی که انتخاب می‌کنید در کلیدِ ذخیره‌سازی می‌آید و
-                    هرگز تغییر نمی‌کند؛ نامی که اینجا می‌نویسید فقط برای نمایش
-                    است.
+                    {t("boardMeetings.templates.nameHint")}
                 </p>
             </div>
         </ResponsiveDialog>
@@ -826,10 +849,12 @@ function ReplaceTemplateDialog({
         <ResponsiveDialog
             open={template !== null}
             onOpenChange={close}
-            title="جایگزینی فایل قالب"
+            title={t("boardMeetings.templates.replaceTitle")}
             description={
                 template
-                    ? `فایل جدید جایگزین «${template.name}» می‌شود؛ نام، پیش‌فرض و آدرس قالب عوض نمی‌شوند.`
+                    ? t("boardMeetings.templates.replaceDescription", {
+                          name: template.name,
+                      })
                     : undefined
             }
             footer={
@@ -839,7 +864,7 @@ function ReplaceTemplateDialog({
                         variant="outline"
                         onClick={() => close(false)}
                     >
-                        انصراف
+                        {t("common.cancel")}
                     </Button>
                     <Button
                         type="button"
@@ -851,7 +876,7 @@ function ReplaceTemplateDialog({
                         ) : (
                             <IconReplace className="size-4" />
                         )}
-                        جایگزینی
+                        {t("boardMeetings.templates.replaceAction")}
                     </Button>
                 </>
             }
@@ -866,9 +891,13 @@ function ReplaceTemplateDialog({
                         { label: current.label, icon: current.icon },
                     ]}
                     multiple={false}
-                    title={`فایل ${current.label} تازه را اینجا رها کنید`}
-                    description={`فقط ${current.accept} — فایل فعلی بازنویسی می‌شود.`}
-                    browseLabel="انتخاب فایل"
+                    title={t("boardMeetings.templates.replaceDropTitle", {
+                        format: current.label,
+                    })}
+                    description={t("boardMeetings.templates.replaceDropDescription", {
+                        accept: current.accept,
+                    })}
+                    browseLabel={t("boardMeetings.templates.browse")}
                     onFilesAccepted={(files) =>
                         setFile(files[0] ?? null)
                     }
@@ -893,14 +922,12 @@ function ReplaceTemplateDialog({
                         onClick={onDownload}
                     >
                         <IconDownload className="size-4" />
-                        دانلود فایل فعلی
+                        {t("boardMeetings.templates.downloadCurrent")}
                     </Button>
                 )}
 
                 <p className="text-xs text-muted-foreground">
-                    فایل فعلی بازنویسی می‌شود و بازگشتی ندارد. اگر می‌خواهید
-                    نسخهٔ قبلی بماند، به‌جای جایگزینی یک قالب تازه بارگذاری
-                    کنید.
+                    {t("boardMeetings.templates.replaceWarning")}
                 </p>
             </div>
         </ResponsiveDialog>

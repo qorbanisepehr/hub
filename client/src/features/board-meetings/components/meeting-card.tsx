@@ -4,6 +4,7 @@ import { IconCalendarStats, IconUsers } from "@tabler/icons-react";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { toPersianDate } from "@/lib/date-format";
+import { t } from "@/lib/i18n";
 import { toPersianDigits } from "@/lib/jalali";
 
 import type { AgentActivity } from "@/lib/run-activity";
@@ -59,14 +60,14 @@ export function MeetingCard({
                         </p>
                     ) : (
                         <p className="text-sm text-muted-foreground/60">
-                            بدون عنوان
+                            {t("boardMeetings.card.untitled")}
                         </p>
                     )}
 
                     <div className="mt-auto flex flex-wrap items-center gap-2">
                         <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
                             <IconUsers className="size-3.5" />
-                            {meeting.attendee_count.toLocaleString("fa-IR")} حاضر
+                            {meeting.attendee_count.toLocaleString("fa-IR")} {t("boardMeetings.card.attendeesShort")}
                         </span>
                         {visibleTags.map((tag) => (
                             <Badge key={tag.slug} variant="outline">

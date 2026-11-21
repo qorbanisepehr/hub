@@ -13,6 +13,7 @@ import {
     AlertTitle,
 } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
+import { t } from "@/lib/i18n";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
@@ -215,14 +216,14 @@ export function SummaryDecision({
             <Alert>
                 <IconAlertCircle className="text-muted-foreground" />
 
-                <AlertTitle>این اجرا پیشنهادی نساخت</AlertTitle>
+                <AlertTitle>{t("boardMeetings.decision.emptyTitle")}</AlertTitle>
 
                 <AlertDescription>
                     <p>
                         {reasonText(candidate.error) ??
-                            "مدل چیزی تولید نکرد که قابل پذیرش باشد."}
+                            t("boardMeetings.decision.emptyFallback")}
                     </p>
-                    <p>می‌توانید دوباره اجرا بگیرید.</p>
+                    <p>{t("boardMeetings.decision.retry")}</p>
                 </AlertDescription>
 
                 <AlertAction>
@@ -232,7 +233,9 @@ export function SummaryDecision({
                         onClick={onDismiss}
                         disabled={!canUpdate || isAccepting || isDismissing}
                     >
-                        {isDismissing ? "در حال بستن…" : "بستن"}
+                        {isDismissing
+                            ? t("boardMeetings.decision.closing")
+                            : t("common.close")}
                     </Button>
                 </AlertAction>
             </Alert>
@@ -242,22 +245,22 @@ export function SummaryDecision({
     return (
         <Alert className="border-warning/40 bg-warning/5">
             <IconHash className="text-warning" />
-            <AlertTitle>پیشنهاد تازه برای این جلسه</AlertTitle>
+            <AlertTitle>{t("boardMeetings.decision.title")}</AlertTitle>
             <AlertDescription>
-                هر بخش را جدا تصمیم بگیرید؛ آنچه تیک نخورد روی رکورد جلسه نوشته نمی‌شود.
+                {t("boardMeetings.decision.description")}
             </AlertDescription>
 
             <div className="col-start-2 flex flex-col gap-4">
                 {offered.length > 0 && (
                     <FieldSet>
-                        <LegendRow legend="بخش‌های خلاصه">
+                        <LegendRow legend={t("boardMeetings.decision.fieldsLegend")}>
                             <Button
                                 variant="ghost"
                                 size="sm"
                                 onClick={() => update({ fields: allFields })}
                                 disabled={!canUpdate}
                             >
-                                انتخاب همه
+                                {t("boardMeetings.decision.selectAll")}
                             </Button>
                             <Button
                                 variant="ghost"
@@ -265,7 +268,7 @@ export function SummaryDecision({
                                 onClick={() => update({ fields: [] })}
                                 disabled={!canUpdate}
                             >
-                                هیچ‌کدام
+                                {t("boardMeetings.decision.selectNone")}
                             </Button>
                         </LegendRow>
 
@@ -319,13 +322,17 @@ export function SummaryDecision({
                 <div className="flex flex-wrap items-center justify-between gap-2">
                     <p className="text-muted-foreground text-xs">
                         {changedTags.length === 0 && droppedTags.length === 0
-                            ? "برچسب‌های جلسه بدون تغییر می‌مانند."
+                            ? t("boardMeetings.decision.tagsUnchanged")
                             : [
                                   changedTags.length > 0
-                                      ? `${changedTags.length.toLocaleString("fa-IR")} برچسب افزوده`
+                                      ? t("boardMeetings.decision.tagsAdded", {
+                                            count: changedTags.length.toLocaleString("fa-IR"),
+                                        })
                                       : null,
                                   droppedTags.length > 0
-                                      ? `${droppedTags.length.toLocaleString("fa-IR")} برچسب حذف`
+                                      ? t("boardMeetings.decision.tagsRemoved", {
+                                            count: droppedTags.length.toLocaleString("fa-IR"),
+                                        })
                                       : null,
                               ]
                                   .filter(Boolean)
@@ -343,7 +350,9 @@ export function SummaryDecision({
                             onClick={onDismiss}
                             disabled={!canUpdate || isAccepting || isDismissing}
                         >
-                            {isDismissing ? "در حال بستن…" : "کنار گذاشتن پیشنهاد"}
+                            {isDismissing
+                                ? t("boardMeetings.decision.closing")
+                                : t("boardMeetings.decision.dismiss")}
                         </Button>
                         <Button
                             onClick={() => onAccept(accepted, tags)}
@@ -352,7 +361,9 @@ export function SummaryDecision({
                             {!isAccepting && (
                                 <IconCheck data-icon="inline-start" />
                             )}
-                            {isAccepting ? "در حال ثبت…" : "ثبت تصمیم"}
+                            {isAccepting
+                                ? t("boardMeetings.decision.registering")
+                                : t("boardMeetings.decision.register")}
                         </Button>
                     </div>
                 </div>
@@ -410,7 +421,9 @@ function FieldDecisionRow({
                 checked={checked}
                 onCheckedChange={(value) => onToggle(value === true)}
                 disabled={disabled}
-                aria-label={`پذیرش ${config.label}`}
+                aria-label={t("boardMeetings.decision.acceptField", {
+                    label: config.label,
+                })}
             />
             <FieldContent>
                 <FieldLabel>
@@ -424,7 +437,7 @@ function FieldDecisionRow({
                 <SummaryValueText value={proposed} isList={config.isList} />
                 {hasStored && (
                     <FieldDescription>
-                        <span className="font-medium">مقدار فعلی: </span>
+                        <span className="font-medium">{t("boardMeetings.decision.currentValue")}</span>
                         <SummaryValueText
                             value={stored}
                             isList={config.isList}
@@ -492,14 +505,14 @@ function TagDecision({
 
     return (
         <FieldSet>
-            <LegendRow legend="برچسب‌های جلسه">
+            <LegendRow legend={t("boardMeetings.decision.meetingTagsLegend")}>
                 <Button
                     variant="ghost"
                     size="sm"
                     onClick={onAll}
                     disabled={disabled}
                 >
-                    انتخاب همه
+                    {t("boardMeetings.decision.selectAll")}
                 </Button>
                 <Button
                     variant="ghost"
@@ -507,14 +520,13 @@ function TagDecision({
                     onClick={onNone}
                     disabled={disabled}
                 >
-                    هیچ‌کدام
+                    {t("boardMeetings.decision.selectNone")}
                 </Button>
             </LegendRow>
 
             {slugs.length === 0 ? (
                 <FieldDescription>
-                    این اجرا برچسبی پیشنهاد نکرده است؛ تیک‌ها روی برچسب‌های فعلی
-                    جلسه بسته می‌مانند.
+                    {t("boardMeetings.decision.noTagProposal")}
                 </FieldDescription>
             ) : (
                 <div className="flex flex-wrap items-center gap-2">
@@ -537,7 +549,7 @@ function TagDecision({
                                     {nameBySlug.get(slug) ?? slug}
                                 </Badge>
                                 {!currentTags.includes(slug) && (
-                                    <Badge variant="success">جدید</Badge>
+                                    <Badge variant="success">{t("boardMeetings.decision.newBadge")}</Badge>
                                 )}
                             </FieldLabel>
                         </Field>
@@ -561,7 +573,7 @@ export function SummaryValueText({
     if (isEmptyValue(value)) {
         return (
             <span className="text-muted-foreground text-xs">
-                چیزی ثبت نشده است
+                {t("boardMeetings.decision.nothingRecorded")}
             </span>
         );
     }

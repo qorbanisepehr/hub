@@ -50,6 +50,7 @@ import { BundleDialog } from "../components/bundle-dialog";
 import { BulkSummaryDialog } from "../components/bulk-summary-dialog";
 import { SummaryBatchBanner } from "../components/summary-batch-banner";
 import { activityOfSubject, useAgentActivity } from "@/lib/run-activity";
+import { t } from "@/lib/i18n";
 import {
     MeetingCalendar,
     type CalendarSpan,
@@ -293,11 +294,25 @@ export function BoardMeetingsPage() {
         .map((tag) => tag.name);
 
     const exportFilterSummary = [
-        url.globalFilter ? `جستجو: ${url.globalFilter}` : null,
-        activeDateFrom ? `از تاریخ: ${activeDateFrom}` : null,
-        activeDateTo ? `تا تاریخ: ${activeDateTo}` : null,
+        url.globalFilter
+            ? t("boardMeetings.list.filterSummary.search", {
+                  value: url.globalFilter,
+              })
+            : null,
+        activeDateFrom
+            ? t("boardMeetings.list.filterSummary.dateFrom", {
+                  value: activeDateFrom,
+              })
+            : null,
+        activeDateTo
+            ? t("boardMeetings.list.filterSummary.dateTo", {
+                  value: activeDateTo,
+              })
+            : null,
         activeTagNames && activeTagNames.length > 0
-            ? `برچسب‌ها: ${activeTagNames.join("، ")}`
+            ? t("boardMeetings.list.filterSummary.tags", {
+                  value: activeTagNames.join("، "),
+              })
             : null,
     ].filter((item): item is string => item !== null);
 
@@ -331,9 +346,9 @@ export function BoardMeetingsPage() {
     // page owns what each mode draws (`renderView`); the shell owns the chrome.
     const views: DataTableViewOption[] = useMemo(
         () => [
-            { mode: "table", label: "جدول", icon: IconTable },
-            { mode: "card", label: "کارتی", icon: IconLayoutGrid },
-            { mode: "calendar", label: "تقویم", icon: IconCalendarMonth },
+            { mode: "table", label: t("boardMeetings.list.viewModes.table"), icon: IconTable },
+            { mode: "card", label: t("boardMeetings.list.viewModes.card"), icon: IconLayoutGrid },
+            { mode: "calendar", label: t("boardMeetings.list.viewModes.calendar"), icon: IconCalendarMonth },
         ],
         [],
     );
@@ -347,19 +362,19 @@ export function BoardMeetingsPage() {
                 isError={isError}
                 colSpan={boardMeetingColumns.length + 1}
                 onRetry={refresh}
-                title="جلسات هیئت مدیره"
-                totalLabel="جلسه"
+                title={t("boardMeetings.list.title")}
+                totalLabel={t("boardMeetings.list.totalUnit")}
                 icon={IconCalendarStats}
                 header={
                     <div className="flex flex-col gap-3">
                         <ListPageHeader
-                            title="جلسات هیئت مدیره"
-                            description="آرشیو جلسات، صورتجلسه‌ها و مصوبات هیئت مدیره"
+                            title={t("boardMeetings.list.title")}
+                            description={t("boardMeetings.list.description")}
                         />
                         <SummaryBatchBanner />
                     </div>
                 }
-                searchPlaceholder="جستجوی تاریخ یا عنوان جلسه..."
+                searchPlaceholder={t("boardMeetings.list.searchPlaceholder")}
                 globalFilter={url.globalFilter}
                 onGlobalFilterChange={url.onGlobalFilterChange}
                 columnFilters={url.columnFilters}
@@ -367,7 +382,7 @@ export function BoardMeetingsPage() {
                 filterFields={[
                     {
                         id: "tags",
-                        label: "برچسب‌ها",
+                        label: t("boardMeetings.tags.label"),
                         type: "multiselect",
                         options: (tagOptions ?? []).map((tag) => ({
                             value: tag.slug,
@@ -376,19 +391,19 @@ export function BoardMeetingsPage() {
                     },
                     {
                         id: "date_from",
-                        label: "از تاریخ",
+                        label: t("boardMeetings.list.filters.dateFrom"),
                         type: "date",
                     },
                     {
                         id: "date_to",
-                        label: "تا تاریخ",
+                        label: t("boardMeetings.list.filters.dateTo"),
                         type: "date",
                     },
                 ]}
                 actions={[
                     {
                         id: "export",
-                        label: "خروجی",
+                        label: t("boardMeetings.list.actions.export"),
                         icon: IconDownload,
                         onClick: () => setIsExportOpen(true),
                         permission: PERMISSIONS.BOARD_MEETING_EXPORT,
@@ -400,7 +415,7 @@ export function BoardMeetingsPage() {
                         // Two export buttons that both said "export" would make
                         // the difference something nobody could discover.
                         id: "bundle",
-                        label: "بستهٔ جلسات",
+                        label: t("boardMeetings.list.actions.bundle"),
                         icon: IconFileZip,
                         // No preset, so this stays "everything under the
                         // current filter". The ticked-rows version lives in the
@@ -416,7 +431,7 @@ export function BoardMeetingsPage() {
                     },
                     {
                         id: "refresh",
-                        label: "تازه‌سازی",
+                        label: t("boardMeetings.list.actions.refresh"),
                         icon: IconRefresh,
                         onClick: refresh,
                         disabled: isFetching,
@@ -425,7 +440,7 @@ export function BoardMeetingsPage() {
                 settings={[
                     {
                         id: "sync",
-                        label: "همگام‌سازی با منبع",
+                        label: t("boardMeetings.list.actions.sync"),
                         icon: IconRotate,
                         onClick: () => sync.mutate(),
                         disabled: sync.isPending,
@@ -436,7 +451,7 @@ export function BoardMeetingsPage() {
                         // the same shape of command — it acts on the registry,
                         // not on the rows on screen, and it is slow.
                         id: "summary-bulk",
-                        label: "تولید خلاصه برای جلسات تولیدنشده",
+                        label: t("boardMeetings.list.actions.generateMissing"),
                         icon: IconRobot,
                         onClick: () => {
                             setBulkRegenerate(false);
@@ -452,7 +467,7 @@ export function BoardMeetingsPage() {
                         // because which set you are choosing from is the
                         // decision that made you open the dialog at all.
                         id: "summary-regenerate",
-                        label: "بازتولید خلاصه برای جلسات دارای خلاصه",
+                        label: t("boardMeetings.list.actions.regenerate"),
                         icon: IconRefresh,
                         onClick: () => {
                             setBulkRegenerate(true);
@@ -472,7 +487,7 @@ export function BoardMeetingsPage() {
                         // person to sort the selection by a fact the table does
                         // not show.
                         id: "summary-selected",
-                        label: "تولید خلاصه برای انتخاب‌شده‌ها",
+                        label: t("boardMeetings.list.actions.summarizeSelected"),
                         icon: IconRobot,
                         onClick: () => {
                             setBulkRegenerate(false);
@@ -488,7 +503,7 @@ export function BoardMeetingsPage() {
                         // the scoped path gets its own button rather than a
                         // second opinion about which scope was meant.
                         id: "bundle-selected",
-                        label: "بستهٔ انتخاب‌شده‌ها",
+                        label: t("boardMeetings.list.actions.bundleSelected"),
                         icon: IconFileZip,
                         onClick: () => {
                             setBundlePreset(selectedIds);
@@ -589,21 +604,21 @@ export function BoardMeetingsPage() {
             <ExportDialog
                 open={isExportOpen}
                 onOpenChange={setIsExportOpen}
-                title="خروجی جلسات هیئت مدیره"
-                description="خروجی اکسل، CSV یا سند چاپی (PDF/Word) از آرشیو جلسات"
+                title={t("boardMeetings.list.export.title")}
+                description={t("boardMeetings.list.export.description")}
                 fields={exportFields ?? []}
                 fieldsLoading={exportFieldsLoading}
                 formats={[
-                    { value: "xlsx", label: "اکسل (xlsx)" },
-                    { value: "csv", label: "CSV (سازگار با Excel)" },
-                    { value: "pdf", label: "سند PDF" },
-                    { value: "docx", label: "سند Word" },
+                    { value: "xlsx", label: t("export.formatXlsx") },
+                    { value: "csv", label: t("export.formatCsv") },
+                    { value: "pdf", label: t("boardMeetings.list.export.formatPdf") },
+                    { value: "docx", label: t("boardMeetings.list.export.formatDocx") },
                 ]}
                 activeFilters={exportFilterSummary}
                 showPresentation
                 showDetailSheets
                 onExport={handleExport}
-                successMessage="خروجی جلسات هیئت مدیره با موفقیت ایجاد شد."
+                successMessage={t("boardMeetings.list.export.success")}
             />
         </>
     );

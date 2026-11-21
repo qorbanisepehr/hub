@@ -9,6 +9,7 @@ import {
 
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
+import { t } from "@/lib/i18n";
 import { toPersianDate } from "@/lib/date-format";
 import type { BoardMeetingDetailResponse } from "../types";
 import { hasContent } from "../summary-read";
@@ -58,37 +59,37 @@ export function MeetingStats({
         tone?: "muted" | "success";
     }> = [
         {
-            label: "اسناد و مصوبات",
+            label: t("boardMeetings.sections.documents"),
             value: documentCount.toLocaleString("fa-IR"),
-            hint: "سند پیوست",
+            hint: t("boardMeetings.sections.documentsHint"),
             icon: IconFileText,
         },
         {
-            label: "حاضرین",
+            label: t("boardMeetings.sections.attendees"),
             value: meeting.attendee_count.toLocaleString("fa-IR"),
             icon: IconUsers,
         },
         {
-            label: "دستور جلسه",
+            label: t("boardMeetings.sections.agenda"),
             value: meeting.agenda.length.toLocaleString("fa-IR"),
             icon: IconChecks,
         },
         {
-            label: "خلاصهٔ هوشمند",
+            label: t("boardMeetings.sections.smartSummary"),
             value: hasContent(meeting.summary)
-                ? "دارد"
+                ? t("boardMeetings.stats.smartSummaryHas")
                 : meeting.summary === null
-                  ? "تولید نشده"
-                  : "بدون خلاصه",
+                  ? t("boardMeetings.stats.smartSummaryNotGenerated")
+                  : t("boardMeetings.stats.smartSummaryNone"),
             icon: IconRobot,
             tone: hasContent(meeting.summary) ? "success" : "muted",
         },
         {
-            label: "صورتجلسه",
+            label: t("boardMeetings.sections.minutes"),
             value:
                 minutesLength > 0
-                    ? `${minutesLength.toLocaleString("fa-IR")} کاراکتر`
-                    : "خالی",
+                    ? t("boardMeetings.stats.minutesChars", { n: minutesLength.toLocaleString("fa-IR") })
+                    : t("boardMeetings.stats.minutesEmpty"),
             hint: toPersianDate(meeting.held_on),
             icon: IconTextScanAi,
             tone: minutesLength === 0 ? "muted" : undefined,

@@ -2,6 +2,7 @@ import { useMemo } from "react";
 import { IconChevronDown, IconChevronUp } from "@tabler/icons-react";
 
 import { Button } from "@/components/ui/button";
+import { t } from "@/lib/i18n";
 import { Checkbox } from "@/components/ui/checkbox";
 import { cn } from "@/lib/utils";
 import type { TemplateSectionDto } from "../section-templates-api";
@@ -97,7 +98,9 @@ export function TemplateSectionEditor({
                             onCheckedChange={(checked) =>
                                 toggle(section.key, checked === true)
                             }
-                            aria-label={`بخش ${section.label}`}
+                            aria-label={t("boardMeetings.sectionEditor.section", {
+                                            label: section.label,
+                                        })}
                         />
 
                         <label
@@ -118,7 +121,9 @@ export function TemplateSectionEditor({
                                     size="icon-sm"
                                     disabled={disabled || position === 0}
                                     onClick={() => move(section.key, -1)}
-                                    aria-label={`بالا بردن ${section.label}`}
+                                    aria-label={t("boardMeetings.sectionEditor.moveUp", {
+                                            label: section.label,
+                                        })}
                                 >
                                     <IconChevronUp className="size-4" />
                                 </Button>
@@ -130,7 +135,9 @@ export function TemplateSectionEditor({
                                         disabled || position === value.length - 1
                                     }
                                     onClick={() => move(section.key, 1)}
-                                    aria-label={`پایین بردن ${section.label}`}
+                                    aria-label={t("boardMeetings.sectionEditor.moveDown", {
+                                            label: section.label,
+                                        })}
                                 >
                                     <IconChevronDown className="size-4" />
                                 </Button>

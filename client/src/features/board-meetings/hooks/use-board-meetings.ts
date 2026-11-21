@@ -8,6 +8,7 @@ import {
 import { toast } from "sonner";
 
 import { boardMeetingKeys } from "@/lib/query-keys";
+import { t } from "@/lib/i18n";
 import { getApiError, getApiErrorStatus } from "@/lib/error-utils";
 import {
     acceptMeetingSummary,
@@ -131,9 +132,9 @@ export function useGenerateMeetingSummary(meetingId: number | string) {
             // to see nothing happen. The re-read in `onSettled` then shows the
             // run they are already waiting for, which is the actual answer.
             if (getApiErrorStatus(error) === 409) {
-                toast.error("اجرای این جلسه هنوز تمام نشده است", {
+                toast.error(t("boardMeetings.toasts.runInFlight"), {
                     description:
-                        "تا پایان همین اجرا امکان شروع اجرای تازه نیست؛ پس از پایان، نتیجه همین‌جا می‌آید.",
+                        t("boardMeetings.toasts.runInFlightDescription"),
                 });
             }
         },
@@ -169,16 +170,16 @@ export function useAcceptMeetingSummary(meetingId: number | string) {
         },
         onError: (error) => {
             if (getApiErrorStatus(error) === 409) {
-                toast.error("پیشنهادی برای تصمیم باقی نمانده است", {
+                toast.error(t("boardMeetings.toasts.noProposal"), {
                     description:
-                        "اجرای دیگری این خلاصه را ثبت کرده یا پیشنهاد قبلی جایگزین شده است.",
+                        t("boardMeetings.toasts.noProposalDescription"),
                 });
 
                 return;
             }
 
-            toast.error("ثبت تصمیم ناموفق بود", {
-                description: getApiError(error) ?? "خطای ناشناخته",
+            toast.error(t("boardMeetings.toasts.acceptFailed"), {
+                description: getApiError(error) ?? t("errors.unknownTitle"),
             });
         },
     });
@@ -211,16 +212,16 @@ export function useDismissMeetingSummary(meetingId: number | string) {
         },
         onError: (error) => {
             if (getApiErrorStatus(error) === 409) {
-                toast.error("این پیشنهاد دیگر وجود ندارد.", {
+                toast.error(t("boardMeetings.toasts.proposalGone"), {
                     description:
-                        "پیشنهاد پیش‌تر پذیرفته یا کنار گذاشته شده است؛ وضعیت جلسه به‌روز شد.",
+                        t("boardMeetings.toasts.proposalGoneDescription"),
                 });
 
                 return;
             }
 
-            toast.error("بستن پیشنهاد انجام نشد.", {
-                description: getApiError(error) ?? "خطای ناشناخته",
+            toast.error(t("boardMeetings.toasts.dismissFailed"), {
+                description: getApiError(error) ?? t("errors.unknownTitle"),
             });
         },
     });
@@ -296,11 +297,16 @@ export function useBulkGenerateMeetingSummary() {
             // name a scope. A skip is the same story either way: the meeting
             // moved between the list and the button, and the count that ran is
             // the one that actually ran.
-            toast.success("درخواست خلاصه ثبت شد", {
+            toast.success(t("boardMeetings.toasts.summaryQueued"), {
                 description:
                     skipped > 0
-                        ? `${queued.toLocaleString("fa-IR")} جلسه در صف قرار گرفت؛ ${skipped.toLocaleString("fa-IR")} مورد دیگر واجد شرایط نبود.`
-                        : `${queued.toLocaleString("fa-IR")} جلسه در صف قرار گرفت.`,
+                        ? t("boardMeetings.toasts.summaryQueuedWithSkipped", {
+                              queued: queued.toLocaleString("fa-IR"),
+                              skipped: skipped.toLocaleString("fa-IR"),
+                          })
+                        : t("boardMeetings.toasts.summaryQueuedSimple", {
+                              queued: queued.toLocaleString("fa-IR"),
+                          }),
             });
 
             void queryClient.invalidateQueries({
@@ -308,8 +314,8 @@ export function useBulkGenerateMeetingSummary() {
             });
         },
         onError: (error) => {
-            toast.error("ثبت درخواست ناموفق بود", {
-                description: getApiError(error) ?? "خطای ناشناخته",
+            toast.error(t("boardMeetings.toasts.summaryRequestFailed"), {
+                description: getApiError(error) ?? t("errors.unknownTitle"),
             });
         },
     });
@@ -329,20 +335,20 @@ export function useCancelMeetingSummary(meetingId: number | string) {
     return useMutation({
         mutationFn: () => cancelMeetingSummary(meetingId),
         onSuccess: () => {
-            toast.success("اجرای خلاصه متوقف شد");
+            toast.success(t("boardMeetings.toasts.runCancelled"));
         },
         onError: (error) => {
             if (getApiErrorStatus(error) === 409) {
-                toast.error("اجرایی برای توقف وجود ندارد", {
+                toast.error(t("boardMeetings.toasts.nothingToCancel"), {
                     description:
-                        "این اجرا به پایان رسیده یا هنوز آغاز نشده است؛ وضعیت جلسه به‌روز شد.",
+                        t("boardMeetings.toasts.nothingToCancelDescription"),
                 });
 
                 return;
             }
 
-            toast.error("توقف اجرا ناموفق بود", {
-                description: getApiError(error) ?? "خطای ناشناخته",
+            toast.error(t("boardMeetings.toasts.cancelFailed"), {
+                description: getApiError(error) ?? t("errors.unknownTitle"),
             });
         },
         onSettled: () => {
@@ -393,8 +399,10 @@ export function useCancelSummaryBatch() {
             return data.data;
         },
         onSuccess: ({ stopped }) => {
-            toast.success("تولید گروهی متوقف شد", {
-                description: `${stopped.toLocaleString("fa-IR")} اجرای در انتظار لغو شد.`,
+            toast.success(t("boardMeetings.toasts.batchStopped"), {
+                description: t("boardMeetings.toasts.batchStoppedDescription", {
+                    count: stopped.toLocaleString("fa-IR"),
+                }),
             });
 
             void queryClient.invalidateQueries({
@@ -402,8 +410,8 @@ export function useCancelSummaryBatch() {
             });
         },
         onError: (error) => {
-            toast.error("توقف تولید گروهی ناموفق بود", {
-                description: getApiError(error) ?? "خطای ناشناخته",
+            toast.error(t("boardMeetings.toasts.batchStopFailed"), {
+                description: getApiError(error) ?? t("errors.unknownTitle"),
             });
 
             void queryClient.invalidateQueries({
@@ -430,8 +438,12 @@ export function useSyncBoardMeetings() {
         onSuccess: (result) => {
             const { created, refreshed, locked } = result.meetings;
 
-            toast.success("همگام‌سازی انجام شد", {
-                description: `${created.toLocaleString("fa-IR")} جلسهٔ جدید، ${refreshed.toLocaleString("fa-IR")} به‌روزرسانی، ${locked.toLocaleString("fa-IR")} مورد قفل‌شده دست‌نخورده`,
+            toast.success(t("boardMeetings.toasts.syncDone"), {
+                description: t("boardMeetings.toasts.syncDescription", {
+                    created: created.toLocaleString("fa-IR"),
+                    refreshed: refreshed.toLocaleString("fa-IR"),
+                    locked: locked.toLocaleString("fa-IR"),
+                }),
             });
 
             void queryClient.invalidateQueries({
@@ -439,8 +451,8 @@ export function useSyncBoardMeetings() {
             });
         },
         onError: (error) => {
-            toast.error("همگام‌سازی ناموفق بود", {
-                description: getApiError(error) ?? "خطای ناشناخته",
+            toast.error(t("boardMeetings.toasts.syncFailed"), {
+                description: getApiError(error) ?? t("errors.unknownTitle"),
             });
         },
     });
@@ -478,16 +490,22 @@ export function useBulkUploadMeetingDocuments(meetingId: number | string) {
         onSuccess: (result) => {
             const { imported, skipped, failed } = result.data.data;
 
-            toast.success("بارگذاری گروهی انجام شد", {
+            toast.success(t("boardMeetings.toasts.bulkUploadDone"), {
                 description: [
                     imported.length > 0
-                        ? `${imported.length.toLocaleString("fa-IR")} مصوبه بارگذاری شد`
+                        ? t("boardMeetings.toasts.bulkUploadImported", {
+                              count: imported.length.toLocaleString("fa-IR"),
+                          })
                         : null,
                     skipped.length > 0
-                        ? `${skipped.length.toLocaleString("fa-IR")} تکراری رد شد`
+                        ? t("boardMeetings.toasts.bulkUploadSkipped", {
+                              count: skipped.length.toLocaleString("fa-IR"),
+                          })
                         : null,
                     failed.length > 0
-                        ? `${failed.length.toLocaleString("fa-IR")} ناموفق`
+                        ? t("boardMeetings.toasts.bulkUploadFailedCount", {
+                              count: failed.length.toLocaleString("fa-IR"),
+                          })
                         : null,
                 ]
                     .filter(Boolean)
@@ -502,8 +520,8 @@ export function useBulkUploadMeetingDocuments(meetingId: number | string) {
             });
         },
         onError: (error) => {
-            toast.error("بارگذاری گروهی ناموفق بود", {
-                description: getApiError(error) ?? "خطای ناشناخته",
+            toast.error(t("boardMeetings.toasts.bulkUploadFailed"), {
+                description: getApiError(error) ?? t("errors.unknownTitle"),
             });
         },
     });
