@@ -27,10 +27,11 @@ import { useOtpVerification } from "@/hooks/use-otp-verification";
 import { getApiError } from "@/lib/error-utils";
 import { cn } from "@/lib/utils";
 import { IconLoader2, IconMail, IconPhone } from "@tabler/icons-react";
+import { t } from "@/lib/i18n";
 
-const identifierSchema = z.string().min(1, "این فیلد الزامی است");
-const codeSchema = z.string().length(6, "لطفاً کد تأیید را وارد کنید");
-const passwordSchema = z.string().min(1, "لطفاً رمز عبور را وارد کنید");
+const identifierSchema = z.string().min(1, t("auth.login.requiredField"));
+const codeSchema = z.string().length(6, t("auth.login.enterCode"));
+const passwordSchema = z.string().min(1, t("auth.login.enterPassword"));
 
 export function LoginForm({
     className,
@@ -149,8 +150,11 @@ export function LoginForm({
                             <div className="relative flex justify-center text-xs uppercase">
                                 <span className="bg-card px-2 text-muted-foreground">
                                     {otpSent
-                                        ? `کد تأیید به ${otpDestination} ارسال شد`
-                                        : "ورود به حساب کاربری"}
+                                        ? t("auth.login.otpSent", {
+                                              destination:
+                                                  otpDestination ?? "",
+                                          })
+                                        : t("auth.login.title")}
                                 </span>
                             </div>
                         </div>
@@ -166,7 +170,7 @@ export function LoginForm({
                                 <Skeleton className="h-10 w-full" />
                             </div>
                             <p className="text-sm text-muted-foreground">
-                                در حال ورود به حساب...
+                                {t("auth.login.signingIn")}
                             </p>
                         </div>
                     ) : (
@@ -209,8 +213,8 @@ export function LoginForm({
                                             className="w-full"
                                         >
                                             {isVerifying
-                                                ? "در حال بررسی..."
-                                                : "تأیید کد"}
+                                                ? t("auth.login.checking")
+                                                : t("auth.login.verifyCode")}
                                         </Button>
 
                                         <Button
@@ -224,10 +228,17 @@ export function LoginForm({
                                             className="w-full"
                                         >
                                             {isSending
-                                                ? "در حال ارسال..."
+                                                ? t("auth.login.sending")
                                                 : countdown > 0
-                                                  ? `ارسال مجدد کد (${countdown.toLocaleString("fa-IR")} ثانیه)`
-                                                  : "ارسال مجدد کد"}
+                                                  ? t(
+                                                        "auth.login.resendIn",
+                                                        {
+                                                            count: countdown.toLocaleString(
+                                                                "fa-IR",
+                                                            ),
+                                                        },
+                                                    )
+                                                  : t("auth.login.resendCode")}
                                         </Button>
 
                                         <Button
@@ -237,7 +248,7 @@ export function LoginForm({
                                             className="text-muted-foreground"
                                             onClick={handleBackToIdentifier}
                                         >
-                                            تغییر ایمیل یا شماره موبایل
+                                            {t("auth.login.changeIdentifier")}
                                         </Button>
                                     </>
                                 ) : (
@@ -250,8 +261,8 @@ export function LoginForm({
                                                     className="flex-1"
                                                 >
                                                     {isSending
-                                                        ? "در حال ارسال..."
-                                                        : "ارسال کد یکبار مصرف"}
+                                                        ? t("auth.login.sending")
+                                                        : t("auth.login.sendOtp")}
                                                 </Button>
 
                                                 <ButtonGroup className="shrink-0 bg-secondary rounded border">
@@ -325,8 +336,8 @@ export function LoginForm({
                                                     className="w-full"
                                                 >
                                                     {loginPassword.isPending
-                                                        ? "در حال ورود..."
-                                                        : "ورود با رمز عبور"}
+                                                        ? t("auth.login.signingInShort")
+                                                        : t("auth.login.loginWithPassword")}
                                                 </Button>
                                             </>
                                         )}
@@ -337,7 +348,7 @@ export function LoginForm({
                                             </div>
                                             <div className="relative flex justify-center text-xs uppercase">
                                                 <span className="bg-card px-2 text-muted-foreground">
-                                                    یا
+                                                    {t("auth.login.or")}
                                                 </span>
                                             </div>
                                         </div>
@@ -355,8 +366,8 @@ export function LoginForm({
                                             className="w-full"
                                         >
                                             {mode === "otp"
-                                                ? "ورود با رمز عبور"
-                                                : "ارسال کد یکبار مصرف"}
+                                                ? t("auth.login.loginWithPassword")
+                                                : t("auth.login.sendOtp")}
                                         </Button>
                                     </>
                                 )}

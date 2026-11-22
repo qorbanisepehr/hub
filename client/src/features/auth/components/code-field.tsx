@@ -1,6 +1,7 @@
 import type { AnyFieldApi } from "@tanstack/react-form";
 
 import { Field, FieldError, FieldLabel, RequiredMark } from "@/components/ui/field";
+import { t } from "@/lib/i18n";
 import {
     InputOTP,
     InputOTPGroup,
@@ -21,7 +22,7 @@ export function CodeField({ field }: Props) {
     return (
         <Field data-invalid={isInvalid}>
             <FieldLabel htmlFor={field.name}>
-                کد تأیید
+                {t("auth.login.otpCodeLabel")}
                 <RequiredMark />
             </FieldLabel>
             <div className="flex justify-center">

@@ -2,6 +2,7 @@ import type { AnyFieldApi } from "@tanstack/react-form";
 
 import { Field, FieldError, FieldLabel, RequiredMark } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { t } from "@/lib/i18n";
 
 type Props = {
     field: AnyFieldApi;
@@ -15,7 +16,7 @@ export function IdentifierField({ field, disabled }: Props) {
     return (
         <Field data-invalid={isInvalid}>
             <FieldLabel htmlFor={field.name}>
-                ایمیل، موبایل یا نام کاربری
+                {t("auth.login.identifierLabel")}
                 <RequiredMark />
             </FieldLabel>
             <Input

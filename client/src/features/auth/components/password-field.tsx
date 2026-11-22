@@ -5,6 +5,7 @@ import { IconEye, IconEyeOff } from "@tabler/icons-react";
 import { Field, FieldError, FieldLabel, RequiredMark } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import { t } from "@/lib/i18n";
 
 type Props = {
     field: AnyFieldApi;
@@ -18,7 +19,7 @@ type Props = {
 
 export function PasswordField({
     field,
-    label = "رمز عبور",
+    label = t("auth.password.label"),
     placeholder = "••••••••",
     autoComplete = "new-password",
     showStrength = false,
@@ -83,11 +84,31 @@ function PasswordStrengthInline({ password }: { password: string }) {
     if (password.length >= 8) score++;
 
     const levels = [
-        { max: 1, label: "ضعیف", color: "bg-destructive" },
-        { max: 2, label: "متوسط", color: "bg-orange-500" },
-        { max: 3, label: "خوب", color: "bg-yellow-500" },
-        { max: 4, label: "قوی", color: "bg-primary" },
-        { max: 5, label: "بسیار قوی", color: "bg-emerald-500" },
+        {
+            max: 1,
+            label: t("auth.password.strengthWeak"),
+            color: "bg-destructive",
+        },
+        {
+            max: 2,
+            label: t("auth.password.strengthFair"),
+            color: "bg-orange-500",
+        },
+        {
+            max: 3,
+            label: t("auth.password.strengthGood"),
+            color: "bg-yellow-500",
+        },
+        {
+            max: 4,
+            label: t("auth.password.strengthStrong"),
+            color: "bg-primary",
+        },
+        {
+            max: 5,
+            label: t("auth.password.strengthVeryStrong"),
+            color: "bg-emerald-500",
+        },
     ];
 
     const level =
@@ -102,7 +123,8 @@ function PasswordStrengthInline({ password }: { password: string }) {
                 />
             </div>
             <p className="text-xs text-muted-foreground">
-                قدرت: <span className="font-medium">{level.label}</span>
+                {t("auth.password.strength")}:{" "}
+                <span className="font-medium">{level.label}</span>
             </p>
         </div>
     );
