@@ -6,6 +6,7 @@ import {
     MEETING_STEPS,
     MEETING_SUMMARY_POINTS,
 } from "../constants";
+import { t } from "@/lib/i18n";
 import { MockupShell } from "./mockup-shell";
 import { Reveal } from "@/components/motion/reveal";
 import { SectionHeading } from "./section-heading";
@@ -21,22 +22,22 @@ export function BoardMeetingsSection() {
             <div className="mx-auto max-w-6xl px-6 py-20 md:py-24">
                 <SectionHeading
                     overline="03 / BOARD MEETINGS"
-                    tag="جلسات هیئت‌مدیره"
-                    title="جلسه تمام شد؛ صورت‌جلسه آماده است."
+                    tag={t("home.meetings.tag")}
+                    title={t("home.meetings.title")}
                     id="meetings-title"
-                    lead="جلسه‌ها از قالب‌های استاندارد ساخته می‌شوند؛ خلاصهٔ مدیریتی و مصوبات با هوش مصنوعی تولید می‌شود و پس از تأیید، مستقیم روی جلسه اعمال می‌شود."
+                    lead={t("home.meetings.lead")}
                 />
 
                 <Reveal className="mt-14">
                     <MockupShell
-                        title="جلسهٔ هیئت‌مدیره — ۱۴۰۵/۰۸/۲۱"
+                        title={t("home.meetings.mockTitle")}
                         action={
                             <span className="rounded-full bg-brand/10 px-2 py-0.5 text-[11px] font-medium text-brand">
                                 <IconSparkles
                                     className="me-1 inline size-3 align-[-2px]"
                                     aria-hidden
                                 />
-                                خلاصهٔ هوشمند
+                                {t("home.meetings.smartSummaryBadge")}
                             </span>
                         }
                     >
@@ -67,28 +68,28 @@ export function BoardMeetingsSection() {
                                 <div className="mt-6 space-y-2.5 text-sm">
                                     <p className="flex justify-between border-b pb-2">
                                         <span className="text-muted-foreground">
-                                            جلسه
+                                            {t("home.meetings.meeting")}
                                         </span>
                                         <span>هیئت‌مدیره — دور ۱۳</span>
                                     </p>
                                     <p className="flex justify-between border-b pb-2">
                                         <span className="text-muted-foreground">
-                                            شرکت‌کنندگان
+                                            {t("home.meetings.attendees")}
                                         </span>
                                         <span>۵ نفر</span>
                                     </p>
                                     <p className="flex justify-between border-b pb-2">
                                         <span className="text-muted-foreground">
-                                            پیوست‌ها
+                                            {t("home.meetings.attachments")}
                                         </span>
                                         <span>۳ سند</span>
                                     </p>
                                     <p className="flex justify-between">
                                         <span className="text-muted-foreground">
-                                            وضعیت
+                                            {t("home.meetings.status")}
                                         </span>
                                         <span className="text-success">
-                                            برگزار شد
+                                            {t("home.meetings.held")}
                                         </span>
                                     </p>
                                 </div>
@@ -101,9 +102,9 @@ export function BoardMeetingsSection() {
                                             className="size-4 text-brand"
                                             aria-hidden
                                         />
-                                        خلاصهٔ مدیریتی
+                                        {t("home.meetings.executiveSummary")}
                                         <span className="text-[11px] font-normal text-muted-foreground">
-                                            تولیدشده با هوش مصنوعی
+                                            {t("home.meetings.generatedWithAi")}
                                         </span>
                                     </p>
                                     <ul className="mt-3 space-y-2">
@@ -126,7 +127,7 @@ export function BoardMeetingsSection() {
 
                                 <div className="rounded-xl border bg-background p-4">
                                     <p className="text-sm font-medium">
-                                        تصمیمات و مصوبات
+                                        {t("home.meetings.decisionsTitle")}
                                     </p>
                                     <ul className="mt-3 space-y-2">
                                         {MEETING_DECISIONS.map((decision) => (
@@ -136,7 +137,7 @@ export function BoardMeetingsSection() {
                                             >
                                                 <span>{decision}</span>
                                                 <span className="shrink-0 rounded-full bg-success/10 px-2 py-0.5 text-[11px] font-medium text-success">
-                                                    اعمال شد
+                                                    {t("home.meetings.applied")}
                                                 </span>
                                             </li>
                                         ))}

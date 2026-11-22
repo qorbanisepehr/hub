@@ -976,6 +976,213 @@ export const fa = {
             employmentStatusInvalid: "وضعیت اشتغال نامعتبر است",
         },
     },
+    /**
+     * The CV feature — the candidate-facing resume flow (start page, wizard,
+     * documents) and the HR-facing bank (list, detail, lifecycle), plus the
+     * zod messages of its schemas. It shares its section vocabulary with the
+     * questionnaire flow by wording, not by reference: like employees and
+     * questionnaire before it, the feature owns its copy.
+     */
+    cv: {
+        /** The record's workflow state (badges, filters, lifecycle events). */
+        status: {
+            draft: "پیش‌نویس",
+            submitted: "ارسال شده",
+            approved: "تأیید شده",
+            rejected: "رد شده",
+        },
+        /** The wizard's nine steps; labels also title section cards, read views and the validation summary. */
+        steps: {
+            personal: "مشخصات فردی",
+            personalDescription: "اطلاعات شخصی و شناسایی",
+            contact: "اطلاعات تماس",
+            contactDescription: "تلفن، ایمیل و آدرس",
+            education: "سوابق تحصیلی",
+            educationDescription: "مدارک و سوابق تحصیلی",
+            workExperience: "سوابق شغلی",
+            workExperienceDescription: "تجربیات کاری قبلی",
+            skills: "مهارت‌ها",
+            skillsDescription: "زبان‌ها و مهارت‌های نرم‌افزاری",
+            training: "آموزشی و تحقیقاتی",
+            trainingDescription: "دوره‌ها و پژوهش‌ها",
+            additional: "اطلاعات تکمیلی",
+            additionalDescription: "علایق، ارجاعات و نقاط قوت",
+            documents: "بارگذاری مدارک",
+            documentsDescription: "رزومه و مدارک پیوست",
+            summary: "خلاصه و تأیید",
+            summaryDescription: "بررسی و ارسال نهایی",
+        },
+        /** Document categories (upload fields, requirement checks, resume view). */
+        docs: {
+            resume: "رزومه",
+            resumeRequired: "رزومه (الزامی)",
+            coverLetter: "نامه معرفی",
+            personnelPhoto: "تصویر پرسنلی",
+            personnelPhotoOptional: "تصویر پرسنلی (اختیاری)",
+            otherDocuments: "سایر مدارک",
+            description:
+                "رزومه الزامی است؛ نامه معرفی و سایر مدارک اختیاری‌اند. فرمت‌های مجاز: PDF، JPEG، PNG، WebP.",
+        },
+        /** Field labels shared across the wizard sections, read views and detail pages. */
+        fields: {
+            firstName: "نام",
+            lastName: "نام خانوادگی",
+            fullName: "نام و نام خانوادگی",
+            email: "ایمیل",
+            emailOptional: "ایمیل (اختیاری)",
+            mobile: "موبایل",
+            mobileNumber: "شماره موبایل",
+            nationalId: "کد ملی",
+            gender: "جنسیت",
+            birthDate: "تاریخ تولد",
+            birthCertificateNumber: "شماره شناسنامه",
+            maritalStatus: "وضعیت تأهل",
+            status: "وضعیت",
+            phone: "تلفن",
+            relationship: "رابطه",
+            workplacePhone: "تلفن محل کار",
+            references: "معرف‌ها",
+            fromDate: "از تاریخ",
+            toDate: "تا تاریخ",
+            version: "نسخه",
+            versionBadge: "نسخه {n}",
+            createdAt: "تاریخ ایجاد",
+            updatedAt: "آخرین به‌روزرسانی",
+            hobbies: "علاقه‌مندی‌ها و سرگرمی‌ها",
+            strengthsAndImprovements: "نقاط قوت و زمینه‌های قابل بهبود",
+        },
+        /** The public start page (identity + OTP) and its inline schema messages. */
+        start: {
+            title: "رزومه",
+            description:
+                "لطفاً اطلاعات زیر را تکمیل کنید تا رزومه برای شما ایجاد شود.",
+            verifyMobileTitle: "تأیید شماره موبایل",
+            contactInfo: "اطلاعات تماس",
+            mobileVerified: "شماره موبایل تأیید شد.",
+            otpDescription:
+                "کد تأیید ۶ رقمی به شماره موبایل شما ارسال شد. لطفاً کد را وارد کنید.",
+            submit: "شروع تکمیل رزومه",
+            requiredFirstName: "نام الزامی است",
+            requiredLastName: "نام خانوادگی الزامی است",
+            invalidEmail: "فرمت ایمیل نامعتبر است",
+            requiredMobile: "شماره موبایل الزامی است",
+            invalidMobile:
+                "فرمت شماره موبایل نامعتبر است (مثال: ۰۹۱۲۱۲۳۴۵۶۷)",
+            maxChars100: "حداکثر ۱۰۰ کاراکتر",
+            maxChars255: "حداکثر ۲۵۵ کاراکتر",
+            maxChars15: "حداکثر ۱۵ کاراکتر",
+        },
+        /** The candidate-facing form page chrome. */
+        form: {
+            accessDescription:
+                "برای ادامه تکمیل رزومه، کد تأیید به شماره موبایل صاحب رزومه ارسال می‌شود.",
+            shareTitle: "رزومه",
+            shareText: "لطفاً فرم رزومه را تکمیل کنید.",
+            loadErrorTitle: "خطا در بارگذاری رزومه",
+            notFound: "رزومه مورد نظر یافت نشد.",
+        },
+        /** The HR-facing bank list page. */
+        bank: {
+            listTitle: "لیست رزومه‌ها",
+            unit: "رزومه",
+            heading: "بانک رزومه",
+            headingDescription:
+                "همه رزومه‌های داوطلبان (قابل فیلتر بر اساس وضعیت، تأیید موبایل/ایمیل و تاریخ)",
+            searchPlaceholder: "جستجوی رزومه...",
+            mobileVerified: "تأیید موبایل",
+            emailVerified: "تأیید ایمیل",
+        },
+        /** The HR-facing detail page. */
+        detail: {
+            notFound: "رزومه مورد نظر یافت نشد",
+            approveToast: "رزومه تأیید شد.",
+            rejectToast: "رزومه رد شد.",
+            questionnaireCreated: "پرسشنامه پیش‌نویس ایجاد شد و رزومه تأیید شد.",
+            createQuestionnaire: "ایجاد پرسشنامه",
+            shareQuestionnaire: "اشتراک‌گذاری پرسشنامه",
+            rejectDescription:
+                "رزومه به وضعیت «رد شده» منتقل می‌شود و تا زمان ویرایش مجدد توسط داوطلب در بانک رزومه مشخص می‌ماند. دلیل رد الزامی است.",
+            reason: "دلیل",
+            reasonPlaceholder: "مثلاً: اطلاعات ناقص است",
+            approvedBy: "تأیید توسط {name}",
+            share: "اشتراک‌گذاری",
+        },
+        /** Lifecycle actions — event labels, buttons and dialog titles share these words. */
+        actions: {
+            submit: "ارسال رزومه",
+            approve: "تأیید رزومه",
+            reject: "رد رزومه",
+            view: "مشاهده",
+            downloadResume: "دانلود رزومه",
+            refresh: "بازخوانی",
+            history: "تاریخچه",
+        },
+        /** The lifecycle timeline modal and the feedback menu. */
+        lifecycle: {
+            title: "چرخه حیات رزومه",
+            empty: "سابقه‌ای ثبت نشده است",
+            version: "نسخه {n}",
+            byUser: "توسط {name}",
+            reason: "دلیل: {reason}",
+            feedback: "بازخورد",
+            feedbackEmpty: "بازخوردی ثبت نشده است",
+        },
+        /** The wizard's navigation, guards and submit chrome. */
+        wizard: {
+            mobileUnverified: "شماره موبایل تأیید نشده است.",
+            emailUnverified: "ایمیل تأیید نشده است.",
+            reviewStepLabel: "خلاصه و تأیید",
+            submitSuccess: "رزومه با موفقیت ارسال شد.",
+            submitError: "خطا در ارسال رزومه",
+            prevStep: "مرحله قبل",
+            nextStep: "مرحله بعد",
+            finalSubmit: "ثبت نهایی",
+            mobileUnverifiedNote: "موبایل تأیید نشده • ",
+            emailUnverifiedNote: "ایمیل تأیید نشده • ",
+            requiredIncomplete: "همه فیلدهای الزامی باید تکمیل شوند",
+        },
+        /** The review step and the read-only views' chrome. */
+        review: {
+            title: "خلاصه و تأیید اطلاعات",
+            description:
+                "لطفاً اطلاعات وارد شده را بررسی کنید و در صورت صحت، کدهای تأیید را دریافت و وارد کرده و رزومه را ارسال کنید.",
+            verificationTitle: "وضعیت تأیید",
+            verified: "تأیید شده",
+            unverified: "تأیید نشده",
+            allDocuments: "همه مدارک بارگذاری شده",
+            uploadedResume: "رزومه بارگذاری شده",
+        },
+        /** The post-submit success page. */
+        success: {
+            title: "رزومه ارسال شد",
+            description:
+                "رزومه شما با موفقیت ثبت شد. کارشناسان ما پس از بررسی با شما تماس خواهند گرفت.",
+            backHome: "صفحه اصلی",
+            previewTitle: "پیش‌نمایش رزومه",
+        },
+        /** Zod messages of the cv schemas (the start page's inline schema lives in start.*). */
+        validation: {
+            required: "این فیلد الزامی است.",
+            maxChars50: "حداکثر ۵۰ کاراکتر.",
+            maxChars100: "حداکثر ۱۰۰ کاراکتر.",
+            maxChars1000: "حداکثر ۱۰۰۰ کاراکتر.",
+            genderRequired: "جنسیت الزامی است.",
+            maritalStatusRequired: "وضعیت تأهل الزامی است.",
+            militaryStatusValueRequired: "وضعیت خدمت الزامی است.",
+            birthPlaceRequired: "محل تولد الزامی است.",
+            militaryStatusRequired: "وضعیت نظام وظیفه الزامی است.",
+            firstNameRequired: "نام الزامی است.",
+            lastNameRequired: "نام خانوادگی الزامی است.",
+            birthDateRequired: "تاریخ تولد الزامی است.",
+            minAge18: "حداقل سن الزامی ۱۸ سال است.",
+            fullNameRequired: "نام و نام خانوادگی الزامی است.",
+            relationshipRequired: "رابطه الزامی است.",
+            workplacePhoneRequired: "تلفن محل کار الزامی است.",
+            disabilityTypeRequired: "نوع معلولیت الزامی است.",
+            physicalConditionInvalid: "وضعیت جسمانی انتخاب‌شده معتبر نیست.",
+            disabilityTypeInvalid: "نوع معلولیت انتخاب‌شده معتبر نیست.",
+        },
+    },
     boardMeetings: {
         /** The management bank's table columns. */
         columns: {
@@ -2154,6 +2361,381 @@ export const fa = {
             attendance: "حضور و غیاب",
             cartable: "کارتابل",
             boardMeetings: "جلسات هیئت مدیره",
+        },
+    },
+    /**
+     * The public home page — marketing copy for the hero, the three pillars,
+     * the data flow, the per-capability sections and the CTA, plus the chrome
+     * of the illustrative product mockups (titles, headers, badges, notes).
+     * The mockups' sample rows (names, dates, numbers, log lines, chat
+     * bubbles) stay in features/home/constants.ts by design: illustration,
+     * not copy. Like every feature section, home owns its wording outright —
+     * the mockups mirror the app's vocabulary conceptually, not by reference.
+     */
+    home: {
+        /** The sticky in-page section nav. */
+        subnav: {
+            aria: "بخش‌های صفحه",
+            pillars: "ستون‌های اصلی",
+            flow: "فلوچارت",
+            reporting: "گزارش‌ها",
+            ai: "هوش مصنوعی",
+            integrations: "یکپارچه‌سازی",
+            roadmap: "مسیر پیش‌رو",
+        },
+        hero: {
+            tagline: "سیستم یکپارچهٔ داده‌های سازمانی",
+            beat1: "همهٔ نرم‌افزارهای سازمان،",
+            beat1Emphasis: "یک هاب",
+            beat2: "همهٔ اقدام‌ها،",
+            beat2Emphasis: "یک کارتابل",
+            beat3: "همهٔ تصمیم‌ها،",
+            beat3Emphasis: "هوشمند",
+            lead: "هاب نرم‌افزارهای سازمان شما — داده‌ها از همهٔ سیستم‌ها یک‌جا جمع می‌شوند، اقدام‌ها در یک کارتابل می‌رسند و هوش مصنوعی روی همان داده‌ها تصمیم می‌سازد؛ از جذب و رزومه تا پروندهٔ کامل پرسنلی.",
+        },
+        /** The connected systems' names (pillar chips, integration cards). */
+        sources: {
+            automation: "اتوماسیون اداری",
+            rahkaran: "راهکاران",
+            bizagi: "بیزاجی",
+        },
+        cta: {
+            enter: "ورود به سامانه",
+            dashboard: "ورود به داشبورد",
+            questionnaire: "پرسشنامهٔ استخدامی",
+            title: "از همین امروز شروع کنید.",
+            description:
+                "متقاضی‌ها با یک لینک وارد پرسشنامهٔ استخدامی می‌شوند؛ تیم منابع انسانی از داشبورد، همه‌چیز را یک‌جا می‌بیند.",
+        },
+        pillars: {
+            tag: "ستون‌های اصلی",
+            title: "سه ستون، یک زیرساخت.",
+            lead: "HrHub روی سه ستون بنا شده است. هر امکان دیگر — از پروندهٔ پرسنلی و مدارک تا گزارش‌ها و جلسات — زیرسیستمی روی همین سه ستون است.",
+            subsystems: "زیرسیستم‌ها",
+            hub: {
+                title: "هاب نرم‌افزارهای سازمانی",
+                headline: "همهٔ سیستم‌های سازمان، متصل",
+                desc: "اتوماسیون اداری، راهکاران، بیزاجی و هر سیستم دیگری که سازمان امروز دارد به HrHub وصل می‌شود؛ داده‌ها بدون ورود دوباره یک‌جا جمع می‌شوند و هاب همراه نیاز سازمان رشد می‌کند.",
+                chipSync: "همگام‌سازی و رصد رویدادها",
+                hrefLabel: "جزئیات یکپارچه‌سازی",
+            },
+            cartable: {
+                title: "کارتابل یکپارچه",
+                headline: "همهٔ اقدام‌ها، در یک فهرست",
+                desc: "نامه‌ها، درخواست‌ها و اقدام‌ها از همهٔ منابع در یک کارتابل می‌آیند — دیده‌نشده، دیده‌شده، انجام‌شده — بدون جابه‌جایی بین نرم‌افزارها و بدون گم شدن هیچ موردی.",
+                chipLetters: "نامه‌ها و اقدام‌ها",
+                chipStatus: "وضعیت هر مورد",
+                chipAttendance: "گزارش حضور و غیاب",
+                hrefLabel: "جزئیات کارتابل و گزارش‌ها",
+            },
+            ai: {
+                title: "هوشمندسازی",
+                headline: "از داده، تا تصمیم",
+                desc: "لایهٔ هوش مصنوعی روی داده‌های واقعی هاب می‌نشیند: خلاصهٔ هوشمند جلسات، تحلیل پرونده‌ها و پیشنهادهای بعدی — با هر پروایدر و مدلی، حتی کاملاً محلی.",
+                chipSmartSummary: "خلاصهٔ هوشمند جلسات",
+                chipProviderChoice: "انتخاب پروایدر و مدل",
+                chipLocal: "اجرای کاملاً محلی",
+                hrefLabel: "جزئیات هوش مصنوعی",
+            },
+        },
+        journey: {
+            title: "ساخت تدریجی پروندهٔ یک فرد",
+            lead: "از اولین تماس تا پروندهٔ کامل — داده‌ها مرحله‌به‌مرحله و بدون اصطکاک جمع می‌شوند.",
+            otp: {
+                title: "ورود با OTP",
+                caption: "موبایل + رمز یکبارمصرف؛ بدون ساخت حساب",
+            },
+            resume: { title: "رزومه", caption: "اطلاعات استاندارد متقاضی" },
+            resumeBank: {
+                title: "بانک رزومه",
+                caption: "جستجو و فیلتر بین متقاضیان",
+            },
+            questionnaire: {
+                title: "پرسشنامه",
+                caption: "تکمیل مرحله‌ای اطلاعات",
+            },
+            interview: {
+                title: "مصاحبه و جذب",
+                caption: "ارزیابی و انتخاب",
+            },
+            employeeFile: {
+                title: "پروندهٔ کارمند",
+                caption: "پروندهٔ کامل منابع انسانی",
+            },
+            fileDashboard: {
+                title: "داشبورد پرونده",
+                caption: "گزارش، مدرک و نواقص",
+            },
+        },
+        flow: {
+            tag: "فلوچارت",
+            title: "از سیستم‌های موجود، تا تصمیم نهایی.",
+            lead: "داده از نرم‌افزارهای سازمان وارد هاب می‌شود، در کارتابل یکپارچه به اقدام می‌رسد و لایهٔ هوشمندسازی از آن تصمیم می‌سازد — یک جریان پیوسته، بدون ورود دوبارهٔ اطلاعات.",
+            note: "خروجیِ هر مرحله، ورودیِ مرحلهٔ بعدی است؛ چرخهٔ داده در HrHub کامل می‌ماند.",
+            inputBadge: "ورودی",
+            coreBadge: "ستون {n}",
+            outputBadge: "خروجی",
+            input: {
+                title: "سیستم‌های موجود سازمان",
+                desc: "اتوماسیون اداری، راهکاران، بیزاجی و…",
+            },
+            hub: {
+                title: "هاب یکپارچهٔ داده",
+                desc: "داده‌ها بدون ورود دوباره یک‌جا جمع می‌شوند.",
+            },
+            cartable: {
+                title: "کارتابل یکپارچه",
+                desc: "اقدام‌های همهٔ منابع در یک فهرست.",
+            },
+            ai: {
+                title: "هوشمندسازی",
+                desc: "خلاصه، تحلیل و پیشنهاد روی همان داده‌ها.",
+            },
+            output: {
+                title: "تصمیم و اقدام",
+                desc: "سریع‌تر، دقیق‌تر، با پشتوانهٔ داده.",
+            },
+        },
+        reporting: {
+            tag: "گزارش‌ها",
+            title: "از داده تا تصمیم.",
+            lead: "حضور و غیاب از سیستم‌های سازمان همگام می‌شود و کارتابل یکپارچه، نامه‌ها و اقدام‌های همهٔ منابع را در یک فهرست می‌آورد — بدون جابه‌جایی بین نرم‌افزارها.",
+            attendanceTitle: "گزارش حضور و غیاب",
+            synced: "همگام‌شده",
+            last7Days: "۷ روز اخیر",
+            allUnits: "همهٔ واحدها",
+            employee: "کارمند",
+            date: "تاریخ",
+            entry: "ورود",
+            exit: "خروج",
+            status: "وضعیت",
+            attendanceStatus: {
+                full: "کامل",
+                late: "تأخیر",
+                absent: "غیبت",
+            },
+            cartableTitle: "کارتابل یکپارچه",
+            itemCount: "{n} مورد",
+            fromSources: "از اتوماسیون اداری، راهکاران و بیزاجی",
+            cartableAction: {
+                actionRequired: "جهت اقدام",
+                signature: "جهت امضا",
+                information: "جهت اطلاع",
+            },
+            cartableStatus: {
+                unseen: "دیده نشده",
+                seen: "دیده شده",
+                done: "انجام شده",
+            },
+            points: {
+                sync: {
+                    title: "همگام‌سازی با سیستم‌های موجود",
+                    desc: "حضور و غیاب و نامه‌ها از اتوماسیون، راهکاران و بیزاجی یک‌جا جمع می‌شوند.",
+                },
+                freshness: {
+                    title: "تازگی داده همیشه مشخص است",
+                    desc: "هر گزارش برچسب تازگی می‌گیرد: زنده، کش‌شده، اسنپ‌شات یا همگام‌شده.",
+                },
+                cartable: {
+                    title: "کارتابل یکپارچه",
+                    desc: "دیده‌نشده، دیده‌شده و انجام‌شده — همهٔ اقدام‌ها در یک فهرست.",
+                },
+            },
+        },
+        ai: {
+            tag: "هوش مصنوعی",
+            title: "هوش مصنوعی، قابلیت درجه‌یک.",
+            lead: "از خلاصهٔ جلسات تا تحلیل پرونده‌ها — عامل‌های هوش مصنوعی را به پروایدر و مدل دلخواه وصل کنید؛ از Ollama محلی تا OpenAI، Anthropic و Gemini.",
+            bindingTitle: "اتصال عامل — خلاصه‌ساز جلسات هیئت‌مدیره",
+            provider: "پروایدر",
+            model: "مدل",
+            bindingNote:
+                "این عامل هنگام ساخت خلاصهٔ جلسات از این پروایدر و مدل استفاده می‌کند.",
+            runTitle: "اجرای عامل",
+            runRecorded: "اجرا ثبت شد",
+            providerLocal: "Ollama (محلی)",
+            providerOpenAiCompatible: "سازگار با OpenAI",
+            capabilities: {
+                text: "متن",
+                structured: "خروجی ساختاریافته",
+                embedding: "برداری‌سازی",
+                image: "تصویر",
+                transcription: "رونویسی",
+            },
+            points: {
+                local: {
+                    title: "داده‌ها می‌توانند محلی بمانند",
+                    desc: "با Ollama کل زنجیرهٔ هوش مصنوعی روی سرور خودتان اجرا می‌شود.",
+                },
+                perAgent: {
+                    title: "هر عامل، پروایدر و مدل خودش",
+                    desc: "عامل‌ها را جداگانه به پروایدر و مدل دلخواه وصل کنید.",
+                },
+                traceable: {
+                    title: "هر اجرا قابل پیگیری است",
+                    desc: "ورودی، خروجی و وضعیت هر اجرای هوش مصنوعی ثبت می‌شود.",
+                },
+            },
+        },
+        meetings: {
+            tag: "جلسات هیئت‌مدیره",
+            title: "جلسه تمام شد؛ صورت‌جلسه آماده است.",
+            lead: "جلسه‌ها از قالب‌های استاندارد ساخته می‌شوند؛ خلاصهٔ مدیریتی و مصوبات با هوش مصنوعی تولید می‌شود و پس از تأیید، مستقیم روی جلسه اعمال می‌شود.",
+            mockTitle: "جلسهٔ هیئت‌مدیره — ۱۴۰۵/۰۸/۲۱",
+            smartSummaryBadge: "خلاصهٔ هوشمند",
+            steps: {
+                convene: "تشکیل",
+                agenda: "دستور جلسه",
+                held: "برگزار شد",
+                decisions: "مصوبات",
+                smartSummary: "خلاصهٔ هوشمند",
+            },
+            meeting: "جلسه",
+            attendees: "شرکت‌کنندگان",
+            attachments: "پیوست‌ها",
+            status: "وضعیت",
+            held: "برگزار شد",
+            executiveSummary: "خلاصهٔ مدیریتی",
+            generatedWithAi: "تولیدشده با هوش مصنوعی",
+            decisionsTitle: "تصمیمات و مصوبات",
+            applied: "اعمال شد",
+            points: {
+                templates: {
+                    title: "قالب‌ها و بخش‌های استاندارد",
+                    desc: "جلسه‌ها از قالب ساخته می‌شوند؛ مراحل و دستور جلسه از پیش تعریف‌شده است.",
+                },
+                aiSummary: {
+                    title: "خلاصهٔ مدیریتی با هوش مصنوعی",
+                    desc: "خلاصه و مصوبات جلسه با انتخاب پروایدر و مدل شما ساخته می‌شود.",
+                },
+                apply: {
+                    title: "اعمال خلاصه با ردگیری کامل",
+                    desc: "خلاصهٔ تأییدشده روی جلسه اعمال می‌شود و تاریخچه‌اش می‌ماند.",
+                },
+            },
+        },
+        imports: {
+            tag: "ورود انبوه داده",
+            title: "هزاران سند، در یک اجرا.",
+            lead: "بسته‌های ZIP اسناد را یک‌جا بارگذاری کنید؛ فایل‌ها به جلسات و پرونده‌ها نگاشت می‌شوند و پیشرفت اجرا، لحظه‌به‌لحظه روی کانال ریل‌تایم جریان می‌یابد.",
+            mockTitle: "ورود بستهٔ اسناد — جلسات هیئت‌مدیره",
+            live: "زنده",
+            statTotal: "کل فایل‌ها",
+            statImportable: "قابل ورود",
+            statRejected: "رد شده",
+            imported: "وارد شده — {n}",
+            progressAria: "پیشرفت ورود بسته",
+            importing: "در حال ورود: {file}",
+            points: {
+                zipCap: {
+                    title: "تا ۲ گیگابایت در هر بسته",
+                    desc: "بسته‌های ZIP اسناد با سقف بالا، برای سناریوی واقعی کارگزینی.",
+                },
+                realtime: {
+                    title: "پیشرفت لحظه‌ای روی کانال ریل‌تایم",
+                    desc: "درصد پیشرفت و نتیجهٔ هر فایل، همان لحظه روی صفحه جریان می‌یابد.",
+                },
+                rejectedReport: {
+                    title: "گزارش دقیق ردشده‌ها",
+                    desc: "کل، قابل ورود، رد شده و ناموفق — با علت رد شدن هر فایل.",
+                },
+            },
+        },
+        integrations: {
+            tag: "یکپارچه‌سازی",
+            title: "هابِ نرم‌افزارهای سازمان.",
+            lead: "اتوماسیون اداری، راهکاران و بیزاجی به HrHub وصل می‌شوند؛ داده‌ها یک‌جا جمع می‌شوند و هر تغییر ثبت و قابل پیگیری است. و چون HrHub نرم‌افزار آمادهٔ خریداری‌شده نیست، همراه نیاز سازمان رشد می‌کند.",
+            connected: "اتصال برقرار",
+            lastSync: "آخرین همگام‌سازی: {time}",
+            recentEvents: "رویدادهای اخیر",
+            monitorNote:
+                "هر تغییر در سیستم با جزئیات مانیتور می‌شود؛ رویدادها قابل ثبت و پیگیری‌اند.",
+            points: {
+                connected: {
+                    title: "متصل به سیستم‌های سازمان",
+                    desc: "اتوماسیون اداری، راهکاران و بیزاجی امروز به HrHub وصل هستند.",
+                },
+                tracked: {
+                    title: "هر تغییر، ثبت‌شده و قابل پیگیری",
+                    desc: "رویدادهای همگام‌سازی با جزئیات ثبت می‌شوند.",
+                },
+                grows: {
+                    title: "همراه نیاز سازمان رشد می‌کند",
+                    desc: "HrHub نرم‌افزار آمادهٔ خریداری‌شده نیست؛ یکپارچه‌سازی‌های جدید اضافه می‌شوند.",
+                },
+            },
+        },
+        capabilities: {
+            tag: "یک نگاه",
+            title: "همهٔ ابزارها، روی همان ستون‌ها.",
+            lead: "پروندهٔ پرسنلی، مدارک، چارت سازمانی، برندینگ و… — این امکانات زیرسیستم‌های همان سه ستون‌اند و همه روی دادهٔ یکپارچهٔ هاب کار می‌کنند.",
+            resumeBank: {
+                title: "بانک رزومه",
+                desc: "جستجو، فیلتر و مقایسهٔ متقاضیان",
+            },
+            hiringQuestionnaire: {
+                title: "پرسشنامهٔ استخدامی",
+                desc: "فرم‌های مرحله‌ای با لینک عمومی",
+            },
+            employee360: {
+                title: "پروندهٔ کارمند ۳۶۰°",
+                desc: "اطلاعات، سوابق و سمت سازمانی",
+            },
+            documents: {
+                title: "مدارک و مستندات",
+                desc: "آپلود، تأیید و پیگیری وضعیت",
+            },
+            orgChart: {
+                title: "چارت سازمانی",
+                desc: "ساختار، نقش‌ها و شرایط احراز سمت",
+            },
+            accessControl: {
+                title: "دسترسی کنترل‌شده",
+                desc: "بر پایهٔ نقش، سمت و شرایط",
+            },
+            notifications: {
+                title: "اعلان‌های هدفمند",
+                desc: "رویدادها به‌موقع به دست افراد می‌رسد",
+            },
+            audit: {
+                title: "ممیزی کامل تغییرات",
+                desc: "هر تغییر ثبت و قابل پیگیری است",
+            },
+            branding: {
+                title: "برندینگ و تم",
+                desc: "رنگ، فونت و لوگوی سازمان شما",
+            },
+            tags: {
+                title: "مدیریت تگ‌ها",
+                desc: "برچسب‌گذاری و دسته‌بندی آزاد",
+            },
+            qrContinue: {
+                title: "ادامه با QR و لینک یکتا",
+                desc: "فرم را از هر دستگاهی ادامه دهید",
+            },
+            advancedSearch: {
+                title: "جستجوی پیشرفته",
+                desc: "یافتن آنی پرونده‌ها و اسناد",
+            },
+        },
+        roadmap: {
+            tag: "مسیر پیش‌رو",
+            title: "یک مرجع برای امروز،",
+            titleLine2: "زیرساختی برای فردا.",
+            lead: "هوش مصنوعی درجه‌یک، قلب مسیر پیش‌روی HrHub است — و روی معماری امروز ساخته می‌شود، بدون بازنویسی سیستم.",
+            inDevelopment: "در مسیر توسعه",
+            transcription: {
+                title: "رونویسی خودکار جلسات",
+                desc: "صوت جلسه به صورت‌جلسهٔ کامل تبدیل می‌شود؛ با همان قابلیت رونویسی که امروز بین مدل‌ها انتخاب می‌شود.",
+            },
+            agents: {
+                title: "عامل‌های خودکارتر",
+                desc: "گردش‌کارهای چندمرحله‌ای که بدون دخالت انسان اجرا می‌شوند؛ از کشف نواقص تا پیگیری اقدام‌ها.",
+            },
+            suggestions: {
+                title: "پیشنهادهای هوشمند",
+                desc: "از یادآوری نقص مدرک تا مسیر ارتقای کارمند؛ مدل‌ها دادهٔ پرونده را می‌فهمند و پیشنهاد می‌دهند.",
+            },
         },
     },
 } as const;

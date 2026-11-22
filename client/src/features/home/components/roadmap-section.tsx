@@ -1,4 +1,5 @@
 import { ROADMAP_ITEMS } from "../constants";
+import { t } from "@/lib/i18n";
 import { Reveal, RevealGroup, RevealItem } from "@/components/motion/reveal";
 
 /**
@@ -31,21 +32,19 @@ export function RoadmapSection() {
                                     aria-hidden
                                 />
                                 <span className="tracking-normal text-white/60">
-                                    مسیر پیش‌رو
+                                    {t("home.roadmap.tag")}
                                 </span>
                             </p>
                             <h2
                                 id="roadmap-title"
                                 className="mt-4 font-heading text-3xl font-bold leading-tight md:text-4xl"
                             >
-                                یک مرجع برای امروز،
+                                {t("home.roadmap.title")}
                                 <br />
-                                زیرساختی برای فردا.
+                                {t("home.roadmap.titleLine2")}
                             </h2>
                             <p className="mt-4 text-base leading-relaxed text-white/70">
-                                هوش مصنوعی درجه‌یک، قلب مسیر پیش‌روی HrHub
-                                است — و روی معماری امروز ساخته می‌شود، بدون
-                                بازنویسی سیستم.
+                                {t("home.roadmap.lead")}
                             </p>
                         </Reveal>
 
@@ -63,7 +62,7 @@ export function RoadmapSection() {
                                             />
                                         </span>
                                         <span className="rounded-full border border-dashed border-white/30 px-2.5 py-1 text-[11px] text-white/60">
-                                            در مسیر توسعه
+                                            {t("home.roadmap.inDevelopment")}
                                         </span>
                                     </div>
                                     <p className="mt-4 font-medium">

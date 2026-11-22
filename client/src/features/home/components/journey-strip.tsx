@@ -1,6 +1,7 @@
 import { cn } from "@/lib/utils";
 
 import { JOURNEY_STEPS } from "../constants";
+import { t } from "@/lib/i18n";
 import { Reveal, RevealGroup, RevealItem } from "@/components/motion/reveal";
 
 /**
@@ -26,11 +27,10 @@ export function JourneyStrip() {
                         id="journey-title"
                         className="mt-3 font-heading text-2xl font-bold md:text-3xl"
                     >
-                        ساخت تدریجی پروندهٔ یک فرد
+                        {t("home.journey.title")}
                     </h2>
                     <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-muted-foreground">
-                        از اولین تماس تا پروندهٔ کامل — داده‌ها مرحله‌به‌مرحله
-                        و بدون اصطکاک جمع می‌شوند.
+                        {t("home.journey.lead")}
                     </p>
                 </Reveal>
 

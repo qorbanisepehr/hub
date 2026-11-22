@@ -6,6 +6,7 @@ import {
     IMPORT_POINTS,
     IMPORT_STATS,
 } from "../constants";
+import { t } from "@/lib/i18n";
 import { MockupShell } from "./mockup-shell";
 import { Reveal } from "@/components/motion/reveal";
 import { SectionHeading } from "./section-heading";
@@ -41,37 +42,37 @@ export function ImportSection() {
             <div className="mx-auto max-w-6xl px-6 py-20 md:py-24">
                 <SectionHeading
                     overline="04 / BULK IMPORT"
-                    tag="ورود انبوه داده"
-                    title="هزاران سند، در یک اجرا."
+                    tag={t("home.imports.tag")}
+                    title={t("home.imports.title")}
                     id="imports-title"
-                    lead="بسته‌های ZIP اسناد را یک‌جا بارگذاری کنید؛ فایل‌ها به جلسات و پرونده‌ها نگاشت می‌شوند و پیشرفت اجرا، لحظه‌به‌لحظه روی کانال ریل‌تایم جریان می‌یابد."
+                    lead={t("home.imports.lead")}
                 />
 
                 <Reveal className="mt-14">
                     <MockupShell
-                        title="ورود بستهٔ اسناد — جلسات هیئت‌مدیره"
+                        title={t("home.imports.mockTitle")}
                         action={
                             <span className="flex items-center gap-1.5 rounded-full bg-success/10 px-2 py-0.5 text-[11px] font-medium text-success">
                                 <span className="relative flex size-1.5">
                                     <span className="absolute inline-flex size-full animate-ping rounded-full bg-success opacity-60" />
                                     <span className="relative inline-flex size-1.5 rounded-full bg-success" />
                                 </span>
-                                زنده
+                                {t("home.imports.live")}
                             </span>
                         }
                     >
                         <div className="grid gap-3 sm:grid-cols-3">
                             <ImportStatBox
-                                label="کل فایل‌ها"
+                                label={t("home.imports.statTotal")}
                                 value={IMPORT_STATS.total}
                             />
                             <ImportStatBox
-                                label="قابل ورود"
+                                label={t("home.imports.statImportable")}
                                 value={IMPORT_STATS.importable}
                                 tone="success"
                             />
                             <ImportStatBox
-                                label="رد شده"
+                                label={t("home.imports.statRejected")}
                                 value={IMPORT_STATS.rejected}
                                 tone="destructive"
                             />
@@ -80,7 +81,9 @@ export function ImportSection() {
                         <div className="mt-5 space-y-2">
                             <div className="flex items-center justify-between text-xs">
                                 <span className="font-medium">
-                                    وارد شده — {IMPORT_STATS.done}
+                                    {t("home.imports.imported", {
+                                        n: IMPORT_STATS.done,
+                                    })}
                                 </span>
                                 <span className="text-muted-foreground">
                                     {IMPORT_STATS.percentLabel}
@@ -92,7 +95,7 @@ export function ImportSection() {
                                 aria-valuenow={IMPORT_STATS.percent}
                                 aria-valuemin={0}
                                 aria-valuemax={100}
-                                aria-label="پیشرفت ورود بسته"
+                                aria-label={t("home.imports.progressAria")}
                             >
                                 <div
                                     className="h-full rounded-full bg-brand transition-[width] duration-500"
@@ -119,7 +122,9 @@ export function ImportSection() {
                                     aria-hidden
                                 />
                                 <span className="text-muted-foreground">
-                                    در حال ورود: {IMPORT_LOG_RUNNING}
+                                    {t("home.imports.importing", {
+                                        file: IMPORT_LOG_RUNNING,
+                                    })}
                                 </span>
                             </p>
                         </div>

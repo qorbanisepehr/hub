@@ -5,10 +5,12 @@ import { cn } from "@/lib/utils";
 import {
     AI_ACTIVE_MODEL,
     AI_ACTIVE_PROVIDER,
+    AI_AGENT_CHAT,
     AI_CAPABILITIES,
     AI_POINTS,
     AI_PROVIDERS,
 } from "../constants";
+import { t } from "@/lib/i18n";
 import { MockupShell } from "./mockup-shell";
 import { RevealGroup, RevealItem } from "@/components/motion/reveal";
 import { SectionHeading } from "./section-heading";
@@ -36,17 +38,17 @@ export function AiSection() {
             <div className="mx-auto max-w-6xl px-6 py-20 md:py-24">
                 <SectionHeading
                     overline="02 / AI"
-                    tag="هوش مصنوعی"
-                    title="هوش مصنوعی، قابلیت درجه‌یک."
+                    tag={t("home.ai.tag")}
+                    title={t("home.ai.title")}
                     id="ai-title"
-                    lead="از خلاصهٔ جلسات تا تحلیل پرونده‌ها — عامل‌های هوش مصنوعی را به پروایدر و مدل دلخواه وصل کنید؛ از Ollama محلی تا OpenAI، Anthropic و Gemini."
+                    lead={t("home.ai.lead")}
                 />
 
                 <RevealGroup className="mt-14 grid gap-6 lg:grid-cols-2" stagger={0.1}>
                     <RevealItem>
-                        <MockupShell title="اتصال عامل — خلاصه‌ساز جلسات هیئت‌مدیره">
+                        <MockupShell title={t("home.ai.bindingTitle")}>
                             <div className="space-y-4">
-                                <BindingRow label="پروایدر">
+                                <BindingRow label={t("home.ai.provider")}>
                                     <div className="grid grid-cols-2 gap-2">
                                         {AI_PROVIDERS.map((provider) => {
                                             const active =
@@ -70,7 +72,7 @@ export function AiSection() {
                                         })}
                                     </div>
                                 </BindingRow>
-                                <BindingRow label="مدل">
+                                <BindingRow label={t("home.ai.model")}>
                                     <p
                                         dir="ltr"
                                         className="rounded-lg border bg-muted/50 px-3 py-2 font-mono text-xs"
@@ -79,8 +81,7 @@ export function AiSection() {
                                     </p>
                                 </BindingRow>
                                 <p className="text-xs leading-relaxed text-muted-foreground">
-                                    این عامل هنگام ساخت خلاصهٔ جلسات از این
-                                    پروایدر و مدل استفاده می‌کند.
+                                    {t("home.ai.bindingNote")}
                                 </p>
                             </div>
                         </MockupShell>
@@ -88,21 +89,19 @@ export function AiSection() {
 
                     <RevealItem>
                         <MockupShell
-                            title="اجرای عامل"
+                            title={t("home.ai.runTitle")}
                             action={
                                 <span className="rounded-full bg-success/10 px-2 py-0.5 text-[11px] font-medium text-success">
-                                    اجرا ثبت شد
+                                    {t("home.ai.runRecorded")}
                                 </span>
                             }
                         >
                             <div className="space-y-3">
                                 <div className="ms-auto max-w-[85%] rounded-xl rounded-se-sm bg-brand/10 px-4 py-2.5 text-sm leading-relaxed">
-                                    خلاصهٔ جلسهٔ ۱۴۰۵/۰۸/۲۱ را بساز.
+                                    {AI_AGENT_CHAT.prompt}
                                 </div>
                                 <div className="me-auto max-w-[85%] rounded-xl rounded-ss-sm border bg-background px-4 py-3 text-sm leading-relaxed">
-                                    خلاصهٔ مدیریتی و ۵ مصوبه از صورت‌جلسه
-                                    استخراج شد؛ برای بازبینی و تأیید آماده
-                                    است.
+                                    {AI_AGENT_CHAT.response}
                                 </div>
                                 <div className="flex flex-wrap gap-1.5 pt-1">
                                     {AI_CAPABILITIES.map((capability) => (

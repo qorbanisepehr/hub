@@ -10,6 +10,7 @@ import {
     buildAdditionalInfoSchemas,
     fieldSchemas,
 } from "@/features/cv/schemas/additional-info.schema";
+import { t } from "@/lib/i18n";
 import type { CvFormApi } from "@/features/cv/types";
 
 type SectionProps = {
@@ -38,7 +39,7 @@ export function AdditionalInfoSection({ form, onPersist }: SectionProps) {
     return (
         <Card>
             <CardHeader>
-                <CardTitle>اطلاعات تکمیلی</CardTitle>
+                <CardTitle>{t("cv.steps.additional")}</CardTitle>
             </CardHeader>
             <CardContent className="space-y-6">
                 <form.Field
@@ -48,7 +49,7 @@ export function AdditionalInfoSection({ form, onPersist }: SectionProps) {
                     {(field) => (
                         <FormTextarea
                             field={field}
-                            label="علاقه‌مندی‌ها و سرگرمی‌ها"
+                            label={t("cv.fields.hobbies")}
                         />
                     )}
                 </form.Field>
@@ -62,7 +63,7 @@ export function AdditionalInfoSection({ form, onPersist }: SectionProps) {
                     {(field) => (
                         <FormTextarea
                             field={field}
-                            label="نقاط قوت و زمینه‌های قابل بهبود"
+                            label={t("cv.fields.strengthsAndImprovements")}
                         />
                     )}
                 </form.Field>
@@ -77,12 +78,12 @@ export function AdditionalInfoSection({ form, onPersist }: SectionProps) {
                     {(field) => (
                         <FormRepeater
                             field={field}
-                            label="معرفها"
+                            label={t("cv.fields.references")}
                             onPersist={onPersist}
                             columns={[
-                                { key: "full_name", label: "نام" },
-                                { key: "relationship", label: "رابطه" },
-                                { key: "workplace_phone", label: "تلفن" },
+                                { key: "full_name", label: t("cv.fields.firstName") },
+                                { key: "relationship", label: t("cv.fields.relationship") },
+                                { key: "workplace_phone", label: t("cv.fields.phone") },
                             ]}
                             getSummary={(item) => ({
                                 full_name: item.full_name,
@@ -101,7 +102,7 @@ export function AdditionalInfoSection({ form, onPersist }: SectionProps) {
                                         {(f) => (
                                             <FormTextField
                                                 field={f}
-                                                label="نام و نام خانوادگی"
+                                                label={t("cv.fields.fullName")}
                                             />
                                         )}
                                     </form.Field>
@@ -115,7 +116,7 @@ export function AdditionalInfoSection({ form, onPersist }: SectionProps) {
                                         {(f) => (
                                             <FormTextField
                                                 field={f}
-                                                label="رابطه"
+                                                label={t("cv.fields.relationship")}
                                             />
                                         )}
                                     </form.Field>
@@ -129,7 +130,7 @@ export function AdditionalInfoSection({ form, onPersist }: SectionProps) {
                                         {(f) => (
                                             <FormTextField
                                                 field={f}
-                                                label="تلفن محل کار"
+                                                label={t("cv.fields.workplacePhone")}
                                                 dir="ltr"
                                             />
                                         )}

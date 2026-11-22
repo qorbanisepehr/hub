@@ -1,4 +1,5 @@
 import { CAPABILITIES } from "../constants";
+import { t } from "@/lib/i18n";
 import { RevealGroup, RevealItem } from "@/components/motion/reveal";
 import { SectionHeading } from "./section-heading";
 
@@ -15,10 +16,10 @@ export function CapabilitiesGrid() {
             <div className="mx-auto max-w-6xl px-6 py-20 md:py-24">
                 <SectionHeading
                     overline="AT A GLANCE"
-                    tag="یک نگاه"
-                    title="همهٔ ابزارها، روی همان ستون‌ها."
+                    tag={t("home.capabilities.tag")}
+                    title={t("home.capabilities.title")}
                     id="capabilities-title"
-                    lead="پروندهٔ پرسنلی، مدارک، چارت سازمانی، برندینگ و… — این امکانات زیرسیستم‌های همان سه ستون‌اند و همه روی دادهٔ یکپارچهٔ هاب کار می‌کنند."
+                    lead={t("home.capabilities.lead")}
                 />
 
                 <RevealGroup

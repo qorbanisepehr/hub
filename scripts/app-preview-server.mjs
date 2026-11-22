@@ -373,6 +373,152 @@ const USERS = [
     },
 ];
 
+/** CV bank records — three workflow states so badges and actions all render. */
+const CV_REVIEWER = {
+    id: 2,
+    name: "نمونهٔ بررسی‌گر",
+    role: "مدیر سیستم",
+    employee: {
+        id: 2,
+        first_name: "نمونهٔ",
+        last_name: "بررسی‌گر",
+        personnel_code: "۱۰۰۲",
+    },
+};
+
+const CVS = [
+    {
+        id: 1,
+        uuid: "11111111-1111-4111-8111-111111111111",
+        status: "draft",
+        version: 1,
+        first_name: "سارا",
+        last_name: "محمدی",
+        email: null,
+        mobile: "09121234567",
+        personal_info: null,
+        contact_info: null,
+        education: null,
+        work_experience: null,
+        skills: null,
+        training: null,
+        additional_info: null,
+        mobile_verified: true,
+        email_verified: false,
+        documents: [],
+        resume_document: null,
+        questionnaire: null,
+        reviewer: null,
+        lifecycle: [],
+        capabilities: { approve: false, reject: false, create_questionnaire: false },
+        created_at: "2026-11-01T08:00:00Z",
+        updated_at: "2026-11-01T08:00:00Z",
+    },
+    {
+        id: 2,
+        uuid: "22222222-2222-4222-8222-222222222222",
+        status: "submitted",
+        version: 3,
+        first_name: "حسین",
+        last_name: "عزتی",
+        email: "hossein@example.com",
+        mobile: "09121234568",
+        personal_info: {
+            gender: "male",
+            birth_date: "1370-05-12",
+            marital_status: "married",
+            military_status: {
+                status: "done",
+                organization: "",
+                from: "",
+                to: "",
+                reason: "",
+            },
+            id_number: "1234567890",
+            birth_place: "تهران",
+            birth_certificate_number: "12345",
+        },
+        contact_info: {
+            phone: "",
+            emergency_phone: "",
+            address: {
+                postal_code: "",
+                province: "تهران",
+                city: "تهران",
+                neighborhood: "",
+            },
+        },
+        education: null,
+        work_experience: null,
+        skills: null,
+        training: null,
+        additional_info: {
+            hobbies: "کوهنوردی",
+            references: [],
+            strengths_and_improvements: "",
+            physical_condition: "",
+            disability_type: "",
+        },
+        mobile_verified: true,
+        email_verified: true,
+        documents: [],
+        resume_document: null,
+        questionnaire: null,
+        reviewer: null,
+        lifecycle: [
+            {
+                event: "submitted",
+                version: 2,
+                at: "2026-11-10T10:00:00Z",
+            },
+            {
+                event: "submitted",
+                version: 3,
+                at: "2026-11-15T10:00:00Z",
+                by_user: CV_REVIEWER,
+            },
+        ],
+        capabilities: { approve: true, reject: true, create_questionnaire: true },
+        created_at: "2026-11-01T08:00:00Z",
+        updated_at: "2026-11-15T10:00:00Z",
+    },
+    {
+        id: 3,
+        uuid: "33333333-3333-4333-8333-333333333333",
+        status: "approved",
+        version: 2,
+        first_name: "الهه",
+        last_name: "نوری",
+        email: "elahe@example.com",
+        mobile: "09121234569",
+        personal_info: null,
+        contact_info: null,
+        education: null,
+        work_experience: null,
+        skills: null,
+        training: null,
+        additional_info: null,
+        mobile_verified: true,
+        email_verified: true,
+        documents: [],
+        resume_document: null,
+        questionnaire: { uuid: "44444444-4444-4444-8444-444444444444", status: "draft" },
+        reviewer: CV_REVIEWER,
+        lifecycle: [
+            { event: "submitted", version: 1, at: "2026-11-05T09:00:00Z" },
+            {
+                event: "approved",
+                version: 2,
+                at: "2026-11-08T09:00:00Z",
+                by_user: CV_REVIEWER,
+            },
+        ],
+        capabilities: { approve: false, reject: false, create_questionnaire: false },
+        created_at: "2026-11-05T09:00:00Z",
+        updated_at: "2026-11-08T09:00:00Z",
+    },
+];
+
 /** GET stubs keyed by path (query string stripped). */
 const STUBS = {
     "/api/auth/me": () => ({ data: USER }),
@@ -507,10 +653,46 @@ const STUBS = {
         data: USERS,
         meta: { current_page: 1, last_page: 1, per_page: 10, total: USERS.length },
     }),
+    "/api/cv/bank": () => ({
+        data: CVS,
+        meta: { current_page: 1, last_page: 1, per_page: 10, total: CVS.length },
+    }),
 };
 
 /** Regex GET stubs, checked after the exact table (most specific first). */
 const PATTERN_STUBS = [
+    [
+        /^\/api\/cv\/bank\/(\d+)$/,
+        () => ({ data: CVS[1] }),
+    ],
+    // The CV form page's access gate: the record exists, so the gate opens
+    // (grant-less view is enough for the DOM check).
+    [
+        /^\/api\/cv\/([0-9a-f-]{36})\/exists$/,
+        () => ({ data: { exists: true } }),
+    ],
+    // The access gate's OTP round-trip: any code is accepted.
+    [
+        /^\/api\/cv\/([0-9a-f-]{36})\/request-access$/,
+        () => ({ uuid: "ok", message: "کد تأیید ارسال شد.", expires_in: 300, code_sent: true }),
+    ],
+    [
+        /^\/api\/cv\/([0-9a-f-]{36})\/verify-access-otp$/,
+        () => ({
+            access_token: "preview-grant-token",
+            expires_in: 3600,
+            message: "دسترسی تأیید شد.",
+        }),
+    ],
+    // The form page's own record fetch (publicApi, grant header ignored).
+    [
+        /^\/api\/cv\/([0-9a-f-]{36})$/,
+        (match) => {
+            const uuid = match[1];
+            const cv = CVS.find((c) => c.uuid === uuid) ?? CVS[1];
+            return { data: { ...cv, status: "draft" } };
+        },
+    ],
     [
         /^\/api\/form-options\/([a-z_-]+)\/resolve$/,
         (_match, url) => {

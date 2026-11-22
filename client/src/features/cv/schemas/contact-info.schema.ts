@@ -7,15 +7,16 @@ import {
     optionalMobileOrLandline,
     optionalPostalCode,
 } from "@/lib/field-rules";
+import { t } from "@/lib/i18n";
 import { text } from "@/lib/zod-primitives";
 
 export const addressSchema = z.object({
     // The CV form collects a slim address (province/city/neighborhood/postal),
     // so this schema mirrors the "simple" AddressForm rather than the full one.
     postal_code: optionalPostalCode(),
-    province: text(50, "حداکثر ۵۰ کاراکتر."),
-    city: text(50, "حداکثر ۵۰ کاراکتر."),
-    neighborhood: text(100, "حداکثر ۱۰۰ کاراکتر."),
+    province: text(50, t("cv.validation.maxChars50")),
+    city: text(50, t("cv.validation.maxChars50")),
+    neighborhood: text(100, t("cv.validation.maxChars100")),
 });
 
 export type AddressFormData = z.infer<typeof addressSchema>;

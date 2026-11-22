@@ -1,6 +1,7 @@
 import { IconArrowLeft } from "@tabler/icons-react";
 
 import { PILLARS } from "../constants";
+import { t } from "@/lib/i18n";
 import { Reveal, RevealGroup, RevealItem } from "@/components/motion/reveal";
 
 /**
@@ -36,19 +37,17 @@ export function PillarsSection() {
                                 aria-hidden
                             />
                             <span className="tracking-normal text-white/60">
-                                ستون‌های اصلی
+                                {t("home.pillars.tag")}
                             </span>
                         </p>
                         <h2
                             id="pillars-title"
                             className="mt-4 font-heading text-3xl font-bold leading-tight md:text-4xl"
                         >
-                            سه ستون، یک زیرساخت.
+                            {t("home.pillars.title")}
                         </h2>
                         <p className="mt-4 text-base leading-relaxed text-white/70">
-                            HrHub روی سه ستون بنا شده است. هر امکان دیگر —
-                            از پروندهٔ پرسنلی و مدارک تا گزارش‌ها و جلسات —
-                            زیرسیستمی روی همین سه ستون است.
+                            {t("home.pillars.lead")}
                         </p>
                     </Reveal>
 
@@ -90,7 +89,7 @@ export function PillarsSection() {
                                     small chips under the pillar they ride on. */}
                                 <div className="relative mt-auto pt-6">
                                     <p className="text-[11px] font-medium tracking-wide text-white/50">
-                                        زیرسیستم‌ها
+                                        {t("home.pillars.subsystems")}
                                     </p>
                                     <div className="mt-2.5 flex flex-wrap gap-1.5">
                                         {pillar.chips.map((chip) => (

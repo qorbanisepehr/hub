@@ -16,6 +16,7 @@ import {
 import { ResponsiveDialog } from "@/components/ui/responsive-dialog";
 import { Timeline, type TimelineItem } from "@/components/shared/timeline";
 import type { Cv, CvLifecycleEvent } from "@/features/cv/types";
+import { t } from "@/lib/i18n";
 import { toPersianDate } from "@/lib/date-format";
 import { getUserDisplayName } from "@/lib/user-display";
 
@@ -24,17 +25,17 @@ const EVENT_META: Record<
     { label: string; icon: ReactNode; iconClassName: string }
 > = {
     submitted: {
-        label: "ارسال رزومه",
+        label: t("cv.actions.submit"),
         icon: <IconSend className="size-4" />,
         iconClassName: "text-primary",
     },
     approved: {
-        label: "تأیید رزومه",
+        label: t("cv.actions.approve"),
         icon: <IconCheck className="size-4" />,
         iconClassName: "text-success",
     },
     rejected: {
-        label: "رد رزومه",
+        label: t("cv.actions.reject"),
         icon: <IconX className="size-4" />,
         iconClassName: "text-destructive",
     },
@@ -50,14 +51,18 @@ function cvLifecycleItems(
 
         const description: string[] = [];
         if (event.event === "submitted") {
-            description.push(`نسخه ${event.version}`);
+            description.push(t("cv.lifecycle.version", { n: event.version }));
         }
         if (event.by_user) {
             const role = event.by_user.role ? ` (${event.by_user.role})` : "";
-            description.push(`توسط ${getUserDisplayName(event.by_user)}${role}`);
+            description.push(
+                `${t("cv.lifecycle.byUser", {
+                    name: getUserDisplayName(event.by_user),
+                })}${role}`,
+            );
         }
         if (event.reason) {
-            description.push(`دلیل: ${event.reason}`);
+            description.push(t("cv.lifecycle.reason", { reason: event.reason }));
         }
 
         return {
@@ -87,14 +92,16 @@ export function CvTimelineModal({
         <ResponsiveDialog
             open={open}
             onOpenChange={onOpenChange}
-            title="چرخه حیات رزومه"
-            description={items.length ? undefined : "سابقه‌ای ثبت نشده است"}
+            title={t("cv.lifecycle.title")}
+            description={
+                items.length ? undefined : t("cv.lifecycle.empty")
+            }
         >
             {items.length ? (
                 <Timeline items={items} />
             ) : (
                 <p className="text-sm text-muted-foreground">
-                    سابقه‌ای ثبت نشده است
+                    {t("cv.lifecycle.empty")}
                 </p>
             )}
         </ResponsiveDialog>
@@ -110,7 +117,11 @@ export function CvFeedbackMenu({ cv }: { cv: Cv }) {
         <Popover>
             <PopoverTrigger
                 render={
-                    <Button variant="outline" size="icon" aria-label="بازخورد">
+                    <Button
+                        variant="outline"
+                        size="icon"
+                        aria-label={t("cv.lifecycle.feedback")}
+                    >
                         <span className="relative inline-flex">
                             <IconBell className="size-4" />
                             {rejections.length > 0 && (
@@ -123,7 +134,9 @@ export function CvFeedbackMenu({ cv }: { cv: Cv }) {
             <PopoverContent align="end" className="w-80">
                 <div className="flex items-center gap-2 px-1 pt-1">
                     <IconBell className="size-4 text-muted-foreground" />
-                    <p className="text-sm font-medium">بازخورد</p>
+                    <p className="text-sm font-medium">
+                        {t("cv.lifecycle.feedback")}
+                    </p>
                 </div>
 
                 {rejections.length ? (
@@ -135,7 +148,7 @@ export function CvFeedbackMenu({ cv }: { cv: Cv }) {
                                 className="rounded-md bg-muted/50 p-3"
                             >
                                 <p className="text-sm font-medium text-destructive">
-                                    رد رزومه
+                                    {t("cv.actions.reject")}
                                 </p>
                                 {rejection.reason && (
                                     <p className="mt-1 text-sm">
@@ -153,7 +166,7 @@ export function CvFeedbackMenu({ cv }: { cv: Cv }) {
                     </div>
                 ) : (
                     <p className="text-sm text-muted-foreground">
-                        بازخوردی ثبت نشده است
+                        {t("cv.lifecycle.feedbackEmpty")}
                     </p>
                 )}
             </PopoverContent>

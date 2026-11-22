@@ -2,32 +2,37 @@ import { cn } from "@/lib/utils";
 
 import {
     ATTENDANCE_ROWS,
+    ATTENDANCE_STATUS_LABELS,
+    CARTABLE_ACTION_LABELS,
+    CARTABLE_STATUS_LABELS,
     INBOX_ROWS,
     REPORTING_POINTS,
     type AttendanceRow,
-    type InboxRow,
+    type CartableAction,
+    type CartableStatus,
 } from "../constants";
+import { t } from "@/lib/i18n";
 import { MockupShell } from "./mockup-shell";
 import { RevealGroup, RevealItem } from "@/components/motion/reveal";
 import { SectionHeading } from "./section-heading";
 import { SectionPoints } from "./section-points";
 
 const ATTENDANCE_STATUS_STYLES: Record<AttendanceRow["status"], string> = {
-    "کامل": "bg-success/10 text-success",
-    "تأخیر": "bg-warning/10 text-warning",
-    "غیبت": "bg-destructive/10 text-destructive",
+    full: "bg-success/10 text-success",
+    late: "bg-warning/10 text-warning",
+    absent: "bg-destructive/10 text-destructive",
 };
 
-const INBOX_ACTION_STYLES: Record<InboxRow["action"], string> = {
-    "جهت اقدام": "bg-brand/10 text-brand",
-    "جهت امضا": "bg-info/10 text-info",
-    "جهت اطلاع": "bg-muted text-muted-foreground",
+const INBOX_ACTION_STYLES: Record<CartableAction, string> = {
+    actionRequired: "bg-brand/10 text-brand",
+    signature: "bg-info/10 text-info",
+    information: "bg-muted text-muted-foreground",
 };
 
-const INBOX_STATUS_STYLES: Record<InboxRow["status"], string> = {
-    "دیده نشده": "bg-brand/10 text-brand",
-    "دیده شده": "bg-muted text-muted-foreground",
-    "انجام شده": "bg-success/10 text-success",
+const INBOX_STATUS_STYLES: Record<CartableStatus, string> = {
+    unseen: "bg-brand/10 text-brand",
+    seen: "bg-muted text-muted-foreground",
+    done: "bg-success/10 text-success",
 };
 
 /** One attendance row of the mock report (sample data). */
@@ -48,14 +53,18 @@ function AttendanceMockRow({ row }: { row: AttendanceRow }) {
                     ATTENDANCE_STATUS_STYLES[row.status],
                 )}
             >
-                {row.status}
+                {ATTENDANCE_STATUS_LABELS[row.status]}
             </span>
         </div>
     );
 }
 
 /** One cartable row of the mock unified inbox (sample data). */
-function InboxMockRow({ row }: { row: InboxRow }) {
+function InboxMockRow({
+    row,
+}: {
+    row: (typeof INBOX_ROWS)[number];
+}) {
     return (
         <div className="flex items-center justify-between gap-3 rounded-md border bg-background px-3 py-2.5">
             <div className="min-w-0">
@@ -71,7 +80,7 @@ function InboxMockRow({ row }: { row: InboxRow }) {
                         INBOX_ACTION_STYLES[row.action],
                     )}
                 >
-                    {row.action}
+                    {CARTABLE_ACTION_LABELS[row.action]}
                 </span>
                 <span
                     className={cn(
@@ -79,7 +88,7 @@ function InboxMockRow({ row }: { row: InboxRow }) {
                         INBOX_STATUS_STYLES[row.status],
                     )}
                 >
-                    {row.status}
+                    {CARTABLE_STATUS_LABELS[row.status]}
                 </span>
             </div>
         </div>
@@ -96,38 +105,38 @@ export function ReportingSection() {
             <div className="mx-auto max-w-6xl px-6 py-20 md:py-24">
                 <SectionHeading
                     overline="01 / REPORTING"
-                    tag="گزارش‌ها"
-                    title="از داده تا تصمیم."
+                    tag={t("home.reporting.tag")}
+                    title={t("home.reporting.title")}
                     id="reporting-title"
-                    lead="حضور و غیاب از سیستم‌های سازمان همگام می‌شود و کارتابل یکپارچه، نامه‌ها و اقدام‌های همهٔ منابع را در یک فهرست می‌آورد — بدون جابه‌جایی بین نرم‌افزارها."
+                    lead={t("home.reporting.lead")}
                 />
 
                 <RevealGroup className="mt-14 grid gap-6 lg:grid-cols-2" stagger={0.1}>
                     <RevealItem>
                         <MockupShell
-                            title="گزارش حضور و غیاب"
+                            title={t("home.reporting.attendanceTitle")}
                             action={
                                 <span className="rounded-full bg-success/10 px-2 py-0.5 text-[11px] font-medium text-success">
-                                    همگام‌شده
+                                    {t("home.reporting.synced")}
                                 </span>
                             }
                         >
                             <div className="mb-3 flex flex-wrap gap-2">
                                 <span className="rounded-full border bg-background px-3 py-1 text-xs text-muted-foreground">
-                                    ۷ روز اخیر
+                                    {t("home.reporting.last7Days")}
                                 </span>
                                 <span className="rounded-full border bg-background px-3 py-1 text-xs text-muted-foreground">
-                                    همهٔ واحدها
+                                    {t("home.reporting.allUnits")}
                                 </span>
                             </div>
                             <div className="space-y-1">
                                 <div className="grid grid-cols-[1.5fr_1fr_0.7fr_0.7fr_0.9fr] gap-2 px-3 pb-1 text-[11px] font-medium text-muted-foreground">
-                                    <span>کارمند</span>
-                                    <span>تاریخ</span>
-                                    <span>ورود</span>
-                                    <span>خروج</span>
+                                    <span>{t("home.reporting.employee")}</span>
+                                    <span>{t("home.reporting.date")}</span>
+                                    <span>{t("home.reporting.entry")}</span>
+                                    <span>{t("home.reporting.exit")}</span>
                                     <span className="justify-self-end">
-                                        وضعیت
+                                        {t("home.reporting.status")}
                                     </span>
                                 </div>
                                 {ATTENDANCE_ROWS.map((row) => (
@@ -142,10 +151,10 @@ export function ReportingSection() {
 
                     <RevealItem>
                         <MockupShell
-                            title="کارتابل یکپارچه"
+                            title={t("home.reporting.cartableTitle")}
                             action={
                                 <span className="rounded-full bg-muted px-2 py-0.5 text-[11px] font-medium text-muted-foreground">
-                                    ۱۲ مورد
+                                    {t("home.reporting.itemCount", { n: "۱۲" })}
                                 </span>
                             }
                         >
@@ -154,7 +163,7 @@ export function ReportingSection() {
                                     <InboxMockRow key={row.title} row={row} />
                                 ))}
                                 <p className="pt-1 text-center text-xs text-muted-foreground">
-                                    از اتوماسیون اداری، راهکاران و بیزاجی
+                                    {t("home.reporting.fromSources")}
                                 </p>
                             </div>
                         </MockupShell>

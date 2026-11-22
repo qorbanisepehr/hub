@@ -29,6 +29,7 @@ import {
     StepperNavResponsive,
 } from "@/components/wizards";
 import { saveCvSection, submitCv } from "@/features/cv/api";
+import { t } from "@/lib/i18n";
 import { getApiError } from "@/lib/error-utils";
 import { cleanServerSection } from "@/lib/form-utils";
 import {
@@ -256,14 +257,14 @@ export function CvWizard({ cv }: CvWizardProps) {
                     errors: () =>
                         cv.mobile_verified
                             ? []
-                            : ["شماره موبایل تأیید نشده است."],
+                            : [t("cv.wizard.mobileUnverified")],
                 },
                 {
                     errors: () =>
                         cv.email &&
                         !cv.email_verified &&
                         form.state.values.email !== ""
-                            ? ["ایمیل تأیید نشده است."]
+                            ? [t("cv.wizard.emailUnverified")]
                             : [],
                 },
             ],
@@ -274,12 +275,12 @@ export function CvWizard({ cv }: CvWizardProps) {
                           documents,
                           CV_DOC_REQUIREMENTS,
                       ),
-            reviewStepLabel: "خلاصه و تأیید",
+            reviewStepLabel: t("cv.wizard.reviewStepLabel"),
             submit: {
                 submitFn: () => submitCv(cv.uuid),
                 detailQueryKey: () => cvKeys.detail(cv.uuid),
-                successMessage: "رزومه با موفقیت ارسال شد.",
-                errorFallback: "خطا در ارسال رزومه",
+                successMessage: t("cv.wizard.submitSuccess"),
+                errorFallback: t("cv.wizard.submitError"),
             },
         });
 
@@ -414,7 +415,7 @@ export function CvWizard({ cv }: CvWizardProps) {
 
             {saveMutation.error && (
                 <ErrorBanner
-                    message={getApiError(saveMutation.error) ?? "خطای ناشناخته"}
+                    message={getApiError(saveMutation.error) ?? t("errors.unknownTitle")}
                 />
             )}
             <SubmitErrors errors={submitErrors} />
@@ -433,7 +434,7 @@ export function CvWizard({ cv }: CvWizardProps) {
                             }
                         >
                             <IconArrowRight className="size-4 ms-1 ltr:-scale-x-100" />
-                            مرحله قبل
+                            {t("cv.wizard.prevStep")}
                         </Button>
                     )}
                 </div>
@@ -455,7 +456,7 @@ export function CvWizard({ cv }: CvWizardProps) {
                             ) : (
                                 <IconChecks className="size-4" />
                             )}
-                            ذخیره
+                            {t("common.save")}
                         </Button>
                     )}
 
@@ -466,7 +467,7 @@ export function CvWizard({ cv }: CvWizardProps) {
                             onClick={handleValidateClick}
                         >
                             <IconClipboardCheck className="size-4" />
-                            بررسی اعتبار
+                            {t("forms.validationTitle")}
                         </Button>
                     )}
 
@@ -479,7 +480,7 @@ export function CvWizard({ cv }: CvWizardProps) {
                                 submitMutation.isPending
                             }
                         >
-                            مرحله بعد
+                            {t("cv.wizard.nextStep")}
                             <IconArrowLeft className="size-4 me-1 ltr:-scale-x-100" />
                         </Button>
                     )}
@@ -498,18 +499,18 @@ export function CvWizard({ cv }: CvWizardProps) {
                                 ) : (
                                     <IconSend className="size-4" />
                                 )}
-                                ثبت نهایی
+                                {t("cv.wizard.finalSubmit")}
                             </Button>
                             {!canSubmit && (
                                 <p className="text-xs text-muted-foreground">
                                     {!cv.mobile_verified &&
-                                        "موبایل تأیید نشده • "}
+                                        t("cv.wizard.mobileUnverifiedNote")}
                                     {cv.email &&
                                         !cv.email_verified &&
                                         form.state.values.email !== "" &&
-                                        "ایمیل تأیید نشده • "}
+                                        t("cv.wizard.emailUnverifiedNote")}
                                     {!validation.success &&
-                                        "همه فیلدهای الزامی باید تکمیل شوند"}
+                                        t("cv.wizard.requiredIncomplete")}
                                 </p>
                             )}
                         </div>

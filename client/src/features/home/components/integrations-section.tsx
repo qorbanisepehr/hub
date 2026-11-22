@@ -5,6 +5,7 @@ import {
     INTEGRATION_POINTS,
     INTEGRATION_SOURCES,
 } from "../constants";
+import { t } from "@/lib/i18n";
 import { RevealGroup, RevealItem } from "@/components/motion/reveal";
 import { SectionHeading } from "./section-heading";
 import { SectionPoints } from "./section-points";
@@ -19,10 +20,10 @@ export function IntegrationsSection() {
             <div className="mx-auto max-w-6xl px-6 py-20 md:py-24">
                 <SectionHeading
                     overline="05 / INTEGRATIONS"
-                    tag="یکپارچه‌سازی"
-                    title="هابِ نرم‌افزارهای سازمان."
+                    tag={t("home.integrations.tag")}
+                    title={t("home.integrations.title")}
                     id="integrations-title"
-                    lead="اتوماسیون اداری، راهکاران و بیزاجی به HrHub وصل می‌شوند؛ داده‌ها یک‌جا جمع می‌شوند و هر تغییر ثبت و قابل پیگیری است. و چون HrHub نرم‌افزار آمادهٔ خریداری‌شده نیست، همراه نیاز سازمان رشد می‌کند."
+                    lead={t("home.integrations.lead")}
                 />
 
                 <RevealGroup
@@ -41,7 +42,7 @@ export function IntegrationsSection() {
                                         aria-hidden
                                     />
                                     <span className="rounded-full bg-success/10 px-2 py-0.5 text-[11px] font-medium text-success">
-                                        اتصال برقرار
+                                        {t("home.integrations.connected")}
                                     </span>
                                 </div>
                                 <p className="mt-4 font-medium">
@@ -51,7 +52,9 @@ export function IntegrationsSection() {
                                     {source.records}
                                 </p>
                                 <p className="mt-auto pt-4 text-xs text-muted-foreground">
-                                    آخرین همگام‌سازی: {source.lastSync}
+                                    {t("home.integrations.lastSync", {
+                                        time: source.lastSync,
+                                    })}
                                 </p>
                             </RevealItem>
                         ))}
@@ -65,7 +68,7 @@ export function IntegrationsSection() {
                                 className="size-4 text-brand"
                                 aria-hidden
                             />
-                            رویدادهای اخیر
+                            {t("home.integrations.recentEvents")}
                         </p>
                         <ul className="mt-4 space-y-3">
                             {INTEGRATION_EVENTS.map((event) => (
@@ -82,8 +85,7 @@ export function IntegrationsSection() {
                             ))}
                         </ul>
                         <p className="mt-5 border-t pt-4 text-xs leading-relaxed text-muted-foreground">
-                            هر تغییر در سیستم با جزئیات مانیتور می‌شود؛
-                            رویدادها قابل ثبت و پیگیری‌اند.
+                            {t("home.integrations.monitorNote")}
                         </p>
                     </RevealItem>
                 </RevealGroup>

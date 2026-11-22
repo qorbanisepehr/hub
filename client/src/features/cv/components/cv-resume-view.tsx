@@ -15,6 +15,7 @@ import {
     CV_STATUS_LABELS,
 } from "@/features/cv/constants";
 import type { Cv, CvStatus } from "@/features/cv/types";
+import { t } from "@/lib/i18n";
 import { PersonalInfoView } from "@/components/section-views/personal-info-view";
 import { ContactInfoView } from "@/components/section-views/contact-info-view";
 import { EducationView } from "@/components/section-views/education-view";
@@ -44,7 +45,9 @@ export function CvResumeView({
     const academicExtra: ReactNode =
         academicDocs.length > 0 ? (
             <div className="mt-4 pt-4 border-t">
-                <p className="mb-2 text-sm font-medium">رزومه بارگذاری شده</p>
+                <p className="mb-2 text-sm font-medium">
+                    {t("cv.review.uploadedResume")}
+                </p>
                 <QuestionnaireDocumentPreview
                     documents={academicDocs}
                     variant="compact"
@@ -66,7 +69,7 @@ export function CvResumeView({
                             <div className="flex flex-wrap gap-x-6 gap-y-1">
                                 <SectionRow
                                     variant="column"
-                                    label="موبایل"
+                                    label={t("cv.fields.mobile")}
                                     value={
                                         <span dir="ltr" className="text-sm">
                                             {formatMobile(cv.mobile)}
@@ -75,7 +78,7 @@ export function CvResumeView({
                                 />
                                 <SectionRow
                                     variant="column"
-                                    label="ایمیل"
+                                    label={t("cv.fields.email")}
                                     value={
                                         <span dir="ltr" className="text-sm">
                                             {cv.email ?? "—"}
@@ -96,7 +99,7 @@ export function CvResumeView({
                                     cv.status}
                             </Badge>
                             <span className="text-xs text-muted-foreground">
-                                نسخه {cv.version}
+                                {t("cv.fields.versionBadge", { n: cv.version })}
                             </span>
                         </div>
                     </div>
@@ -109,7 +112,7 @@ export function CvResumeView({
                     first_name: cv.first_name,
                     last_name: cv.last_name,
                 }}
-                title="مشخصات فردی"
+                title={t("cv.steps.personal")}
             />
 
             <ContactInfoView
@@ -118,41 +121,41 @@ export function CvResumeView({
                     email: cv.email,
                     mobile: cv.mobile,
                 }}
-                title="اطلاعات تماس"
+                title={t("cv.steps.contact")}
             />
 
             {cv.education && (
                 <EducationView
                     data={{ ...cv.education }}
-                    title="سوابق تحصیلی"
+                    title={t("cv.steps.education")}
                     extra={academicExtra}
                 />
             )}
             {cv.work_experience && (
                 <WorkExperienceView
                     data={{ ...cv.work_experience }}
-                    title="سوابق شغلی"
+                    title={t("cv.steps.workExperience")}
                 />
             )}
             {cv.skills && (
-                <SkillsView data={{ ...cv.skills }} title="مهارت‌ها" />
+                <SkillsView data={{ ...cv.skills }} title={t("cv.steps.skills")} />
             )}
             {cv.training && (
                 <TrainingView
                     data={{ ...cv.training }}
-                    title="آموزشی و تحقیقاتی"
+                    title={t("cv.steps.training")}
                 />
             )}
 
             <AdditionalInfoView
                 data={additional}
-                title="اطلاعات تکمیلی"
+                title={t("cv.steps.additional")}
             />
 
             {hasAnyDocument && (
                 <Card>
                     <CardHeader>
-                        <CardTitle>همه مدارک بارگذاری شده</CardTitle>
+                        <CardTitle>{t("cv.review.allDocuments")}</CardTitle>
                     </CardHeader>
                     <CardContent>
                         <DocumentViewer documents={documents} />

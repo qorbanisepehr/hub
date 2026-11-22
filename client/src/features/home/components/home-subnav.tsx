@@ -1,4 +1,5 @@
 import { SUBNAV_SECTIONS } from "../constants";
+import { t } from "@/lib/i18n";
 
 /** Smooth-scrolls to a section, honoring the sticky header offset. */
 function scrollToSection(id: string) {
@@ -14,7 +15,7 @@ function scrollToSection(id: string) {
 export function HomeSubnav() {
     return (
         <nav
-            aria-label="بخش‌های صفحه"
+            aria-label={t("home.subnav.aria")}
             className="sticky top-16 z-40 hidden border-b bg-background/80 backdrop-blur-md md:block"
         >
             <div className="mx-auto flex max-w-6xl items-center justify-center gap-1 px-6">

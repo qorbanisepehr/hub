@@ -3,6 +3,7 @@ import { IconArrowDownToArc } from "@tabler/icons-react";
 import { Logo, LogoType } from "@/components/navigation";
 import { useBranding } from "@/features/settings/hooks/use-branding";
 import { COMPANY_NAME } from "@/lib/brand";
+import { t } from "@/lib/i18n";
 import { LandingCta } from "./landing-cta";
 import { Reveal, RevealGroup, RevealItem } from "@/components/motion/reveal";
 
@@ -53,7 +54,7 @@ export function HeroSection({ isAuthenticated }: HeroSectionProps) {
 
                 <RevealItem>
                     <p className="mt-6 text-sm font-medium text-brand">
-                        سیستم یکپارچهٔ داده‌های سازمانی
+                        {t("home.hero.tagline")}
                     </p>
                 </RevealItem>
 
@@ -61,23 +62,29 @@ export function HeroSection({ isAuthenticated }: HeroSectionProps) {
                     {/* The three-beat value line — one beat per pillar —
                         names the foundation before any sub-feature. */}
                     <p className="mt-4 font-heading text-2xl font-bold leading-relaxed md:text-3xl">
-                        همهٔ نرم‌افزارهای سازمان،{" "}
-                        <span className="text-brand">یک هاب</span>.
+                        {t("home.hero.beat1")}{" "}
+                        <span className="text-brand">
+                            {t("home.hero.beat1Emphasis")}
+                        </span>
+                        .
                         <br />
-                        همهٔ اقدام‌ها،{" "}
-                        <span className="text-brand">یک کارتابل</span>.
+                        {t("home.hero.beat2")}{" "}
+                        <span className="text-brand">
+                            {t("home.hero.beat2Emphasis")}
+                        </span>
+                        .
                         <br />
-                        همهٔ تصمیم‌ها،{" "}
-                        <span className="text-brand">هوشمند</span>.
+                        {t("home.hero.beat3")}{" "}
+                        <span className="text-brand">
+                            {t("home.hero.beat3Emphasis")}
+                        </span>
+                        .
                     </p>
                 </RevealItem>
 
                 <RevealItem>
                     <p className="mx-auto mt-5 max-w-xl text-base leading-relaxed text-muted-foreground">
-                        هاب نرم‌افزارهای سازمان شما — داده‌ها از همهٔ سیستم‌ها
-                        یک‌جا جمع می‌شوند، اقدام‌ها در یک کارتابل می‌رسند و
-                        هوش مصنوعی روی همان داده‌ها تصمیم می‌سازد؛ از جذب
-                        و رزومه تا پروندهٔ کامل پرسنلی.
+                        {t("home.hero.lead")}
                     </p>
                 </RevealItem>
 

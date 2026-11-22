@@ -7,6 +7,7 @@ import { ViewSkeleton } from "@/components/layout";
 import { CvResumeView } from "@/features/cv/components/cv-resume-view";
 import { useCvDocuments } from "@/features/cv/hooks/use-cv-documents";
 import type { Cv } from "@/features/cv/types";
+import { t } from "@/lib/i18n";
 import { useState } from "react";
 
 export function CvSuccessPage({ cv }: { cv: Cv }) {
@@ -24,11 +25,10 @@ export function CvSuccessPage({ cv }: { cv: Cv }) {
                                     <IconCheck className="size-8 text-primary" />
                                 </div>
                                 <h1 className="text-2xl font-bold">
-                                    رزومه ارسال شد
+                                    {t("cv.success.title")}
                                 </h1>
                                 <p className="text-muted-foreground">
-                                    رزومه شما با موفقیت ثبت شد. کارشناسان ما پس
-                                    از بررسی با شما تماس خواهند گرفت.
+                                    {t("cv.success.description")}
                                 </p>
                                 <div className="flex flex-col items-center justify-center gap-2 sm:flex-row">
                                     <Button
@@ -36,14 +36,14 @@ export function CvSuccessPage({ cv }: { cv: Cv }) {
                                         render={<Link to="/" />}
                                     >
                                         <IconHome className="size-4" />
-                                        <span>صفحه اصلی</span>
+                                        <span>{t("cv.success.backHome")}</span>
                                     </Button>
                                     <Button
                                         onClick={() =>
                                             setSuccessMessageOpen(false)
                                         }
                                     >
-                                        بستن
+                                        {t("common.close")}
                                     </Button>
                                 </div>
                             </div>
@@ -52,7 +52,9 @@ export function CvSuccessPage({ cv }: { cv: Cv }) {
                 )}
 
                 <div className="mt-8">
-                    <h2 className="mb-4 text-lg font-bold">پیش‌نمایش رزومه</h2>
+                    <h2 className="mb-4 text-lg font-bold">
+                        {t("cv.success.previewTitle")}
+                    </h2>
                     {documentsLoading ? (
                         <ViewSkeleton columns={1} />
                     ) : (

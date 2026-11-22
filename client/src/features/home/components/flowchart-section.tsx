@@ -10,6 +10,7 @@ import { m, useReducedMotion } from "motion/react";
 import { cn } from "@/lib/utils";
 
 import { FLOW_NOTE, FLOW_STAGES } from "../constants";
+import { t } from "@/lib/i18n";
 import { Reveal, RevealGroup, RevealItem } from "@/components/motion/reveal";
 import { SectionHeading } from "./section-heading";
 
@@ -89,10 +90,10 @@ export function FlowchartSection() {
             <div className="mx-auto max-w-6xl px-6 py-20 md:py-24">
                 <SectionHeading
                     overline="HOW IT FLOWS"
-                    tag="فلوچارت"
-                    title="از سیستم‌های موجود، تا تصمیم نهایی."
+                    tag={t("home.flow.tag")}
+                    title={t("home.flow.title")}
                     id="flow-title"
-                    lead="داده از نرم‌افزارهای سازمان وارد هاب می‌شود، در کارتابل یکپارچه به اقدام می‌رسد و لایهٔ هوشمندسازی از آن تصمیم می‌سازد — یک جریان پیوسته، بدون ورود دوبارهٔ اطلاعات."
+                    lead={t("home.flow.lead")}
                 />
 
                 <RevealGroup className="mt-14" stagger={STAGGER}>

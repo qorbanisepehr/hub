@@ -2,6 +2,7 @@ import type {
     ValidationSection,
     DocumentRequirementSpec,
 } from "@/lib/validation-helpers";
+import { t } from "@/lib/i18n";
 
 import type { CvStatus } from "./types";
 
@@ -17,15 +18,15 @@ export {
 export const CV_ENTITY = "cv";
 
 export const CV_WIZARD_STEPS = [
-    { id: 0, label: "مشخصات فردی", description: "اطلاعات شخصی و شناسایی", key: "personal_info" },
-    { id: 1, label: "اطلاعات تماس", description: "تلفن، ایمیل و آدرس", key: "contact_info" },
-    { id: 2, label: "سوابق تحصیلی", description: "مدارک و سوابق تحصیلی", key: "education" },
-    { id: 3, label: "سوابق شغلی", description: "تجربیات کاری قبلی", key: "work_experience" },
-    { id: 4, label: "مهارت‌ها", description: "زبان‌ها و مهارت‌های نرم‌افزاری", key: "skills" },
-    { id: 5, label: "آموزشی و تحقیقاتی", description: "دوره‌ها و پژوهش‌ها", key: "training" },
-    { id: 6, label: "اطلاعات تکمیلی", description: "علایق، ارجاعات و نقاط قوت", key: "additional_info" },
-    { id: 7, label: "بارگذاری مدارک", description: "رزومه و مدارک پیوست", key: "documents" },
-    { id: 8, label: "خلاصه و تأیید", description: "بررسی و ارسال نهایی", key: "summary" },
+    { id: 0, label: t("cv.steps.personal"), description: t("cv.steps.personalDescription"), key: "personal_info" },
+    { id: 1, label: t("cv.steps.contact"), description: t("cv.steps.contactDescription"), key: "contact_info" },
+    { id: 2, label: t("cv.steps.education"), description: t("cv.steps.educationDescription"), key: "education" },
+    { id: 3, label: t("cv.steps.workExperience"), description: t("cv.steps.workExperienceDescription"), key: "work_experience" },
+    { id: 4, label: t("cv.steps.skills"), description: t("cv.steps.skillsDescription"), key: "skills" },
+    { id: 5, label: t("cv.steps.training"), description: t("cv.steps.trainingDescription"), key: "training" },
+    { id: 6, label: t("cv.steps.additional"), description: t("cv.steps.additionalDescription"), key: "additional_info" },
+    { id: 7, label: t("cv.steps.documents"), description: t("cv.steps.documentsDescription"), key: "documents" },
+    { id: 8, label: t("cv.steps.summary"), description: t("cv.steps.summaryDescription"), key: "summary" },
 ] as const;
 
 export const CV_DOC_CATEGORY_SLUGS = {
@@ -52,17 +53,17 @@ export const CV_VALIDATION_SECTIONS: ValidationSection[] = CV_WIZARD_STEPS.filte
 }));
 
 export const CV_DOC_REQUIREMENTS: DocumentRequirementSpec[] = [
-    { slug: CV_DOC_CATEGORY_SLUGS.RESUME, label: "رزومه", required: true, max: 1 },
-    { slug: CV_DOC_CATEGORY_SLUGS.COVER_LETTER, label: "نامه معرفی", max: 1 },
-    { slug: CV_DOC_CATEGORY_SLUGS.OTHER_DOCUMENTS, label: "سایر مدارک", max: 3 },
-    { slug: CV_DOC_CATEGORY_SLUGS.PERSONNEL_PHOTO, label: "عکس پرسنلی", max: 1 },
+    { slug: CV_DOC_CATEGORY_SLUGS.RESUME, label: t("cv.docs.resume"), required: true, max: 1 },
+    { slug: CV_DOC_CATEGORY_SLUGS.COVER_LETTER, label: t("cv.docs.coverLetter"), max: 1 },
+    { slug: CV_DOC_CATEGORY_SLUGS.OTHER_DOCUMENTS, label: t("cv.docs.otherDocuments"), max: 3 },
+    { slug: CV_DOC_CATEGORY_SLUGS.PERSONNEL_PHOTO, label: t("cv.docs.personnelPhoto"), max: 1 },
 ];
 
 export const CV_STATUS_LABELS: Record<CvStatus, string> = {
-    draft: "پیش‌نویس",
-    submitted: "ارسال شده",
-    approved: "تأیید شده",
-    rejected: "رد شده",
+    draft: t("cv.status.draft"),
+    submitted: t("cv.status.submitted"),
+    approved: t("cv.status.approved"),
+    rejected: t("cv.status.rejected"),
 };
 
 export const CV_STATUS_BADGE_VARIANTS: Record<

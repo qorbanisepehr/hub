@@ -11,6 +11,7 @@ import { workExperienceFieldSchema } from "@/features/questionnaire/schemas/work
 import { skillsFieldSchema } from "@/features/questionnaire/schemas/skills.schema";
 import { trainingFieldSchema } from "@/features/questionnaire/schemas/training.schema";
 import { mobile, optionalEmail } from "@/lib/field-rules";
+import { t } from "@/lib/i18n";
 import {
     buildValidateSubmitData,
     type SubmitValidationResult,
@@ -25,8 +26,8 @@ export function buildSubmitSchema(options: SubmitOptions) {
     const { personalInfoFieldSchema } = buildPersonalInfoSchemas(options.personal_info);
 
     return z.object({
-        first_name: requiredText("نام الزامی است.", 100),
-        last_name: requiredText("نام خانوادگی الزامی است.", 100),
+        first_name: requiredText(t("cv.validation.firstNameRequired"), 100),
+        last_name: requiredText(t("cv.validation.lastNameRequired"), 100),
         // Email stays optional on a CV, but once filled it must be OTP-verified.
         email: optionalEmail(),
         mobile: mobile(),

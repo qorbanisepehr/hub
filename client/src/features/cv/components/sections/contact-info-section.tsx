@@ -5,6 +5,7 @@ import {
     verifyCvMobileOtp,
     verifyCvEmailOtp,
 } from "@/features/cv/api";
+import { t } from "@/lib/i18n";
 import { cvKeys } from "@/lib/query-keys";
 import { zodFieldValidators } from "@/lib/validation-helpers";
 import { fieldSchemas } from "@/features/cv/schemas/contact-info.schema";
@@ -21,7 +22,7 @@ export function ContactInfoSection({ form, cv }: SectionProps) {
     return (
         <SharedContactInfoSection
             form={form}
-            emailLabel="ایمیل (اختیاری)"
+            emailLabel={t("cv.fields.emailOptional")}
             emailValidators={zodFieldValidators(fieldSchemas.email)}
             mobileValidators={zodFieldValidators(fieldSchemas.mobile)}
             otp={{
