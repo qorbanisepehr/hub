@@ -1,4 +1,5 @@
 import { DataTableColumnHeader } from "@/components/data-table";
+import { t } from "@/lib/i18n";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { toPersianDate } from "@/lib/date-format";
 import { Link } from "@tanstack/react-router";
@@ -12,11 +13,17 @@ import type { AuditLog } from "./types";
 
 function ActorCell({ actor }: { actor: AuditLog["actor"] }) {
     if (actor.type === "system")
-        return <span className="text-muted-foreground">سیستم</span>;
+        return (
+            <span className="text-muted-foreground">
+                {t("audit.actorTypes.system")}
+            </span>
+        );
     if (!actor.id) return <span>—</span>;
 
     const displayName =
-        actor.display_name ?? actor.name ?? `کاربر #${actor.id}`;
+        actor.display_name ??
+            actor.name ??
+            t("audit.list.userFallback", { id: actor.id });
     const initials = displayName
         .split(" ")
         .map((n) => n[0])
@@ -51,7 +58,7 @@ export function getAuditLogColumns(): ColumnDef<StockFeatures, AuditLog>[] {
         {
             accessorKey: "event",
             header: ({ column }) => (
-                <DataTableColumnHeader column={column} title="رویداد" />
+                <DataTableColumnHeader column={column} title={t("audit.columns.event")} />
             ),
             cell: ({ row }) => {
                 const event = row.original.event;
@@ -70,7 +77,7 @@ export function getAuditLogColumns(): ColumnDef<StockFeatures, AuditLog>[] {
         {
             accessorKey: "category",
             header: ({ column }) => (
-                <DataTableColumnHeader column={column} title="دسته‌بندی" />
+                <DataTableColumnHeader column={column} title={t("audit.columns.category")} />
             ),
             cell: ({ row }) => {
                 const category = row.original.category;
@@ -92,13 +99,13 @@ export function getAuditLogColumns(): ColumnDef<StockFeatures, AuditLog>[] {
         },
         {
             accessorKey: "actor.id",
-            header: "کاربر",
+            header: t("audit.columns.user"),
             enableSorting: false,
             cell: ({ row }) => <ActorCell actor={row.original.actor} />,
         },
         {
             accessorKey: "description",
-            header: "توضیحات",
+            header: t("audit.columns.description"),
             enableSorting: false,
             cell: ({ row }) => (
                 <span className="line-clamp-1 max-w-[300px]">
@@ -119,7 +126,7 @@ export function getAuditLogColumns(): ColumnDef<StockFeatures, AuditLog>[] {
         {
             accessorKey: "created_at",
             header: ({ column }) => (
-                <DataTableColumnHeader column={column} title="تاریخ" />
+                <DataTableColumnHeader column={column} title={t("audit.columns.date")} />
             ),
             cell: ({ row }) => (
                 <span className="text-sm">

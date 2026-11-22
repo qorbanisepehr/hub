@@ -1,5 +1,6 @@
 import { useParams } from "@tanstack/react-router";
 
+import { t } from "@/lib/i18n";
 import { useAuditLogDetail } from "@/features/audit/hooks";
 import { toPersianDate } from "@/lib/date-format";
 import { Badge } from "@/components/ui/badge";
@@ -34,9 +35,9 @@ export function AuditLogDetailPage() {
     if (isError || !response?.data) {
         return (
             <ErrorPage
-                title="لاگ یافت نشد"
+                title={t("audit.detail.notFound")}
                 homeTo="/audit"
-                homeLabel="بازگشت به لاگ فعالیت"
+                homeLabel={t("audit.detail.backToList")}
             />
         );
     }
@@ -50,26 +51,31 @@ export function AuditLogDetailPage() {
     return (
         <PageLayout>
             <PageHeader
-                title="جزئیات رویداد"
-                description={`${eventLabel} — ${categoryLabel}`}
+                title={t("audit.detail.title")}
+                description={t(
+                    "audit.detail.headerDescription",
+                    { event: eventLabel, category: categoryLabel },
+                )}
                 backTo="/audit"
             />
 
             <div className="grid gap-6">
                 <Card>
                     <CardHeader>
-                        <CardTitle className="text-lg">اطلاعات کلی</CardTitle>
+                        <CardTitle className="text-lg">
+                            {t("audit.detail.generalInfo")}
+                        </CardTitle>
                     </CardHeader>
                     <CardContent className="grid gap-4 sm:grid-cols-2">
                         <div>
                             <p className="text-sm text-muted-foreground">
-                                رویداد
+                                {t("audit.detail.event")}
                             </p>
                             <p className="font-medium">{eventLabel}</p>
                         </div>
                         <div>
                             <p className="text-sm text-muted-foreground">
-                                دسته‌بندی
+                                {t("audit.detail.category")}
                             </p>
                             <Badge
                                 variant={
@@ -81,7 +87,7 @@ export function AuditLogDetailPage() {
                         </div>
                         <div>
                             <p className="text-sm text-muted-foreground">
-                                تاریخ
+                                {t("audit.detail.date")}
                             </p>
                             <p className="font-medium">
                                 {toPersianDate(eventData.created_at)}
@@ -89,7 +95,7 @@ export function AuditLogDetailPage() {
                         </div>
                         <div>
                             <p className="text-sm text-muted-foreground">
-                                شناسه رویداد
+                                {t("audit.detail.eventId")}
                             </p>
                             <p className="font-mono text-xs">
                                 {eventData.event_id}
@@ -100,11 +106,15 @@ export function AuditLogDetailPage() {
 
                 <Card>
                     <CardHeader>
-                        <CardTitle className="text-lg">عامل</CardTitle>
+                        <CardTitle className="text-lg">
+                            {t("audit.detail.actor")}
+                        </CardTitle>
                     </CardHeader>
                     <CardContent className="grid gap-4 sm:grid-cols-2">
                         <div>
-                            <p className="text-sm text-muted-foreground">نوع</p>
+                            <p className="text-sm text-muted-foreground">
+                                {t("audit.detail.type")}
+                            </p>
                             <p className="font-medium">
                                 {AUDIT_ACTOR_TYPE_LABELS[
                                     eventData.actor.type
@@ -114,7 +124,7 @@ export function AuditLogDetailPage() {
                         {eventData.actor.id && (
                             <div>
                                 <p className="text-sm text-muted-foreground">
-                                    شناسه کاربر
+                                    {t("audit.detail.userId")}
                                 </p>
                                 <p className="font-medium">
                                     #{eventData.actor.id}
@@ -124,7 +134,7 @@ export function AuditLogDetailPage() {
                         {eventData.actor.role?.name && (
                             <div>
                                 <p className="text-sm text-muted-foreground">
-                                    نقش
+                                    {t("audit.detail.role")}
                                 </p>
                                 <p className="font-medium">
                                     {eventData.actor.role.name}
@@ -137,7 +147,9 @@ export function AuditLogDetailPage() {
                 {eventData.description && (
                     <Card>
                         <CardHeader>
-                            <CardTitle className="text-lg">توضیحات</CardTitle>
+                            <CardTitle className="text-lg">
+                            {t("audit.detail.description")}
+                        </CardTitle>
                         </CardHeader>
                         <CardContent>
                             <p>{eventData.description}</p>
@@ -148,7 +160,9 @@ export function AuditLogDetailPage() {
                 {(eventData.changes?.old || eventData.changes?.new) && (
                     <Card>
                         <CardHeader>
-                            <CardTitle className="text-lg">تغییرات</CardTitle>
+                            <CardTitle className="text-lg">
+                            {t("audit.detail.changes")}
+                        </CardTitle>
                         </CardHeader>
                         <CardContent>
                             <AuditDiffView
@@ -162,13 +176,15 @@ export function AuditLogDetailPage() {
                 {eventData.request && (
                     <Card>
                         <CardHeader>
-                            <CardTitle className="text-lg">درخواست</CardTitle>
+                            <CardTitle className="text-lg">
+                            {t("audit.detail.request")}
+                        </CardTitle>
                         </CardHeader>
                         <CardContent className="grid gap-4 sm:grid-cols-2">
                             {eventData.request.method && (
                                 <div>
                                     <p className="text-sm text-muted-foreground">
-                                        متد
+                                        {t("audit.detail.method")}
                                     </p>
                                     <Badge variant="outline">
                                         {eventData.request.method}
@@ -178,7 +194,7 @@ export function AuditLogDetailPage() {
                             {eventData.request.url && (
                                 <div>
                                     <p className="text-sm text-muted-foreground">
-                                        آدرس
+                                        {t("audit.detail.url")}
                                     </p>
                                     <p className="font-mono text-xs break-all">
                                         {eventData.request.url}
@@ -198,7 +214,7 @@ export function AuditLogDetailPage() {
                             {eventData.request.request_id && (
                                 <div>
                                     <p className="text-sm text-muted-foreground">
-                                        شناسه درخواست
+                                        {t("audit.detail.requestId")}
                                     </p>
                                     <p className="font-mono text-xs">
                                         {eventData.request.request_id}
