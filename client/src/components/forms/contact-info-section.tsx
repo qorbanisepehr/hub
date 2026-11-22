@@ -151,7 +151,7 @@ export function ContactInfoSection({
                             detailKey={otp.detailKey}
                             sendOtp={otp.sendEmailOtp}
                             verifyOtp={otp.verifyEmailOtp}
-                            placeholder="email@example.com"
+                            placeholder={t("forms.emailPlaceholder")}
                             successMessage={t("forms.emailVerified")}
                         />
                         <ContactOtpField
@@ -164,7 +164,7 @@ export function ContactInfoSection({
                             detailKey={otp.detailKey}
                             sendOtp={otp.sendMobileOtp}
                             verifyOtp={otp.verifyMobileOtp}
-                            placeholder="09121234567"
+                            placeholder={t("forms.mobilePlaceholder")}
                             successMessage={t("forms.mobileVerified")}
                         />
                     </>
@@ -178,7 +178,7 @@ export function ContactInfoSection({
                                 <FormTextField
                                     field={field}
                                     label={emailLabel}
-                                    placeholder="email@example.com"
+                                    placeholder={t("forms.emailPlaceholder")}
                                     dir="ltr"
                                 />
                             )}

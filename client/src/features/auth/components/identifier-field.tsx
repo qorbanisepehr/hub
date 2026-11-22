@@ -26,7 +26,7 @@ export function IdentifierField({ field, disabled }: Props) {
                 onBlur={field.handleBlur}
                 onChange={(e) => field.handleChange(e.target.value)}
                 disabled={disabled}
-                placeholder="m@example.com"
+                placeholder={t("auth.login.identifierPlaceholder")}
                 dir="ltr"
                 aria-required
             />

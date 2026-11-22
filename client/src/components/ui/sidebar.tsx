@@ -207,9 +207,9 @@ function Sidebar({
                     side={side}
                 >
                     <SheetHeader className="sr-only">
-                        <SheetTitle>Sidebar</SheetTitle>
+                        <SheetTitle>{t("a11y.sidebarTitle")}</SheetTitle>
                         <SheetDescription>
-                            Displays the mobile sidebar.
+                            {t("a11y.sidebarDescription")}
                         </SheetDescription>
                     </SheetHeader>
                     <div className="flex h-full w-full flex-col">

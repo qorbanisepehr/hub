@@ -457,6 +457,14 @@ function parentLabelOf(
     );
 }
 
+/** Persian digits for spoken and visible counts. */
+const faIR = (count: number) => count.toLocaleString("fa-IR");
+
+/**
+ * Composes the cascader's label contract from the dictionary: every word is
+ * a `forms.optionHierarchy.*` leaf, `{param}` templates resolve through
+ * `t()`, and only the number formatting and the dynamic values stay here.
+ */
 function buildHierarchyLabels(
     parentLabel: string,
     childLabel: string,
@@ -464,44 +472,69 @@ function buildHierarchyLabels(
 ): CascaderLabels {
     return {
         search: (parent) =>
-            parent ? `جستجوی ${parent}…` : `جستجوی ${parentLabel}…`,
-        back: "بازگشت",
-        loading: "در حال بارگذاری…",
-        loadingMore: "در حال بارگذاری موارد بیشتر…",
-        loadMore: "بارگذاری موارد بیشتر",
-        error: "خطا در بارگذاری موارد",
-        retry: "تلاش مجدد",
-        empty: "نتیجه‌ای یافت نشد",
-        selectedCount: (count) => `${count.toLocaleString("fa-IR")} انتخاب شده`,
-        breadcrumbLabel: "مسیر",
-        chipsLabel: "موارد انتخاب شده",
-        removeChip: (label) => `حذف ${label}`,
+            t("forms.optionHierarchy.searchIn", {
+                parent: parent ?? parentLabel,
+            }),
+        back: t("forms.optionHierarchy.back"),
+        loading: t("forms.optionHierarchy.loading"),
+        loadingMore: t("forms.optionHierarchy.loadingMore"),
+        loadMore: t("forms.optionHierarchy.loadMore"),
+        error: t("forms.optionHierarchy.error"),
+        retry: t("forms.optionHierarchy.retry"),
+        empty: t("forms.optionHierarchy.empty"),
+        selectedCount: (count) =>
+            t("forms.optionHierarchy.selectedCount", { count: faIR(count) }),
+        breadcrumbLabel: t("forms.optionHierarchy.breadcrumbLabel"),
+        chipsLabel: t("forms.optionHierarchy.chipsLabel"),
+        removeChip: (label) =>
+            t("forms.optionHierarchy.removeChip", { label }),
         pathSeparator: " / ",
         rootLevel: parentLabel,
-        itemCount: (count) => `${count.toLocaleString("fa-IR")} مورد`,
-        branchAffordance: "باز کردن زیرشاخه",
-        selectedState: "انتخاب شده",
-        partiallySelectedState: "انتخاب جزئی",
-        columnsLabel: "سطوح",
-        actionsLabel: "عملیات",
-        submenuAffordance: "باز کردن منو",
-        panelLabel: panelLabel ?? `انتخاب ${parentLabel} و ${childLabel}`,
+        itemCount: (count) =>
+            t("forms.optionHierarchy.itemCount", { count: faIR(count) }),
+        branchAffordance: t("forms.optionHierarchy.branchAffordance"),
+        selectedState: t("forms.optionHierarchy.selectedState"),
+        partiallySelectedState: t("forms.optionHierarchy.partiallySelectedState"),
+        columnsLabel: t("forms.optionHierarchy.columnsLabel"),
+        actionsLabel: t("forms.optionHierarchy.actionsLabel"),
+        submenuAffordance: t("forms.optionHierarchy.submenuAffordance"),
+        panelLabel:
+            panelLabel ??
+            t("forms.selectHierarchy", { parent: parentLabel, child: childLabel }),
         keyboardHint: () => "",
         rootAnnouncement: (count) =>
-            `${parentLabel}، ${count.toLocaleString("fa-IR")} مورد`,
+            t("forms.optionHierarchy.parentWithCount", {
+                parent: parentLabel,
+                count: faIR(count),
+            }),
         expandedAnnouncement: (value, count) =>
-            `${value} باز شد، ${count.toLocaleString("fa-IR")} مورد`,
-        collapsedAnnouncement: (value) => `${value} بسته شد`,
+            t("forms.optionHierarchy.expandedAnnouncement", {
+                value,
+                count: faIR(count),
+            }),
+        collapsedAnnouncement: (value) =>
+            t("forms.optionHierarchy.collapsedAnnouncement", { value }),
         levelAnnouncement: (parent, _depth, count) =>
-            `${parent}، ${count.toLocaleString("fa-IR")} مورد`,
+            t("forms.optionHierarchy.parentWithCount", {
+                parent,
+                count: faIR(count),
+            }),
         resultsAnnouncement: (count) =>
-            `${count.toLocaleString("fa-IR")} نتیجه`,
+            t("forms.optionHierarchy.resultsAnnouncement", { count: faIR(count) }),
         maxReachedAnnouncement: (max) =>
-            `حداکثر ${max.toLocaleString("fa-IR")} مورد انتخاب شده است`,
+            t("forms.optionHierarchy.maxReachedAnnouncement", {
+                max: faIR(max),
+            }),
         cascadeAnnouncement: (value, count, selecting) =>
             selecting
-                ? `${value} و ${count.toLocaleString("fa-IR")} مورد زیرمجموعه انتخاب شد`
-                : `${value} و ${count.toLocaleString("fa-IR")} مورد زیرمجموعه حذف شد`,
-        searchingAnnouncement: "در حال جستجو…",
+                ? t("forms.optionHierarchy.cascadeSelectedAnnouncement", {
+                      value,
+                      count: faIR(count),
+                  })
+                : t("forms.optionHierarchy.cascadeDeselectedAnnouncement", {
+                      value,
+                      count: faIR(count),
+                  }),
+        searchingAnnouncement: t("forms.optionHierarchy.searchingAnnouncement"),
     };
 }

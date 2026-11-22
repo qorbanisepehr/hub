@@ -262,7 +262,9 @@ export function ProfileEditPage() {
                                                 <FormTextField
                                                     field={field}
                                                     label={t("auth.profile.email")}
-                                                    placeholder="user@example.com"
+                                                    placeholder={t(
+                                                        "auth.profileEdit.emailPlaceholder",
+                                                    )}
                                                     dir="ltr"
                                                     required
                                                 />

@@ -297,7 +297,7 @@ export function PersonalInfoSection({
                         {(field) => (
                             <FormTextField
                                 field={field}
-                                label="First Name"
+                                label={t("questionnaire.fields.firstNameEn")}
                                 dir="ltr"
                             />
                         )}
@@ -306,7 +306,7 @@ export function PersonalInfoSection({
                         {(field) => (
                             <FormTextField
                                 field={field}
-                                label="Last Name"
+                                label={t("questionnaire.fields.lastNameEn")}
                                 dir="ltr"
                             />
                         )}

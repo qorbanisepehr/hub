@@ -193,7 +193,7 @@ export function UserForm({
                                 <FormTextField
                                     field={field}
                                     label={t("rbac.fields.email")}
-                                    placeholder="user@example.com"
+                                    placeholder={t("rbac.userForm.emailPlaceholder")}
                                     dir="ltr"
                                 />
                             )}

@@ -19,13 +19,86 @@ import {
     SelectValue,
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
-import { ColorPicker, ColorPickerContent, ColorPickerInput } from "@/components/reui/color-picker";
+import {
+    ColorPicker,
+    ColorPickerContent,
+    ColorPickerInput,
+    type ColorPickerColor,
+    nameColorLocalized,
+} from "@/components/reui/color-picker";
 import { Input } from "@/components/ui/input";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { t } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
 // ── Text Input ──
+
+/**
+ * Persian chrome and color naming for the color picker — every word comes
+ * from the dictionary, including the localized namer's vocabulary.
+ */
+const colorPickerI18n = {
+    labels: {
+        placeholder: t("colorPicker.placeholder"),
+        panelLabel: t("colorPicker.panelLabel"),
+        openPicker: t("colorPicker.openPicker"),
+        area: t("colorPicker.area"),
+        hue: t("colorPicker.hue"),
+        saturation: t("colorPicker.saturation"),
+        brightness: t("colorPicker.brightness"),
+        lightness: t("colorPicker.lightness"),
+        chroma: t("colorPicker.chroma"),
+        red: t("colorPicker.red"),
+        green: t("colorPicker.green"),
+        blue: t("colorPicker.blue"),
+        alpha: t("colorPicker.alpha"),
+        hex: t("colorPicker.hex"),
+        format: t("colorPicker.format"),
+        eyeDropper: t("colorPicker.eyeDropper"),
+        copy: t("colorPicker.copy"),
+        copied: t("colorPicker.copied"),
+        clear: t("colorPicker.clear"),
+        swatches: t("colorPicker.swatches"),
+    },
+    functions: {
+        getColorName: (color: ColorPickerColor) =>
+            nameColorLocalized(color, {
+                hues: [
+                    [15, t("colorPicker.names.pink")],
+                    [45, t("colorPicker.names.red")],
+                    [80, t("colorPicker.names.orange")],
+                    [120, t("colorPicker.names.yellow")],
+                    [135, t("colorPicker.names.lime")],
+                    [165, t("colorPicker.names.green")],
+                    [205, t("colorPicker.names.cyan")],
+                    [250, t("colorPicker.names.skyBlue")],
+                    [280, t("colorPicker.names.blue")],
+                    [300, t("colorPicker.names.violet")],
+                    [320, t("colorPicker.names.purple")],
+                    [345, t("colorPicker.names.magenta")],
+                    [360, t("colorPicker.names.pink")],
+                ],
+                achromatic: [
+                    t("colorPicker.names.black"),
+                    t("colorPicker.names.darkGray"),
+                    t("colorPicker.names.gray"),
+                    t("colorPicker.names.lightGray"),
+                    t("colorPicker.names.white"),
+                ],
+                brown: t("colorPicker.names.brown"),
+                olive: t("colorPicker.names.olive"),
+                tones: [
+                    t("colorPicker.toneGrayish"),
+                    t("colorPicker.toneVibrant"),
+                ],
+                shades: [
+                    t("colorPicker.shadeDark"),
+                    t("colorPicker.shadeLight"),
+                ],
+                order: "suffix",
+            }),
+    },
+};
 
 type FormTextFieldProps = {
     field: AnyFieldApi;
@@ -239,6 +312,7 @@ export function FormColorField({ field, label, hint }: FormColorFieldProps) {
                     value={value}
                     onValueChange={(next) => field.handleChange(next ?? "")}
                     format="hex"
+                    i18n={colorPickerI18n}
                 >
                     <ColorPickerInput
                         id={field.name}

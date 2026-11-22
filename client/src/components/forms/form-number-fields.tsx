@@ -30,7 +30,7 @@ function useInvalid(field: AnyFieldApi) {
 export function FormCardNumberField({
     field,
     label,
-    placeholder = "0000 0000 0000 0000",
+    placeholder = t("forms.masks.cardNumber"),
     disabled,
     required,
 }: BaseProps) {
@@ -146,7 +146,7 @@ export function FormAmountField({
 export function FormPhoneField({
     field,
     label,
-    placeholder = "0xx xxxx xxxx",
+    placeholder = t("forms.masks.phone"),
     disabled,
     required,
 }: BaseProps) {
@@ -182,7 +182,7 @@ export function FormPhoneField({
 export function FormPostalCodeField({
     field,
     label,
-    placeholder = "xxxx xxx xxx",
+    placeholder = t("forms.masks.postalCode"),
     disabled,
     required,
 }: BaseProps) {
@@ -222,7 +222,7 @@ export function FormPostalCodeField({
 export function FormIbanField({
     field,
     label,
-    placeholder = "IR xxxx xxxx xxxx xxxx xxxx xxxx",
+    placeholder = t("forms.masks.iban"),
     disabled,
     required,
 }: BaseProps) {
@@ -263,7 +263,7 @@ export function FormIbanField({
 export function FormMobileNumberField({
     field,
     label,
-    placeholder = "09xx xxx xxxx",
+    placeholder = t("forms.masks.mobile"),
     disabled,
     required,
 }: BaseProps) {
