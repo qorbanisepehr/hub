@@ -4,6 +4,7 @@ import {
     type ErrorComponentProps,
 } from "@tanstack/react-router";
 import { Route as RootRoute } from "@/routes/__root";
+import { t } from "@/lib/i18n";
 import { AppSidebar } from "@/features/dashboard/components/app-sidebar";
 import { SiteHeader } from "@/features/dashboard/components/site-header";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
@@ -39,7 +40,7 @@ function ProtectedError({ error }: ErrorComponentProps) {
             ? error.message
             : typeof error === "string" && error.length > 0
               ? error
-              : "خطای ناشناخته";
+              : t("errors.unknownTitle");
     return <ErrorPage title={message} homeTo="/dashboard" />;
 }
 

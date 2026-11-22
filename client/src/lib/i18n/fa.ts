@@ -48,6 +48,7 @@ export const fa = {
         loadingEllipsis: "در حال بارگذاری…",
         loadingOptions: "در حال بارگذاری گزینه‌ها…",
         searchEllipsis: "جستجو…",
+        copyright: "تمامی حقوق محفوظ است",
     },
     a11y: {
         breadcrumb: "مسیر صفحه",
