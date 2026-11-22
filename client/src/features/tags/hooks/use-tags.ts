@@ -20,6 +20,7 @@ import type {
     TagListParams,
     TagMergeFocus,
 } from "../types";
+import { t } from "@/lib/i18n";
 
 /**
  * Server-paginated tag list (tag management UI). The params object is the
@@ -154,7 +155,9 @@ export function useAcceptTagMerges() {
                 queryKey: boardMeetingKeys.all,
             });
             toast.success(
-                `${result.merged.toLocaleString("fa-IR")} برچسب ادغام شد`,
+                t("tags.mergedToast", {
+                    n: result.merged.toLocaleString("fa-IR"),
+                }),
             );
         },
         onError: (error) => toast.error(getApiError(error)),

@@ -1,32 +1,40 @@
+import { t } from "@/lib/i18n";
+
+/**
+ * The presentation half of the server's group keys: the dictionary owns the
+ * words, this map owns which snake_case key reads which entry — the value
+ * stays the wire contract (an unknown group still falls through to the
+ * server's own label or the raw key).
+ */
 const FORM_OPTION_GROUP_LABELS: Record<string, string> = {
-    gender: "جنسیت",
-    blood_group: "گروه خونی",
-    marital_status: "وضعیت تأهل",
-    spouse_employment_status: "وضعیت اشتغال همسر",
-    military_status: "وضعیت نظام وظیفه",
-    employment_type: "نوع همکاری",
-    preferred_workplace: "محل کار ترجیحی",
-    religion: "دین",
-    religion_sect: "مذهب",
-    cooperation_type: "نوع همکاری مورد نظر",
-    insurance_type: "نوع بیمه",
-    physical_condition: "وضعیت جسمانی",
-    property_status: "وضعیت ملک",
-    seniority_level: "سطح ارشدیت",
-    contract_type: "نوع قرارداد",
-    termination_reason: "علت قطع همکاری",
-    language: "زبان",
-    country: "کشور",
-    introduction_method: "نحوه آشنایی",
-    degree: "مدرک تحصیلی",
-    disability_type: "نوع معلولیت",
-    organizational_rank: "رده سازمانی",
-    province: "استان",
-    county: "شهرستان",
-    district: "بخش",
-    city: "شهر",
-    rural_district: "دهستان",
-    village: "روستا",
+    gender: t("formOptions.groups.gender"),
+    blood_group: t("formOptions.groups.bloodGroup"),
+    marital_status: t("formOptions.groups.maritalStatus"),
+    spouse_employment_status: t("formOptions.groups.spouseEmploymentStatus"),
+    military_status: t("formOptions.groups.militaryStatus"),
+    employment_type: t("formOptions.groups.employmentType"),
+    preferred_workplace: t("formOptions.groups.preferredWorkplace"),
+    religion: t("formOptions.groups.religion"),
+    religion_sect: t("formOptions.groups.religionSect"),
+    cooperation_type: t("formOptions.groups.cooperationType"),
+    insurance_type: t("formOptions.groups.insuranceType"),
+    physical_condition: t("formOptions.groups.physicalCondition"),
+    property_status: t("formOptions.groups.propertyStatus"),
+    seniority_level: t("formOptions.groups.seniorityLevel"),
+    contract_type: t("formOptions.groups.contractType"),
+    termination_reason: t("formOptions.groups.terminationReason"),
+    language: t("formOptions.groups.language"),
+    country: t("formOptions.groups.country"),
+    introduction_method: t("formOptions.groups.introductionMethod"),
+    degree: t("formOptions.groups.degree"),
+    disability_type: t("formOptions.groups.disabilityType"),
+    organizational_rank: t("formOptions.groups.organizationalRank"),
+    province: t("formOptions.groups.province"),
+    county: t("formOptions.groups.county"),
+    district: t("formOptions.groups.district"),
+    city: t("formOptions.groups.city"),
+    rural_district: t("formOptions.groups.ruralDistrict"),
+    village: t("formOptions.groups.village"),
 };
 
 export function groupDisplayName(

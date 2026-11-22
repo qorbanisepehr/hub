@@ -6,6 +6,7 @@ import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 // vertical rail removed in favour of a top segmented nav
 import { usePermission } from "@/features/auth/components/permission-guard";
 import { PERMISSIONS } from "@/lib/permissions";
+import { t } from "@/lib/i18n";
 
 export function SettingsPage() {
     const pathname = useRouterState({ select: (s) => s.location.pathname });
@@ -59,9 +60,9 @@ export function SettingsPage() {
                 ? [
                       {
                           key: "branding",
-                          label: "برندینگ",
+                          label: t("settings.tabs.branding.label"),
                           icon: <IconPalette className="size-5" />,
-                          description: "هویت بصری سیستم",
+                          description: t("settings.tabs.branding.description"),
                       },
                   ]
                 : []),
@@ -69,9 +70,9 @@ export function SettingsPage() {
                 ? [
                       {
                           key: "permissions",
-                          label: "مجوزها",
+                          label: t("settings.tabs.permissions.label"),
                           icon: <IconShieldLock className="size-5" />,
-                          description: "دسترسی‌ها و نقش‌ها",
+                          description: t("settings.tabs.permissions.description"),
                       },
                   ]
                 : []),
@@ -79,9 +80,11 @@ export function SettingsPage() {
                 ? [
                       {
                           key: "form-options",
-                          label: "گزینه‌های فرم",
+                          label: t("settings.tabs.formOptions.label"),
                           icon: <IconListDetails className="size-5" />,
-                          description: "مقادیر قابل انتخاب",
+                          description: t(
+                              "settings.tabs.formOptions.description",
+                          ),
                       },
                   ]
                 : []),
@@ -89,9 +92,9 @@ export function SettingsPage() {
                 ? [
                       {
                           key: "imports",
-                          label: "ورود اطلاعات",
+                          label: t("settings.tabs.imports.label"),
                           icon: <IconFileImport className="size-5" />,
-                          description: "وارد کردن دسته‌ای",
+                          description: t("settings.tabs.imports.description"),
                       },
                   ]
                 : []),
@@ -99,9 +102,9 @@ export function SettingsPage() {
                 ? [
                       {
                           key: "tags",
-                          label: "برچسب‌ها",
+                          label: t("settings.tabs.tags.label"),
                           icon: <IconTag className="size-5" />,
-                          description: " برچسب‌گذاری",
+                          description: t("settings.tabs.tags.description"),
                       },
                   ]
                 : []),
@@ -109,9 +112,9 @@ export function SettingsPage() {
                 ? [
                       {
                           key: "ai",
-                          label: "هوش مصنوعی",
+                          label: t("settings.tabs.ai.label"),
                           icon: <IconBrain className="size-5" />,
-                          description: "ارائه‌دهندگان AI",
+                          description: t("settings.tabs.ai.description"),
                       },
                   ]
                 : []),
@@ -119,9 +122,9 @@ export function SettingsPage() {
                 ? [
                       {
                           key: "templates",
-                          label: "قالب خروجی",
+                          label: t("settings.tabs.templates.label"),
                           icon: <IconFileTypography className="size-5" />,
-                          description: "فایل‌های قالب",
+                          description: t("settings.tabs.templates.description"),
                       },
                   ]
                 : []),
@@ -142,8 +145,8 @@ export function SettingsPage() {
     return (
         <PageLayout>
             <PageHeader
-                title="تنظیمات"
-                description="مدیریت برندینگ، مجوزها، گزینه‌های فرم و ورود اطلاعات سیستم"
+                title={t("settings.title")}
+                description={t("settings.description")}
             />
 
             <Tabs

@@ -15,6 +15,7 @@ import type { UpdateBrandingData } from "@/features/settings/types";
 import { COMPANY_NAME, COMPANY_SUB_NAME } from "@/lib/brand";
 import { getApiError } from "@/lib/error-utils";
 import { settingsKeys } from "@/lib/query-keys";
+import { t } from "@/lib/i18n";
 
 const FALLBACK_BRANDING: BrandingSettings = {
     name: COMPANY_NAME,
@@ -125,7 +126,8 @@ export function useBrandingImage(kind: BrandingImageKind) {
     const onUpload = useCallback(
         (file: File) => {
             uploadMutation.mutate(file, {
-                onSuccess: () => toast.success("تصویر با موفقیت ذخیره شد"),
+                onSuccess: () =>
+                    toast.success(t("settings.branding.imageSavedToast")),
                 onError: (err) => toast.error(getApiError(err)),
             });
         },
@@ -135,7 +137,7 @@ export function useBrandingImage(kind: BrandingImageKind) {
     const onDelete = useCallback(() => {
         deleteMutation.mutate(undefined, {
             onSuccess: () =>
-                toast.success("تصویر حذف شد و نمونه پیش‌فرض برگشت"),
+                toast.success(t("settings.branding.imageDeletedToast")),
             onError: (err) => toast.error(getApiError(err)),
         });
     }, [deleteMutation]);

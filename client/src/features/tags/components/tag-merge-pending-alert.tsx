@@ -9,11 +9,12 @@ import {
 import { Spinner } from "@/components/ui/spinner";
 import type { RunProgressDetail } from "@/features/realtime/types";
 import type { TagMergeFocus } from "../types";
+import { t } from "@/lib/i18n";
 
 const STRATEGY_LABEL: Record<TagMergeFocus["strategy"], string> = {
-    conservative: "محافظه‌کارانه",
-    balanced: "متعادل",
-    aggressive: "پرخاشگرانه",
+    conservative: t("tags.strategies.conservative"),
+    balanced: t("tags.strategies.balanced"),
+    aggressive: t("tags.strategies.aggressive"),
 };
 
 /**
@@ -61,22 +62,34 @@ export function TagMergePendingAlert({
                 <Spinner className="size-3" />
                 {segmenting
                     ? step.step === "reconcile"
-                        ? "جمع‌بندی گروه‌های هم‌معنا"
-                        : `خواندن واژه‌نامه — بخش ${toFa(step.index)} از ${toFa(step.total)}`
-                    : "در حال بررسی واژه‌نامه"}
+                        ? t("tags.pending.reconcileTitle")
+                        : t("tags.pending.readingSegment", {
+                              index: toFa(step.index),
+                              total: toFa(step.total),
+                          })
+                    : t("tags.pending.reviewingTitle")}
             </AlertTitle>
 
             <AlertDescription className="flex flex-wrap items-center gap-x-2 gap-y-1">
                 <span>
                     {focus?.term
-                        ? `برچسب‌های مرتبط با «${focus.term}» با رویکرد ${STRATEGY_LABEL[focus.strategy]} بررسی می‌شوند`
-                        : `کل واژه‌نامه با رویکرد ${focus ? STRATEGY_LABEL[focus.strategy] : "متعادل"} بررسی می‌شود`}
-                    ؛ پیشنهاد که آماده شد، همین‌جا باز می‌شود.
+                        ? t("tags.pending.termScope", {
+                              term: focus.term,
+                              strategy: STRATEGY_LABEL[focus.strategy],
+                          })
+                        : t("tags.pending.wholeScope", {
+                              strategy: focus
+                                  ? STRATEGY_LABEL[focus.strategy]
+                                  : t("tags.strategies.balanced"),
+                          })}
+                    {t("tags.pending.willOpenHere")}
                 </span>
                 {segmenting && step.step === "segment" && step.items > 0 && (
                     <span className="inline-flex items-center gap-1">
                         <IconListCheck className="size-3.5" />
-                        {toFa(step.items)} برچسب در این بخش
+                        {t("tags.pending.itemsInSegment", {
+                            n: toFa(step.items),
+                        })}
                     </span>
                 )}
                 <span
@@ -92,7 +105,7 @@ export function TagMergePendingAlert({
                         aria-valuenow={percent}
                         aria-valuemin={0}
                         aria-valuemax={100}
-                        aria-label="پیشرفت بررسی واژه‌نامه"
+                        aria-label={t("tags.pending.progressAria")}
                     >
                         <span
                             className="bg-primary block h-full rounded-full transition-[width] duration-500"

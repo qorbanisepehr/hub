@@ -2932,6 +2932,327 @@ export const fa = {
             bindingUpdated: "اتصال عامل به‌روزرسانی شد",
         },
     },
+    /**
+     * The settings console: the shared tab rail every settings surface hangs
+     * off, plus the branding page — the one tab whose pages live in this
+     * feature directory rather than owning one (imports, ai, formOptions and
+     * tags are guests here and keep their own sections).
+     */
+    settings: {
+        title: "تنظیمات",
+        description:
+            "مدیریت برندینگ، مجوزها، گزینه‌های فرم و ورود اطلاعات سیستم",
+        tabs: {
+            branding: {
+                label: "برندینگ",
+                description: "هویت بصری سیستم",
+            },
+            permissions: {
+                label: "مجوزها",
+                description: "دسترسی‌ها و نقش‌ها",
+            },
+            formOptions: {
+                label: "گزینه‌های فرم",
+                description: "مقادیر قابل انتخاب",
+            },
+            imports: {
+                label: "ورود اطلاعات",
+                description: "وارد کردن دسته‌ای",
+            },
+            tags: {
+                label: "برچسب‌ها",
+                description: "برچسب‌گذاری",
+            },
+            ai: {
+                label: "هوش مصنوعی",
+                description: "ارائه‌دهندگان AI",
+            },
+            templates: {
+                label: "قالب خروجی",
+                description: "فایل‌های قالب",
+            },
+        },
+        branding: {
+            identityTitle: "مشخصات برند",
+            identityDescription:
+                "نام برند در عنوان صفحه و بخش‌های مستقل متن نمایش داده می‌شود؛ زیرنام زیر لوگوتیپ ظاهر می‌شود.",
+            colorsTitle: "رنگ‌های برند",
+            colorsDescription:
+                "رنگ اصلی و ثانویه برند در آرم پیش‌فرض، کد QR و بخش‌های مرتبط با برند در سراسر سامانه استفاده می‌شود.",
+            themeTitle: "تم و تراکم",
+            themeDescription:
+                "شعاع گردی، اندازهٔ فونت پایه (که فاصله‌گذاری کل سامانه را مقیاس می‌دهد) و قلم بدنه؛ پس از ذخیره بدون بارگذاری مجدد صفحه اعمال می‌شود.",
+            imagesTitle: "تصاویر برند",
+            imagesDescription:
+                "آرم، لوگوتیپ، فاوآیکون و تصویر اشتراک‌گذاری را بارگذاری کنید؛ تا زمان بارگذاری، نمونه پیش‌فرض نمایش داده می‌شود.",
+            nameLabel: "نام برند",
+            namePlaceholder: "نام سازمان یا شرکت",
+            subNameLabel: "زیرنام",
+            subNamePlaceholder: "مثلا: مدیریت اسناد و پرونده‌های پرسنلی",
+            primaryColorLabel: "رنگ اصلی",
+            primaryColorHint: "کد هگزادسیمال مانند #db7868",
+            secondaryColorLabel: "رنگ ثانویه",
+            secondaryColorHint: "کد هگزادسیمال مانند #1c2538",
+            radiusLabel: "شعاع گردی",
+            radiusHint: "عدد + rem یا px — بازهٔ ۰ تا ۲rem",
+            densityLabel: "تراکم (فونت پایه)",
+            fontLabel: "قلم بدنه",
+            saveChanges: "ذخیره تغییرات",
+            savedToast: "برندینگ با موفقیت ذخیره شد",
+            imageSavedToast: "تصویر با موفقیت ذخیره شد",
+            imageDeletedToast: "تصویر حذف شد و نمونه پیش‌فرض برگشت",
+            fonts: {
+                arad: "آراد (پیش‌فرض)",
+                vazirmatn: "وزیرمتن",
+                doran: "دوران",
+            },
+            densities: {
+                compact: "فشرده — ۱۴px",
+                standard: "استاندارد — ۱۶px",
+                comfortable: "راحت — ۱۸px",
+            },
+            validation: {
+                nameRequired: "نام برند الزامی است",
+                maxChars: "حداکثر ۱۰۰ کاراکتر",
+                invalidColor: "کد رنگ نامعتبر است",
+                radiusFormat:
+                    "قالب مجاز: عدد + واحد rem یا px (مثلاً 0.2rem یا 4px)",
+                radiusRange:
+                    "شعاع گردی باید بین ۰ تا ۲rem (یا ۰ تا ۳۲ پیکسل) باشد",
+                densityFormat:
+                    "اندازهٔ فونت پایه باید بین ۱۲ تا ۲۰ پیکسل باشد",
+            },
+            images: {
+                logoLabel: "آرم",
+                logoDescription:
+                    "نماد برند؛ در کنار لوگوتیپ و کد QR نمایش داده می‌شود.",
+                logotypeLabel: "لوگوتیپ",
+                logotypeDescription:
+                    "نام برند به‌صورت تصویری؛ در هدر و صفحات عمومی.",
+                faviconLabel: "فاوآیکون",
+                faviconDescription:
+                    "آیکون تب مرورگر (ترجیحاً مربعی، PNG یا SVG).",
+                ogLabel: "تصویر اشتراک‌گذاری",
+                ogDescription:
+                    "پیش‌نمایش لینک در شبکه‌های اجتماعی (ترجیحاً ۱۲۰۰×۶۳۰).",
+                typeError:
+                    "فقط تصاویر JPG، PNG، WebP، SVG یا ICO مجاز هستند.",
+                sizeError: "حجم فایل نباید بیشتر از ۲ مگابایت باشد.",
+                deleteLabel: "حذف تصویر",
+                deleteConfirmLabel: "حذف",
+                uploadFallback: "آپلود تصویر",
+            },
+        },
+    },
+    /**
+     * The form-options console (Settings -> Form options) plus the shared
+     * option vocabulary's group labels — the presentation half of the
+     * server's group keys, which features/form-options/groups.ts maps
+     * key → dictionary entry. Option values themselves are admin data.
+     */
+    formOptions: {
+        title: "گزینه‌های فرم",
+        description:
+            "مدیریت گزینه‌های بازشو (جنسیت، وضعیت تأهل، استان و شهر و…) در فرم‌ها",
+        groups: {
+            gender: "جنسیت",
+            bloodGroup: "گروه خونی",
+            maritalStatus: "وضعیت تأهل",
+            spouseEmploymentStatus: "وضعیت اشتغال همسر",
+            militaryStatus: "وضعیت نظام وظیفه",
+            employmentType: "نوع همکاری",
+            preferredWorkplace: "محل کار ترجیحی",
+            religion: "دین",
+            religionSect: "مذهب",
+            cooperationType: "نوع همکاری مورد نظر",
+            insuranceType: "نوع بیمه",
+            physicalCondition: "وضعیت جسمانی",
+            propertyStatus: "وضعیت ملک",
+            seniorityLevel: "سطح ارشدیت",
+            contractType: "نوع قرارداد",
+            terminationReason: "علت قطع همکاری",
+            language: "زبان",
+            country: "کشور",
+            introductionMethod: "نحوه آشنایی",
+            degree: "مدرک تحصیلی",
+            disabilityType: "نوع معلولیت",
+            organizationalRank: "رده سازمانی",
+            province: "استان",
+            county: "شهرستان",
+            district: "بخش",
+            city: "شهر",
+            ruralDistrict: "دهستان",
+            village: "روستا",
+        },
+        columns: {
+            label: "عنوان",
+            value: "مقدار",
+            parent: "وابسته به",
+            meta: "متادیتا",
+            sortOrder: "ترتیب",
+            active: "فعال",
+        },
+        selectGroup: "انتخاب گروه",
+        addOption: "افزودن گزینه",
+        searchPlaceholder: "جستجوی عنوان یا مقدار…",
+        statusFilter: "وضعیت",
+        activeOption: "فعال",
+        inactiveOption: "غیرفعال",
+        refresh: "بازخوانی",
+        emptyMessage: "هنوز گزینه‌ای در این گروه ثبت نشده است",
+        sortOrderItem: "ترتیب {n}",
+        deleteAction: "حذف گزینه",
+        deleteMessage: "آیا از حذف گزینه «{label}» اطمینان دارید؟",
+        invalidOption: "گزینه انتخاب‌شده معتبر نیست.",
+        toasts: {
+            created: "گزینه با موفقیت ایجاد شد",
+            updated: "گزینه با موفقیت به‌روزرسانی شد",
+            deleted: "گزینه حذف شد",
+            toggled: "وضعیت گزینه تغییر کرد",
+        },
+        editor: {
+            editTitle: "ویرایش گزینه",
+            createTitle: "افزودن گزینه",
+            editDescription: "گزینه «{group}»",
+            createDescription: "گزینه جدید در گروه «{group}»",
+            saveEdit: "ذخیره تغییرات",
+            saveCreate: "افزودن",
+            valueLabel: "مقدار (ارسال به سرور)",
+            valuePlaceholder: "مثلاً single",
+            displayLabel: "عنوان نمایشی",
+            displayPlaceholder: "مثلاً مجرد",
+            groupLabelField: "عنوان گروه",
+            provinceParent: "استان والد",
+            selectProvince: "انتخاب استان",
+            parentValueLabel: "وابسته به (مقدار والد)",
+            parentValuePlaceholder: "در صورت نیاز",
+            metaLabel: "متادیتا (JSON)",
+            metaPlaceholder: 'مثلاً {"slug":"markazi"}',
+        },
+    },
+    /**
+     * The tags console (Settings -> Tags): the CRUD surface plus the whole
+     * consolidation suite — the ask dialog (strategy and scope), the AI
+     * proposal review, the manual merge picker, and the waiting alert that
+     * narrates a worker run in progress.
+     */
+    tags: {
+        title: "برچسب‌ها",
+        description:
+            "مدیریت برچسب‌های مشترک سیستم — برچسب‌گذاری جلسات و سایر موجودیت‌ها با همین فهرست انجام می‌شود",
+        smartMerge: "ادغام هوشمند",
+        addTag: "افزودن برچسب",
+        searchPlaceholder: "جستجوی عنوان یا شناسه…",
+        refresh: "بازخوانی",
+        emptyMessage: "هنوز برچسبی ثبت نشده است",
+        usageCount: "{n} استفاده",
+        tagsCount: "{n} برچسب",
+        strategies: {
+            conservative: "محافظه‌کارانه",
+            balanced: "متعادل",
+            aggressive: "پرخاشگرانه",
+        },
+        columns: {
+            name: "عنوان",
+            slug: "شناسه",
+            usageCount: "تعداد استفاده",
+        },
+        deleteMessage: "آیا از حذف برچسب «{name}» اطمینان دارید؟",
+        saveError: "خطا در ذخیره برچسب",
+        createError: "خطا در ساخت برچسب",
+        collisionPicked:
+            "برچسب «{name}» از قبل هست؛ برای ادغام همان را انتخاب کردیم.",
+        proposeFailed: "پیشنهاد ادغام دریافت نشد.",
+        aiNotConfigured:
+            "هیچ ارائه‌دهندهٔ فعالی برای هوش مصنوعی تنظیم نشده است.",
+        mergedToast: "{n} برچسب ادغام شد",
+        editor: {
+            editTitle: "ویرایش برچسب",
+            createTitle: "افزودن برچسب",
+            editDescription:
+                "عنوان و شناسه هر دو قابل ویرایش‌اند؛ شناسه همان کلیدی است که فیلترها و ورود اطلاعات با آن تطبیق می‌دهند.",
+            createDescription:
+                "شناسه، کلید پایدار برچسب برای فیلترها و اتصال‌ها است.",
+            namePlaceholder: "مثلاً پروژه سونگون",
+            slugInvalid:
+                "فقط حروف فارسی/انگلیسی، عدد، خط تیره و زیرخط مجاز است",
+            mergeInto: "ادغام در...",
+        },
+        ask: {
+            title: "ادغام هوشمند برچسب‌ها",
+            description:
+                "میزان جسارت مدل در ادغام و دامنهٔ بررسی را انتخاب کنید؛ پیشنهاد پیش از اعمال برای بازبینی نشان داده می‌شود.",
+            boldness: "میزان جسارت",
+            conservativeHint:
+                "فقط برچسب‌هایی که بی‌شک یک واژه‌اند: تفاوت املایی، خط فارسی/لاتین، فاصله یا یک نام مستعار.",
+            balancedHint:
+                "هم‌معناهایی که با اطمینان یک موضوع‌اند؛ پیشنهاد پیش‌فرض.",
+            aggressiveHint:
+                "همچنین فاز، توصیف‌گر یا اختصار یک موضوع؛ برای واژه‌نامهٔ آشفته.",
+            termLabel: "محدود به یک واژه",
+            optional: "(اختیاری)",
+            termPlaceholder:
+                "مثلاً سونگون — خالی بگذارید تا کل واژه‌نامه بررسی شود",
+            termHint:
+                "با وارد کردن یک واژه، فقط برچسب‌های مرتبط با آن به مدل داده می‌شوند؛ برای واژه‌نامه‌های بزرگ سریع‌تر و دقیق‌تر است.",
+            submit: "بررسی و پیشنهاد",
+        },
+        review: {
+            title: "ادغام برچسب‌های هم‌معنا",
+            description:
+                "برچسب‌هایی که به یک مفهوم اشاره می‌کنند در یک برچسب جمع می‌شوند؛ اتصال‌های بقیه به برچسب باقی‌مانده منتقل و خودشان حذف می‌شوند.",
+            summary:
+                "{kept} برچسب می‌ماند، {removed} برچسب حذف و {moving} اتصال منتقل می‌شود.",
+            noGroupSelected: "هیچ گروهی برای ادغام انتخاب نشده است.",
+            mergeGroups: "ادغام {n} گروه",
+            emptyTitle: "برچسب هم‌معنایی برای ادغام پیدا نشد.",
+            emptyDescription:
+                "واژه‌نامه در وضعیت یکدستی است؛ هر وقت برچسب تازه‌ای شبیه به یکی از برچسب‌های موجود ساخته شد، اینجا پیشنهاد می‌شود.",
+            staleWarning:
+                "واژه‌نامه پس از این پیشنهاد تغییر کرده است؛ گروه‌هایی که برچسبشان حذف یا ادغام شده حذف می‌شوند. برای پیشنهاد تازه دوباره اجرا کنید.",
+            rerun: "اجرای دوباره",
+            proposalPrefix: "پیشنهاد",
+            proposalSuffix:
+                "است آن هم بر پایهٔ فهرست فعلی برچسب‌ها؛ پذیرفتن هر گروه را سرور دوباره با وضعیت زنده بررسی می‌کند.",
+            termNotePrefix: "فقط برچسب‌های مرتبط با",
+            termNoteSuffix:
+                "بررسی شده‌اند؛ بقیهٔ واژه‌نامه در این پیشنهاد نیست.",
+            keeperSwapped: "برچسب باقی‌مانده تغییر کرد",
+            keeperSelectAria: "انتخاب برچسب باقی‌مانده",
+            attachmentsMoving: "اتصال منتقل می‌شود",
+            details: "جزئیات",
+            keepsLabel: "برچسب می‌ماند",
+            removesLabel: "حذف می‌شوند",
+        },
+        pending: {
+            reconcileTitle: "جمع‌بندی گروه‌های هم‌معنا",
+            readingSegment: "خواندن واژه‌نامه — بخش {index} از {total}",
+            reviewingTitle: "در حال بررسی واژه‌نامه",
+            termScope:
+                "برچسب‌های مرتبط با «{term}» با رویکرد {strategy} بررسی می‌شوند",
+            wholeScope: "کل واژه‌نامه با رویکرد {strategy} بررسی می‌شود",
+            willOpenHere: "؛ پیشنهاد که آماده شد، همین‌جا باز می‌شود.",
+            itemsInSegment: "{n} برچسب در این بخش",
+            progressAria: "پیشرفت بررسی واژه‌نامه",
+        },
+        manual: {
+            singleTitle: "ادغام برچسب جاری",
+            bulkTitle: "ادغام برچسب‌های انتخاب‌شده",
+            manualTitle: "ادغام برچسب‌ها",
+            singleDescription:
+                "برچسب جاری را به یک برچسب دیگر ادغام کنید؛ برچسب جاری حذف و ارجاع‌هایش منتقل می‌شوند.",
+            bulkDescription:
+                "همهٔ برچسب‌های انتخاب‌شده در یک برچسب مقصد ادغام می‌شوند.",
+            manualDescription:
+                "یک برچسب مقصد برگزینید و برچسب‌های تکراری را به آن ادغام کنید.",
+            merge: "ادغام",
+            currentTag: "برچسب جاری: {name}",
+            noResults: "نتیجه‌ای یافت نشد.",
+            targetLabel: "برچسب مقصد",
+            targetPlaceholder: "برچسب مقصد…",
+            summary: "مقصد: {target} · برای ادغام: {count}",
+        },
+    },
 } as const;
 
 export type Dictionary = typeof fa;

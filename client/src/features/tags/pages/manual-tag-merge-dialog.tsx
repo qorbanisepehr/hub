@@ -17,6 +17,7 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { Spinner } from "@/components/ui/spinner";
 
 import type { AcceptTagMergeGroup, TagDto } from "../types";
+import { t } from "@/lib/i18n";
 
 export interface TagMergeSelection {
     canonical: TagDto | null;
@@ -230,17 +231,17 @@ export function ManualTagMergeDialog({
             size="2xl"
             title={
                 isSingle
-                ? "ادغام برچسب جاری"
+                ? t("tags.manual.singleTitle")
                 : mode === "bulk"
-                  ? "ادغام برچسب‌های انتخاب‌شده"
-                  : "ادغام برچسب‌ها"
+                  ? t("tags.manual.bulkTitle")
+                  : t("tags.manual.manualTitle")
             }
             description={
                 isSingle
-                ? "برچسب جاری را به یک برچسب دیگر ادغام کنید؛ برچسب جاری حذف و ارجاع‌هایش منتقل می‌شوند."
+                ? t("tags.manual.singleDescription")
                 : mode === "bulk"
-                  ? "همهٔ برچسب‌های انتخاب‌شده در یک برچسب مقصد ادغام می‌شوند."
-                  : "یک برچسب مقصد برگزینید و برچسب‌های تکراری را به آن ادغام کنید."
+                  ? t("tags.manual.bulkDescription")
+                  : t("tags.manual.manualDescription")
             }
             footer={
                 <>
@@ -250,11 +251,11 @@ export function ManualTagMergeDialog({
                         onClick={() => onOpenChange(false)}
                         disabled={isAccepting}
                     >
-                        انصراف
+                        {t("common.cancel")}
                     </Button>
                     <Button type="button" onClick={handleAccept} disabled={submitDisabled}>
                         {isAccepting ? <Spinner /> : null}
-                        ادغام
+                        {t("tags.manual.merge")}
                     </Button>
                 </>
             }
@@ -264,7 +265,12 @@ export function ManualTagMergeDialog({
                     <>
                         <div className="rounded-md border bg-muted/40 p-3">
                             <p className="text-sm font-medium">
-                                برچسب جاری: {singleSourceTag?.name ?? singleSourceSlug}
+                                {t("tags.manual.currentTag", {
+                                    name:
+                                        singleSourceTag?.name ??
+                                        singleSourceSlug ??
+                                        "",
+                                })}
                             </p>
                             <p dir="ltr" className="text-xs text-muted-foreground font-mono">
                                 {singleSourceSlug}
@@ -281,7 +287,7 @@ export function ManualTagMergeDialog({
                                 <Input
                                     value={query}
                                     onChange={(e) => setQuery(e.target.value)}
-                                    placeholder="جستجوی عنوان یا شناسه…"
+                                    placeholder={t("tags.searchPlaceholder")}
                                     className="ps-9"
                                     dir="ltr"
                                 />
@@ -291,7 +297,7 @@ export function ManualTagMergeDialog({
                                 <ScrollArea className="h-64 w-full">
                                     {singleCandidates.length === 0 ? (
                                         <p className="text-muted-foreground py-4 text-center text-sm">
-                                            نتیجه‌ای یافت نشد.
+                                            {t("tags.manual.noResults")}
                                         </p>
                                     ) : (
                                         <RadioGroup
@@ -335,10 +341,16 @@ export function ManualTagMergeDialog({
                 ) : (
                     <>
                         <div className="grid gap-2">
-                            <Label htmlFor="manual-canonical">برچسب مقصد</Label>
+                            <Label htmlFor="manual-canonical">
+                                {t("tags.manual.targetLabel")}
+                            </Label>
                             <Select value={canonical} onValueChange={(value) => { if (value) setCanonical(value); }}>
                                 <SelectTrigger id="manual-canonical" className="w-full">
-                                    <SelectValue placeholder="برچسب مقصد…" />
+                                    <SelectValue
+                                        placeholder={t(
+                                            "tags.manual.targetPlaceholder",
+                                        )}
+                                    />
                                 </SelectTrigger>
                                 <SelectContent>
                                     {tags.map((tag) => (
@@ -365,7 +377,7 @@ export function ManualTagMergeDialog({
                                 <Input
                                     value={query}
                                     onChange={(e) => setQuery(e.target.value)}
-                                    placeholder="جستجوی عنوان یا شناسه…"
+                                    placeholder={t("tags.searchPlaceholder")}
                                     className="ps-9"
                                     dir="ltr"
                                 />
@@ -376,7 +388,7 @@ export function ManualTagMergeDialog({
                                     <ul className="grid gap-2 p-2">
                                         {candidateTags.length === 0 ? (
                                             <li className="text-muted-foreground py-4 text-center text-sm">
-                                                نتیجه‌ای یافت نشد.
+                                                {t("tags.manual.noResults")}
                                             </li>
                                         ) : (
                                             candidateTags.map((tag) => {
@@ -415,8 +427,10 @@ export function ManualTagMergeDialog({
                         </div>
 
                         <p className="text-muted-foreground text-sm">
-                            مقصد: {canonicalTag?.name ?? "—"} · برای ادغام:{" "}
-                            {selection.duplicates.length}
+                            {t("tags.manual.summary", {
+                                target: canonicalTag?.name ?? "—",
+                                count: selection.duplicates.length,
+                            })}
                         </p>
                     </>
                 )}

@@ -38,53 +38,66 @@ import {
 import { getApiError } from "@/lib/error-utils";
 import { zodFieldValidators } from "@/lib/validation-helpers";
 import { COMPANY_NAME } from "@/lib/brand";
+import { t } from "@/lib/i18n";
 
 const brandingSchema = z.object({
     name: z
         .string()
         .trim()
-        .min(1, "نام برند الزامی است")
-        .max(100, "حداکثر ۱۰۰ کاراکتر"),
-    sub_name: z.string().trim().max(100, "حداکثر ۱۰۰ کاراکتر"),
+        .min(1, t("settings.branding.validation.nameRequired"))
+        .max(100, t("settings.branding.validation.maxChars")),
+    sub_name: z
+        .string()
+        .trim()
+        .max(100, t("settings.branding.validation.maxChars")),
     primary_color: z
         .string()
         .trim()
-        .regex(/^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/, "کد رنگ نامعتبر است"),
+        .regex(
+            /^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/,
+            t("settings.branding.validation.invalidColor"),
+        ),
     secondary_color: z
         .string()
         .trim()
-        .regex(/^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/, "کد رنگ نامعتبر است"),
+        .regex(
+            /^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/,
+            t("settings.branding.validation.invalidColor"),
+        ),
     radius: z
         .string()
         .trim()
         .regex(
             /^[0-9]*\.?[0-9]+(rem|px)$/,
-            "قالب مجاز: عدد + واحد rem یا px (مثلاً 0.2rem یا 4px)",
+            t("settings.branding.validation.radiusFormat"),
         )
         .refine((value) => {
             const amount = Number.parseFloat(value);
             const limit = value.endsWith("rem") ? 2 : 32;
 
             return amount >= 0 && amount <= limit;
-        }, "شعاع گردی باید بین ۰ تا ۲rem (یا ۰ تا ۳۲ پیکسل) باشد"),
+        }, t("settings.branding.validation.radiusRange")),
     density: z
         .string()
-        .regex(/^(1[2-9]|20)px$/, "اندازهٔ فونت پایه باید بین ۱۲ تا ۲۰ پیکسل باشد"),
+        .regex(
+            /^(1[2-9]|20)px$/,
+            t("settings.branding.validation.densityFormat"),
+        ),
     font: z.enum(["arad", "vazirmatn", "doran"]),
 });
 
 type BrandingFormValues = z.infer<typeof brandingSchema>;
 
 const FONT_OPTIONS = [
-    { value: "arad", label: "آراد (پیش‌فرض)" },
-    { value: "vazirmatn", label: "وزیرمتن" },
-    { value: "doran", label: "دوران" },
+    { value: "arad", label: t("settings.branding.fonts.arad") },
+    { value: "vazirmatn", label: t("settings.branding.fonts.vazirmatn") },
+    { value: "doran", label: t("settings.branding.fonts.doran") },
 ];
 
 const DENSITY_OPTIONS = [
-    { value: "14px", label: "فشرده — ۱۴px" },
-    { value: "16px", label: "استاندارد — ۱۶px" },
-    { value: "18px", label: "راحت — ۱۸px" },
+    { value: "14px", label: t("settings.branding.densities.compact") },
+    { value: "16px", label: t("settings.branding.densities.standard") },
+    { value: "18px", label: t("settings.branding.densities.comfortable") },
 ];
 
 const IMAGE_SLOTS: {
@@ -97,32 +110,32 @@ const IMAGE_SLOTS: {
 }[] = [
     {
         kind: "logo",
-        label: "آرم",
-        description: "نماد برند؛ در کنار لوگوتیپ و کد QR نمایش داده می‌شود.",
+        label: t("settings.branding.images.logoLabel"),
+        description: t("settings.branding.images.logoDescription"),
         url: (branding) => branding.logo_url,
         placeholder: <Logo className="size-16" />,
         containerClassName: "size-44 rounded-2xl",
     },
     {
         kind: "logotype",
-        label: "لوگوتیپ",
-        description: "نام برند به‌صورت تصویری؛ در هدر و صفحات عمومی.",
+        label: t("settings.branding.images.logotypeLabel"),
+        description: t("settings.branding.images.logotypeDescription"),
         url: (branding) => branding.logotype_url,
         placeholder: <LogoType className="w-32" />,
         containerClassName: "size-44 rounded-2xl",
     },
     {
         kind: "favicon",
-        label: "فاوآیکون",
-        description: "آیکون تب مرورگر (ترجیحاً مربعی، PNG یا SVG).",
+        label: t("settings.branding.images.faviconLabel"),
+        description: t("settings.branding.images.faviconDescription"),
         url: (branding) => branding.favicon_url,
         placeholder: <IconWorld className="size-12 text-brand" />,
         containerClassName: "size-20 rounded-xl",
     },
     {
         kind: "og_image",
-        label: "تصویر اشتراک‌گذاری",
-        description: "پیش‌نمایش لینک در شبکه‌های اجتماعی (ترجیحاً ۱۲۰۰×۶۳۰).",
+        label: t("settings.branding.images.ogLabel"),
+        description: t("settings.branding.images.ogDescription"),
         url: (branding) => branding.og_image_url,
         placeholder: <IconShare className="size-12 text-brand" />,
         containerClassName: "size-44 rounded-2xl md:w-full",
@@ -171,10 +184,10 @@ function BrandingImageSlot({
                     "image/x-icon",
                     "image/vnd.microsoft.icon",
                 ]}
-                typeErrorMessage="فقط تصاویر JPG، PNG، WebP، SVG یا ICO مجاز هستند."
-                sizeErrorMessage="حجم فایل نباید بیشتر از ۲ مگابایت باشد."
-                deleteLabel="حذف تصویر"
-                deleteConfirmLabel="حذف"
+                typeErrorMessage={t("settings.branding.images.typeError")}
+                sizeErrorMessage={t("settings.branding.images.sizeError")}
+                deleteLabel={t("settings.branding.images.deleteLabel")}
+                deleteConfirmLabel={t("settings.branding.images.deleteConfirmLabel")}
                 hoverOverlay={
                     <>
                         <IconPhoto className="size-5 text-white" />
@@ -184,7 +197,9 @@ function BrandingImageSlot({
                 fallback={
                     <>
                         {placeholder}
-                        <span className="text-xs">آپلود تصویر</span>
+                        <span className="text-xs">
+                            {t("settings.branding.images.uploadFallback")}
+                        </span>
                     </>
                 }
             />
@@ -220,7 +235,7 @@ export function BrandingSettingsSection() {
         onSubmit: async ({ value }) => {
             try {
                 await updateMutation.mutateAsync(value);
-                toast.success("برندینگ با موفقیت ذخیره شد");
+                toast.success(t("settings.branding.savedToast"));
                 form.reset(value, { keepDefaultValues: true });
                 setDefaultValues(value);
             } catch (err) {
@@ -249,11 +264,10 @@ export function BrandingSettingsSection() {
                 <Card>
                     <CardHeader>
                         <CardTitle className="text-base">
-                            مشخصات برند
+                            {t("settings.branding.identityTitle")}
                         </CardTitle>
                         <CardDescription>
-                            نام برند در عنوان صفحه و بخش‌های مستقل متن نمایش
-                            داده می‌شود؛ زیرنام زیر لوگوتیپ ظاهر می‌شود.
+                            {t("settings.branding.identityDescription")}
                         </CardDescription>
                     </CardHeader>
                     <CardContent className="space-y-4">
@@ -266,8 +280,10 @@ export function BrandingSettingsSection() {
                             {(field) => (
                                 <FormTextField
                                     field={field}
-                                    label="نام برند"
-                                    placeholder="نام سازمان یا شرکت"
+                                    label={t("settings.branding.nameLabel")}
+                                    placeholder={t(
+                                        "settings.branding.namePlaceholder",
+                                    )}
                                 />
                             )}
                         </form.Field>
@@ -281,8 +297,10 @@ export function BrandingSettingsSection() {
                             {(field) => (
                                 <FormTextField
                                     field={field}
-                                    label="زیرنام"
-                                    placeholder="مثلا: مدیریت اسناد و پرونده‌های پرسنلی"
+                                    label={t("settings.branding.subNameLabel")}
+                                    placeholder={t(
+                                        "settings.branding.subNamePlaceholder",
+                                    )}
                                 />
                             )}
                         </form.Field>
@@ -292,12 +310,10 @@ export function BrandingSettingsSection() {
                 <Card>
                     <CardHeader>
                         <CardTitle className="text-base">
-                            رنگ‌های برند
+                            {t("settings.branding.colorsTitle")}
                         </CardTitle>
                         <CardDescription>
-                            رنگ اصلی و ثانویه برند در آرم پیش‌فرض، کد QR و
-                            بخش‌های مرتبط با برند در سراسر سامانه استفاده
-                            می‌شود.
+                            {t("settings.branding.colorsDescription")}
                         </CardDescription>
                     </CardHeader>
                     <CardContent>
@@ -311,8 +327,12 @@ export function BrandingSettingsSection() {
                                 {(field) => (
                                     <FormColorField
                                         field={field}
-                                        label="رنگ اصلی"
-                                        hint="کد هگزادسیمال مانند #db7868"
+                                        label={t(
+                                            "settings.branding.primaryColorLabel",
+                                        )}
+                                        hint={t(
+                                            "settings.branding.primaryColorHint",
+                                        )}
                                     />
                                 )}
                             </form.Field>
@@ -326,8 +346,12 @@ export function BrandingSettingsSection() {
                                 {(field) => (
                                     <FormColorField
                                         field={field}
-                                        label="رنگ ثانویه"
-                                        hint="کد هگزادسیمال مانند #1c2538"
+                                        label={t(
+                                            "settings.branding.secondaryColorLabel",
+                                        )}
+                                        hint={t(
+                                            "settings.branding.secondaryColorHint",
+                                        )}
                                     />
                                 )}
                             </form.Field>
@@ -338,12 +362,10 @@ export function BrandingSettingsSection() {
                 <Card>
                     <CardHeader>
                         <CardTitle className="text-base">
-                            تم و تراکم
+                            {t("settings.branding.themeTitle")}
                         </CardTitle>
                         <CardDescription>
-                            شعاع گردی، اندازهٔ فونت پایه (که فاصله‌گذاری کل
-                            سامانه را مقیاس می‌دهد) و قلم بدنه؛ پس از ذخیره
-                            بدون بارگذاری مجدد صفحه اعمال می‌شود.
+                            {t("settings.branding.themeDescription")}
                         </CardDescription>
                     </CardHeader>
                     <CardContent>
@@ -357,9 +379,13 @@ export function BrandingSettingsSection() {
                                 {(field) => (
                                     <FormTextField
                                         field={field}
-                                        label="شعاع گردی"
+                                        label={t(
+                                            "settings.branding.radiusLabel",
+                                        )}
                                         placeholder="0.2rem"
-                                        hint="عدد + rem یا px — بازهٔ ۰ تا ۲rem"
+                                        hint={t(
+                                            "settings.branding.radiusHint",
+                                        )}
                                     />
                                 )}
                             </form.Field>
@@ -373,7 +399,9 @@ export function BrandingSettingsSection() {
                                 {(field) => (
                                     <FormSelectField
                                         field={field}
-                                        label="تراکم (فونت پایه)"
+                                        label={t(
+                                            "settings.branding.densityLabel",
+                                        )}
                                         options={DENSITY_OPTIONS}
                                     />
                                 )}
@@ -388,7 +416,9 @@ export function BrandingSettingsSection() {
                                 {(field) => (
                                     <FormSelectField
                                         field={field}
-                                        label="قلم بدنه"
+                                        label={t(
+                                            "settings.branding.fontLabel",
+                                        )}
                                         options={FONT_OPTIONS}
                                     />
                                 )}
@@ -407,18 +437,18 @@ export function BrandingSettingsSection() {
                         ) : (
                             <IconChecks className="size-4 ms-1" />
                         )}
-                        ذخیره تغییرات
+                        {t("settings.branding.saveChanges")}
                     </Button>
                 </div>
             </form>
 
             <Card>
                 <CardHeader>
-                    <CardTitle className="text-base">تصاویر برند</CardTitle>
+                    <CardTitle className="text-base">
+                        {t("settings.branding.imagesTitle")}
+                    </CardTitle>
                     <CardDescription>
-                        آرم، لوگوتیپ، فاوآیکون و تصویر اشتراک‌گذاری را
-                        بارگذاری کنید؛ تا زمان بارگذاری، نمونه پیش‌فرض نمایش
-                        داده می‌شود.
+                        {t("settings.branding.imagesDescription")}
                     </CardDescription>
                 </CardHeader>
                 <CardContent>

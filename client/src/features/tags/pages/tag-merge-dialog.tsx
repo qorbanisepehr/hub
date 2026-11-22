@@ -22,6 +22,7 @@ import {
 } from "@/components/ui/select";
 import { Spinner } from "@/components/ui/spinner";
 import type { AcceptTagMergeGroup, TagMergeProposalDto } from "../types";
+import { t } from "@/lib/i18n";
 
 interface TagMergeDialogProps {
     open: boolean;
@@ -157,15 +158,23 @@ export function TagMergeDialog({
             open={open}
             onOpenChange={onOpenChange}
             size="2xl"
-            title="ادغام برچسب‌های هم‌معنا"
-            description="برچسب‌هایی که به یک مفهوم اشاره می‌کنند در یک برچسب جمع می‌شوند؛ اتصال‌های بقیه به برچسب باقی‌مانده منتقل و خودشان حذف می‌شوند."
+            title={t("tags.review.title")}
+            description={t("tags.review.description")}
             footer={
                 <>
                     {!nothingToMerge && (
                         <output className="text-muted-foreground me-auto text-xs">
                             {tagsRemoved > 0
-                                ? `${tagsKept.toLocaleString("fa-IR")} برچسب می‌ماند، ${tagsRemoved.toLocaleString("fa-IR")} برچسب حذف و ${attachmentsMoving.toLocaleString("fa-IR")} اتصال منتقل می‌شود.`
-                                : "هیچ گروهی برای ادغام انتخاب نشده است."}
+                                ? t("tags.review.summary", {
+                                      kept: tagsKept.toLocaleString("fa-IR"),
+                                      removed: tagsRemoved.toLocaleString(
+                                          "fa-IR",
+                                      ),
+                                      moving: attachmentsMoving.toLocaleString(
+                                          "fa-IR",
+                                      ),
+                                  })
+                                : t("tags.review.noGroupSelected")}
                         </output>
                     )}
                     <Button
@@ -174,7 +183,7 @@ export function TagMergeDialog({
                         onClick={() => onOpenChange(false)}
                         disabled={isAccepting}
                     >
-                        انصراف
+                        {t("common.cancel")}
                     </Button>
                     {!nothingToMerge && (
                         <Button
@@ -187,7 +196,9 @@ export function TagMergeDialog({
                             ) : (
                                 <IconCheck className="size-4" />
                             )}
-                            ادغام {selected.size.toLocaleString("fa-IR")} گروه
+                            {t("tags.review.mergeGroups", {
+                                n: selected.size.toLocaleString("fa-IR"),
+                            })}
                         </Button>
                     )}
                 </>
@@ -199,11 +210,10 @@ export function TagMergeDialog({
                         <IconSparkles className="size-5" />
                     </span>
                     <p className="text-sm font-medium">
-                        برچسب هم‌معنایی برای ادغام پیدا نشد.
+                        {t("tags.review.emptyTitle")}
                     </p>
                     <p className="text-muted-foreground max-w-sm text-xs">
-                        واژه‌نامه در وضعیت یکدستی است؛ هر وقت برچسب تازه‌ای شبیه
-                        به یکی از برچسب‌های موجود ساخته شد، اینجا پیشنهاد می‌شود.
+                        {t("tags.review.emptyDescription")}
                     </p>
                 </div>
             ) : (
@@ -215,9 +225,7 @@ export function TagMergeDialog({
                         >
                             <IconAlertTriangle className="size-4 shrink-0" />
                             <span className="text-foreground flex-1">
-                                واژه‌نامه پس از این پیشنهاد تغییر کرده است؛
-                                گروه‌هایی که برچسبشان حذف یا ادغام شده حذف
-                                می‌شوند. برای پیشنهاد تازه دوباره اجرا کنید.
+                                {t("tags.review.staleWarning")}
                             </span>
                             {onRerun !== undefined && (
                                 <Button
@@ -227,7 +235,7 @@ export function TagMergeDialog({
                                     onClick={onRerun}
                                     disabled={isAccepting}
                                 >
-                                    اجرای دوباره
+                                    {t("tags.review.rerun")}
                                 </Button>
                             )}
                         </div>
@@ -235,23 +243,22 @@ export function TagMergeDialog({
                     {proposal !== null && (
                         <p className="text-muted-foreground flex flex-wrap items-center gap-1.5 text-xs">
                             <IconInfoCircle className="size-3.5" />
-                            پیشنهاد
+                            {t("tags.review.proposalPrefix")}
                             <span dir="ltr" className="font-medium">
                                 {proposal.provider}
                                 {proposal.model ? `/${proposal.model}` : ""}
                             </span>
-                            است آن هم بر پایهٔ فهرست فعلی برچسب‌ها؛ پذیرفتن هر
-                            گروه را سرور دوباره با وضعیت زنده بررسی می‌کند.
+                            {t("tags.review.proposalSuffix")}
                         </p>
                     )}
                     {proposal?.term ? (
                         <p className="text-muted-foreground flex flex-wrap items-center gap-1.5 text-xs">
                             <IconTargetArrow className="size-3.5" />
-                            فقط برچسب‌های مرتبط با
+                            {t("tags.review.termNotePrefix")}
                             <span className="text-foreground font-medium">
                                 «{proposal.term}»
                             </span>
-                            بررسی شده‌اند؛ بقیهٔ واژه‌نامه در این پیشنهاد نیست.
+                            {t("tags.review.termNoteSuffix")}
                         </p>
                     ) : null}
 
@@ -316,7 +323,9 @@ function GroupBody({
             <div className="flex flex-wrap items-center gap-2">
                 <Badge>{keeper.name}</Badge>
                 <span className="text-muted-foreground text-xs">
-                    {(keeper.usage_count ?? 0).toLocaleString("fa-IR")} استفاده
+                    {t("tags.usageCount", {
+                        n: (keeper.usage_count ?? 0).toLocaleString("fa-IR"),
+                    })}
                 </span>
                 <IconArrowRight className="text-muted-foreground size-3.5" />
                 {removed.map((tag) => (
@@ -330,12 +339,14 @@ function GroupBody({
                 ))}
                 {removed.length > 1 && (
                     <span className="text-muted-foreground text-xs">
-                        {removed.length.toLocaleString("fa-IR")} برچسب
+                        {t("tags.tagsCount", {
+                            n: removed.length.toLocaleString("fa-IR"),
+                        })}
                     </span>
                 )}
                 {swapped && (
                     <Badge variant="warning" className="text-[10px]">
-                        برچسب باقی‌مانده تغییر کرد
+                        {t("tags.review.keeperSwapped")}
                     </Badge>
                 )}
             </div>
@@ -353,7 +364,7 @@ function GroupBody({
                                 0,
                             )
                             .toLocaleString("fa-IR")}
-                        اتصال منتقل می‌شود
+                        {t("tags.review.attachmentsMoving")}
                     </span>
                 )}
                 {members.length > 1 && (
@@ -368,7 +379,7 @@ function GroupBody({
                         <SelectTrigger
                             size="sm"
                             className="text-muted-foreground h-6 w-auto gap-1 px-1.5 text-xs"
-                            aria-label="انتخاب برچسب باقی‌مانده"
+                            aria-label={t("tags.review.keeperSelectAria")}
                         >
                             <SelectValue />
                         </SelectTrigger>
@@ -393,7 +404,7 @@ function GroupBody({
                         setOpen((value) => !value);
                     }}
                 >
-                    جزئیات
+                    {t("tags.review.details")}
                     <IconChevronDown
                         className={
                             open
@@ -407,13 +418,17 @@ function GroupBody({
             {open && (
                 <dl className="bg-muted/40 grid gap-1 rounded-md p-2 text-xs">
                     <div className="flex items-center justify-between gap-2">
-                        <dt className="text-muted-foreground">برچسب می‌ماند</dt>
+                        <dt className="text-muted-foreground">
+                            {t("tags.review.keepsLabel")}
+                        </dt>
                         <dd dir="ltr" className="font-medium">
                             {group.canonical.slug}
                         </dd>
                     </div>
                     <div className="flex items-start justify-between gap-2">
-                        <dt className="text-muted-foreground">حذف می‌شوند</dt>
+                        <dt className="text-muted-foreground">
+                            {t("tags.review.removesLabel")}
+                        </dt>
                         <dd dir="ltr" className="text-end">
                             {group.duplicates.map((tag) => tag.slug).join("، ")}
                         </dd>

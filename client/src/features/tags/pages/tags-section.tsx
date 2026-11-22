@@ -70,6 +70,7 @@ import {
 } from "../types";
 import { getApiError, getApiErrorStatus } from "@/lib/error-utils";
 import { PERMISSIONS } from "@/lib/permissions";
+import { t } from "@/lib/i18n";
 
 const tagsRoute = getRouteApi("/protected/settings/tags");
 
@@ -196,7 +197,7 @@ export function TagsSection() {
                             setPendingMergeRun(null);
                             toast.error(
                                 result.message ??
-                                    "پیشنهاد ادغام دریافت نشد.",
+                                    t("tags.proposeFailed"),
                             );
                         }
                         return;
@@ -233,12 +234,12 @@ export function TagsSection() {
 
             toast.error(
                 reason === "not_configured"
-                    ? "هیچ ارائه‌دهندهٔ فعالی برای هوش مصنوعی تنظیم نشده است."
+                    ? t("tags.aiNotConfigured")
                     : reason === "timed_out" && typeof context["message"] === "string"
                       ? context["message"]
                       : typeof reason === "string" && reason !== ""
                         ? reason
-                        : "پیشنهاد ادغام دریافت نشد.",
+                        : t("tags.proposeFailed"),
             );
         } else {
             // A step event: "segment 2 of 4" or the reconcile pass. Kept as
@@ -327,7 +328,9 @@ export function TagsSection() {
 
                         if (getApiErrorStatus(error) === 422 && existing) {
                             toast.info(
-                                `برچسب «${existing.name}» از قبل هست؛ برای ادغام همان را انتخاب کردیم.`,
+                                t("tags.collisionPicked", {
+                                    name: existing.name,
+                                }),
                             );
                             setDialogOpen(false);
                             setManualMode("single");
@@ -338,7 +341,9 @@ export function TagsSection() {
                             return;
                         }
 
-                        toast.error(getApiError(error) ?? "خطا در ذخیره برچسب");
+                        toast.error(
+                            getApiError(error) ?? t("tags.saveError"),
+                        );
                     },
                 },
             );
@@ -348,7 +353,9 @@ export function TagsSection() {
                 {
                     onSuccess: () => setDialogOpen(false),
                     onError: (error) =>
-                        toast.error(getApiError(error) ?? "خطا در ساخت برچسب"),
+                        toast.error(
+                            getApiError(error) ?? t("tags.createError"),
+                        ),
                 },
             );
         }
@@ -360,7 +367,7 @@ export function TagsSection() {
             : []),
         {
             accessorKey: "name",
-            header: "عنوان",
+            header: t("tags.columns.name"),
             enableSorting: true,
             cell: ({ row }: { row: Row<StockFeatures, TagDto> }) => (
                 <span className="font-medium">{row.original.name}</span>
@@ -368,7 +375,7 @@ export function TagsSection() {
         },
         {
             accessorKey: "slug",
-            header: "شناسه",
+            header: t("tags.columns.slug"),
             enableSorting: false,
             cell: ({ row }: { row: Row<StockFeatures, TagDto> }) => (
                 <span
@@ -381,7 +388,7 @@ export function TagsSection() {
         },
         {
             accessorKey: "usage_count",
-            header: "تعداد استفاده",
+            header: t("tags.columns.usageCount"),
             enableSorting: true,
             cell: ({ row }: { row: Row<StockFeatures, TagDto> }) => (
                 <span className="text-muted-foreground">
@@ -439,11 +446,10 @@ export function TagsSection() {
             <CardHeader>
                 <CardTitle className="flex items-center gap-2">
                     <IconTag className="size-5" />
-                    برچسب‌ها
+                    {t("tags.title")}
                 </CardTitle>
                 <CardDescription>
-                    مدیریت برچسب‌های مشترک سیستم — برچسب‌گذاری جلسات و سایر
-                    موجودیت‌ها با همین فهرست انجام می‌شود
+                    {t("tags.description")}
                 </CardDescription>
             </CardHeader>
             <CardContent className="p-0">
@@ -464,11 +470,11 @@ export function TagsSection() {
                                 ) : (
                                     <IconGitMerge className="size-4" />
                                 )}
-                                ادغام هوشمند
+                                {t("tags.smartMerge")}
                             </Button>
                             <Button type="button" onClick={openCreate}>
                                 <IconPlus className="size-4" />
-                                افزودن برچسب
+                                {t("tags.addTag")}
                             </Button>
                         </>
                     )}
@@ -482,14 +488,14 @@ export function TagsSection() {
                     title=""
                     icon={IconTag}
                     embedded
-                    searchPlaceholder="جستجوی عنوان یا شناسه…"
+                    searchPlaceholder={t("tags.searchPlaceholder")}
                     searchMode="manual"
                     globalFilter={url.globalFilter}
                     onGlobalFilterChange={url.onGlobalFilterChange}
                     actions={[
                         {
                             id: "refresh",
-                            label: "بازخوانی",
+                            label: t("tags.refresh"),
                             icon: IconRefresh,
                             onClick: () => refetch(),
                             disabled: isFetching,
@@ -514,9 +520,11 @@ export function TagsSection() {
                                         items={[
                                             {
                                                 icon: IconHash,
-                                                label: `${(
-                                                    tag.usage_count ?? 0
-                                                ).toLocaleString("fa-IR")} استفاده`,
+                                                label: t("tags.usageCount", {
+                                                    n: (
+                                                        tag.usage_count ?? 0
+                                                    ).toLocaleString("fa-IR"),
+                                                }),
                                             },
                                         ]}
                                         actions={[
@@ -524,15 +532,18 @@ export function TagsSection() {
                                                 icon: (
                                                     <IconPencil className="size-4" />
                                                 ),
-                                                label: "ویرایش",
+                                                label: t("common.edit"),
                                                 onClick: () => openEdit(tag),
                                                 permission:
                                                     PERMISSIONS.TAG_MANAGE,
                                             },
                                             {
                                                 type: "confirm-delete",
-                                                label: "حذف",
-                                                message: `آیا از حذف برچسب «${tag.name}» اطمینان دارید؟`,
+                                                label: t("common.delete"),
+                                                message: t(
+                                                    "tags.deleteMessage",
+                                                    { name: tag.name },
+                                                ),
                                                 onConfirm: () =>
                                                     remove.mutate(tag.id),
                                                 isPending: remove.isPending,
@@ -545,13 +556,13 @@ export function TagsSection() {
                             </RecordCardGrid>
                         ) : null
                     }
-                    emptyMessage="هنوز برچسبی ثبت نشده است"
+                    emptyMessage={t("tags.emptyMessage")}
                     bulkActions={
                         canManage
                             ? [
                                   {
                                       id: "merge-selected",
-                                      label: "ادغام برچسب‌های انتخاب‌شده",
+                                      label: t("tags.manual.bulkTitle"),
                                       icon: IconGitMerge,
                                       onClick: () => {
                                           setManualMode("bulk");
@@ -572,11 +583,15 @@ export function TagsSection() {
             <ResponsiveDialog
                 open={dialogOpen} onOpenChange={setDialogOpen}
                 size="md"
-                title={editing ? "ویرایش برچسب" : "افزودن برچسب"}
+                title={
+                    editing
+                        ? t("tags.editor.editTitle")
+                        : t("tags.editor.createTitle")
+                }
                 description={
                     editing
-                    ? "عنوان و شناسه هر دو قابل ویرایش‌اند؛ شناسه همان کلیدی است که فیلترها و ورود اطلاعات با آن تطبیق می‌دهند."
-                    : "شناسه، کلید پایدار برچسب برای فیلترها و اتصال‌ها است."
+                    ? t("tags.editor.editDescription")
+                    : t("tags.editor.createDescription")
                 }
                 footer={
                     <>
@@ -594,7 +609,7 @@ export function TagsSection() {
                                 }}
                             >
                                 <IconGitMerge className="size-4" />
-                                ادغام در...
+                                {t("tags.editor.mergeInto")}
                             </Button>
                         )}
                         <Button
@@ -602,30 +617,34 @@ export function TagsSection() {
                             variant="outline"
                             onClick={() => setDialogOpen(false)}
                         >
-                            انصراف
+                            {t("common.cancel")}
                         </Button>
                         <Button
                             type="button"
                             onClick={handleSave}
                             disabled={saveDisabled}
                         >
-                            ذخیره
+                            {t("common.save")}
                         </Button>
                     </>
                 }
             >
                 <div className="grid gap-4 py-2">
                     <div className="grid gap-2">
-                        <Label htmlFor="tag-name">عنوان</Label>
+                        <Label htmlFor="tag-name">
+                            {t("tags.columns.name")}
+                        </Label>
                         <Input
                             id="tag-name"
                             value={name}
                             onChange={(e) => setName(e.target.value)}
-                            placeholder="مثلاً پروژه سونگون"
+                            placeholder={t("tags.editor.namePlaceholder")}
                         />
                     </div>
                     <div className="grid gap-2">
-                        <Label htmlFor="tag-slug">شناسه</Label>
+                        <Label htmlFor="tag-slug">
+                            {t("tags.columns.slug")}
+                        </Label>
                         <Input
                             id="tag-slug"
                             dir="ltr"
@@ -635,8 +654,7 @@ export function TagsSection() {
                         />
                         {slug !== "" && !slugValid && (
                             <p className="text-destructive text-xs">
-                                فقط حروف فارسی/انگلیسی، عدد، خط تیره و زیرخط
-                                مجاز است
+                                {t("tags.editor.slugInvalid")}
                             </p>
                         )}
                     </div>

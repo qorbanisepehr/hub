@@ -13,32 +13,28 @@ import { ResponsiveDialog } from "@/components/ui/responsive-dialog";
 import { Spinner } from "@/components/ui/spinner";
 import { cn } from "@/lib/utils";
 import type { ConsolidationStrategy, TagMergeFocus } from "../types";
+import { t } from "@/lib/i18n";
 
-const STRATEGIES: Array<{
-    value: ConsolidationStrategy;
-    label: string;
-    hint: string;
-    icon: typeof IconShieldCheck;
-}> = [
-    {
-        value: "conservative",
-        label: "محافظه‌کارانه",
-        hint: "فقط برچسب‌هایی که بی‌شک یک واژه‌اند: تفاوت املایی، خط فارسی/لاتین، فاصله یا یک نام مستعار.",
+const STRATEGY_HINTS: Record<
+    ConsolidationStrategy,
+    { label: string; hint: string; icon: typeof IconShieldCheck }
+> = {
+    conservative: {
+        label: t("tags.strategies.conservative"),
+        hint: t("tags.ask.conservativeHint"),
         icon: IconShieldCheck,
     },
-    {
-        value: "balanced",
-        label: "متعادل",
-        hint: "هم‌معناهایی که با اطمینان یک موضوع‌اند؛ پیشنهاد پیش‌فرض.",
+    balanced: {
+        label: t("tags.strategies.balanced"),
+        hint: t("tags.ask.balancedHint"),
         icon: IconTargetArrow,
     },
-    {
-        value: "aggressive",
-        label: "پرخاشگرانه",
-        hint: "همچنین فاز، توصیف‌گر یا اختصار یک موضوع؛ برای واژه‌نامهٔ آشفته.",
+    aggressive: {
+        label: t("tags.strategies.aggressive"),
+        hint: t("tags.ask.aggressiveHint"),
         icon: IconBolt,
     },
-];
+};
 
 interface TagMergeAskDialogProps {
     open: boolean;
@@ -74,13 +70,18 @@ export function TagMergeAskDialog({
         });
     };
 
+    const strategies = Object.entries(STRATEGY_HINTS) as Array<[
+        ConsolidationStrategy,
+        (typeof STRATEGY_HINTS)[ConsolidationStrategy],
+    ]>;
+
     return (
         <ResponsiveDialog
             open={open}
             onOpenChange={onOpenChange}
             size="lg"
-            title="ادغام هوشمند برچسب‌ها"
-            description="میزان جسارت مدل در ادغام و دامنهٔ بررسی را انتخاب کنید؛ پیشنهاد پیش از اعمال برای بازبینی نشان داده می‌شود."
+            title={t("tags.ask.title")}
+            description={t("tags.ask.description")}
             footer={
                 <>
                     <Button
@@ -89,7 +90,7 @@ export function TagMergeAskDialog({
                         onClick={() => onOpenChange(false)}
                         disabled={isProposing}
                     >
-                        انصراف
+                        {t("common.cancel")}
                     </Button>
                     <Button
                         type="button"
@@ -101,7 +102,7 @@ export function TagMergeAskDialog({
                         ) : (
                             <IconSparkles className="size-4" />
                         )}
-                        بررسی و پیشنهاد
+                        {t("tags.ask.submit")}
                     </Button>
                 </>
             }
@@ -109,22 +110,22 @@ export function TagMergeAskDialog({
             <div className="grid gap-5 py-2">
                 <fieldset className="grid gap-2">
                     <legend className="mb-2 text-sm font-medium">
-                        میزان جسارت
+                        {t("tags.ask.boldness")}
                     </legend>
                     <div
                         role="radiogroup"
-                        aria-label="میزان جسارت"
+                        aria-label={t("tags.ask.boldness")}
                         className="grid gap-2 sm:grid-cols-3"
                     >
-                        {STRATEGIES.map((option) => {
-                            const active = strategy === option.value;
+                        {strategies.map(([value, option]) => {
+                            const active = strategy === value;
                             return (
                                 <button
-                                    key={option.value}
+                                    key={value}
                                     type="button"
                                     role="radio"
                                     aria-checked={active}
-                                    onClick={() => setStrategy(option.value)}
+                                    onClick={() => setStrategy(value)}
                                     className={cn(
                                         "rounded-lg border p-3 text-start transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
                                         active
@@ -147,16 +148,16 @@ export function TagMergeAskDialog({
 
                 <div className="grid gap-2">
                     <Label htmlFor="tag-merge-term">
-                        محدود به یک واژه{" "}
+                        {t("tags.ask.termLabel")}{" "}
                         <span className="text-muted-foreground font-normal">
-                            (اختیاری)
+                            {t("tags.ask.optional")}
                         </span>
                     </Label>
                     <Input
                         id="tag-merge-term"
                         value={term}
                         onChange={(event) => setTerm(event.target.value)}
-                        placeholder="مثلاً سونگون — خالی بگذارید تا کل واژه‌نامه بررسی شود"
+                        placeholder={t("tags.ask.termPlaceholder")}
                         disabled={isProposing}
                         onKeyDown={(event) => {
                             if (event.key === "Enter") {
@@ -166,9 +167,7 @@ export function TagMergeAskDialog({
                         }}
                     />
                     <p className="text-muted-foreground text-xs">
-                        با وارد کردن یک واژه، فقط برچسب‌های مرتبط با آن به مدل
-                        داده می‌شوند؛ برای واژه‌نامه‌های بزرگ سریع‌تر و دقیق‌تر
-                        است.
+                        {t("tags.ask.termHint")}
                     </p>
                 </div>
             </div>
