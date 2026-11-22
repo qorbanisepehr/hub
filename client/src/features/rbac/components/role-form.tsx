@@ -4,6 +4,7 @@ import { IconChecks, IconLoader2 } from "@tabler/icons-react";
 import { Button } from "@/components/ui/button";
 import { ErrorBanner } from "@/components/layout";
 import { UnsavedChangesDialog } from "@/components/layout";
+import { t } from "@/lib/i18n";
 import { roleSchema, type RoleFormValues } from "./role-form-schema";
 import { RoleBaseInfoCard } from "./role-form-base-info";
 import { RoleAccessCard } from "./role-form-access";
@@ -28,7 +29,7 @@ export function RoleForm({
     onSubmit,
     isPending = false,
     error = null,
-    submitLabel = "ذخیره",
+    submitLabel = t("common.save"),
     excludeParentIds = EMPTY_EXCLUDE_PARENT_IDS,
     inheritedPermissionIds = EMPTY_INHERITED_PERMISSION_IDS,
 }: RoleFormProps) {

@@ -13,6 +13,7 @@ import {
     AvatarGroup,
     AvatarGroupCount,
 } from "@/components/ui/avatar";
+import { t } from "@/lib/i18n";
 import { PermissionGuard } from "@/features/auth/components/permission-guard";
 import { assignUserRole } from "@/features/rbac/api";
 import { RoleRequirementsView } from "@/features/rbac/components/role-requirements-view";
@@ -51,7 +52,7 @@ const HEADER_AVATAR_LIMIT = 3;
 function StatusDot({ active }: { active: boolean }) {
     return (
         <AvatarBadge
-            aria-label={active ? "فعال" : "غیرفعال"}
+            aria-label={active ? t("common.active") : t("common.inactive")}
             className={cn(
                 "size-2.5 [&>svg]:hidden",
                 active ? "bg-success" : "bg-muted-foreground/40",
@@ -120,7 +121,7 @@ function RoleHeaderId({
             </UserAvatar>
         );
         primary = role.display_name;
-        secondary = "بدون عضو";
+        secondary = t("rbac.chart.noMember");
     }
 
     return (
@@ -142,7 +143,7 @@ function RoleHeaderId({
  */
 function memberSummary(users: RoleChartUser[]): string {
     if (users.length === 0) {
-        return "بدون عضو";
+        return t("rbac.chart.noMember");
     }
 
     const names = users.map((user) => getUserDisplayName(user));
@@ -151,12 +152,20 @@ function memberSummary(users: RoleChartUser[]): string {
         return names[0]!;
     }
 
-    const shown = names.slice(0, 2).join("، ");
-    const remaining = names.length - Math.min(2, names.length);
+    if (names.length === 2) {
+        return t("rbac.chart.memberTwo", {
+            first: names[0]!,
+            second: names[1]!,
+        });
+    }
 
-    return remaining > 0
-        ? `${shown} و ${remaining.toLocaleString("fa-IR")} عضو دیگر`
-        : `${shown} و ${names[1]!}`;
+    const shown = names.slice(0, 2).join("، ");
+    const remaining = names.length - 2;
+
+    return t("rbac.chart.memberMore", {
+        shown,
+        count: remaining.toLocaleString("fa-IR"),
+    });
 }
 
 function CompactRoleList({
@@ -203,7 +212,9 @@ function MemberCard({ user }: { user: RoleChartUser }) {
                 </p>
                 {employee?.personnel_code && (
                     <p className="truncate text-xs text-muted-foreground">
-                        کد پرسنلی: {employee.personnel_code}
+                        {t("rbac.chart.personnelCode", {
+                                code: employee.personnel_code,
+                            })}
                     </p>
                 )}
                 {educationParts.length > 0 && (
@@ -213,7 +224,11 @@ function MemberCard({ user }: { user: RoleChartUser }) {
                 )}
                 {employee?.org_tenure_years != null && (
                     <p className="truncate text-xs text-muted-foreground">
-                        سابقه در سازمان: {employee.org_tenure_years.toLocaleString("fa-IR")} سال
+                        {t("rbac.chart.orgTenure", {
+                                n: employee.org_tenure_years.toLocaleString(
+                                    "fa-IR",
+                                ),
+                            })}
                     </p>
                 )}
             </div>
@@ -243,7 +258,7 @@ export function RoleDetailModal({
             queryClient.invalidateQueries({ queryKey: roleKeys.all });
             queryClient.invalidateQueries({ queryKey: userKeys.all });
             setSelectedUserId(null);
-            toast.success("کاربر به نقش اضافه شد");
+            toast.success(t("rbac.chart.memberAdded"));
         },
         onError: (err) => {
             toast.error(getApiError(err));
@@ -279,7 +294,7 @@ export function RoleDetailModal({
                                 <Button
                                     variant="ghost"
                                     size="icon-sm"
-                                    aria-label="عملیات نقش"
+                                    aria-label={t("rbac.chart.roleActions")}
                                 />
                             }
                         >
@@ -295,7 +310,7 @@ export function RoleDetailModal({
                                 }
                             >
                                 <IconPencil className="size-4" />
-                                ویرایش نقش
+                                {t("rbac.chart.editRole")}
                             </DropdownMenuItem>
                             {role.users.length === 1 && (
                                 <PermissionGuard
@@ -314,7 +329,7 @@ export function RoleDetailModal({
                                         }
                                     >
                                         <IconUserEdit className="size-4" />
-                                        ویرایش کاربر
+                                        {t("rbac.chart.editUser")}
                                     </DropdownMenuItem>
                                 </PermissionGuard>
                             )}
@@ -327,13 +342,13 @@ export function RoleDetailModal({
                 <Tabs value={tab} onValueChange={setTab}>
                     <TabsList className="grid w-full grid-cols-3">
                         <TabsTrigger value="info" className="text-xs">
-                            اطلاعات نقش
+                            {t("rbac.chart.infoTab")}
                         </TabsTrigger>
                         <TabsTrigger value="requirements" className="text-xs">
-                            شرایط احراز
+                            {t("rbac.requirements.title")}
                         </TabsTrigger>
                         <TabsTrigger value="relations" className="text-xs">
-                            روابط
+                            {t("rbac.chart.relationsTab")}
                         </TabsTrigger>
                     </TabsList>
 
@@ -345,10 +360,10 @@ export function RoleDetailModal({
                                 </div>
                                 <div className="min-w-0">
                                     <p className="text-[10px] text-muted-foreground">
-                                        نقش والد
+                                        {t("rbac.fields.parentRole")}
                                     </p>
                                     <span className="block truncate text-sm font-medium text-card-foreground">
-                                        {parent?.display_name ?? "ندارد"}
+                                        {parent?.display_name ?? t("rbac.chart.parentNone")}
                                     </span>
                                 </div>
                             </div>
@@ -362,7 +377,7 @@ export function RoleDetailModal({
                             <div className="space-y-2">
                                 {hasNoMembers ? (
                                     <RepeaterEmptyState
-                                        message="هنوز عضوی به این نقش اختصاص داده نشده است."
+                                        message={t("rbac.chart.noMembersYet")}
                                         className="py-4 text-xs"
                                     />
                                 ) : (
@@ -384,7 +399,7 @@ export function RoleDetailModal({
                                                     user?.id ?? null,
                                                 )
                                             }
-                                            placeholder="افزودن کاربر به این نقش..."
+                                            placeholder={t("rbac.chart.addUserPlaceholder")}
                                             className="w-full"
                                         />
                                         <Button
@@ -407,7 +422,7 @@ export function RoleDetailModal({
                                             ) : (
                                                 <IconPlus className="size-4" />
                                             )}
-                                            افزودن کاربر
+                                            {t("rbac.chart.addUser")}
                                         </Button>
                                     </div>
                                 </PermissionGuard>
@@ -427,11 +442,13 @@ export function RoleDetailModal({
                         <div className="space-y-4 pt-3">
                             <div className="space-y-1.5">
                                 <p className="text-xs font-semibold text-muted-foreground">
-                                    مدیران ماتریسی ({matrixManagers.length})
+                                    {t("rbac.chart.matrixManagersTitle", {
+                                        n: matrixManagers.length,
+                                    })}
                                 </p>
                                 {matrixManagers.length === 0 ? (
                                     <p className="py-1 text-xs text-muted-foreground">
-                                        مدیر ماتریسی ندارد.
+                                        {t("rbac.chart.noMatrixManager")}
                                     </p>
                                 ) : (
                                     matrixManagers.map((manager) => (
@@ -457,22 +474,25 @@ export function RoleDetailModal({
 
                             <div className="space-y-1.5">
                                 <p className="text-xs font-semibold text-muted-foreground">
-                                    زیرمجموعه‌ها ({directChildren.length})
+                                    {t("rbac.chart.childrenTitle", {
+                                        n: directChildren.length,
+                                    })}
                                 </p>
                                 <CompactRoleList
                                     roles={directChildren}
-                                    emptyMessage="زیرمجموعه‌ای ندارد."
+                                    emptyMessage={t("rbac.chart.noChildren")}
                                 />
                             </div>
 
                             <div className="space-y-1.5">
                                 <p className="text-xs font-semibold text-muted-foreground">
-                                    مدیریت ماتریسی بر نقش‌ها (
-                                    {managedRoles.length})
+                                    {t("rbac.chart.managesTitle", {
+                                        n: managedRoles.length,
+                                    })}
                                 </p>
                                 <CompactRoleList
                                     roles={managedRoles}
-                                    emptyMessage="بر هیچ نقشی مدیریت ماتریسی ندارد."
+                                    emptyMessage={t("rbac.chart.managesNone")}
                                 />
                             </div>
                         </div>

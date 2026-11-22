@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
+import { t } from "@/lib/i18n";
 import { fetchRoles } from "@/features/rbac/api";
 import { SearchSelectModal } from "@/components/shared/search-select-modal";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
@@ -22,7 +23,7 @@ const EMPTY_EXCLUDE_IDS: number[] = [];
 export function RoleSearchSelect({
     value,
     onChange,
-    placeholder = "انتخاب نقش",
+    placeholder = t("rbac.selects.roleTitle"),
     disabled = false,
     excludeIds = EMPTY_EXCLUDE_IDS,
     className,
@@ -69,10 +70,10 @@ export function RoleSearchSelect({
                 navigate({ to: "/roles/create" })
             }
             placeholder={placeholder}
-            modalTitle="انتخاب نقش"
-            modalDescription="نقش مورد نظر را جستجو و انتخاب کنید"
-            searchPlaceholder="جستجو بر اساس نام نقش..."
-            emptyText="نقشی یافت نشد"
+            modalTitle={t("rbac.selects.roleTitle")}
+            modalDescription={t("rbac.selects.roleDescription")}
+            searchPlaceholder={t("rbac.selects.roleSearchPlaceholder")}
+            emptyText={t("rbac.selects.roleEmpty")}
             disabled={disabled}
             getItemKey={(r) => r.id}
             getItemLabel={(r) => r.display_name}

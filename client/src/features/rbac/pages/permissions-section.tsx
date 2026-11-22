@@ -3,6 +3,7 @@ import { IconPalette } from "@tabler/icons-react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
+import { t } from "@/lib/i18n";
 import { usePermissions } from "@/features/rbac/hooks/use-permissions";
 import { EmptyState } from "@/components/layout";
 import { ErrorSection } from "@/components/layout";
@@ -15,11 +16,11 @@ export function PermissionsSection() {
             <CardHeader>
                 <CardTitle className="flex items-center gap-2">
                     <IconPalette className="size-5" />
-                    گروه‌های مجوز
+                    {t("rbac.permissionGroups.title")}
                 </CardTitle>
                 {data && (
                     <CardDescription>
-                        مجموع {data.length} گروه مجوز
+                        {t("rbac.permissionGroups.total", { n: data.length })}
                     </CardDescription>
                 )}
             </CardHeader>
@@ -34,7 +35,7 @@ export function PermissionsSection() {
                 ) : isError ? (
                     <ErrorSection icon={IconPalette} />
                 ) : !data?.length ? (
-                    <EmptyState icon={IconPalette} message="هیچ گروه مجوزی یافت نشد" />
+                    <EmptyState icon={IconPalette} message={t("rbac.permissionGroups.empty")} />
                 ) : (
                     <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
                         {data.map((group) => (

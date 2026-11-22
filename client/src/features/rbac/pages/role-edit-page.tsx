@@ -2,6 +2,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useNavigate, useParams } from "@tanstack/react-router";
 import { toast } from "sonner";
 
+import { t } from "@/lib/i18n";
 import { fetchRole, updateRole } from "@/features/rbac/api";
 import type { UpdateRoleData } from "@/features/rbac/types";
 import { RoleForm } from "@/features/rbac/components/role-form";
@@ -31,7 +32,7 @@ export function RoleEditPage() {
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: roleKeys.all });
             queryClient.invalidateQueries({ queryKey: roleKeys.detail(roleIdNum) });
-            toast.success("نقش با موفقیت به‌روزرسانی شد");
+            toast.success(t("rbac.roles.updated"));
             navigate({ to: "/roles" });
         },
         onError: (err: unknown) => {
@@ -46,9 +47,9 @@ export function RoleEditPage() {
     if (isError) {
         return (
             <ErrorPage
-                title="خطا در بارگذاری اطلاعات نقش"
+                title={t("rbac.roles.loadError")}
                 homeTo="/roles"
-                homeLabel="بازگشت به لیست"
+                homeLabel={t("rbac.shared.backToList")}
             />
         );
     }
@@ -59,9 +60,9 @@ export function RoleEditPage() {
         return (
             <ErrorPage
                 status={404}
-                title="نقش مورد نظر یافت نشد"
+                title={t("rbac.roles.notFound")}
                 homeTo="/roles"
-                homeLabel="بازگشت به لیست"
+                homeLabel={t("rbac.shared.backToList")}
             />
         );
     }
@@ -77,8 +78,8 @@ export function RoleEditPage() {
     return (
         <PageLayout>
             <PageHeader
-                title={`ویرایش نقش: ${role?.display_name}`}
-                description="ویرایش اطلاعات نقش و تخصیص مجوزها"
+                title={t("rbac.roles.editTitle", { name: role?.display_name })}
+                description={t("rbac.roles.editDescription")}
                 backTo="/roles"
             />
 
@@ -121,7 +122,7 @@ export function RoleEditPage() {
                 onSubmit={(values) => updateMutation.mutate(values)}
                 isPending={updateMutation.isPending}
                 error={getApiError(updateMutation.error)}
-                submitLabel="ذخیره تغییرات"
+                submitLabel={t("rbac.shared.saveChanges")}
                 excludeParentIds={excludedParentIds}
                 inheritedPermissionIds={(() => {
                     if (!role?.parent || !role.inherits_permissions) return [];

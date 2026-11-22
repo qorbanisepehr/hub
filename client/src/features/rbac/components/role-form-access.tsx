@@ -1,5 +1,6 @@
 import { Card, CardContent } from "@/components/ui/card";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
+import { t } from "@/lib/i18n";
 import { PermissionSelector } from "@/features/rbac/components/permission-selector";
 import { RuleBuilder } from "@/features/rbac/components/rule-builder";
 import type { RoleFormApi } from "./role-form-schema";
@@ -98,10 +99,10 @@ export function RoleAccessCard({
                             <Tabs defaultValue="permissions">
                                 <TabsList className="w-full">
                                     <TabsTrigger value="permissions">
-                                        مجوزها
+                                        {t("rbac.permissions.label")}
                                     </TabsTrigger>
                                     <TabsTrigger value="access-rules">
-                                        قوانین دسترسی شرطی
+                                        {t("rbac.roleForm.accessRulesTab")}
                                         {rulesField.state.value.length > 0 &&
                                             ` (${String(rulesField.state.value.length)})`}
                                     </TabsTrigger>

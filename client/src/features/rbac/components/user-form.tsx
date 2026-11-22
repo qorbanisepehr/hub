@@ -13,6 +13,7 @@ import {
 import { Switch } from "@/components/ui/switch";
 import { ErrorBanner } from "@/components/layout";
 import { UnsavedChangesDialog } from "@/components/layout";
+import { t } from "@/lib/i18n";
 import { PasswordField } from "@/features/auth/components/password-field";
 import { FormTextField } from "@/components/forms";
 
@@ -20,27 +21,27 @@ const baseUserSchema = z.object({
     name: z
         .string()
         .trim()
-        .min(1, "نام الزامی است")
-        .max(255, "حداکثر ۲۵۵ کاراکتر"),
+        .min(1, t("rbac.validation.nameRequired"))
+        .max(255, t("rbac.validation.maxChars255")),
     email: z
         .string()
         .trim()
-        .min(1, "ایمیل الزامی است")
-        .email("ایمیل نامعتبر است"),
+        .min(1, t("rbac.validation.emailRequired"))
+        .email(t("rbac.validation.emailInvalid")),
     phone: z
         .string()
         .trim()
-        .max(20, "حداکثر ۲۰ کاراکتر")
+        .max(20, t("rbac.validation.maxChars20"))
         .or(z.literal("")),
     username: z
         .string()
         .trim()
-        .max(100, "حداکثر ۱۰۰ کاراکتر")
+        .max(100, t("rbac.validation.maxChars100"))
         .or(z.literal("")),
     is_active: z.boolean(),
     password: z
         .string()
-        .min(8, "حداقل ۸ کاراکتر")
+        .min(8, t("rbac.validation.minChars8"))
         .or(z.literal(""))
         .or(z.undefined()),
     password_confirmation: z.string().or(z.literal("")).or(z.undefined()),
@@ -51,14 +52,14 @@ export const userSchema = baseUserSchema.refine(
         data.password === "" ||
         data.password === data.password_confirmation,
     {
-        message: "رمز عبور و تکرار آن مطابقت ندارند",
+        message: t("rbac.validation.passwordMismatch"),
         path: ["password_confirmation"],
     },
 );
 
 export const createUserSchema = baseUserSchema
     .refine((data) => data.password !== "" && data.password !== undefined, {
-        message: "رمز عبور الزامی است",
+        message: t("rbac.validation.passwordRequired"),
         path: ["password"],
     })
     .refine(
@@ -66,7 +67,7 @@ export const createUserSchema = baseUserSchema
             data.password === "" ||
             data.password === data.password_confirmation,
         {
-            message: "رمز عبور و تکرار آن مطابقت ندارند",
+            message: t("rbac.validation.passwordMismatch"),
             path: ["password_confirmation"],
         },
     );
@@ -92,12 +93,12 @@ export function UserForm({
     onSubmit,
     isPending = false,
     error = null,
-    submitLabel = "ذخیره",
-    title = "اطلاعات کاربر",
-    description = "اطلاعات هویتی کاربر",
+    submitLabel = t("common.save"),
+    title = t("rbac.users.identityTitle"),
+    description = t("rbac.users.identityDescription"),
     showPasswordField = true,
     passwordRequired = false,
-    passwordSectionLabel = "رمز عبور",
+    passwordSectionLabel = t("rbac.userForm.passwordLabel"),
     passwordSectionDescription,
 }: UserFormProps) {
     const form = useForm({
@@ -142,8 +143,8 @@ export function UserForm({
                                 />
                                 <span className="text-xs text-muted-foreground">
                                     {field.state.value
-                                        ? "فعال"
-                                        : "غیرفعال"}
+                                        ? t("common.active")
+                                        : t("common.inactive")}
                                 </span>
                             </div>
                         )}
@@ -166,15 +167,15 @@ export function UserForm({
                             validators={{
                                 onBlur: z
                                     .string()
-                                    .min(1, "نام الزامی است")
-                                    .max(255, "حداکثر ۲۵۵ کاراکتر"),
+                                    .min(1, t("rbac.validation.nameRequired"))
+                                    .max(255, t("rbac.validation.maxChars255")),
                             }}
                         >
                             {(field) => (
                                 <FormTextField
                                     field={field}
-                                    label="نام"
-                                    placeholder="نام کاربر"
+                                    label={t("rbac.fields.name")}
+                                    placeholder={t("rbac.userForm.namePlaceholder")}
                                 />
                             )}
                         </form.Field>
@@ -184,14 +185,14 @@ export function UserForm({
                             validators={{
                                 onBlur: z
                                     .string()
-                                    .min(1, "ایمیل الزامی است")
-                                    .email("ایمیل نامعتبر است"),
+                                    .min(1, t("rbac.validation.emailRequired"))
+                                    .email(t("rbac.validation.emailInvalid")),
                             }}
                         >
                             {(field) => (
                                 <FormTextField
                                     field={field}
-                                    label="ایمیل"
+                                    label={t("rbac.fields.email")}
                                     placeholder="user@example.com"
                                     dir="ltr"
                                 />
@@ -203,14 +204,14 @@ export function UserForm({
                             validators={{
                                 onBlur: z
                                     .string()
-                                    .max(20, "حداکثر ۲۰ کاراکتر"),
+                                    .max(20, t("rbac.validation.maxChars20")),
                             }}
                         >
                             {(field) => (
                                 <FormTextField
                                     field={field}
-                                    label="تلفن"
-                                    placeholder="۰۹۱۲۱۲۳۴۵۶۷"
+                                    label={t("rbac.fields.phone")}
+                                    placeholder={t("rbac.userForm.phonePlaceholder")}
                                     dir="ltr"
                                 />
                             )}
@@ -221,14 +222,14 @@ export function UserForm({
                             validators={{
                                 onBlur: z
                                     .string()
-                                    .max(100, "حداکثر ۱۰۰ کاراکتر"),
+                                    .max(100, t("rbac.validation.maxChars100")),
                             }}
                         >
                             {(field) => (
                                 <FormTextField
                                     field={field}
-                                    label="نام کاربری"
-                                    placeholder="username"
+                                    label={t("rbac.fields.username")}
+                                    placeholder={t("rbac.userForm.usernamePlaceholder")}
                                     dir="ltr"
                                 />
                             )}
@@ -250,8 +251,8 @@ export function UserForm({
                                     {(field) => (
                                         <PasswordField
                                             field={field}
-                                            label="رمز عبور"
-                                            placeholder="حداقل ۸ کاراکتر"
+                                            label={t("rbac.userForm.passwordLabel")}
+                                            placeholder={t("rbac.validation.minChars8")}
                                             autoComplete="new-password"
                                         />
                                     )}
@@ -261,8 +262,8 @@ export function UserForm({
                                     {(field) => (
                                         <PasswordField
                                             field={field}
-                                            label="تکرار رمز عبور"
-                                            placeholder="تکرار رمز عبور"
+                                            label={t("rbac.userForm.passwordConfirmLabel")}
+                                            placeholder={t("rbac.userForm.passwordConfirmLabel")}
                                             autoComplete="new-password"
                                         />
                                     )}
@@ -276,7 +277,7 @@ export function UserForm({
                             {isPending ? (
                                 <>
                                     <IconLoader2 className="size-4 animate-spin" />
-                                    در حال ذخیره...
+                                    {t("rbac.userForm.saving")}
                                 </>
                             ) : (
                                 <>

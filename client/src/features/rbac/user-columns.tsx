@@ -10,6 +10,7 @@ import { RowActions } from "@/components/shared/row-actions";
 import { ActiveBadge } from "@/components/shared/active-badge";
 import { UserAvatar } from "@/components/shared/user-avatar";
 import { PERMISSIONS } from "@/lib/permissions";
+import { t } from "@/lib/i18n";
 import { RoleBadge } from "@/features/rbac/components/role-badge";
 import { UserRoleManager } from "@/features/rbac/components/user-role-manager";
 import { ResponsiveDialog } from "@/components/ui/responsive-dialog";
@@ -34,7 +35,7 @@ export function getUserColumns(): ColumnDef<StockFeatures, UserListItem>[] {
         {
             accessorKey: "name",
             header: ({ column }) => (
-                <DataTableColumnHeader column={column} title="نام" />
+                <DataTableColumnHeader column={column} title={t("rbac.fields.name")} />
             ),
             cell: ({ row }) => (
                 <Link
@@ -45,36 +46,36 @@ export function getUserColumns(): ColumnDef<StockFeatures, UserListItem>[] {
                     {getUserDisplayName(row.original)}
                 </Link>
             ),
-            meta: { displayName: "نام" },
+            meta: { displayName: t("rbac.fields.name") },
             enableHiding: false,
         },
         {
             accessorKey: "email",
             header: ({ column }) => (
-                <DataTableColumnHeader column={column} title="ایمیل" />
+                <DataTableColumnHeader column={column} title={t("rbac.fields.email")} />
             ),
             cell: ({ row }) => (
                 <span dir="ltr" className="text-sm text-muted-foreground">
                     {row.getValue("email")}
                 </span>
             ),
-            meta: { displayName: "ایمیل" },
+            meta: { displayName: t("rbac.fields.email") },
         },
         {
             accessorKey: "is_active",
             header: ({ column }) => (
-                <DataTableColumnHeader column={column} title="وضعیت" />
+                <DataTableColumnHeader column={column} title={t("rbac.fields.status")} />
             ),
             cell: ({ row }) => (
                 <ActiveBadge isActive={row.getValue("is_active") as boolean} />
             ),
-            meta: { displayName: "وضعیت" },
+            meta: { displayName: t("rbac.fields.status") },
         },
         {
             id: "roles",
             accessorFn: (row) => row.roles?.map((r) => r.display_name) ?? [],
             header: ({ column }) => (
-                <DataTableColumnHeader column={column} title="نقش‌ها" />
+                <DataTableColumnHeader column={column} title={t("rbac.fields.roles")} />
             ),
             cell: ({ row }) => {
                 const roles = row.original.roles ?? [];
@@ -90,18 +91,18 @@ export function getUserColumns(): ColumnDef<StockFeatures, UserListItem>[] {
                             ))
                         ) : (
                             <span className="text-muted-foreground text-xs">
-                                بدون نقش
+                                {t("rbac.users.noRole")}
                             </span>
                         )}
                     </div>
                 );
             },
-            meta: { displayName: "نقش‌ها" },
+            meta: { displayName: t("rbac.fields.roles") },
             enableSorting: false,
         },
         {
             id: "actions",
-            header: "عملیات",
+            header: t("common.actions"),
             cell: ({ row }) => (
                 <UserRowActionsCell user={row.original} />
             ),
@@ -128,18 +129,18 @@ export function UserRowActions({
             actions={[
                     {
                         icon: <IconUser className="size-4" />,
-                        label: "مشاهده",
+                        label: t("rbac.users.view"),
                         href: `/users/${user.id}`,
                     },
                     {
                         icon: <IconPencil className="size-4" />,
-                        label: "ویرایش",
+                        label: t("common.edit"),
                         href: `/users/${user.id}/edit`,
                         permission: PERMISSIONS.USER_UPDATE,
                     },
                 {
                     icon: <IconMasksTheater className="size-4" />,
-                    label: "مدیریت نقش‌ها",
+                    label: t("rbac.users.manageRoles"),
                     onClick: onManageRoles,
                     permission: PERMISSIONS.USER_ASSIGN_ROLES,
                 },
@@ -170,8 +171,8 @@ export function UserRowActionsCell({
             <ResponsiveDialog
                 open={rolesOpen}
                 onOpenChange={setRolesOpen}
-                title="مدیریت نقش کاربر"
-                description={`تخصیص و مدیریت نقش‌های ${getUserDisplayName(user)}`}
+                title={t("rbac.users.manageRolesTitle")}
+                description={t("rbac.users.manageRolesDialogDescription", { name: getUserDisplayName(user) })}
             >
                 <UserRoleManager userId={user.id} />
             </ResponsiveDialog>

@@ -9,6 +9,7 @@ import {
     SelectValue,
 } from "@/components/ui/select";
 import { Field, FieldLabel } from "@/components/ui/field";
+import { t } from "@/lib/i18n";
 import type { RuleBuilderMeta } from "@/features/rbac/types";
 import {
     type ConditionDraft,
@@ -63,7 +64,7 @@ export function ConditionRow({
         <div className="rounded-lg border p-3 space-y-3">
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
                 <Field>
-                    <FieldLabel>ویژگی منبع</FieldLabel>
+                    <FieldLabel>{t("rbac.rules.attributeLabel")}</FieldLabel>
                     <Select
                         value={condition.attribute}
                         onValueChange={(value) =>
@@ -78,7 +79,7 @@ export function ConditionRow({
                         }
                     >
                         <SelectTrigger className="w-full">
-                            <SelectValue placeholder="انتخاب ویژگی..." />
+                            <SelectValue placeholder={t("rbac.rules.attributePlaceholder")} />
                         </SelectTrigger>
                         <SelectContent>
                             {resourceAttributes.map((attr) => (
@@ -91,7 +92,7 @@ export function ConditionRow({
                 </Field>
 
                 <Field>
-                    <FieldLabel>عملگر</FieldLabel>
+                    <FieldLabel>{t("rbac.rules.operatorLabel")}</FieldLabel>
                     <Select
                         value={condition.operator}
                         onValueChange={(value) =>
@@ -102,7 +103,7 @@ export function ConditionRow({
                         }
                     >
                         <SelectTrigger className="w-full">
-                            <SelectValue placeholder="انتخاب عملگر..." />
+                            <SelectValue placeholder={t("rbac.rules.operatorPlaceholder")} />
                         </SelectTrigger>
                         <SelectContent>
                             {operatorFiltered.map((operator) => (
@@ -115,7 +116,7 @@ export function ConditionRow({
                 </Field>
 
                 <Field>
-                    <FieldLabel>نوع مقدار</FieldLabel>
+                    <FieldLabel>{t("rbac.rules.valueSourceLabel")}</FieldLabel>
                     <Select
                         value={condition.value_source}
                         onValueChange={(value) =>
@@ -142,7 +143,7 @@ export function ConditionRow({
                 </Field>
 
                 <Field>
-                    <FieldLabel>مقدار</FieldLabel>
+                    <FieldLabel>{t("rbac.rules.valueLabel")}</FieldLabel>
                     {!needsValue ? (
                         <Input value="" disabled placeholder="—" />
                     ) : isActorSource ? (
@@ -157,7 +158,7 @@ export function ConditionRow({
                             }
                         >
                             <SelectTrigger className="w-full">
-                                <SelectValue placeholder="انتخاب ویژگی کاربر..." />
+                                <SelectValue placeholder={t("rbac.rules.userAttributePlaceholder")} />
                             </SelectTrigger>
                             <SelectContent>
                                 {userAttributes.map((attr) => (
@@ -179,7 +180,7 @@ export function ConditionRow({
                             }
                         >
                             <SelectTrigger className="w-full">
-                                <SelectValue placeholder="انتخاب ویژگی منبع..." />
+                                <SelectValue placeholder={t("rbac.rules.resourceAttributePlaceholder")} />
                             </SelectTrigger>
                             <SelectContent>
                                 {resourceAttributes.map((attr) => (
@@ -204,8 +205,8 @@ export function ConditionRow({
                             }
                             placeholder={
                                 isSetOperator
-                                    ? "مقادیر با ویرگول"
-                                    : "مقدار"
+                                    ? t("rbac.rules.setValuesPlaceholder")
+                                    : t("rbac.rules.valueLabel")
                             }
                         />
                     )}
@@ -220,7 +221,7 @@ export function ConditionRow({
                     className="text-destructive gap-1.5"
                 >
                     <IconTrash className="size-4" />
-                    حذف شرط
+                    {t("rbac.rules.removeCondition")}
                 </Button>
             </div>
         </div>

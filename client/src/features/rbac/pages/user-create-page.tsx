@@ -2,6 +2,7 @@ import { useNavigate } from "@tanstack/react-router";
 import { useMutation } from "@tanstack/react-query";
 import { toast } from "sonner";
 
+import { t } from "@/lib/i18n";
 import { createUser } from "@/features/rbac/api";
 import { UserForm } from "@/features/rbac/components/user-form";
 import { getApiError } from "@/lib/error-utils";
@@ -14,7 +15,7 @@ export function UserCreatePage() {
     const mutation = useMutation({
         mutationFn: createUser,
         onSuccess: () => {
-            toast.success("کاربر با موفقیت ایجاد شد");
+            toast.success(t("rbac.users.created"));
             navigate({ to: "/users" });
         },
         onError: (err: unknown) => {
@@ -25,8 +26,8 @@ export function UserCreatePage() {
     return (
         <PageLayout>
             <PageHeader
-                title="ایجاد کاربر جدید"
-                description="اطلاعات کاربر جدید را وارد کنید"
+                title={t("rbac.users.createTitle")}
+                description={t("rbac.users.createDescription")}
                 backTo="/users"
             />
 
@@ -41,8 +42,8 @@ export function UserCreatePage() {
                     });
                 }}
                 isPending={mutation.isPending}
-                submitLabel="ایجاد کاربر"
-                description="فرم ایجاد کاربر جدید در سیستم"
+                submitLabel={t("rbac.users.createSubmit")}
+                description={t("rbac.users.createFormDescription")}
                 passwordRequired
             />
         </PageLayout>

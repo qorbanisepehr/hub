@@ -2,6 +2,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { toast } from "sonner";
 
+import { t } from "@/lib/i18n";
 import { createRole } from "@/features/rbac/api";
 import type { CreateRoleData } from "@/features/rbac/types";
 import { RoleForm } from "@/features/rbac/components/role-form";
@@ -18,7 +19,7 @@ export function RoleCreatePage() {
         mutationFn: (data: CreateRoleData) => createRole(data),
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: roleKeys.all });
-            toast.success("نقش با موفقیت ایجاد شد");
+            toast.success(t("rbac.roles.created"));
             navigate({ to: "/roles" });
         },
         onError: (err: unknown) => {
@@ -29,8 +30,8 @@ export function RoleCreatePage() {
     return (
         <PageLayout>
             <PageHeader
-                title="ایجاد نقش جدید"
-                description="ایجاد نقش جدید و تخصیص مجوزها"
+                title={t("rbac.roles.createTitle")}
+                description={t("rbac.roles.createDescription")}
                 backTo="/roles"
             />
 
@@ -38,7 +39,7 @@ export function RoleCreatePage() {
                 onSubmit={(values) => createMutation.mutate(values)}
                 isPending={createMutation.isPending}
                 error={getApiError(createMutation.error)}
-                submitLabel="ایجاد نقش"
+                submitLabel={t("rbac.roles.createSubmit")}
             />
         </PageLayout>
     );

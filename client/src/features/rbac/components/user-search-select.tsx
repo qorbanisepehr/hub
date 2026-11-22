@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
+import { t } from "@/lib/i18n";
 import { fetchUsers } from "@/features/rbac/api";
 import { SearchSelectModal } from "@/components/shared/search-select-modal";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
@@ -24,7 +25,7 @@ const EMPTY_EXCLUDE_IDS: number[] = [];
 export function UserSearchSelect({
     value,
     onChange,
-    placeholder = "انتخاب کاربر",
+    placeholder = t("rbac.selects.userTitle"),
     disabled = false,
     excludeIds = EMPTY_EXCLUDE_IDS,
     hasEmployee,
@@ -73,10 +74,10 @@ export function UserSearchSelect({
                 navigate({ to: "/users/create" })
             }
             placeholder={placeholder}
-            modalTitle="انتخاب کاربر"
-            modalDescription="کاربر مورد نظر را جستجو و انتخاب کنید"
-            searchPlaceholder="جستجو بر اساس نام یا ایمیل..."
-            emptyText="کاربری یافت نشد"
+            modalTitle={t("rbac.selects.userTitle")}
+            modalDescription={t("rbac.selects.userDescription")}
+            searchPlaceholder={t("rbac.selects.userSearchPlaceholder")}
+            emptyText={t("rbac.selects.userEmpty")}
             disabled={disabled}
             getItemKey={(u) => u.id}
             getItemLabel={(u) => getUserDisplayName(u)}

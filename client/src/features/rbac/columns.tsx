@@ -9,6 +9,7 @@ import { DataTableColumnHeader } from "@/components/data-table";
 import { RowActions } from "@/components/shared/row-actions";
 import { ActiveBadge } from "@/components/shared/active-badge";
 import { PERMISSIONS } from "@/lib/permissions";
+import { t } from "@/lib/i18n";
 import type { Role } from "@/features/rbac/types";
 
 export type RoleActions = {
@@ -35,7 +36,7 @@ export function RoleRowActions({
             actions={[
                 {
                     icon: <IconPencil className="size-4" />,
-                    label: "ویرایش",
+                    label: t("common.edit"),
                     href: `/roles/${role.id}`,
                     permission: PERMISSIONS.ROLE_UPDATE,
                 },
@@ -48,8 +49,8 @@ export function RoleRowActions({
                 },
                 {
                     type: "confirm-delete",
-                    label: "حذف نقش",
-                    message: `آیا از حذف نقش «${role.display_name}» اطمینان دارید؟`,
+                    label: t("rbac.roles.deleteRole"),
+                    message: t("rbac.roles.deleteConfirm", { name: role.display_name }),
                     onConfirm: () => actions.onDelete(role),
                     isPending: actions.isDeleting,
                     permission: PERMISSIONS.ROLE_DELETE,
@@ -66,7 +67,7 @@ export function getRoleColumns(
         {
             accessorKey: "display_name",
             header: ({ column }) => (
-                <DataTableColumnHeader column={column} title="نام نمایشی" />
+                <DataTableColumnHeader column={column} title={t("rbac.fields.displayName")} />
             ),
             cell: ({ row }) => (
                 <Link
@@ -77,26 +78,26 @@ export function getRoleColumns(
                     {row.getValue("display_name")}
                 </Link>
             ),
-            meta: { displayName: "نام نمایشی" },
+            meta: { displayName: t("rbac.fields.displayName") },
             enableHiding: false,
         },
         {
             accessorKey: "name",
             header: ({ column }) => (
-                <DataTableColumnHeader column={column} title="نام سیستمی" />
+                <DataTableColumnHeader column={column} title={t("rbac.fields.systemName")} />
             ),
             cell: ({ row }) => (
                 <span dir="ltr" className="text-sm text-muted-foreground">
                     {row.getValue("name")}
                 </span>
             ),
-            meta: { displayName: "نام سیستمی" },
+            meta: { displayName: t("rbac.fields.systemName") },
         },
         {
             id: "parent",
             accessorFn: (row) => row.parent?.display_name ?? null,
             header: ({ column }) => (
-                <DataTableColumnHeader column={column} title="نقش والد" />
+                <DataTableColumnHeader column={column} title={t("rbac.fields.parentRole")} />
             ),
             cell: ({ row }) => {
                 const parent = row.original.parent;
@@ -106,21 +107,21 @@ export function getRoleColumns(
                     <span className="text-muted-foreground text-xs">—</span>
                 );
             },
-            meta: { displayName: "نقش والد" },
+            meta: { displayName: t("rbac.fields.parentRole") },
         },
         {
             accessorKey: "is_active",
             header: ({ column }) => (
-                <DataTableColumnHeader column={column} title="وضعیت" />
+                <DataTableColumnHeader column={column} title={t("rbac.fields.status")} />
             ),
             cell: ({ row }) => (
                 <ActiveBadge isActive={row.getValue("is_active") as boolean} />
             ),
-            meta: { displayName: "وضعیت" },
+            meta: { displayName: t("rbac.fields.status") },
         },
         {
             id: "actions",
-            header: "عملیات",
+            header: t("common.actions"),
             cell: ({ row }) => (
                 <RoleRowActions role={row.original} actions={actions} />
             ),

@@ -35,6 +35,7 @@ import {
     layoutNodes,
     type ChartDirection,
 } from "./layout-utils";
+import { t } from "@/lib/i18n";
 import type {
     ChartStatusFilter,
     ChartUserFilter,
@@ -332,7 +333,7 @@ function RoleOrgChartInner({
             <div className="flex size-full items-center justify-center">
                 <EmptyState
                     icon={IconMasksTheater}
-                    message="نقشی برای نمایش وجود ندارد"
+                    message={t("rbac.chart.empty")}
                 />
             </div>
         );
@@ -373,8 +374,8 @@ function RoleOrgChartInner({
                         onClick={toggleFullscreen}
                         title={
                             isFullscreen
-                                ? "خروج از تمام‌صفحه"
-                                : "نمایش تمام‌صفحه"
+                                ? t("rbac.chart.exitFullscreen")
+                                : t("rbac.chart.enterFullscreen")
                         }
                     >
                         {isFullscreen ? (
@@ -387,7 +388,7 @@ function RoleOrgChartInner({
                         variant="outline"
                         size="icon"
                         onClick={() => handleLayoutChange("TB")}
-                        title="چیدمان عمودی"
+                        title={t("rbac.chart.layoutVertical")}
                     >
                         <IconArrowsVertical className="size-4" />
                     </Button>
@@ -395,7 +396,7 @@ function RoleOrgChartInner({
                         variant="outline"
                         size="icon"
                         onClick={() => handleLayoutChange("LR")}
-                        title="چیدمان افقی"
+                        title={t("rbac.chart.layoutHorizontal")}
                     >
                         <IconArrowsHorizontal className="size-4" />
                     </Button>
@@ -403,7 +404,7 @@ function RoleOrgChartInner({
                         variant="outline"
                         size="icon"
                         onClick={onExpandAll}
-                        title="بازکردن همه"
+                        title={t("rbac.chart.expandAll")}
                     >
                         {/* <IconArrowsMaximize className="size-4" /> */}
                         <IconViewportTall className="size-4" />
@@ -412,7 +413,7 @@ function RoleOrgChartInner({
                         variant="outline"
                         size="icon"
                         onClick={onCollapseAll}
-                        title="جمع‌کردن همه"
+                        title={t("rbac.chart.collapseAll")}
                     >
                         {/* <IconFold className="size-4" /> */}
                         <IconViewportShort className="size-4" />
@@ -421,7 +422,7 @@ function RoleOrgChartInner({
                         variant="outline"
                         size="icon"
                         onClick={onResetView}
-                        title="بازآرایی نمای کامل"
+                        title={t("rbac.chart.refit")}
                     >
                         <IconZoomScan className="size-4" />
                     </Button>
@@ -445,7 +446,7 @@ function RoleOrgChartInner({
                             className="shadow-sm"
                         >
                             <IconArrowBackUp className="size-3.5" />
-                            <span>بازگشت به نمای کامل</span>
+                            <span>{t("rbac.chart.backToFullView")}</span>
                         </Button>
                     </div>
                 )}
@@ -455,7 +456,7 @@ function RoleOrgChartInner({
                         <div className="flex items-center justify-between gap-2">
                             <div className="h-0.5 w-6 rounded bg-foreground opacity-45" />
                             <span className="text-muted-foreground">
-                                روابط مستقیم
+                                {t("rbac.chart.directRelations")}
                             </span>
                         </div>
                         <div className="flex items-center justify-between gap-2">
@@ -464,7 +465,7 @@ function RoleOrgChartInner({
                                 style={{ borderColor: "var(--primary)" }}
                             />
                             <span className="text-muted-foreground">
-                                روابط غیرمستقیم
+                                {t("rbac.chart.indirectRelations")}
                             </span>
                         </div>
                     </div>

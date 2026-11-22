@@ -5,6 +5,7 @@ import { IconHash, IconPlus, IconRefresh, IconUserCog } from "@tabler/icons-reac
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
+import { t } from "@/lib/i18n";
 import { deleteRole, fetchRoles, toggleRole } from "@/features/rbac/api";
 import { RoleRowActions, getRoleColumns } from "@/features/rbac/columns";
 import { getApiError } from "@/lib/error-utils";
@@ -88,7 +89,7 @@ export function RolesPage() {
         mutationFn: (id: number) => toggleRole(id),
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: roleKeys.all });
-            toast.success("وضعیت نقش به‌روزرسانی شد");
+            toast.success(t("rbac.roles.statusUpdated"));
         },
         onError: (err: unknown) => {
             toast.error(getApiError(err));
@@ -99,7 +100,7 @@ export function RolesPage() {
         mutationFn: (id: number) => deleteRole(id),
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: roleKeys.all });
-            toast.success("نقش حذف شد");
+            toast.success(t("rbac.roles.deleted"));
         },
         onError: (err: unknown) => {
             toast.error(getApiError(err));
@@ -135,16 +136,16 @@ export function RolesPage() {
             meta={meta}
             isLoading={isLoading}
             isError={isError}
-            title="لیست نقش‌ها"
-            totalLabel="نقش"
+            title={t("rbac.roles.listTitle")}
+            totalLabel={t("rbac.roles.unit")}
             icon={IconUserCog}
             header={
                 <ListPageHeader
-                    title="نقش‌ها"
-                    description="مدیریت نقش‌ها و سطوح دسترسی"
+                    title={t("rbac.roles.heading")}
+                    description={t("rbac.roles.headingDescription")}
                     actions={[
                         {
-                            label: "نقش جدید",
+                            label: t("rbac.roles.newRole"),
                             icon: <IconPlus className="size-4" />,
                             href: "/roles/create",
                             permission: PERMISSIONS.ROLE_CREATE,
@@ -152,7 +153,7 @@ export function RolesPage() {
                     ]}
                 />
             }
-            searchPlaceholder="جستجوی نقش..."
+            searchPlaceholder={t("rbac.roles.searchPlaceholder")}
             globalFilter={url.globalFilter}
             onGlobalFilterChange={url.onGlobalFilterChange}
             columnFilters={url.columnFilters}
@@ -160,18 +161,18 @@ export function RolesPage() {
             filterFields={[
                 {
                     id: "is_active",
-                    label: "وضعیت",
+                    label: t("rbac.fields.status"),
                     type: "select",
                     options: [
-                        { label: "فعال", value: "true" },
-                        { label: "غیرفعال", value: "false" },
+                        { label: t("common.active"), value: "true" },
+                        { label: t("common.inactive"), value: "false" },
                     ],
                 },
             ]}
             actions={[
                 {
                     id: "refresh",
-                    label: "بازخوانی",
+                    label: t("rbac.shared.refresh"),
                     icon: IconRefresh,
                     onClick: () =>
                         queryClient.invalidateQueries({
@@ -187,7 +188,7 @@ export function RolesPage() {
                     nativeButton={false}
                     render={<Link to="/roles/create" />}
                 >
-                    اولین نقش را ایجاد کنید
+                    {t("rbac.roles.emptyAction")}
                 </Button>
             }
             onRetry={() =>
@@ -215,8 +216,8 @@ export function RolesPage() {
                                 badges={[
                                     {
                                         label: role.is_active
-                                            ? "فعال"
-                                            : "غیرفعال",
+                                            ? t("common.active")
+                                            : t("common.inactive"),
                                         tone: role.is_active
                                             ? "success"
                                             : "secondary",

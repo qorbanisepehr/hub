@@ -6,6 +6,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Field, FieldLabel } from "@/components/ui/field";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
+import { t } from "@/lib/i18n";
 import { RoleSearchSelect } from "@/features/rbac/components/role-search-select";
 import { ROLE_TYPES } from "@/features/rbac/constants";
 import { zodFieldValidators } from "@/lib/validation-helpers";
@@ -26,7 +27,7 @@ export function RoleBaseInfoCard({
         <Card>
             <CardHeader>
                 <div className="flex items-center justify-between">
-                    <CardTitle className="text-base">اطلاعات پایه</CardTitle>
+                    <CardTitle className="text-base">{t("rbac.roleForm.baseInfoTitle")}</CardTitle>
                     <form.Field name="is_active">
                         {(field) => (
                             <div className="flex items-center gap-2">
@@ -38,7 +39,7 @@ export function RoleBaseInfoCard({
                                     }
                                 />
                                 <span className="text-xs text-muted-foreground">
-                                    {field.state.value ? "فعال" : "غیرفعال"}
+                                    {field.state.value ? t("common.active") : t("common.inactive")}
                                 </span>
                             </div>
                         )}
@@ -53,7 +54,7 @@ export function RoleBaseInfoCard({
                     {(field) => (
                         <FormSelectField
                             field={field}
-                            label="نوع نقش"
+                            label={t("rbac.roleForm.typeLabel")}
                             options={Object.entries(ROLE_TYPES).map(
                                 ([value, label]) => ({ value, label }),
                             )}
@@ -68,8 +69,8 @@ export function RoleBaseInfoCard({
                     {(field) => (
                         <FormTextField
                             field={field}
-                            label="نام سیستمی"
-                            placeholder="مثلا: admin"
+                            label={t("rbac.fields.systemName")}
+                            placeholder={t("rbac.roleForm.systemNamePlaceholder")}
                             dir="ltr"
                         />
                     )}
@@ -84,8 +85,8 @@ export function RoleBaseInfoCard({
                     {(field) => (
                         <FormTextField
                             field={field}
-                            label="نام نمایشی"
-                            placeholder="مثلا: مدیر سامانه"
+                            label={t("rbac.fields.displayName")}
+                            placeholder={t("rbac.roleForm.displayNamePlaceholder")}
                         />
                     )}
                 </form.Field>
@@ -99,8 +100,8 @@ export function RoleBaseInfoCard({
                     {(field) => (
                         <FormTextField
                             field={field}
-                            label="توضیحات"
-                            placeholder="توضیحات اختیاری"
+                            label={t("rbac.fields.description")}
+                            placeholder={t("rbac.roleForm.descriptionPlaceholder")}
                         />
                     )}
                 </form.Field>
@@ -108,7 +109,7 @@ export function RoleBaseInfoCard({
                 <form.Field name="parent_id">
                     {(field) => (
                         <Field>
-                            <FieldLabel>نقش والد</FieldLabel>
+                            <FieldLabel>{t("rbac.fields.parentRole")}</FieldLabel>
                             <RoleSearchSelect
                                 value={field.state.value}
                                 onChange={(role) => {
@@ -120,7 +121,7 @@ export function RoleBaseInfoCard({
                                         );
                                     }
                                 }}
-                                placeholder="انتخاب نقش والد..."
+                                placeholder={t("rbac.roleForm.parentRolePlaceholder")}
                                 excludeIds={excludeParentIds}
                             />
                         </Field>
@@ -143,13 +144,13 @@ export function RoleBaseInfoCard({
                                     htmlFor={field.name}
                                     className="cursor-pointer"
                                 >
-                                    ارث‌بری مجوزها از نقش والد
+                                    {t("rbac.roleForm.inheritPermissions")}
                                 </Label>
                             </div>
                             <p className="text-xs text-muted-foreground ms-6">
                                 {parentId
-                                    ? "مجوزهای نقش والد به این نقش اضافه می‌شوند"
-                                    : "نقش والدی تعیین نشده است"}
+                                    ? t("rbac.roleForm.inheritHint")
+                                    : t("rbac.roleForm.noParentHint")}
                             </p>
                         </Field>
                     )}

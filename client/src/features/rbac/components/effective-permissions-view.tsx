@@ -3,6 +3,7 @@ import { isAxiosError } from "axios";
 import { IconShieldOff, IconMasksTheater } from "@tabler/icons-react";
 import { Badge } from "@/components/ui/badge";
 import { EmptyState, ErrorSection, ViewSkeleton } from "@/components/layout";
+import { t } from "@/lib/i18n";
 import { fetchUserAuthorization } from "@/features/rbac/api";
 import { userKeys } from "@/lib/query-keys";
 import type { AuthorizationResponse } from "@/features/auth/types";
@@ -52,9 +53,9 @@ export function EffectivePermissionsView({ userId }: EffectivePermissionsViewPro
     if (isError) {
         const message = isAxiosError(error)
             ? error.response?.status === 403
-                ? "دسترسی به اطلاعات مجوزها غیرمجاز است"
-                : "خطا در دریافت مجوزهای مؤثر"
-            : "خطا در دریافت مجوزهای مؤثر";
+                ? t("rbac.effectivePermissions.forbidden")
+                : t("rbac.effectivePermissions.loadError")
+            : t("rbac.effectivePermissions.loadError");
 
         return <ErrorSection description={message} onRetry={() => refetch()} />;
     }
@@ -63,7 +64,7 @@ export function EffectivePermissionsView({ userId }: EffectivePermissionsViewPro
         return (
             <EmptyState
                 icon={IconShieldOff}
-                message="امکان دریافت مجوزهای مؤثر وجود ندارد"
+                message={t("rbac.effectivePermissions.unavailable")}
                 variant="compact"
             />
         );
@@ -73,7 +74,7 @@ export function EffectivePermissionsView({ userId }: EffectivePermissionsViewPro
         return (
             <EmptyState
                 icon={IconMasksTheater}
-                message="هیچ نقشی تخصیص داده نشده است"
+                message={t("rbac.shared.noRoleAssigned")}
                 variant="compact"
             />
         );
@@ -86,7 +87,7 @@ export function EffectivePermissionsView({ userId }: EffectivePermissionsViewPro
         return (
             <EmptyState
                 icon={IconShieldOff}
-                message={`هیچ دسترسی فعالی برای نقش ${authorization.role.display_name} نیست`}
+                message={t("rbac.effectivePermissions.noActiveForRole", { name: authorization.role.display_name })}
                 variant="compact"
             />
         );
@@ -97,7 +98,7 @@ export function EffectivePermissionsView({ userId }: EffectivePermissionsViewPro
             <div className="flex items-center gap-2">
                 <Badge>{authorization.role.display_name}</Badge>
                 <span className="text-xs text-muted-foreground">
-                    نقش فعال
+                    {t("common.activeRole")}
                 </span>
             </div>
 

@@ -5,6 +5,7 @@ import {
     SelectTrigger,
     SelectValue,
 } from "@/components/ui/select";
+import { t } from "@/lib/i18n";
 import { useRoles } from "@/features/rbac/hooks/use-roles";
 import { PAGINATION } from "@/lib/constants";
 import type { Role } from "@/features/rbac/types";
@@ -24,9 +25,9 @@ const EMPTY_EXCLUDE_IDS: number[] = [];
 export function RoleSelect({
     value,
     onValueChange,
-    placeholder = "انتخاب نقش",
+    placeholder = t("rbac.selects.roleTitle"),
     clearable = false,
-    clearLabel = "بدون",
+    clearLabel = t("rbac.selects.none"),
     disabled = false,
     excludeIds = EMPTY_EXCLUDE_IDS,
 }: RoleSelectProps) {
@@ -52,7 +53,7 @@ export function RoleSelect({
             }}
         >
             <SelectTrigger>
-                <SelectValue placeholder={isLoading ? "در حال بارگذاری..." : placeholder} />
+                <SelectValue placeholder={isLoading ? t("rbac.selects.loading") : placeholder} />
             </SelectTrigger>
             <SelectContent>
                 {clearable && value && (
@@ -68,8 +69,9 @@ export function RoleSelect({
                         value={`__hidden_${String(hiddenCount)}`}
                         disabled
                     >
-                        {hiddenCount.toLocaleString("fa-IR")} مورد دیگر — از
-                        جستجو استفاده کنید
+                        {t("rbac.selects.moreOptions", {
+                            n: hiddenCount.toLocaleString("fa-IR"),
+                        })}
                     </SelectItem>
                 )}
             </SelectContent>

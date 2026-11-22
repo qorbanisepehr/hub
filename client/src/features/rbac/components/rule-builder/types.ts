@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import type {
     AccessRulePolicyCondition,
     RuleBuilderMeta,
@@ -13,8 +14,8 @@ export const NULLARY_OPERATORS = new Set([
 export const SET_OPERATORS = new Set(["in", "not_in"]);
 
 export const EFFECT_LABELS: Record<"allow" | "deny", string> = {
-    allow: "اجازه دسترسی",
-    deny: "منع دسترسی",
+    allow: t("rbac.rules.effectAllow"),
+    deny: t("rbac.rules.effectDeny"),
 };
 
 export const VALUE_SOURCE_KEYS = ["literal", "actor", "resource", "context"] as const;

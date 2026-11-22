@@ -11,6 +11,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { ResponsiveDialog } from "@/components/ui/responsive-dialog";
+import { t } from "@/lib/i18n";
 import { usePermissions } from "@/features/rbac/hooks/use-permissions";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import { fetchPermissionsPaginated } from "@/features/rbac/api";
@@ -104,7 +105,7 @@ function GroupsTab({
             <div className="relative">
                 <IconSearch className="absolute start-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
                 <Input
-                    placeholder="جستجوی گروه..."
+                    placeholder={t("rbac.permissions.searchGroups")}
                     value={search}
                     onChange={(e) => setSearch(e.target.value)}
                     className="h-9 ps-8"
@@ -115,7 +116,7 @@ function GroupsTab({
                 {filtered.length === 0 ? (
                     <div className="flex flex-col items-center justify-center py-8 text-muted-foreground">
                         <IconSearch className="mb-2 size-8 opacity-40" />
-                        <p className="text-sm">گروه‌ای یافت نشد</p>
+                        <p className="text-sm">{t("rbac.permissions.noGroups")}</p>
                     </div>
                 ) : (
                     filtered.map((group) => {
@@ -149,8 +150,11 @@ function GroupsTab({
                                     </span>
                                     <span className="truncate text-xs text-muted-foreground">
                                         {isSomeSelected
-                                            ? `${selectedCount}/${permCount} مجوز`
-                                            : `${permCount} مجوز`}
+                                            ? t("rbac.permissions.permCountSelected", {
+                                              selected: selectedCount,
+                                              total: permCount,
+                                          })
+                                            : t("rbac.permissions.permCount", { count: permCount })}
                                     </span>
                                 </div>
                                 {isAllSelected && (
@@ -244,7 +248,7 @@ function PermissionsTab({
             <div className="relative">
                 <IconSearch className="absolute start-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
                 <Input
-                    placeholder="جستجوی مجوز..."
+                    placeholder={t("rbac.permissions.searchPermissions")}
                     value={search}
                     onChange={(e) => setSearch(e.target.value)}
                     className="h-9 ps-8"
@@ -260,8 +264,8 @@ function PermissionsTab({
                         <IconSearch className="mb-2 size-8 opacity-40" />
                         <p className="text-sm">
                             {debouncedSearch
-                                ? "نتیجه‌ای یافت نشد"
-                                : "مجوزی یافت نشد"}
+                                ? t("common.noResults")
+                                : t("rbac.permissions.noPermissions")}
                         </p>
                     </div>
                 ) : (
@@ -300,14 +304,14 @@ function PermissionsTab({
                     <div className="flex items-center justify-center gap-2 py-2.5">
                         <IconLoader2 className="size-3.5 animate-spin text-muted-foreground" />
                         <span className="text-xs text-muted-foreground">
-                            بارگذاری...
+                            {t("rbac.permissions.loadingMore")}
                         </span>
                     </div>
                 )}
 
                 {!hasNextPage && allItems.length > 0 && (
                     <p className="py-2 text-center text-xs text-muted-foreground">
-                        {allItems.length} مورد بارگذاری شد
+                        {t("rbac.permissions.loadedCount", { n: allItems.length })}
                     </p>
                 )}
             </div>
@@ -330,7 +334,7 @@ export function PermissionAddModal({
             onOpenChange={onOpenChange}
             title={
                 <span className="flex items-center gap-2">
-                    افزودن مجوز
+                    {t("rbac.permissions.add")}
                     {selectedPermissionIds.length > 0 && (
                         <Badge variant="secondary" className="text-xs">
                             {selectedPermissionIds.length}
@@ -338,7 +342,7 @@ export function PermissionAddModal({
                     )}
                 </span>
             }
-            description="گروه یا مجوز مورد نظر را انتخاب کنید"
+            description={t("rbac.permissions.modalDescription")}
         >
             <Tabs
                 value={tab}
@@ -347,10 +351,10 @@ export function PermissionAddModal({
             >
                 <TabsList className="w-full">
                     <TabsTrigger value="groups" className="flex-1">
-                        گروه‌ها
+                        {t("rbac.permissions.groupsTab")}
                     </TabsTrigger>
                     <TabsTrigger value="permissions" className="flex-1">
-                        مجوزها
+                        {t("rbac.permissions.label")}
                     </TabsTrigger>
                 </TabsList>
 

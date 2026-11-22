@@ -16,6 +16,7 @@ import {
 import { ResponsiveDialog } from "@/components/ui/responsive-dialog";
 import { getApiError } from "@/lib/error-utils";
 import { saveBlobResponse, exportDateStamp, EXPORT_MIME_TYPES } from "@/lib/download";
+import { t } from "@/lib/i18n";
 import {
     exportRoleChart,
     fetchChartExportFields,
@@ -66,7 +67,7 @@ export function ExportChartDialog({
 
     const handleExport = async () => {
         if (scope === "subtree" && rootId === null) {
-            toast.error("لطفاً نقش ریشه را انتخاب کنید.");
+            toast.error(t("rbac.chart.rootRoleRequired"));
             return;
         }
         setIsExporting(true);
@@ -85,10 +86,10 @@ export function ExportChartDialog({
                 EXPORT_MIME_TYPES[format],
             );
 
-            toast.success("خروجی با موفقیت ایجاد شد.");
+            toast.success(t("export.success"));
             onOpenChange(false);
         } catch (err) {
-            toast.error(getApiError(err) ?? "خطا در ایجاد خروجی.");
+            toast.error(getApiError(err) ?? t("export.failed"));
         } finally {
             setIsExporting(false);
         }
@@ -102,12 +103,12 @@ export function ExportChartDialog({
                 if (next) setDialogKey((k) => k + 1);
                 onOpenChange(next);
             }}
-            title="خروجی چارت سازمانی"
-            description="خروجی CSV سازگار با Visio برای واردسازی چارت سازمانی"
+            title={t("rbac.chart.exportTitle")}
+            description={t("rbac.chart.exportDescription")}
             footer={
                 <>
                     <Button variant="ghost" onClick={() => onOpenChange(false)}>
-                        انصراف
+                        {t("common.cancel")}
                     </Button>
                     <Button onClick={handleExport} disabled={isExporting}>
                         {isExporting ? (
@@ -115,14 +116,14 @@ export function ExportChartDialog({
                         ) : (
                             <IconDownload className="size-4" />
                         )}
-                        دریافت خروجی
+                        {t("export.download")}
                     </Button>
                 </>
             }
         >
             <div className="space-y-6">
                 <div className="space-y-2">
-                    <Label>قالب فایل</Label>
+                    <Label>{t("rbac.chart.formatLabel")}</Label>
                     <RadioGroup
                         value={format}
                         onValueChange={(value) =>
@@ -136,7 +137,7 @@ export function ExportChartDialog({
                                 htmlFor="chart-format-csv"
                                 className="font-normal cursor-pointer"
                             >
-                                CSV (واردسازی Visio)
+                                {t("rbac.chart.formatCsv")}
                             </Label>
                         </div>
                         <div className="flex items-center gap-2">
@@ -148,18 +149,17 @@ export function ExportChartDialog({
                                 htmlFor="chart-format-xlsx"
                                 className="font-normal cursor-pointer"
                             >
-                                اکسل (xlsx)
+                                {t("export.formatXlsx")}
                             </Label>
                         </div>
                     </RadioGroup>
                     <p className="text-xs text-muted-foreground">
-                        CSV با جداکننده و رمزگذاری مخصوص واردسازی Visio ساخته
-                        می‌شود؛ xlsx برای بازکردن در اکسل.
+                        {t("rbac.chart.formatNote")}
                     </p>
                 </div>
 
                 <div className="space-y-2">
-                    <Label>محدوده خروجی</Label>
+                    <Label>{t("rbac.chart.scopeLabel")}</Label>
                     <RadioGroup
                         value={scope}
                         onValueChange={(value) => {
@@ -173,7 +173,7 @@ export function ExportChartDialog({
                                 htmlFor="scope-all"
                                 className="font-normal cursor-pointer"
                             >
-                                کل چارت
+                                {t("rbac.chart.scopeAll")}
                             </Label>
                         </div>
                         <div className="flex items-center gap-2">
@@ -185,7 +185,7 @@ export function ExportChartDialog({
                                 htmlFor="scope-subtree"
                                 className="font-normal cursor-pointer"
                             >
-                                زیرمجموعه یک نقش
+                                {t("rbac.chart.scopeSubtree")}
                             </Label>
                         </div>
                     </RadioGroup>
@@ -193,7 +193,7 @@ export function ExportChartDialog({
 
                 {scope === "subtree" && (
                     <div className="space-y-2">
-                        <Label htmlFor="root-role">نقش ریشه</Label>
+                        <Label htmlFor="root-role">{t("rbac.chart.rootRole")}</Label>
                         <Select
                             value={rootId === null ? null : String(rootId)}
                             onValueChange={(value) =>
@@ -208,7 +208,7 @@ export function ExportChartDialog({
                             }
                         >
                             <SelectTrigger id="root-role">
-                                <SelectValue placeholder="انتخاب نقش ریشه" />
+                                <SelectValue placeholder={t("rbac.chart.rootRolePlaceholder")} />
                             </SelectTrigger>
                             <SelectContent>
                                 {rootOptions.map((role) => (
@@ -222,18 +222,15 @@ export function ExportChartDialog({
                             </SelectContent>
                         </Select>
                         <p className="text-xs text-muted-foreground">
-                            خروجی شامل نقش انتخاب‌شده و همه زیرمجموعه‌های آن
-                            خواهد بود.
+                            {t("rbac.chart.subtreeNote")}
                         </p>
                     </div>
                 )}
 
                 <div className="space-y-2">
-                    <Label>فیلدهای خروجی</Label>
+                    <Label>{t("rbac.chart.fieldsLabel")}</Label>
                     <p className="text-xs text-muted-foreground">
-                        ستون‌های Name و Manager برای ساخت ساختار چارت همیشه
-                        اضافه می‌شوند. فیلدهای زیر به‌عنوان ستون‌های اضافی اضافه
-                        می‌شوند.
+                        {t("rbac.chart.fieldsNote")}
                     </p>
                     <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                         {fieldList.map((field) => (

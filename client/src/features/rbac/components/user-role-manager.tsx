@@ -19,6 +19,7 @@ import {
     switchActiveRole,
 } from "@/features/rbac/api";
 import { getApiError } from "@/lib/error-utils";
+import { t } from "@/lib/i18n";
 import { RoleSearchSelect } from "@/features/rbac/components/role-search-select";
 import { PermissionGuard } from "@/features/auth/components/permission-guard";
 import { PERMISSIONS } from "@/lib/permissions";
@@ -54,7 +55,7 @@ export function UserRoleManager({
             queryClient.invalidateQueries({ queryKey: userKeys.all });
             queryClient.invalidateQueries({ queryKey: userKeys.detail(userId) });
             setSelectedRoleId(null);
-            toast.success("نقش با موفقیت تخصیص داده شد");
+            toast.success(t("rbac.users.assignSuccess"));
             onRolesChanged?.();
         },
         onError: (err) => {
@@ -68,7 +69,7 @@ export function UserRoleManager({
             queryClient.invalidateQueries({ queryKey: userKeys.roles(userId) });
             queryClient.invalidateQueries({ queryKey: userKeys.all });
             queryClient.invalidateQueries({ queryKey: userKeys.detail(userId) });
-            toast.success("نقش از کاربر حذف شد");
+            toast.success(t("rbac.users.removeSuccess"));
             onRolesChanged?.();
         },
         onError: (err) => {
@@ -82,7 +83,7 @@ export function UserRoleManager({
             queryClient.invalidateQueries({ queryKey: userKeys.roles(userId) });
             queryClient.invalidateQueries({ queryKey: userKeys.all });
             queryClient.invalidateQueries({ queryKey: userKeys.detail(userId) });
-            toast.success("نقش فعال تغییر کرد");
+            toast.success(t("rbac.users.activeRoleSwitched"));
             onRolesChanged?.();
         },
         onError: (err) => {
@@ -167,7 +168,7 @@ export function UserRoleManager({
                 ) : (
                     <EmptyState
                         icon={IconMasksTheater}
-                        message="هیچ نقشی تخصیص داده نشده است"
+                        message={t("rbac.shared.noRoleAssigned")}
                         variant="compact"
                     />
                 )}
@@ -182,7 +183,7 @@ export function UserRoleManager({
                                 setSelectedRoleId(role?.id ?? null)
                             }
                             excludeIds={[...assignedRoleIds]}
-                            placeholder="انتخاب نقش..."
+                            placeholder={t("rbac.users.selectRolePlaceholder")}
                             className="w-full"
                         />
                         <Button
@@ -197,7 +198,7 @@ export function UserRoleManager({
                             ) : (
                                 <IconPlus className="size-4" />
                             )}
-                            تخصیص
+                            {t("rbac.users.assign")}
                         </Button>
                     </div>
                 </PermissionGuard>
