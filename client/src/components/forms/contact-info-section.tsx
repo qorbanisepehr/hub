@@ -204,7 +204,10 @@ export function ContactInfoSection({
                         validators={zodFieldValidators(fieldSchemas.phone)}
                     >
                         {(field) => (
-                            <FormPhoneField field={field} label="تلفن ثابت" />
+                            <FormPhoneField
+                                field={field}
+                                label={t("forms.landlinePhone")}
+                            />
                         )}
                     </form.Field>
                     <form.Field
@@ -216,7 +219,7 @@ export function ContactInfoSection({
                         {(field) => (
                             <FormPhoneField
                                 field={field}
-                                label="تلفن اضطراری"
+                                label={t("forms.emergencyPhone")}
                             />
                         )}
                     </form.Field>
@@ -224,7 +227,7 @@ export function ContactInfoSection({
 
                 <div>
                     <span className="text-sm font-medium mb-3 block">
-                        آدرس
+                        {t("forms.address")}
                     </span>
                     <AddressForm
                         form={form}

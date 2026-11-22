@@ -217,6 +217,15 @@ export const fa = {
         disabilityType: "نوع معلولیت",
         invalidPhysicalCondition: "وضعیت جسمانی انتخاب‌شده معتبر نیست.",
         invalidDisabilityType: "نوع معلولیت انتخاب‌شده معتبر نیست.",
+        landlinePhone: "تلفن ثابت",
+        emergencyPhone: "تلفن اضطراری",
+        selectHierarchy: "انتخاب {parent} و {child}",
+        verifiedBadge: "تأیید شده",
+        unverifiedBadge: "تأیید نشده",
+        changeValue: "تغییر",
+        otpSentPrefix: "کد تأیید {length} رقمی به",
+        otpSentSuffix: "ارسال شد.",
+        attachment: "پیوست",
     },
     /**
      * The employees feature — every label, toast, empty-state and validation

@@ -340,13 +340,24 @@ type OptionHierarchyFieldProps = {
                         }
                         onBlur={onBlur}
                     >
-                        <CascaderValue placeholder={placeholder ?? `انتخاب ${parentLabel} و ${childLabel}`}>
+                        <CascaderValue
+                            placeholder={
+                                placeholder ??
+                                t("forms.selectHierarchy", {
+                                    parent: parentLabel,
+                                    child: childLabel,
+                                })
+                            }
+                        >
                             {() => {
                                 if (!treeValue) {
                                     return (
                                         <span className="text-muted-foreground truncate">
                                             {placeholder ??
-                                                `انتخاب ${parentLabel} و ${childLabel}`}
+                                                t("forms.selectHierarchy", {
+                                                    parent: parentLabel,
+                                                    child: childLabel,
+                                                })}
                                         </span>
                                     );
                                 }

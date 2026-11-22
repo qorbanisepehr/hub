@@ -2,6 +2,7 @@
 
 import { IconPaperclip } from "@tabler/icons-react";
 
+import { t } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import { FileThumbnail } from "@/components/ui/file-thumbnail";
 import { getFileIcon } from "@/lib/file-utils";
@@ -113,7 +114,7 @@ export function repeaterAttachmentColumn({
 }: RepeaterAttachmentColumnOptions) {
     return {
         key: "_attachment",
-        label: "پیوست",
+        label: t("forms.attachment"),
         render: (_value: unknown, _item: unknown, index: number) => (
             <RepeaterAttachmentCell
                 docs={getDocumentsBySlug(categorySlug, `${fieldKeyPrefix}${index}`)}

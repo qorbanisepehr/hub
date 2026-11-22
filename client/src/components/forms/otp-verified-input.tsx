@@ -147,7 +147,9 @@ export function OtpVerifiedInput({
                     <Badge
                         variant={showVerifiedBadge ? "default" : "secondary"}
                     >
-                        {showVerifiedBadge ? "تأیید شده" : "تأیید نشده"}
+                        {showVerifiedBadge
+                            ? t("forms.verifiedBadge")
+                            : t("forms.unverifiedBadge")}
                     </Badge>
                 </FieldLabel>
 
@@ -308,7 +310,7 @@ export function OtpVerifiedInput({
                             className="shrink-0"
                         >
                             <IconPencil className="size-3.5 ms-1" />
-                            تغییر
+                            {t("forms.changeValue")}
                         </Button>
                     </div>
                 )}
@@ -316,11 +318,13 @@ export function OtpVerifiedInput({
 
             {showOtpMode && (
                 <p className="text-sm text-muted-foreground">
-                    کد تأیید {otpLength.toLocaleString("fa-IR")} رقمی به{" "}
+                    {t("forms.otpSentPrefix", {
+                        length: otpLength.toLocaleString("fa-IR"),
+                    })}{" "}
                     <span className="font-medium text-foreground" dir="ltr">
                         {sourceValue}
                     </span>{" "}
-                    ارسال شد.
+                    {t("forms.otpSentSuffix")}
                 </p>
             )}
 
