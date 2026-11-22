@@ -19,6 +19,7 @@ import {
     type AiProviderDto,
 } from "@/features/ai/types";
 import { getApiError } from "@/lib/error-utils";
+import { t } from "@/lib/i18n";
 import { toast } from "sonner";
 
 /**
@@ -147,11 +148,13 @@ export function AiProviderDialog({
         <ResponsiveDialog
             open={open} onOpenChange={onOpenChange}
             size="lg"
-            title={isEdit ? "ویرایش ارائه‌دهنده" : "افزودن ارائه‌دهنده"}
+            title={
+                isEdit ? t("ai.providerDialog.editTitle") : t("ai.addProvider")
+            }
             description={
                 isEdit
-                ? "نام ارائه‌دهنده پس از ایجاد تغییر نمی‌کند؛ کلید ذخیره‌شده هم هرگز به مرورگر بازگردانده نمی‌شود."
-                : "نام، شناسه پایدار ارائه‌دهنده است و در گزارش اجراها ثبت می‌شود. فقط حروف کوچک انگلیسی، عدد، خط تیره و زیرخط."
+                ? t("ai.providerDialog.editDescription")
+                : t("ai.providerDialog.createDescription")
             }
             footer={
                 <>
@@ -160,7 +163,7 @@ export function AiProviderDialog({
                         variant="outline"
                         onClick={() => onOpenChange(false)}
                     >
-                        انصراف
+                        {t("common.cancel")}
                     </Button>
                     <Button
                         type="button"
@@ -174,14 +177,14 @@ export function AiProviderDialog({
                             !baseUrlValid
                         }
                     >
-                        ذخیره
+                        {t("common.save")}
                     </Button>
                 </>
             }
         >
             <div className="grid gap-4 py-2">
                 <div className="grid gap-2">
-                    <Label htmlFor="ai-provider-name">نام</Label>
+                    <Label htmlFor="ai-provider-name">{t("ai.fields.name")}</Label>
                     <Input
                         id="ai-provider-name"
                         dir="ltr"
@@ -192,14 +195,13 @@ export function AiProviderDialog({
                     />
                     {!isEdit && name !== "" && !nameValid && (
                         <p className="text-destructive text-xs">
-                            فقط حروف کوچک انگلیسی، عدد، خط تیره و زیرخط مجاز
-                            است
+                            {t("ai.providerDialog.nameInvalid")}
                         </p>
                     )}
                 </div>
 
                 <div className="grid gap-2">
-                    <Label htmlFor="ai-provider-driver">نوع درگاه</Label>
+                    <Label htmlFor="ai-provider-driver">{t("ai.fields.gatewayType")}</Label>
                     <Select
                         value={driver}
                         items={DRIVER_LABELS}
@@ -225,7 +227,7 @@ export function AiProviderDialog({
                     "fix" a working provider by pointing it elsewhere. */}
                 {(isEdit || driverMeta?.hasBaseUrl) && (
                     <div className="grid gap-2">
-                        <Label htmlFor="ai-provider-url">نشانی درگاه</Label>
+                        <Label htmlFor="ai-provider-url">{t("ai.fields.gatewayUrl")}</Label>
                         <Input
                             id="ai-provider-url"
                             dir="ltr"
@@ -239,19 +241,19 @@ export function AiProviderDialog({
                         />
                         <p className="text-muted-foreground text-xs">
                             {driver === "ollama" && !baseUrl
-                                ? "خالی گذاشتن یعنی نشانی پیش‌فرض Ollama محلی استفاده می‌شود."
-                                : "برای درگاه‌های میزبانی‌شده خالی بگذارید؛ نشانی پیش‌فرض خودشان استفاده می‌شود."}
+                                ? t("ai.providerDialog.urlOllamaHint")
+                                : t("ai.providerDialog.urlHostedHint")}
                         </p>
                         {baseUrl !== "" && !baseUrlValid && (
                             <p className="text-destructive text-xs">
-                                نشانی باید با http:// یا https:// شروع شود
+                                {t("ai.providerDialog.urlInvalid")}
                             </p>
                         )}
                     </div>
                 )}
 
                 <div className="grid gap-2">
-                    <Label htmlFor="ai-provider-key">کلید دسترسی</Label>
+                    <Label htmlFor="ai-provider-key">{t("ai.fields.accessKey")}</Label>
                     <Input
                         id="ai-provider-key"
                         dir="ltr"
@@ -271,16 +273,15 @@ export function AiProviderDialog({
                         disabled={clearApiKey}
                         placeholder={
                             isEdit && provider?.has_api_key
-                                ? "•••••••• (ذخیره شده — برای تغییر، مقدار جدید بنویسید)"
+                                ? t("ai.providerDialog.keyStoredPlaceholder")
                                 : driverMeta?.keyless
-                                  ? "برای Ollama لازم نیست"
+                                  ? t("ai.providerDialog.keyOllamaPlaceholder")
                                   : "sk-…"
                         }
                     />
                     {isEdit && provider?.has_api_key && !clearApiKey && (
                         <p className="text-muted-foreground text-xs">
-                            خالی گذاشتن این کادر یعنی کلید فعلی دست‌نخورده
-                            بماند.
+                            {t("ai.providerDialog.keyKeepHint")}
                         </p>
                     )}
                     {isEdit && provider?.has_api_key && (
@@ -289,7 +290,7 @@ export function AiProviderDialog({
                                 htmlFor="ai-provider-clear-key"
                                 className="text-xs font-normal"
                             >
-                                حذف کلید ذخیره‌شده
+                                {t("ai.providerDialog.clearKeyLabel")}
                             </Label>
                             <Switch
                                 id="ai-provider-clear-key"
@@ -306,7 +307,7 @@ export function AiProviderDialog({
                             htmlFor="ai-provider-active"
                             className="font-normal"
                         >
-                            فعال
+                            {t("common.active")}
                         </Label>
                         <Switch
                             id="ai-provider-active"
@@ -315,15 +316,12 @@ export function AiProviderDialog({
                         />
                     </div>
                     <p className="text-muted-foreground -mt-1 text-xs">
-                        ارائه‌دهنده غیرفعال در اجرای عامل‌ها استفاده
-                        نمی‌شود؛ عامل‌های متصل به آن به ارائه‌دهنده پیش‌فرض
-                        برمی‌گردند.
+                        {t("ai.providerDialog.inactiveHint")}
                     </p>
 
                     {!isEdit && (
                         <p className="text-muted-foreground -mt-1 text-xs">
-                            پس از ساخت، با دکمهٔ ستاره در فهرست می‌توان
-                            این ارائه‌دهنده را پیش‌فرض کرد.
+                            {t("ai.providerDialog.makeDefaultHint")}
                         </p>
                     )}
                 </div>

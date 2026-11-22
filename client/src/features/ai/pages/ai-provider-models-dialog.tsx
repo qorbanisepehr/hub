@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { RowActions } from "@/components/shared/row-actions";
+import { t } from "@/lib/i18n";
 import {
     useCreateAiModel,
     useDeleteAiModel,
@@ -88,12 +89,8 @@ export function AiProviderModelsDialog({
         <ResponsiveDialog
             open={open} onOpenChange={onOpenChange}
             size="2xl"
-            title={<>مدل‌های «{provider.name}»</>}
-            description={<>
-                نامی که خودِ ارائه‌دهنده مدل را با آن می‌شناسد (مثل
-                gpt-oss:20b). اگر هیچ مدلی ثبت نشود، خودِ ارائه‌دهنده
-                مدل پیش‌فرضش را انتخاب می‌کند.
-            </>}
+            title={<>{t("ai.modelsDialog.title", { name: provider.name })}</>}
+            description={<>{t("ai.modelsDialog.description")}</>}
             footer={
                 <>
                     <Button
@@ -101,11 +98,11 @@ export function AiProviderModelsDialog({
                         variant="outline"
                         onClick={() => onOpenChange(false)}
                     >
-                        بستن
+                        {t("common.close")}
                     </Button>
                     <Button type="button" onClick={openCreate}>
                         <IconPlus className="size-4" />
-                        افزودن مدل
+                        {t("ai.addModel")}
                     </Button>
                 </>
             }
@@ -113,7 +110,7 @@ export function AiProviderModelsDialog({
             <div className="grid gap-2 py-2">
                 {provider.models.length === 0 ? (
                     <p className="text-muted-foreground rounded-md border border-dashed px-3 py-6 text-center text-sm">
-                        هنوز مدلی برای این ارائه‌دهنده ثبت نشده است
+                        {t("ai.modelsDialog.empty")}
                     </p>
                 ) : (
                     provider.models.map((model) => {
@@ -155,7 +152,7 @@ export function AiProviderModelsDialog({
                                                     )}
                                                 {!model.is_active && (
                                                     <Badge variant="outline">
-                                                        غیرفعال
+                                                        {t("common.inactive")}
                                                     </Badge>
                                                 )}
                                             </span>
@@ -181,7 +178,7 @@ export function AiProviderModelsDialog({
                                                 icon: (
                                                     <IconPencil className="size-4" />
                                                 ),
-                                                label: "ویرایش",
+                                                label: t("common.edit"),
                                                 onClick: () => openEdit(model),
                                             },
                                             {
@@ -189,8 +186,8 @@ export function AiProviderModelsDialog({
                                                     <IconPower className="size-4" />
                                                 ),
                                                 label: model.is_active
-                                                    ? "غیرفعال کردن"
-                                                    : "فعال کردن",
+                                                    ? t("common.disable")
+                                                    : t("common.enable"),
                                                 onClick: () =>
                                                     toggle.mutate({
                                                         providerName:
@@ -211,8 +208,11 @@ export function AiProviderModelsDialog({
                                             },
                                             {
                                                 type: "confirm-delete",
-                                                label: "حذف مدل",
-                                                message: `آیا از حذف مدل «${model.model_name}» اطمینان دارید؟ هر عاملی که به آن متصل است، به مدل پیش‌فرض ارائه‌دهنده برمی‌گردد.`,
+                                                label: t("ai.deleteModel"),
+                                                message: t(
+                                                    "ai.modelsDialog.deleteModelMessage",
+                                                    { name: model.model_name },
+                                                ),
                                                 onConfirm: () =>
                                                     remove.mutate({
                                                         providerName:
@@ -229,11 +229,12 @@ export function AiProviderModelsDialog({
                                 {detailsOpen && (
                                     <div className="text-muted-foreground grid gap-2 border-t px-3 py-2 text-xs">
                                         <div className="flex flex-wrap items-center gap-1.5">
-                                            <span>قابلیت‌ها:</span>
+                                            <span>
+                                                {t("ai.modelsDialog.capabilitiesLabel")}
+                                            </span>
                                             {model.capabilities.length === 0 ? (
                                                 <span>
-                                                    ثبت نشده — یعنی هیچ
-                                                    قابلیتی ادعا نشده است.
+                                                    {t("ai.modelsDialog.capabilitiesNone")}
                                                 </span>
                                             ) : (
                                                 model.capabilities.map(
@@ -251,10 +252,11 @@ export function AiProviderModelsDialog({
                                             )}
                                         </div>
                                         <div>
-                                            وضعیت:{" "}
-                                            {model.is_active
-                                                ? "فعال — در انتخاب‌های اتصال عامل‌ها دیده می‌شود."
-                                                : "غیرفعال — ثبت است، اما به هیچ اتصال تازه‌ای پیشنهاد نمی‌شود."}
+                                            {t("ai.modelsDialog.status", {
+                                                state: model.is_active
+                                                    ? t("ai.modelsDialog.statusActive")
+                                                    : t("ai.modelsDialog.statusInactive"),
+                                            })}
                                         </div>
                                     </div>
                                 )}
@@ -353,11 +355,8 @@ function AiModelFormDialog({
         <ResponsiveDialog
             open onOpenChange={onOpenChange}
             size="md"
-            title={model ? "ویرایش مدل" : "افزودن مدل"}
-            description={<>
-                قابلیت‌ها ثبت می‌شوند تا اتصال یک عامل به مدلی که آن
-                قابلیت را ندارد، پیش از اولین درخواست واقعی گرفته شود.
-            </>}
+            title={model ? t("ai.editModel") : t("ai.addModel")}
+            description={<>{t("ai.modelsDialog.formDescription")}</>}
             footer={
                 <>
                     <Button
@@ -365,7 +364,7 @@ function AiModelFormDialog({
                         variant="outline"
                         onClick={() => onOpenChange(false)}
                     >
-                        انصراف
+                        {t("common.cancel")}
                     </Button>
                     <Button
                         type="button"
@@ -376,14 +375,14 @@ function AiModelFormDialog({
                             update.isPending
                         }
                     >
-                        ذخیره
+                        {t("common.save")}
                     </Button>
                 </>
             }
         >
             <div className="grid gap-4 py-2">
                 <div className="grid gap-2">
-                    <Label htmlFor="ai-model-name">نام مدل</Label>
+                    <Label htmlFor="ai-model-name">{t("ai.fields.modelName")}</Label>
                     <Input
                         id="ai-model-name"
                         dir="ltr"
@@ -394,18 +393,18 @@ function AiModelFormDialog({
                 </div>
 
                 <div className="grid gap-2">
-                    <Label htmlFor="ai-model-label">نام نمایشی</Label>
+                    <Label htmlFor="ai-model-label">{t("ai.fields.displayName")}</Label>
                     <Input
                         id="ai-model-label"
                         value={label}
                         onChange={(e) => setLabel(e.target.value)}
-                        placeholder="اختیاری"
+                        placeholder={t("ai.modelsDialog.optionalPlaceholder")}
                     />
                 </div>
 
                 <fieldset className="grid gap-2">
                     <legend className="text-sm font-medium">
-                        قابلیت‌ها
+                        {t("ai.fields.capabilities")}
                     </legend>
                     <div className="grid gap-2">
                         {AI_CAPABILITIES.map((capability) => (
@@ -441,7 +440,7 @@ function AiModelFormDialog({
                         htmlFor="ai-model-active"
                         className="font-normal"
                     >
-                        فعال
+                        {t("common.active")}
                     </Label>
                     <Switch
                         id="ai-model-active"

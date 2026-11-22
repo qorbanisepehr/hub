@@ -74,6 +74,7 @@ import {
 } from "@/features/ai/types";
 import { usePermission } from "@/features/auth/components/permission-guard";
 import { useRunProgressChannel } from "@/features/realtime/use-run-progress-channel";
+import { t } from "@/lib/i18n";
 import { agentActivityRollup, useAgentActivity } from "@/lib/run-activity";
 import { getApiError } from "@/lib/error-utils";
 import { PERMISSIONS } from "@/lib/permissions";
@@ -247,7 +248,9 @@ export function AiSettingsSection() {
 
         if (progress.state === "finished") {
             toast.success(
-                `ارتباط برقرار شد${typeof model === "string" ? ` — مدل ${model}` : ""}`,
+                typeof model === "string"
+                    ? t("ai.test.succeededWithModel", { model })
+                    : t("ai.test.succeeded"),
             );
             settleRun(provider);
         } else if (progress.state === "failed") {
@@ -258,7 +261,7 @@ export function AiSettingsSection() {
             toast.error(
                 typeof reason === "string" && reason !== ""
                     ? reason
-                    : "ارتباط با ارائه‌دهنده برقرار نشد.",
+                    : t("ai.test.failed"),
             );
             settleRun(provider);
         }
@@ -289,20 +292,20 @@ export function AiSettingsSection() {
         return [
             {
                 icon: <IconActivity className="size-4" />,
-                label: "تست اتصال",
+                label: t("ai.testConnection"),
                 onClick: () => handleTest(provider),
                 disabled: testing,
                 permission: PERMISSIONS.AI_PROVIDER_MANAGE,
             },
             {
                 icon: <IconCpu className="size-4" />,
-                label: "مدیریت مدل‌ها",
+                label: t("ai.manageModels"),
                 onClick: () => setModelsProvider(provider),
                 permission: PERMISSIONS.AI_PROVIDER_MANAGE,
             },
             {
                 icon: <IconPencil className="size-4" />,
-                label: "ویرایش",
+                label: t("common.edit"),
                 onClick: () => openEditProvider(provider),
                 permission: PERMISSIONS.AI_PROVIDER_MANAGE,
             },
@@ -311,7 +314,7 @@ export function AiSettingsSection() {
                 : [
                       {
                           icon: <IconStar className="size-4" />,
-                          label: "پیش‌فرض کردن",
+                          label: t("ai.makeDefault"),
                           onClick: () => makeDefault.mutate(provider.name),
                           disabled: makeDefault.isPending,
                           permission: PERMISSIONS.AI_PROVIDER_MANAGE,
@@ -319,8 +322,10 @@ export function AiSettingsSection() {
                   ]),
             {
                 type: "confirm-delete",
-                label: "حذف ارائه‌دهنده",
-                message: `آیا از حذف ارائه‌دهنده «${provider.name}» اطمینان دارید؟`,
+                label: t("ai.deleteProvider"),
+                message: t("ai.deleteProviderMessage", {
+                    name: provider.name,
+                }),
                 onConfirm: () => removeProvider.mutate(provider.name),
                 isPending: removeProvider.isPending || testing,
                 permission: PERMISSIONS.AI_PROVIDER_MANAGE,
@@ -333,7 +338,7 @@ export function AiSettingsSection() {
     const agentRowActions = (agent: AiAgentDto): RowAction[] => [
         {
             icon: <IconPlugConnected className="size-4" />,
-            label: "تغییر اتصال",
+            label: t("ai.changeBinding"),
             onClick: () => setBindingAgent(agent),
             permission: PERMISSIONS.AI_PROVIDER_MANAGE,
         },
@@ -341,7 +346,7 @@ export function AiSettingsSection() {
             ? [
                   {
                       icon: <IconCircleOff className="size-4" />,
-                      label: "بازگشت به پیش‌فرض",
+                      label: t("ai.resetToDefault"),
                       onClick: () =>
                           bindAgent.mutate({
                               key: agent.key,
@@ -375,7 +380,7 @@ export function AiSettingsSection() {
     const providerColumns: ColumnDef<StockFeatures, AiProviderDto>[] = [
         {
             accessorKey: "name",
-            header: "نام",
+            header: t("ai.fields.name"),
             cell: ({ row }: { row: Row<StockFeatures, AiProviderDto> }) => (
                 <div className="flex flex-wrap items-center gap-1.5">
                     <span dir="ltr" className="font-medium">
@@ -384,18 +389,18 @@ export function AiSettingsSection() {
                     {row.original.is_default && (
                         <Badge variant="info">
                             <IconStar className="size-3" />
-                            پیش‌فرض
+                            {t("ai.default")}
                         </Badge>
                     )}
                     {!row.original.is_active && (
-                        <Badge variant="outline">غیرفعال</Badge>
+                        <Badge variant="outline">{t("common.inactive")}</Badge>
                     )}
                 </div>
             ),
         },
         {
             accessorKey: "driver",
-            header: "نوع",
+            header: t("ai.fields.driver"),
             cell: ({ row }: { row: Row<StockFeatures, AiProviderDto> }) => (
                 <span dir="ltr" className="text-muted-foreground text-sm">
                     {driverLabel(row.original.driver)}
@@ -404,20 +409,20 @@ export function AiSettingsSection() {
         },
         {
             id: "endpoint",
-            header: "نشانی",
+            header: t("ai.fields.endpoint"),
             enableSorting: false,
             cell: ({ row }: { row: Row<StockFeatures, AiProviderDto> }) => (
                 <span
                     dir="ltr"
                     className="text-muted-foreground block max-w-56 truncate text-sm"
                 >
-                    {row.original.base_url ?? "پیش‌فرض"}
+                    {row.original.base_url ?? t("ai.default")}
                 </span>
             ),
         },
         {
             id: "credential",
-            header: "کلید",
+            header: t("ai.fields.key"),
             enableSorting: false,
             cell: ({ row }: { row: Row<StockFeatures, AiProviderDto> }) =>
                 // Only a missing key on a driver that NEEDS one is worth a
@@ -426,19 +431,19 @@ export function AiSettingsSection() {
                 row.original.has_api_key ? (
                     <span className="text-muted-foreground inline-flex items-center gap-1 text-sm">
                         <IconKey className="size-3.5" />
-                        ذخیره شده
+                        {t("ai.keyStored")}
                     </span>
                 ) : isKeyless(row.original.driver) ? (
                     <span className="text-muted-foreground text-sm">
-                        لازم نیست
+                        {t("ai.keyNotNeeded")}
                     </span>
                 ) : (
-                    <Badge variant="warning">کلید ندارد</Badge>
+                    <Badge variant="warning">{t("ai.noKey")}</Badge>
                 ),
         },
         {
             id: "models",
-            header: "مدل‌ها",
+            header: t("ai.fields.models"),
             enableSorting: false,
             cell: ({ row }: { row: Row<StockFeatures, AiProviderDto> }) => (
                 <button
@@ -473,7 +478,7 @@ export function AiSettingsSection() {
     const agentColumns: ColumnDef<StockFeatures, AiAgentDto>[] = [
         {
             accessorKey: "key",
-            header: "کلید",
+            header: t("ai.fields.key"),
             cell: ({ row }: { row: Row<StockFeatures, AiAgentDto> }) => (
                 <div>
                     <div className="flex flex-wrap items-center gap-1.5">
@@ -481,7 +486,7 @@ export function AiSettingsSection() {
                             {row.original.key}
                         </span>
                         {!row.original.is_bound && (
-                            <Badge variant="outline">بدون اتصال</Badge>
+                            <Badge variant="outline">{t("ai.unbound")}</Badge>
                         )}
                     </div>
                     {row.original.label && (
@@ -494,27 +499,27 @@ export function AiSettingsSection() {
         },
         {
             id: "provider",
-            header: "ارائه‌دهنده",
+            header: t("ai.fields.provider"),
             enableSorting: false,
             cell: ({ row }: { row: Row<StockFeatures, AiAgentDto> }) => (
                 <span dir="ltr" className="text-muted-foreground text-sm">
-                    {row.original.provider ?? "پیش‌فرض"}
+                    {row.original.provider ?? t("ai.default")}
                 </span>
             ),
         },
         {
             id: "model",
-            header: "مدل",
+            header: t("ai.fields.model"),
             enableSorting: false,
             cell: ({ row }: { row: Row<StockFeatures, AiAgentDto> }) => (
                 <span dir="ltr" className="text-muted-foreground text-sm">
-                    {row.original.model ?? "پیش‌فرض"}
+                    {row.original.model ?? t("ai.default")}
                 </span>
             ),
         },
         {
             id: "activity",
-            header: "الان",
+            header: t("ai.fields.now"),
             enableSorting: false,
             // The one column that comes from the live channel rather than the
             // registry: it says which agent is being asked *right now*, so an
@@ -569,41 +574,49 @@ export function AiSettingsSection() {
             <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
                 <StatusTile
                     icon={IconStar}
-                    label="ارائه‌دهنده پیش‌فرض"
+                    label={t("ai.tiles.defaultProvider")}
                     value={
                         defaultProvider ? (
                             <span dir="ltr">{defaultProvider.name}</span>
                         ) : (
-                            "تعیین نشده"
+                            t("ai.tiles.notSet")
                         )
                     }
                     hint={
                         defaultProvider
                             ? driverLabel(defaultProvider.driver)
-                            : "هر عاملی که اتصال ندارد به این ارائه‌دهنده نیاز دارد."
+                            : t("ai.tiles.needsDefaultHint")
                     }
                     tone={defaultProvider ? "success" : "warning"}
                 />
                 <StatusTile
                     icon={IconBrain}
-                    label="ارائه‌دهنده‌های فعال"
-                    value={`${activeProviders.length.toLocaleString("fa-IR")} از ${providers.length.toLocaleString("fa-IR")}`}
-                    hint="ارائه‌دهندهٔ غیرفعال از انتخاب‌های تازه کنار گذاشته می‌شود."
+                    label={t("ai.tiles.activeProviders")}
+                    value={t("ai.tiles.ofTotal", {
+                        active: activeProviders.length.toLocaleString("fa-IR"),
+                        total: providers.length.toLocaleString("fa-IR"),
+                    })}
+                    hint={t("ai.tiles.inactiveProviderHint")}
                 />
                 <StatusTile
                     icon={IconCpu}
-                    label="مدل‌های ثبت‌شده"
+                    label={t("ai.tiles.registeredModels")}
                     value={modelCount.toLocaleString("fa-IR")}
-                    hint="نام مدل را همان طور که ارائه‌دهنده می‌شناسد ثبت کنید."
+                    hint={t("ai.tiles.modelNameHint")}
                 />
                 <StatusTile
                     icon={IconRobot}
-                    label="عامل‌های متصل"
-                    value={`${boundAgents.toLocaleString("fa-IR")} از ${agents.length.toLocaleString("fa-IR")}`}
+                    label={t("ai.tiles.boundAgents")}
+                    value={t("ai.tiles.ofTotal", {
+                        active: boundAgents.toLocaleString("fa-IR"),
+                        total: agents.length.toLocaleString("fa-IR"),
+                    })}
                     hint={
                         runningAgents > 0
-                            ? `${runningAgents.toLocaleString("fa-IR")} اجرا همین حالا در جریان است.`
-                            : "بقیه ارائه‌دهنده و مدل پیش‌فرض را به ارث می‌برند."
+                            ? t("ai.tiles.runningNowHint", {
+                                  count: runningAgents.toLocaleString("fa-IR"),
+                              })
+                            : t("ai.tiles.inheritRestHint")
                     }
                     onClick={runningAgents > 0 ? () => setActivityOpen(true) : undefined}
                 />
@@ -613,15 +626,15 @@ export function AiSettingsSection() {
                 <TabsList>
                     <TabsTrigger value="providers">
                         <IconBrain className="size-4" />
-                        ارائه‌دهنده‌ها
+                        {t("ai.tabs.providers")}
                     </TabsTrigger>
                     <TabsTrigger value="models">
                         <IconCpu className="size-4" />
-                        مدل‌ها
+                        {t("ai.tabs.models")}
                     </TabsTrigger>
                     <TabsTrigger value="agents">
                         <IconRobot className="size-4" />
-                        عامل‌ها
+                        {t("ai.tabs.agents")}
                         {runningAgents > 0 && (
                             <Badge variant="info" className="ms-1">
                                 {runningAgents.toLocaleString("fa-IR")}
@@ -634,12 +647,11 @@ export function AiSettingsSection() {
                     <Card>
                         <CardHeader className="flex flex-wrap items-start justify-between gap-3">
                             <div className="grid gap-1">
-                                <CardTitle>درگاه‌ها و کلیدهای دسترسی</CardTitle>
+                                <CardTitle>
+                                    {t("ai.providersCard.title")}
+                                </CardTitle>
                                 <CardDescription>
-                                    هر عاملی که اتصال مشخصی ندارد از
-                                    ارائه‌دهنده پیش‌فرض استفاده می‌کند؛ خالی بودن
-                                    کلید برای Ollama محلی حالت درست است، نه
-                                    نقص.
+                                    {t("ai.providersCard.description")}
                                 </CardDescription>
                             </div>
                             {canManage && (
@@ -648,7 +660,7 @@ export function AiSettingsSection() {
                                     onClick={openCreateProvider}
                                 >
                                     <IconPlus className="size-4" />
-                                    افزودن ارائه‌دهنده
+                                    {t("ai.addProvider")}
                                 </Button>
                             )}
                         </CardHeader>
@@ -661,7 +673,7 @@ export function AiSettingsSection() {
                                 title=""
                                 icon={IconBrain}
                                 embedded
-                                searchPlaceholder="جستجوی نام یا نشانی…"
+                                searchPlaceholder={t("ai.providersCard.searchPlaceholder")}
                                 globalFilter={providersUrl.globalFilter}
                                 onGlobalFilterChange={
                                     providersUrl.onGlobalFilterChange
@@ -669,7 +681,7 @@ export function AiSettingsSection() {
                                 actions={[
                                     {
                                         id: "refresh",
-                                        label: "بازخوانی",
+                                        label: t("ai.reload"),
                                         icon: IconRefresh,
                                         onClick: () => void refetchProviders(),
                                         disabled: providersFetching,
@@ -677,7 +689,7 @@ export function AiSettingsSection() {
                                 ]}
                                 onRetry={() => void refetchProviders()}
                                 colSpan={providerColumns.length}
-                                emptyMessage="هنوز ارائه‌دهنده‌ای ثبت نشده است"
+                                emptyMessage={t("ai.providersCard.empty")}
                                 emptyAction={
                                     canManage ? (
                                         <Button
@@ -685,7 +697,7 @@ export function AiSettingsSection() {
                                             onClick={openCreateProvider}
                                         >
                                             <IconPlus className="size-4" />
-                                            افزودن ارائه‌دهنده
+                                            {t("ai.addProvider")}
                                         </Button>
                                     ) : undefined
                                 }
@@ -728,14 +740,14 @@ export function AiSettingsSection() {
                 <TabsContent value="agents">
                     <Card>
                         <CardHeader>
-                            <CardTitle>عامل‌ها</CardTitle>
+                            <CardTitle>{t("ai.tabs.agents")}</CardTitle>
                             <CardDescription>
-                                عامل‌ها را دامنه‌های مصرف‌کننده تعریف می‌کنند و
-                                اینجا فقط به آن‌ها متصل می‌شوند. عامل بدون اتصال،
-                                ارائه‌دهنده و مدل پیش‌فرض را به ارث می‌برد
+                                {t("ai.agentsCard.description")}
                                 {defaultProvider
-                                    ? ` — اکنون «${defaultProvider.name}».`
-                                    : " — و هنوز پیش‌فرضی تعیین نشده است."}
+                                    ? t("ai.agentsCard.nowDefault", {
+                                          name: defaultProvider.name,
+                                      })
+                                    : t("ai.agentsCard.noDefaultYet")}
                             </CardDescription>
                         </CardHeader>
                         <CardContent className="p-0">
@@ -747,7 +759,7 @@ export function AiSettingsSection() {
                                 title=""
                                 icon={IconRobot}
                                 embedded
-                                searchPlaceholder="جستجوی کلید، عنوان یا کلاس…"
+                                searchPlaceholder={t("ai.agentsCard.searchPlaceholder")}
                                 globalFilter={agentsUrl.globalFilter}
                                 onGlobalFilterChange={
                                     agentsUrl.onGlobalFilterChange
@@ -755,7 +767,7 @@ export function AiSettingsSection() {
                                 actions={[
                                     {
                                         id: "refresh",
-                                        label: "بازخوانی",
+                                        label: t("ai.reload"),
                                         icon: IconRefresh,
                                         onClick: () => void refetchAgents(),
                                         disabled: agentsFetching,
@@ -763,7 +775,7 @@ export function AiSettingsSection() {
                                 ]}
                                 onRetry={() => void refetchAgents()}
                                 colSpan={agentColumns.length}
-                                emptyMessage="هنوز عاملی ثبت نشده است"
+                                emptyMessage={t("ai.agentsCard.empty")}
                                 views={TABLE_AND_CARD_VIEWS}
                                 view={agentsView.view}
                                 onViewChange={agentsView.setView}
@@ -781,8 +793,8 @@ export function AiSettingsSection() {
                                                     badges={[
                                                         {
                                                             label: agent.is_bound
-                                                                ? "متصل"
-                                                                : "ارث‌بری",
+                                                                ? t("ai.bound")
+                                                                : t("ai.inheriting"),
                                                             tone: agent.is_bound
                                                                 ? "info"
                                                                 : "outline",
@@ -811,7 +823,7 @@ export function AiSettingsSection() {
                                                             ? [
                                                                   {
                                                                       icon: IconActivity,
-                                                                      label: "در حال اجرا",
+                                                                      label: t("ai.running"),
                                                                   },
                                                               ]
                                                             : []),
@@ -956,11 +968,9 @@ function ModelsTab({
         <Card>
             <CardHeader className="flex flex-wrap items-start justify-between gap-3">
                 <div className="grid gap-1">
-                    <CardTitle>مدل‌های ثبت‌شده</CardTitle>
+                    <CardTitle>{t("ai.tiles.registeredModels")}</CardTitle>
                     <CardDescription>
-                        یک نام مدل فقط در محدوده ارائه‌دهنده خودش یکتاست؛ پس هر
-                        ردیف می‌گوید متعلق به کدام درگاه است. افزودن، ویرایش و
-                        حذف از کنار همان ارائه‌دهنده انجام می‌شود.
+                        {t("ai.modelsCard.description")}
                     </CardDescription>
                 </div>
             </CardHeader>
@@ -971,7 +981,7 @@ function ModelsTab({
                         <Input
                             value={query}
                             onChange={(event) => setQuery(event.target.value)}
-                            placeholder="جستجوی نام مدل یا ارائه‌دهنده…"
+                            placeholder={t("ai.modelsCard.searchPlaceholder")}
                             className="ps-8"
                         />
                     </div>
@@ -987,7 +997,7 @@ function ModelsTab({
                                 }
                                 onClick={() => setProviderFilter("all")}
                             >
-                                همه
+                                {t("ai.all")}
                             </Button>
                             {providerNames.map((name) => (
                                 <Button
@@ -1014,17 +1024,17 @@ function ModelsTab({
                         onClick={onRefresh}
                     >
                         <IconRefresh className="size-3.5" />
-                        بازخوانی
+                        {t("ai.reload")}
                     </Button>
                 </div>
 
                 {isError ? (
                     <div className="grid place-items-center gap-2 py-10 text-center">
                         <p className="text-muted-foreground text-sm">
-                            فهرست مدل‌ها خوانده نشد.
+                            {t("ai.modelsCard.loadFailed")}
                         </p>
                         <Button type="button" variant="outline" onClick={onRetry}>
-                            تلاش دوباره
+                            {t("ai.tryAgain")}
                         </Button>
                     </div>
                 ) : isLoading ? (
@@ -1032,16 +1042,16 @@ function ModelsTab({
                 ) : filtered.length === 0 ? (
                     <p className="text-muted-foreground py-10 text-center text-sm">
                         {models.length === 0
-                            ? "هنوز مدلی ثبت نشده است. از تب ارائه‌دهنده‌ها، «مدیریت مدل‌ها» را باز کنید."
-                            : "مدلی با این جستجو پیدا نشد."}
+                            ? t("ai.modelsCard.emptyNoModels")
+                            : t("ai.modelsCard.emptyNoMatch")}
                     </p>
                 ) : (
                     <Table>
                         <TableHeader>
                             <TableRow>
-                                <TableHead>مدل</TableHead>
-                                <TableHead>ارائه‌دهنده</TableHead>
-                                <TableHead>قابلیت‌ها</TableHead>
+                                <TableHead>{t("ai.fields.model")}</TableHead>
+                                <TableHead>{t("ai.fields.provider")}</TableHead>
+                                <TableHead>{t("ai.fields.capabilities")}</TableHead>
                                 <TableHead className="w-0" />
                             </TableRow>
                         </TableHeader>
@@ -1066,7 +1076,7 @@ function ModelsTab({
                                                 </span>
                                                 {!model.is_active && (
                                                     <Badge variant="outline">
-                                                        غیرفعال
+                                                        {t("common.inactive")}
                                                     </Badge>
                                                 )}
                                             </div>
@@ -1119,7 +1129,7 @@ function ModelsTab({
                                                     }
                                                 >
                                                     <IconPencil className="size-4" />
-                                                    ویرایش
+                                                    {t("common.edit")}
                                                 </Button>
                                             )}
                                         </TableCell>
@@ -1247,7 +1257,7 @@ function ProviderCardGrid({
                             ...(provider.is_default
                                 ? [
                                       {
-                                          label: "پیش‌فرض",
+                                          label: t("ai.default"),
                                           tone: "info" as const,
                                       },
                                   ]
@@ -1256,7 +1266,7 @@ function ProviderCardGrid({
                                 ? []
                                 : [
                                       {
-                                          label: "غیرفعال",
+                                          label: t("common.inactive"),
                                           tone: "secondary" as const,
                                       },
                                   ]),
@@ -1264,7 +1274,7 @@ function ProviderCardGrid({
                             !isKeyless(provider.driver)
                                 ? [
                                       {
-                                          label: "کلید ندارد",
+                                          label: t("ai.noKey"),
                                           tone: "warning" as const,
                                       },
                                   ]
@@ -1273,13 +1283,18 @@ function ProviderCardGrid({
                         items={[
                             {
                                 icon: IconCpu,
-                                label: `${provider.models.length.toLocaleString("fa-IR")} مدل`,
+                                label: t("ai.modelsCount", {
+                                    count:
+                                        provider.models.length.toLocaleString(
+                                            "fa-IR",
+                                        ),
+                                }),
                             },
                             ...(provider.has_api_key
                                 ? [
                                       {
                                           icon: IconKey,
-                                          label: "کلید ذخیره شده",
+                                          label: t("ai.keyStoredCard"),
                                       },
                                   ]
                                 : []),
@@ -1294,7 +1309,7 @@ function ProviderCardGrid({
                             onClick={() => onTest(provider)}
                         >
                             <IconActivity className="size-3.5" />
-                            {testing ? "در حال تست…" : "تست اتصال"}
+                            {testing ? t("ai.testing") : t("ai.testConnection")}
                         </Button>
                         <Button
                             type="button"
@@ -1303,7 +1318,7 @@ function ProviderCardGrid({
                             onClick={() => onOpenModels(provider)}
                         >
                             <IconSparkles className="size-3.5" />
-                            مدل‌ها
+                            {t("ai.tabs.models")}
                         </Button>
                     </RecordCard>
                 );

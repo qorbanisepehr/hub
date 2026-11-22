@@ -332,6 +332,91 @@ const PERMISSION_GROUPS = [
     },
 ];
 const ALL_PERMISSIONS = PERMISSION_GROUPS.flatMap((g) => g.permissions);
+
+/** The AI registry (Settings → AI): two providers, three models, two agents. */
+const AI_MODELS_LOCAL = [
+    {
+        provider_name: "local",
+        model_name: "gpt-oss:20b",
+        label: null,
+        display_label: "gpt-oss:20b",
+        capabilities: ["text", "structured-output"],
+        is_active: true,
+    },
+    {
+        provider_name: "local",
+        model_name: "qwen3:8b",
+        label: "کیوئن ۸ میلیارد",
+        display_label: "کیوئن ۸ میلیارد",
+        capabilities: ["text", "embeddings"],
+        is_active: false,
+    },
+];
+const AI_MODELS_OPENROUTER = [
+    {
+        provider_name: "openrouter",
+        model_name: "anthropic/claude-sonnet-4",
+        label: "کلاد سونت",
+        display_label: "کلاد سونت",
+        capabilities: ["text", "vision", "structured-output", "transcription"],
+        is_active: true,
+    },
+];
+const AI_PROVIDERS = [
+    {
+        name: "local",
+        driver: "ollama",
+        base_url: null,
+        has_api_key: false,
+        headers: null,
+        is_active: true,
+        is_default: true,
+        models: AI_MODELS_LOCAL,
+    },
+    {
+        name: "openrouter",
+        driver: "openrouter",
+        base_url: "https://openrouter.ai/api/v1",
+        has_api_key: true,
+        headers: null,
+        is_active: false,
+        is_default: false,
+        models: AI_MODELS_OPENROUTER,
+    },
+    {
+        // A hosted driver with no stored key: the one row that must wear the
+        // «کلید ندارد» warning badge (the keyless Ollama row must not).
+        name: "anthropic",
+        driver: "anthropic",
+        base_url: null,
+        has_api_key: false,
+        headers: null,
+        is_active: true,
+        is_default: false,
+        models: [],
+    },
+];
+const AI_AGENTS = [
+    {
+        key: "board-meeting.summary",
+        label: "خلاصهٔ جلسات هیئت مدیره",
+        agent_class: "App\\Domains\\BoardMeetings\\Agents\\SummaryAgent",
+        is_bound: true,
+        provider: "local",
+        model: "gpt-oss:20b",
+        settings: null,
+    },
+    {
+        key: "tagging.consolidate",
+        label: null,
+        agent_class: "App\\Domains\\Tags\\Agents\\ConsolidateAgent",
+        is_bound: false,
+        provider: null,
+        model: null,
+        settings: null,
+    },
+];
+
 const USERS = [
     {
         id: 1,
@@ -656,6 +741,23 @@ const STUBS = {
     "/api/cv/bank": () => ({
         data: CVS,
         meta: { current_page: 1, last_page: 1, per_page: 10, total: CVS.length },
+    }),
+    "/api/ai/providers": () => ({
+        data: AI_PROVIDERS,
+        meta: { current_page: 1, last_page: 1, per_page: 15, total: AI_PROVIDERS.length },
+    }),
+    "/api/ai/agents": () => ({
+        data: AI_AGENTS,
+        meta: { current_page: 1, last_page: 1, per_page: 15, total: AI_AGENTS.length },
+    }),
+    "/api/ai/models": () => ({
+        data: [...AI_MODELS_LOCAL, ...AI_MODELS_OPENROUTER],
+        meta: {
+            current_page: 1,
+            last_page: 1,
+            per_page: 15,
+            total: AI_MODELS_LOCAL.length + AI_MODELS_OPENROUTER.length,
+        },
     }),
 };
 

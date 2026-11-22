@@ -12,6 +12,7 @@ import {
 } from "@/components/ui/select";
 import { useUpdateAiAgentBinding } from "@/features/ai/hooks";
 import type { AiAgentDto, AiProviderDto } from "@/features/ai/types";
+import { t } from "@/lib/i18n";
 
 /**
  * Point one agent at a provider and a model — or at neither.
@@ -84,7 +85,7 @@ export function AiAgentDialog({
     // where the label belonged.
     const providerLabels = useMemo(
         () => ({
-            [INHERIT]: "ارائه‌دهنده پیش‌فرض (بدون اتصال)",
+            [INHERIT]: t("ai.agentDialog.inheritProvider"),
             ...Object.fromEntries(activeProviders.map((p) => [p.name, p.name])),
         }),
         [activeProviders],
@@ -92,7 +93,7 @@ export function AiAgentDialog({
 
     const modelLabels = useMemo(
         () => ({
-            [INHERIT]: "مدل پیش‌فرض ارائه‌دهنده",
+            [INHERIT]: t("ai.agentDialog.inheritModel"),
             ...Object.fromEntries(
                 availableModels.map((m) => [m.model_name, m.display_label]),
             ),
@@ -117,15 +118,14 @@ export function AiAgentDialog({
         <ResponsiveDialog
             open={open} onOpenChange={onOpenChange}
             size="md"
-            title={<>اتصال عامل</>}
+            title={<>{t("ai.agentDialog.title")}</>}
             description={<>
                 <span dir="ltr" className="font-medium">
                     {agent.key}
                 </span>
                 {agent.label ? ` — ${agent.label}` : ""}
                 <br />
-                کلاس عامل و کلید آن متعلق به دامنه مصرف‌کننده است و از
-                اینجا تغییر نمی‌کنند.
+                {t("ai.agentDialog.description")}
             </>}
             footer={
                 <>
@@ -134,21 +134,21 @@ export function AiAgentDialog({
                         variant="outline"
                         onClick={() => onOpenChange(false)}
                     >
-                        انصراف
+                        {t("common.cancel")}
                     </Button>
                     <Button
                         type="button"
                         onClick={handleSave}
                         disabled={update.isPending}
                     >
-                        ذخیره
+                        {t("common.save")}
                     </Button>
                 </>
             }
         >
             <div className="grid gap-4 py-2">
                 <div className="grid gap-2">
-                    <Label htmlFor="ai-agent-provider">ارائه‌دهنده</Label>
+                    <Label htmlFor="ai-agent-provider">{t("ai.fields.provider")}</Label>
                     <Select
                         value={providerName}
                         items={providerLabels}
@@ -166,7 +166,7 @@ export function AiAgentDialog({
                         </SelectTrigger>
                         <SelectContent>
                             <SelectItem value={INHERIT}>
-                                ارائه‌دهنده پیش‌فرض (بدون اتصال)
+                                {t("ai.agentDialog.inheritProvider")}
                             </SelectItem>
                             {activeProviders.map((provider) => (
                                 <SelectItem
@@ -180,13 +180,13 @@ export function AiAgentDialog({
                     </Select>
                     <p className="text-muted-foreground text-xs">
                         {providerName === INHERIT
-                            ? "با تغییر ارائه‌دهنده پیش‌فرض، این عامل هم دنبال آن می‌رود."
-                            : "این عامل همیشه همین ارائه‌دهنده را به کار می‌برد، حتی وقتی پیش‌فرض عوض شود."}
+                            ? t("ai.agentDialog.providerInheritHint")
+                            : t("ai.agentDialog.providerPinnedHint")}
                     </p>
                 </div>
 
                 <div className="grid gap-2">
-                    <Label htmlFor="ai-agent-model">مدل</Label>
+                    <Label htmlFor="ai-agent-model">{t("ai.fields.model")}</Label>
                     <Select
                         value={modelName}
                         items={modelLabels}
@@ -203,7 +203,7 @@ export function AiAgentDialog({
                         </SelectTrigger>
                         <SelectContent>
                             <SelectItem value={INHERIT}>
-                                مدل پیش‌فرض ارائه‌دهنده
+                                {t("ai.agentDialog.inheritModel")}
                             </SelectItem>
                             {availableModels.map((model) => (
                                 <SelectItem
@@ -217,7 +217,7 @@ export function AiAgentDialog({
                     </Select>
                     {providerName === INHERIT && (
                         <p className="text-muted-foreground text-xs">
-                            برای انتخاب مدل، اول یک ارائه‌دهنده انتخاب کنید.
+                            {t("ai.agentDialog.pickProviderFirst")}
                         </p>
                     )}
                 </div>

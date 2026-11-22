@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import type { PaginatedResponse } from "@/lib/types";
 
 /**
@@ -34,9 +35,9 @@ export type AiCapability =
 /**
  * The drivers the form offers, with the Persian label each one gets.
  *
- * The label is presentation, so it lives on the client; the *value* is the
- * wire contract and comes from the server's enum. A driver the server adds
- * later shows up in the raw select rather than disappearing.
+ * The label is presentation, so it lives in the Persian dictionary; the
+ * *value* is the wire contract and comes from the server's enum. A driver
+ * the server adds later shows up in the raw select rather than disappearing.
  */
 export const AI_DRIVERS: ReadonlyArray<{
     value: AiDriver;
@@ -46,23 +47,69 @@ export const AI_DRIVERS: ReadonlyArray<{
     /** Whether a URL makes sense; the hosted drivers bring their own. */
     hasBaseUrl: boolean;
 }> = [
-    { value: "ollama", label: "Ollama (محلی)", keyless: true, hasBaseUrl: true },
-    { value: "openai-compatible", label: "سازگار با OpenAI", keyless: false, hasBaseUrl: true },
-    { value: "openai", label: "OpenAI", keyless: false, hasBaseUrl: true },
-    { value: "anthropic", label: "Anthropic", keyless: false, hasBaseUrl: false },
-    { value: "gemini", label: "Gemini", keyless: false, hasBaseUrl: false },
-    { value: "openrouter", label: "OpenRouter", keyless: false, hasBaseUrl: true },
+    {
+        value: "ollama",
+        label: t("ai.drivers.ollama"),
+        keyless: true,
+        hasBaseUrl: true,
+    },
+    {
+        value: "openai-compatible",
+        label: t("ai.drivers.openaiCompatible"),
+        keyless: false,
+        hasBaseUrl: true,
+    },
+    {
+        value: "openai",
+        label: t("ai.drivers.openai"),
+        keyless: false,
+        hasBaseUrl: true,
+    },
+    {
+        value: "anthropic",
+        label: t("ai.drivers.anthropic"),
+        keyless: false,
+        hasBaseUrl: false,
+    },
+    {
+        value: "gemini",
+        label: t("ai.drivers.gemini"),
+        keyless: false,
+        hasBaseUrl: false,
+    },
+    {
+        value: "openrouter",
+        label: t("ai.drivers.openrouter"),
+        keyless: false,
+        hasBaseUrl: true,
+    },
 ];
 
 export const AI_CAPABILITIES: ReadonlyArray<{
     value: AiCapability;
     label: string;
 }> = [
-    { value: "text", label: "متن" },
-    { value: "structured-output", label: "خروجی ساختاریافته" },
-    { value: "embeddings", label: "برداری‌سازی" },
-    { value: "vision", label: "تصویر" },
-    { value: "transcription", label: "رونویسی" },
+
+    {
+        value: "text",
+        label: t("ai.capabilities.text"),
+    },
+    {
+        value: "structured-output",
+        label: t("ai.capabilities.structuredOutput"),
+    },
+    {
+        value: "embeddings",
+        label: t("ai.capabilities.embeddings"),
+    },
+    {
+        value: "vision",
+        label: t("ai.capabilities.vision"),
+    },
+    {
+        value: "transcription",
+        label: t("ai.capabilities.transcription"),
+    },
 ];
 
 /**
