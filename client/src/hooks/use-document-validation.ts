@@ -1,6 +1,7 @@
 import { useCallback } from "react";
 import type { DocumentRequirement } from "@/features/documents/types";
 import { formatBytes } from "@/lib/file-utils";
+import { t } from "@/lib/i18n";
 
 export function useDocumentValidation(requirement: DocumentRequirement | null) {
     const validateFile = useCallback(
@@ -15,7 +16,9 @@ export function useDocumentValidation(requirement: DocumentRequirement | null) {
                 file.size < requirement.min_file_size
             ) {
                 errors.push(
-                    `حجم فایل نباید کمتر از ${formatBytes(requirement.min_file_size)} باشد.`,
+                    t("uploads.validation.minSize", {
+            size: formatBytes(requirement.min_file_size),
+        }),
                 );
             }
 
@@ -24,7 +27,9 @@ export function useDocumentValidation(requirement: DocumentRequirement | null) {
                 file.size > requirement.max_file_size
             ) {
                 errors.push(
-                    `حجم فایل نباید بیشتر از ${formatBytes(requirement.max_file_size)} باشد.`,
+                    t("uploads.validation.maxSize", {
+            size: formatBytes(requirement.max_file_size),
+        }),
                 );
             }
 
@@ -33,7 +38,7 @@ export function useDocumentValidation(requirement: DocumentRequirement | null) {
                 requirement.mime_types &&
                 !requirement.mime_types.includes(file.type)
             ) {
-                errors.push(`فرمت فایل مجاز نیست.`);
+                errors.push(t("uploads.validation.format"));
             }
 
             // Image dimensions
@@ -55,22 +60,22 @@ export function useDocumentValidation(requirement: DocumentRequirement | null) {
 
                             if (min_width && img.width < min_width) {
                                 errors.push(
-                                    `عرض تصویر باید حداقل ${min_width} پیکسل باشد.`,
+                                    t("uploads.validation.minWidth", { n: min_width }),
                                 );
                             }
                             if (min_height && img.height < min_height) {
                                 errors.push(
-                                    `ارتفاع تصویر باید حداقل ${min_height} پیکسل باشد.`,
+                                    t("uploads.validation.minHeight", { n: min_height }),
                                 );
                             }
                             if (max_width && img.width > max_width) {
                                 errors.push(
-                                    `عرض تصویر نباید بیشتر از ${max_width} پیکسل باشد.`,
+                                    t("uploads.validation.maxWidth", { n: max_width }),
                                 );
                             }
                             if (max_height && img.height > max_height) {
                                 errors.push(
-                                    `ارتفاع تصویر نباید بیشتر از ${max_height} پیکسل باشد.`,
+                                    t("uploads.validation.maxHeight", { n: max_height }),
                                 );
                             }
                             resolve();
@@ -82,7 +87,7 @@ export function useDocumentValidation(requirement: DocumentRequirement | null) {
                         "error",
                         () => {
                             URL.revokeObjectURL(objectUrl);
-                            errors.push("فایل تصویری معتبر نیست.");
+                            errors.push(t("uploads.validation.invalidImage"));
                             resolve();
                         },
                         { once: true },

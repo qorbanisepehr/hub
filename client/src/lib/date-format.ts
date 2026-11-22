@@ -1,3 +1,5 @@
+import { t } from "@/lib/i18n";
+
 const persianDateFormatter = new Intl.DateTimeFormat("fa-IR", {
     year: "numeric",
     month: "2-digit",
@@ -95,10 +97,10 @@ export function toPersianDateRange(
         return `${toPersianDate(from)} — ${toPersianDate(to)}`;
     }
     if (from) {
-        return `از ${toPersianDate(from)}`;
+        return t("common.fromDate", { date: toPersianDate(from) });
     }
     if (to) {
-        return `تا ${toPersianDate(to)}`;
+        return t("common.toDate", { date: toPersianDate(to) });
     }
     return fallback;
 }
@@ -127,5 +129,7 @@ export function toPersianDayCount(
         return null;
     }
 
-    return `${persianNumberFormatter.format(days)} روز`;
+    return t("common.dayCount", {
+        count: persianNumberFormatter.format(days),
+    });
 }

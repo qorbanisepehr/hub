@@ -4,6 +4,7 @@ import { z } from "zod";
 
 import type { NavigateFn } from "@/hooks/use-table-url-state";
 import type { DataTableViewOption } from "./view-mode-switcher";
+import { t } from "@/lib/i18n";
 
 /**
  * The search param every list route declares to offer alternate renderings
@@ -14,8 +15,8 @@ export const listViewSchema = z.enum(["table", "card"]).optional();
 
 /** The baseline every card-capable list offers: the table and a card grid. */
 export const TABLE_AND_CARD_VIEWS: DataTableViewOption[] = [
-    { mode: "table", label: "جدول", icon: IconTable },
-    { mode: "card", label: "کارتی", icon: IconLayoutGrid },
+    { mode: "table", label: t("dataTable.viewTable"), icon: IconTable },
+    { mode: "card", label: t("dataTable.viewCard"), icon: IconLayoutGrid },
 ];
 
 type UseListViewParams = {

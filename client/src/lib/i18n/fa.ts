@@ -49,6 +49,13 @@ export const fa = {
         loadingOptions: "در حال بارگذاری گزینه‌ها…",
         searchEllipsis: "جستجو…",
         copyright: "تمامی حقوق محفوظ است",
+        yes: "بله",
+        no: "خیر",
+        maxChars: "حداکثر {max} کاراکتر.",
+        maxN: "حداکثر {max}",
+        fromDate: "از {date}",
+        toDate: "تا {date}",
+        dayCount: "{count} روز",
     },
     a11y: {
         breadcrumb: "مسیر صفحه",
@@ -120,6 +127,8 @@ export const fa = {
         rowsPerPage: "ردیف در هر صفحه",
         totalCount: "تعداد کل",
         pageOf: "صفحه {current} از {total}",
+        viewTable: "جدول",
+        viewCard: "کارتی",
     },
     errors: {
         forbiddenTitle: "دسترسی غیرمجاز",
@@ -135,6 +144,9 @@ export const fa = {
         unknownDescription: "خطایی رخ داده است. لطفاً بعداً دوباره تلاش کنید.",
         loadTitle: "خطا در بارگذاری اطلاعات",
         uiTitle: "خطای غیرمنتظره در رابط کاربری",
+        forbiddenAction: "شما مجوز این عملیات را ندارید",
+        serverToast: "خطای سرور. لطفاً بعداً دوباره تلاش کنید.",
+        networkToast: "خطای شبکه. اتصال اینترنت خود را بررسی کنید.",
     },
     uploads: {
         typeError: "فرمت فایل انتخاب‌شده مجاز نیست.",
@@ -153,11 +165,35 @@ export const fa = {
         typeImage: "تصویر",
         typeTable: "جدول",
         unknownType: "نوع نامشخص",
+        fileDeleted: "فایل حذف شد",
+        fileDeleteError: "خطا در حذف فایل",
+        fileUploaded: "فایل با موفقیت آپلود شد",
+        fileUploadError: "خطا در بارگذاری فایل",
+        validation: {
+            minSize: "حجم فایل نباید کمتر از {size} باشد.",
+            maxSize: "حجم فایل نباید بیشتر از {size} باشد.",
+            format: "فرمت فایل مجاز نیست.",
+            minWidth: "عرض تصویر باید حداقل {n} پیکسل باشد.",
+            minHeight: "ارتفاع تصویر باید حداقل {n} پیکسل باشد.",
+            maxWidth: "عرض تصویر نباید بیشتر از {n} پیکسل باشد.",
+            maxHeight: "ارتفاع تصویر نباید بیشتر از {n} پیکسل باشد.",
+            invalidImage: "فایل تصویری معتبر نیست.",
+        },
+        /** File-size units (lib/file-utils.tsx formatBytes). */
+        fileSize: {
+            zero: "۰ بایت",
+            byte: "بایت",
+            kilobyte: "کیلوبایت",
+            megabyte: "مگابایت",
+            gigabyte: "گیگابایت",
+        },
     },
     share: {
         title: "اشتراک‌گذاری",
         copyLink: "کپی لینک",
         linkCopied: "لینک کپی شد.",
+        copied: "کپی شد.",
+        copyFailed: "کپی نشد — دسترسی به حافظهٔ موقت ممکن نشد.",
         downloadQr: "دانلود QR",
         email: "ایمیل",
         sms: "پیامک",
@@ -220,6 +256,39 @@ export const fa = {
         loadingMore: "بارگذاری...",
         loadedCount: "{count} مورد بارگذاری شد",
         createNew: "ایجاد مورد جدید",
+    },
+    /** Static breadcrumb labels for non-nav routes (lib/breadcrumbs.ts). */
+    breadcrumbs: {
+        profile: "پروفایل",
+        profileEdit: "ویرایش پروفایل",
+        unauthorized: "دسترسی غیرمجاز",
+        employeeCreate: "ایجاد کارمند",
+        employeeDetail: "جزئیات کارمند",
+        employeeEdit: "ویرایش کارمند",
+        userCreate: "ایجاد کاربر",
+        userDetail: "جزئیات کاربر",
+        userEdit: "ویرایش کاربر",
+        userRoles: "نقش‌های کاربر",
+        roleCreate: "ایجاد نقش",
+        roleDetail: "جزئیات نقش",
+        cvDetail: "جزئیات رزومه",
+        auditRetention: "سیاست نگهداری لاگ‌ها",
+        auditDetail: "جزئیات رویداد",
+    },
+    /** Shared zod/issue fallbacks and document-requirement messages. */
+    validation: {
+        invalidField: "مقدار واردشده برای این فیلد معتبر نیست.",
+        invalidValue: "مقدار واردشده معتبر نیست.",
+        invalidFormat: "فرمت مقدار واردشده صحیح نیست.",
+        fallback: "خطای اعتبارسنجی",
+        /** Humanizes `files.N` indices in server validation messages. */
+        fileShorthand: "فایل",
+        docRequired: "«{label}» الزامی است و بارگذاری نشده است.",
+        docFieldRequired:
+            "«{label} — {field}» الزامی است و بارگذاری نشده است.",
+        docMaxPages:
+            "حداکثر {max} صفحه برای «{label} — {field}» مجاز است.",
+        docMaxItems: "حداکثر {max} مورد برای «{label}» مجاز است.",
     },
     /** Shared form chrome (components/forms) — caller-provided labels stay in features. */
     forms: {
@@ -421,6 +490,17 @@ export const fa = {
             validate: "بررسی اعتبار",
             unknownError: "خطای ناشناخته",
             allDocs: "همه مدارک بارگذاری شده",
+            sectionSaveError: "خطا در ذخیره‌سازی",
+            wizard: {
+                fixErrorsFirst: "لطفاً خطاهای زیر را اصلاح کنید.",
+                allComplete: "همه فیلدهای الزامی تکمیل شده‌اند.",
+                incompleteTitle: "فیلدهای الزامی ناقص هستند",
+                errorsInThisSection: "{count} خطا در این بخش",
+                andErrorsElsewhere: " و {count} خطا در سایر بخش‌ها",
+                errorsElsewhere: "{count} خطا در سایر بخش‌ها وجود دارد",
+                visibleInReview: " (در «{step}» قابل مشاهده است).",
+                visibleInReviewSuffix: " که در «{step}» قابل مشاهده است.",
+            },
         },
         /** Read-only profile views (components/section-views) + wizard nav. */
         profileViews: {
@@ -3626,6 +3706,8 @@ export const fa = {
             requiredField: "این فیلد الزامی است",
             enterCode: "لطفاً کد تأیید را وارد کنید",
             enterPassword: "لطفاً رمز عبور را وارد کنید",
+            invalidCode: "کد تأیید نامعتبر است.",
+            sendCodeError: "خطا در ارسال کد تأیید.",
         },
         password: {
             label: "رمز عبور",

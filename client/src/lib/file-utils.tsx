@@ -1,4 +1,5 @@
 import * as React from "react";
+import { t } from "@/lib/i18n";
 import {
     IconFile,
     IconFileText,
@@ -84,9 +85,14 @@ export function getFileIcon(
 // ─── File Size ────────────────────────────────────────────────────────────────
 
 export function formatBytes(bytes: number): string {
-    if (bytes === 0) return "۰ بایت";
+    if (bytes === 0) return t("uploads.fileSize.zero");
 
-    const units = ["بایت", "کیلوبایت", "مگابایت", "گیگابایت"];
+    const units = [
+        t("uploads.fileSize.byte"),
+        t("uploads.fileSize.kilobyte"),
+        t("uploads.fileSize.megabyte"),
+        t("uploads.fileSize.gigabyte"),
+    ];
     const index = Math.min(
         Math.floor(Math.log(bytes) / Math.log(1024)),
         units.length - 1,

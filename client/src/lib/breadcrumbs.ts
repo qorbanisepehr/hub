@@ -5,6 +5,8 @@ import {
     type NavItem,
 } from "@/features/dashboard/nav-items";
 
+import { t } from "@/lib/i18n";
+
 export interface Crumb {
     label: string;
     /** Absent on the current page crumb. */
@@ -16,28 +18,28 @@ export interface Crumb {
  * first; `:param` patterns match any single segment and act as fallbacks.
  */
 const PAGE_CRUMBS: Record<string, string> = {
-    "/profile": "پروفایل",
-    "/profile/edit": "ویرایش پروفایل",
-    "/unauthorized": "دسترسی غیرمجاز",
+    "/profile": t("breadcrumbs.profile"),
+    "/profile/edit": t("breadcrumbs.profileEdit"),
+    "/unauthorized": t("breadcrumbs.unauthorized"),
 
-    "/employees/create": "ایجاد کارمند",
-    "/employees/:id": "جزئیات کارمند",
-    "/employees/:id/edit": "ویرایش کارمند",
+    "/employees/create": t("breadcrumbs.employeeCreate"),
+    "/employees/:id": t("breadcrumbs.employeeDetail"),
+    "/employees/:id/edit": t("breadcrumbs.employeeEdit"),
 
-    "/users/create": "ایجاد کاربر",
-    "/users/:userId": "جزئیات کاربر",
-    "/users/:userId/edit": "ویرایش کاربر",
-    "/users/:userId/roles": "نقش‌های کاربر",
+    "/users/create": t("breadcrumbs.userCreate"),
+    "/users/:userId": t("breadcrumbs.userDetail"),
+    "/users/:userId/edit": t("breadcrumbs.userEdit"),
+    "/users/:userId/roles": t("breadcrumbs.userRoles"),
 
-    "/roles/create": "ایجاد نقش",
-    "/roles/:roleId": "جزئیات نقش",
+    "/roles/create": t("breadcrumbs.roleCreate"),
+    "/roles/:roleId": t("breadcrumbs.roleDetail"),
 
-    "/cvs/:id": "جزئیات رزومه",
+    "/cvs/:id": t("breadcrumbs.cvDetail"),
 
-    "/notifications": "اعلان‌ها",
+    "/notifications": t("notifications.title"),
 
-    "/audit/retention": "سیاست نگهداری لاگ‌ها",
-    "/audit/:logId": "جزئیات رویداد",
+    "/audit/retention": t("breadcrumbs.auditRetention"),
+    "/audit/:logId": t("breadcrumbs.auditDetail"),
 };
 
 /** Match a concrete path prefix against a `:param` pattern. */
