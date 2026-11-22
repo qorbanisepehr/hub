@@ -26,6 +26,7 @@ import { ErrorBanner, ErrorSection } from "@/components/layout";
 import { EmptyState } from "@/components/layout";
 import { getApiError } from "@/lib/error-utils";
 import { saveBlobResponse } from "@/lib/download";
+import { t } from "@/lib/i18n";
 import {
     confirmImport,
     dryRunImport,
@@ -39,8 +40,8 @@ import {
 type Phase = "upload" | "preview" | "report";
 
 const FORMATS = [
-    { value: "xlsx", label: "اکسل (xlsx)" },
-    { value: "csv", label: "CSV (سازگار با Excel)" },
+    { value: "xlsx", label: t("imports.formatXlsx") },
+    { value: "csv", label: t("imports.formatCsv") },
 ] as const;
 
 type Format = (typeof FORMATS)[number]["value"];
@@ -140,7 +141,7 @@ export function ImportSection() {
             <Card>
                 <CardContent className="flex items-center gap-2 py-10 text-sm text-muted-foreground">
                     <IconLoader2 className="size-4 animate-spin" />
-                    در حال بارگذاری…
+                    {t("common.loadingEllipsis")}
                 </CardContent>
             </Card>
         );
@@ -149,7 +150,7 @@ export function ImportSection() {
     if (entitiesQuery.isError) {
         return (
             <ErrorSection
-                description="خطا در دریافت فهرست موجودیت‌ها."
+                description={t("imports.entitiesLoadError")}
                 onRetry={() => void entitiesQuery.refetch()}
             />
         );
@@ -159,15 +160,15 @@ export function ImportSection() {
         return (
             <Card>
                 <CardHeader>
-                    <CardTitle>ورود اطلاعات</CardTitle>
+                    <CardTitle>{t("imports.title")}</CardTitle>
                     <CardDescription>
-                        داده‌ها را از فایل قالب به سیستم وارد کنید.
+                        {t("imports.emptyDescription")}
                     </CardDescription>
                 </CardHeader>
                 <CardContent>
                     <EmptyState
                         icon={IconFileSpreadsheet}
-                        message="موجودیتی برای ورود اطلاعات تعریف نشده است."
+                        message={t("imports.noEntities")}
                         variant="compact"
                     />
                 </CardContent>
@@ -178,17 +179,16 @@ export function ImportSection() {
     return (
         <Card>
             <CardHeader>
-                <CardTitle>ورود اطلاعات</CardTitle>
+                <CardTitle>{t("imports.title")}</CardTitle>
                 <CardDescription>
-                    فایل قالب را تکمیل کنید، پیش‌نمایش را بررسی کنید و سپس
-                    تأیید کنید. تا پیش از تأیید، هیچ داده‌ای ذخیره نمی‌شود.
+                    {t("imports.description")}
                 </CardDescription>
             </CardHeader>
             <CardContent className="space-y-6">
                 {phase === "upload" && (
                     <>
                         <div className="space-y-2">
-                            <Label>نوع داده</Label>
+                            <Label>{t("imports.dataType")}</Label>
                             <RadioGroup
                                 value={entityName}
                                 onValueChange={(value) => {
@@ -219,7 +219,7 @@ export function ImportSection() {
                         </div>
 
                         <div className="space-y-2">
-                            <Label>قالب فایل</Label>
+                            <Label>{t("imports.fileFormat")}</Label>
                             <RadioGroup
                                 value={format}
                                 onValueChange={(value) =>
@@ -254,7 +254,7 @@ export function ImportSection() {
                                 onClick={() => void downloadTemplate()}
                             >
                                 <IconDownload className="size-4" />
-                                دانلود قالب خالی
+                                {t("imports.downloadTemplate")}
                             </Button>
 
                             <Button
@@ -263,7 +263,7 @@ export function ImportSection() {
                                 onClick={() => fileInput.current?.click()}
                             >
                                 <IconUpload className="size-4" />
-                                انتخاب فایل
+                                {t("imports.chooseFile")}
                             </Button>
                             <input
                                 ref={fileInput}
@@ -290,7 +290,7 @@ export function ImportSection() {
                             <ErrorBanner
                                 message={
                                     getApiError(dryRun.error) ??
-                                    "خطا در بررسی فایل."
+                                    t("imports.dryRunError")
                                 }
                             />
                         )}
@@ -305,7 +305,7 @@ export function ImportSection() {
                                 ) : (
                                     <IconUpload className="size-4" />
                                 )}
-                                بررسی فایل
+                                {t("imports.reviewFile")}
                             </Button>
                         </div>
                     </>
@@ -349,13 +349,17 @@ function PlanPreview({
         <div className="space-y-6">
             <div className="flex flex-wrap items-center gap-2">
                 <Badge variant={plan.valid ? "secondary" : "destructive"}>
-                    {plan.valid ? "آماده ورود" : "نیازمند اصلاح"}
+                    {plan.valid
+                        ? t("imports.ready")
+                        : t("imports.needsFix")}
                 </Badge>
                 <Badge variant="outline">
                     {formatLabel(plan.source.format)}
                 </Badge>
                 {plan.source.template && (
-                    <Badge variant="outline">قالب رسمی</Badge>
+                    <Badge variant="outline">
+                        {t("imports.officialTemplate")}
+                    </Badge>
                 )}
                 <span className="text-sm text-muted-foreground">
                     {plan.source.file}
@@ -363,14 +367,17 @@ function PlanPreview({
             </div>
 
             <div className="grid grid-cols-3 gap-4 text-center">
-                <StatBox label="ردیف فایل" value={plan.total} />
                 <StatBox
-                    label="قابل ورود"
+                    label={t("imports.statRows")}
+                    value={plan.total}
+                />
+                <StatBox
+                    label={t("imports.statImportable")}
                     value={plan.importable}
                     tone="success"
                 />
                 <StatBox
-                    label="رد شده"
+                    label={t("imports.statRejected")}
                     value={plan.rejected.length}
                     tone={plan.rejected.length > 0 ? "danger" : undefined}
                 />
@@ -378,19 +385,23 @@ function PlanPreview({
 
             {plan.mapping.missing_required.length > 0 && (
                 <ErrorBanner
-                    message={`ستون‌های الزامی در فایل غایب‌اند: ${plan.mapping.missing_required.join("، ")}`}
+                    message={t("imports.missingColumns", {
+                        columns: plan.mapping.missing_required.join("، "),
+                    })}
                 />
             )}
 
             {unknown.length > 0 && (
                 <div className="rounded-lg bg-muted p-3 text-sm text-muted-foreground">
-                    ستون‌های ناشناس (نادیده گرفته می‌شوند): {unknown.join("، ")}
+                    {t("imports.unknownColumns", {
+                        columns: unknown.join("، "),
+                    })}
                 </div>
             )}
 
             {plan.rejected.length > 0 && (
                 <div className="space-y-2">
-                    <Label>ردیف‌های رد شده</Label>
+                    <Label>{t("imports.rejectedRows")}</Label>
                     <ul className="space-y-2">
                         {plan.rejected
                             .slice(0, MAX_SHOWN_REJECTIONS)
@@ -400,7 +411,9 @@ function PlanPreview({
                                     className="rounded-lg bg-destructive/10 p-3 text-sm text-destructive"
                                 >
                                     <span className="font-medium">
-                                        ردیف {rejection.row}:
+                                        {t("imports.rowNumber", {
+                                            n: rejection.row,
+                                        })}
                                     </span>{" "}
                                     {Object.values(rejection.errors)
                                         .flat()
@@ -410,8 +423,9 @@ function PlanPreview({
                     </ul>
                     {plan.rejected.length > MAX_SHOWN_REJECTIONS && (
                         <p className="text-xs text-muted-foreground">
-                            و {plan.rejected.length - MAX_SHOWN_REJECTIONS}{" "}
-                            ردیف دیگر…
+                            {t("imports.moreRows", {
+                                n: plan.rejected.length - MAX_SHOWN_REJECTIONS,
+                            })}
                         </p>
                     )}
                 </div>
@@ -427,10 +441,12 @@ function PlanPreview({
                     ) : (
                         <IconCircleCheck className="size-4" />
                     )}
-                    تأیید و ورود {plan.importable} ردیف
+                    {t("imports.confirmImportRows", {
+                        n: plan.importable,
+                    })}
                 </Button>
                 <Button variant="ghost" onClick={onBack}>
-                    بازگشت
+                    {t("common.back")}
                 </Button>
             </div>
         </div>
@@ -456,16 +472,23 @@ function OutcomeReport({
                     }
                 >
                     {outcome.rejected.length === 0
-                        ? "ورود کامل شد"
-                        : "ورود با موارد رد شده"}
+                        ? t("imports.completed")
+                        : t("imports.completedWithRejections")}
                 </Badge>
             </div>
 
             <div className="grid grid-cols-3 gap-4 text-center">
-                <StatBox label="ایجاد شده" value={outcome.created} tone="success" />
-                <StatBox label="به‌روزرسانی شده" value={outcome.updated} />
                 <StatBox
-                    label="رد شده"
+                    label={t("imports.created")}
+                    value={outcome.created}
+                    tone="success"
+                />
+                <StatBox
+                    label={t("imports.updated")}
+                    value={outcome.updated}
+                />
+                <StatBox
+                    label={t("imports.statRejected")}
                     value={outcome.rejected.length}
                     tone={outcome.rejected.length > 0 ? "danger" : undefined}
                 />
@@ -473,7 +496,7 @@ function OutcomeReport({
 
             {outcome.rejected.length > 0 && (
                 <div className="space-y-2">
-                    <Label>ردیف‌های رد شده</Label>
+                    <Label>{t("imports.rejectedRows")}</Label>
                     <ul className="space-y-2">
                         {outcome.rejected
                             .slice(0, MAX_SHOWN_REJECTIONS)
@@ -483,7 +506,9 @@ function OutcomeReport({
                                     className="rounded-lg bg-destructive/10 p-3 text-sm text-destructive"
                                 >
                                     <span className="font-medium">
-                                        ردیف {rejection.row}:
+                                        {t("imports.rowNumber", {
+                                            n: rejection.row,
+                                        })}
                                     </span>{" "}
                                     {Object.values(rejection.errors)
                                         .flat()
@@ -493,15 +518,18 @@ function OutcomeReport({
                     </ul>
                     {outcome.rejected.length > MAX_SHOWN_REJECTIONS && (
                         <p className="text-xs text-muted-foreground">
-                            و {outcome.rejected.length - MAX_SHOWN_REJECTIONS}{" "}
-                            ردیف دیگر…
+                            {t("imports.moreRows", {
+                                n:
+                                    outcome.rejected.length -
+                                    MAX_SHOWN_REJECTIONS,
+                            })}
                         </p>
                     )}
                 </div>
             )}
 
             <Button variant="outline" onClick={onDone}>
-                ورود فایل دیگر
+                {t("imports.importAnotherFile")}
             </Button>
         </div>
     );

@@ -19,6 +19,7 @@ import {
 } from "@/components/data-table";
 import { ListPageHeader } from "@/components/layout";
 import { Badge } from "@/components/ui/badge";
+import { t } from "@/lib/i18n";
 import {
     useDataTable,
     useDataTableUrlState,
@@ -63,8 +64,10 @@ function SourceWarnings({
                     variant="warning"
                 >
                     {warning.source
-                        ? `منبع ${sourceLabel(warning.source)} در دسترس نیست`
-                        : "هشدار منبع داده"}
+                        ? t("reporting.sourceUnavailable", {
+                              source: sourceLabel(warning.source),
+                          })
+                        : t("reporting.sourceWarning")}
                 </Badge>
             ))}
         </div>
@@ -141,19 +144,19 @@ export function UnifiedInboxPage() {
             meta={meta}
             isLoading={isLoading}
             isError={isError}
-            title="کارتابل"
-            totalLabel="قلم"
+            title={t("reporting.cartableTitle")}
+            totalLabel={t("reporting.itemUnit")}
             icon={IconInbox}
             header={
                 <div className="flex flex-wrap items-start justify-between gap-3">
                     <ListPageHeader
-                        title="کارتابل"
-                        description="اقلام دریافتی از سامانه‌های خارجی در یک نمای واحد"
+                        title={t("reporting.cartableTitle")}
+                        description={t("reporting.cartableDescription")}
                     />
                     <SourceWarnings warnings={data?.warnings ?? []} />
                 </div>
             }
-            searchPlaceholder="جستجو در عنوان، شماره، فرستنده..."
+            searchPlaceholder={t("reporting.cartableSearchPlaceholder")}
             globalFilter={url.globalFilter}
             onGlobalFilterChange={url.onGlobalFilterChange}
             columnFilters={url.columnFilters}
@@ -161,7 +164,7 @@ export function UnifiedInboxPage() {
             filterFields={[
                 {
                     id: "source",
-                    label: "سامانه",
+                    label: t("reporting.fields.source"),
                     type: "select",
                     options: ALL_SOURCES.map((key) => ({
                         value: key,
@@ -171,7 +174,7 @@ export function UnifiedInboxPage() {
                 },
                 {
                     id: "type",
-                    label: "نوع مدرک",
+                    label: t("reporting.fields.documentType"),
                     type: "select",
                     options: DOCUMENT_TYPES.map((key) => ({
                         value: key,
@@ -181,24 +184,24 @@ export function UnifiedInboxPage() {
                 },
                 {
                     id: "status",
-                    label: "وضعیت",
+                    label: t("reporting.fields.status"),
                     type: "select",
                     options: STATUS_OPTIONS,
                     negatable: true,
                 },
-                { id: "date_from", label: "از تاریخ", type: "date" },
-                { id: "date_to", label: "تا تاریخ", type: "date" },
+                { id: "date_from", label: t("reporting.fromDate"), type: "date" },
+                { id: "date_to", label: t("reporting.toDate"), type: "date" },
             ]}
             actions={[
                 {
                     id: "refresh",
-                    label: "تازه‌سازی",
+                    label: t("reporting.refresh"),
                     icon: IconRefresh,
                     onClick: refresh,
                     disabled: isFetching,
                 },
             ]}
-            emptyMessage="اقلامی برای نمایش وجود ندارد"
+            emptyMessage={t("reporting.cartableEmpty")}
             onRetry={refresh}
             colSpan={unifiedInboxColumns.length}
             views={TABLE_AND_CARD_VIEWS}
@@ -248,7 +251,7 @@ export function UnifiedInboxPage() {
                                                   icon: (
                                                       <IconSend className="size-4" />
                                                   ),
-                                                  label: "مشاهده در منبع",
+                                                  label: t("reporting.viewAtSource"),
                                                   onClick: () => {
                                                       if (item.external_url) {
                                                           window.open(

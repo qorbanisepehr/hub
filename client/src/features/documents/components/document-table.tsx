@@ -109,11 +109,11 @@ export function DocumentTable({
             },
             {
                 accessorKey: "category.name",
-                header: "دسته‌بندی",
+                header: t("documents.fields.category"),
                 cell: ({ row }) => {
                     const exactName = categories
                         ? getExactCategoryName(categories, row.original.document_category_id)
-                        : row.original.category?.name ?? "سایر";
+                        : row.original.category?.name ?? t("documents.otherCategory");
                     const parentPath = categories
                         ? buildParentPath(categories, row.original.document_category_id)
                         : "";
@@ -131,12 +131,12 @@ export function DocumentTable({
             },
             {
                 accessorKey: "structure_name",
-                header: "فایل",
+                header: t("documents.fields.file"),
                 cell: ({ row }) => <DocumentFileCell doc={row.original} />,
             },
             {
                 id: "file_size",
-                header: "اندازه",
+                header: t("documents.fields.size"),
                 cell: ({ row }) => {
                     const formatted = getDocFileSizeFormatted(row.original);
                     const parts = formatted.split(" ");
@@ -154,7 +154,7 @@ export function DocumentTable({
             },
             {
                 accessorKey: "created_at",
-                header: "تاریخ",
+                header: t("documents.fields.date"),
                 cell: ({ row }) => (
                     <span className="text-sm text-muted-foreground whitespace-nowrap">
                         {toPersianDate(row.original.created_at)}
@@ -163,7 +163,7 @@ export function DocumentTable({
             },
             {
                 accessorKey: "uploaded_by",
-                header: "آپلود توسط",
+                header: t("documents.fields.uploadedBy"),
                 cell: ({ row }) => (
                     <span className="text-sm text-muted-foreground">
                         {row.original.uploaded_by ?? "—"}
@@ -188,7 +188,7 @@ export function DocumentTable({
                                     onDownload(doc);
                                 }}
                                 disabled={!doc.download_url && !doc.url}
-                                aria-label={`Download ${getDocOriginalName(doc)}`}
+                                aria-label={t("documents.downloadFile", { name: getDocOriginalName(doc) })}
                             >
                                 <IconDownload className="size-3.5" />
                             </Button>
@@ -208,7 +208,7 @@ export function DocumentTable({
                                         onStartDelete(doc.id);
                                     }}
                                     disabled={isDeleting}
-                                    aria-label={`Delete ${getDocOriginalName(doc)}`}
+                                    aria-label={t("documents.deleteFile", { name: getDocOriginalName(doc) })}
                                 >
                                     {isDeleting ? (
                                         <IconLoader2 className="size-3.5 animate-spin" />

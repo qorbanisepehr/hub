@@ -18,6 +18,7 @@ import { ResponsiveDialog } from "@/components/ui/responsive-dialog";
 import { FileThumbnail } from "@/components/ui/file-thumbnail";
 import { getFileIcon } from "@/lib/file-utils";
 import { getFileColorClasses } from "@/lib/file-utils";
+import { t } from "@/lib/i18n";
 import {
     fetchEmployeeDocumentLibrary,
     selectFromLibrary,
@@ -67,11 +68,11 @@ export function DocumentLibraryModal({
                     String(employeeId),
                 ),
             });
-            toast.success("مدرک از کتابخانه انتخاب شد");
+            toast.success(t("documents.library.selectedToast"));
             onOpenChange(false);
         },
         onError: (error: unknown) => {
-            toast.error(getApiError(error) ?? "خطا در انتخاب مدرک");
+            toast.error(getApiError(error) ?? t("documents.library.selectError"));
         },
     });
 
@@ -85,8 +86,8 @@ export function DocumentLibraryModal({
         <ResponsiveDialog
             open={open}
             onOpenChange={onOpenChange}
-            title="کتابخانه مدارک"
-            description="مدارک قابل استفاده این کارمند"
+            title={t("documents.library.title")}
+            description={t("documents.library.description")}
         >
             {isLoading ? (
                 <div className="space-y-3 py-4">
@@ -98,7 +99,7 @@ export function DocumentLibraryModal({
             ) : !documents?.length ? (
                 <EmptyState
                     icon={IconLibrary}
-                    message="کتابخانه خالی است"
+                    message={t("documents.library.empty")}
                     variant="compact"
                 />
             ) : (
@@ -145,7 +146,7 @@ export function DocumentLibraryModal({
                                     <p className="truncate text-sm font-medium">
                                         {doc.structure_name ??
                                             doc.category?.name ??
-                                            "مدرک"}
+                                            t("documents.defaultName")}
                                     </p>
                                     <p className="truncate text-xs text-muted-foreground">
                                         {doc.category?.name ?? ""}
@@ -165,7 +166,7 @@ export function DocumentLibraryModal({
                                     ) : (
                                         <IconPlus className="size-4" />
                                     )}
-                                    انتخاب
+                                    {t("documents.library.select")}
                                 </Button>
                             </div>
                         );

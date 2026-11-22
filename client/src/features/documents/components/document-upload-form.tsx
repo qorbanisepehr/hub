@@ -33,6 +33,7 @@ import {
 import { FILE_UPLOAD } from "@/lib/constants";
 import { getApiError } from "@/lib/error-utils";
 import { documentKeys } from "@/lib/query-keys";
+import { t } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
 type FileItem = {
@@ -50,7 +51,7 @@ type DocumentUploadFormProps = {
 
 function validateDocumentFile(file: File): string | null {
     if (file.size > FILE_UPLOAD.MAX_SIZE)
-        return `${file.name}: حداکثر اندازه ۵۰ مگابایت`;
+        return t("documents.upload.maxSize", { name: file.name });
     const ext = file.name.split(".").pop()?.toLowerCase() ?? "";
     if (
         [
@@ -71,7 +72,7 @@ function validateDocumentFile(file: File): string | null {
         ].includes(ext)
     )
         return null;
-    return `${file.name}: فرمت پشتیبانی نمی‌شود`;
+    return t("documents.upload.unsupportedFormat", { name: file.name });
 }
 
 type FlatCategory = { id: number; name: string; depth: number; path: string };
@@ -163,7 +164,7 @@ export function DocumentUploadForm({
             }
 
             if (!value.document_category_id) {
-                setServerError("دسته‌بندی را انتخاب کنید");
+                setServerError(t("documents.upload.categoryRequired"));
                 return;
             }
 
@@ -195,7 +196,7 @@ export function DocumentUploadForm({
         setServerError(null);
 
         if (newFiles.length > 1) {
-            setServerError("فقط یک فایل مجاز است");
+            setServerError(t("documents.upload.singleFileOnly"));
             return;
         }
 
@@ -225,7 +226,7 @@ export function DocumentUploadForm({
                 multiple={false}
                 showFileList={false}
                 accept=".pdf,.doc,.docx,.xlsx,.xls,.csv,.png,.jpg,.jpeg"
-                browseLabel="انتخاب فایل"
+                browseLabel={t("documents.upload.browse")}
                 onFilesAccepted={handleFilesAccepted}
             />
 
@@ -264,7 +265,7 @@ export function DocumentUploadForm({
                     return (
                         <Field>
                             <FieldLabel htmlFor={field.name}>
-                                دسته‌بندی
+                                {t("documents.fields.category")}
                             </FieldLabel>
                             <Popover
                                 open={categoryOpen}
@@ -295,7 +296,8 @@ export function DocumentUploadForm({
                                                 : "text-muted-foreground"
                                         }
                                     >
-                                        {selected?.path ?? "انتخاب دسته‌بندی"}
+                                        {selected?.path ??
+                                            t("documents.upload.categoryPlaceholder")}
                                     </span>
                                     <IconSelector className="size-4 shrink-0 opacity-50" />
                                 </PopoverTrigger>
@@ -304,10 +306,16 @@ export function DocumentUploadForm({
                                     align="start"
                                 >
                                     <Command>
-                                        <CommandInput placeholder="جستجو..." />
+                                        <CommandInput
+                                            placeholder={t(
+                                                "common.searchPlaceholder",
+                                            )}
+                                        />
                                         <CommandList>
                                             <CommandEmpty>
-                                                یافت نشد
+                                                {t(
+                                                    "documents.upload.searchEmpty",
+                                                )}
                                             </CommandEmpty>
                                             {flat.map((item) => (
                                                 <CommandItem
@@ -351,14 +359,16 @@ export function DocumentUploadForm({
             <form.Field name="notes">
                 {(field) => (
                     <Field>
-                        <FieldLabel htmlFor={field.name}>توضیحات:</FieldLabel>
+                        <FieldLabel htmlFor={field.name}>
+                            {t("documents.upload.notesLabel")}
+                        </FieldLabel>
                         <Input
                             id={field.name}
                             name={field.name}
                             value={field.state.value}
                             onBlur={field.handleBlur}
                             onChange={(e) => field.handleChange(e.target.value)}
-                            placeholder="توضیح کوتاه درباره مدرک..."
+                            placeholder={t("documents.upload.notesPlaceholder")}
                             disabled={isUploading}
                         />
                     </Field>
@@ -375,7 +385,7 @@ export function DocumentUploadForm({
                 ) : (
                     <IconFileUpload className="size-4" />
                 )}
-                آپلود مدرک
+                {t("documents.upload.title")}
             </Button>
         </form>
     );

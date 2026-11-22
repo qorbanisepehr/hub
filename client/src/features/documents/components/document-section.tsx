@@ -4,6 +4,7 @@ import { IconFileUpload, IconLibrary, IconTrash } from "@tabler/icons-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { t } from "@/lib/i18n";
 import { fetchTrashedDocuments } from "@/features/documents/api";
 import { documentKeys } from "@/lib/query-keys";
 import { PERMISSIONS } from "@/lib/permissions";
@@ -66,7 +67,7 @@ export function DocumentSection({
                             onClick={() => setTrashOpen(true)}
                         >
                             <IconTrash className="size-4" />
-                            سطل زباله
+                            {t("documents.trash.title")}
                             {trashCount > 0 && (
                                 <Badge
                                     variant="secondary"
@@ -84,13 +85,13 @@ export function DocumentSection({
                             onClick={() => setLibraryOpen(true)}
                         >
                             <IconLibrary className="size-4" />
-                            کتابخانه
+                            {t("documents.library.button")}
                         </Button>
                     )}
                     {(capabilities?.upload ?? true) && (
                         <Button size="sm" onClick={() => setUploadOpen(true)}>
                             <IconFileUpload className="size-4" />
-                            آپلود مدرک
+                            {t("documents.upload.title")}
                         </Button>
                     )}
                 </div>

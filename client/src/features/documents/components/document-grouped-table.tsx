@@ -22,6 +22,7 @@ import {
     TableCell,
 } from "@/components/ui/table";
 import { ConfirmDeleteActions } from "./confirm-delete-actions";
+import { t } from "@/lib/i18n";
 import { toPersianDate } from "@/lib/date-format";
 import type { Document, DocumentCategory } from "@/features/documents/types";
 import {
@@ -355,11 +356,11 @@ export function DocumentGroupedTable({
             <TableHeader>
                 <TableRow>
                     <TableHead className="w-10" />
-                    <TableHead className="ps-8">فایل</TableHead>
-                    <TableHead>نوع</TableHead>
-                    <TableHead>اندازه</TableHead>
-                    <TableHead>تاریخ</TableHead>
-                    <TableHead>آپلود توسط</TableHead>
+                    <TableHead className="ps-8">{t("documents.fields.file")}</TableHead>
+                    <TableHead>{t("documents.fields.type")}</TableHead>
+                    <TableHead>{t("documents.fields.size")}</TableHead>
+                    <TableHead>{t("documents.fields.date")}</TableHead>
+                    <TableHead>{t("documents.fields.uploadedBy")}</TableHead>
                     <TableHead className="sticky inset-e-0 z-20 bg-card shadow-[-2px_0_5px_-2px_rgba(0,0,0,0.1)]" />
                 </TableRow>
             </TableHeader>

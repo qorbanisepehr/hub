@@ -84,7 +84,7 @@ function PreviewContent({ doc }: { doc: Document }) {
                     <div className="flex flex-col items-center gap-3">
                         {getFileIcon(getDocMimeType(doc), "size-12 text-white/70")}
                         <span className="text-sm text-white/70">
-                            در حال بارگذاری...
+                            {t("documents.loading")}
                         </span>
                     </div>
                 )}
@@ -120,7 +120,7 @@ function PreviewContent({ doc }: { doc: Document }) {
                     <div className="flex flex-col items-center gap-3">
                         {getFileIcon("application/pdf", "size-12")}
                         <span className="text-sm opacity-70">
-                            در حال بارگذاری...
+                            {t("documents.loading")}
                         </span>
                     </div>
                 )}
@@ -408,26 +408,29 @@ export function DocumentPreviewLightbox({
             >
                 <div className="flex flex-col gap-2">
                     <InfoRow
-                        label="نوع"
+                        label={t("documents.fields.type")}
                         value={getFileTypeLabel(getDocMimeType(doc))}
                     />
-                    <InfoRow label="اندازه" value={getDocFileSizeFormatted(doc)} />
+                    <InfoRow
+                        label={t("documents.fields.size")}
+                        value={getDocFileSizeFormatted(doc)}
+                    />
                     {doc.uploaded_by && (
                         <InfoRow
-                            label="آپلود توسط"
+                            label={t("documents.fields.uploadedBy")}
                             value={String(doc.uploaded_by)}
                         />
                     )}
                     {doc.created_at && (
                         <InfoRow
-                            label="تاریخ"
+                            label={t("documents.fields.date")}
                             value={toPersianDate(doc.created_at)}
                         />
                     )}
                     {doc.notes && (
                         <div className="pt-1">
                             <span className="text-white/50 text-xs">
-                                یادداشت
+                                {t("documents.fields.notes")}
                             </span>
                             <p className="text-xs text-white/80 whitespace-pre-wrap">
                                 {doc.notes}
@@ -507,7 +510,9 @@ export function DocumentPreviewLightbox({
                             key={item.id}
                             type="button"
                             onClick={() => goTo(index)}
-                            aria-label={`Go to slide ${index + 1}`}
+                            aria-label={t("documents.goToSlide", {
+                                n: index + 1,
+                            })}
                             className={cn(
                                 "size-2 rounded-full transition-all duration-300",
                                 index === selectedIndex

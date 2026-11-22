@@ -5,6 +5,7 @@ import { toast } from "sonner";
 
 import { getApiError } from "@/lib/error-utils";
 import { documentKeys } from "@/lib/query-keys";
+import { t } from "@/lib/i18n";
 import { EmptyState } from "@/components/layout";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ResponsiveDialog } from "@/components/ui/responsive-dialog";
@@ -66,7 +67,7 @@ export function DocumentTrashModal({
                 queryKey: documentKeys.lists(),
             });
             setRestoringIds(new Set());
-            toast.success("مدرک بازیابی شد");
+            toast.success(t("documents.trash.restoredToast"));
         },
         onError: (err: unknown) => {
             setRestoringIds(new Set());
@@ -83,7 +84,7 @@ export function DocumentTrashModal({
                     old?.filter((d) => d.id !== documentId),
             );
             setForceDeletingIds(new Set());
-            toast.success("مدرک برای همیشه حذف شد");
+            toast.success(t("documents.trash.deletedForeverToast"));
         },
         onError: (err: unknown) => {
             setForceDeletingIds(new Set());
@@ -114,8 +115,8 @@ export function DocumentTrashModal({
         <ResponsiveDialog
             open={open}
             onOpenChange={onOpenChange}
-            title="سطل زباله"
-            description="مدارک حذف شده"
+            title={t("documents.trash.title")}
+            description={t("documents.trash.description")}
         >
             {isLoading ? (
                 <div className="space-y-3 py-4">
@@ -127,7 +128,7 @@ export function DocumentTrashModal({
             ) : !trashedDocuments?.length ? (
                 <EmptyState
                     icon={IconTrashOff}
-                    message="سطل زباله خالی است"
+                    message={t("documents.trash.empty")}
                     variant="compact"
                 />
             ) : (

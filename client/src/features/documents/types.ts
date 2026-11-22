@@ -1,4 +1,5 @@
 import { formatBytes } from "@/lib/file-utils";
+import { t } from "@/lib/i18n";
 
 export type DocumentDimensions = {
     min_width?: number;
@@ -241,7 +242,7 @@ export function getTopLevelCategoryName(
             }
         }
     }
-    return "سایر";
+    return t("documents.otherCategory");
 }
 
 export function collectDocs(

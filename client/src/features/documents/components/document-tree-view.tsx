@@ -11,6 +11,7 @@ import {
 } from "@tabler/icons-react";
 
 import { cn } from "@/lib/utils";
+import { t } from "@/lib/i18n";
 import { getFileTypeLabel } from "@/lib/file-utils";
 import { toPersianDate } from "@/lib/date-format";
 import { DocumentThumbnail } from "@/components/documents";
@@ -329,7 +330,9 @@ export function DocumentTreeView({
                     ) : (
                         <IconChevronsDownRight className="size-3.5" />
                     )}
-                    {expandAll === true ? "بستن همه" : "باز کردن همه"}
+                    {expandAll === true
+                        ? t("documents.collapseAll")
+                        : t("documents.expandAll")}
                 </Button>
             </div>
             <div className="rounded-lg border">

@@ -13,6 +13,7 @@ import {
     AttachmentTrigger,
 } from "@/components/ui/attachment";
 import { DocumentThumbnail } from "@/components/documents";
+import { t } from "@/lib/i18n";
 import { ConfirmDeleteActions } from "./confirm-delete-actions";
 import { buildParentPath, getExactCategoryName, getDocOriginalName } from "@/features/documents/types";
 import type { Document, DocumentCategory } from "@/features/documents/types";
@@ -68,7 +69,7 @@ export function ListAttachmentItem({
                         e.stopPropagation();
                         onDownload(doc);
                     }}
-                    aria-label={`دانلود ${getDocOriginalName(doc)}`}
+                    aria-label={t("documents.downloadFile", { name: getDocOriginalName(doc) })}
                 >
                     <IconDownload className="size-3.5" />
                 </AttachmentAction>
@@ -81,7 +82,7 @@ export function ListAttachmentItem({
                     />
                 ) : (
                     <AttachmentAction
-                        aria-label={`حذف ${getDocOriginalName(doc)}`}
+                        aria-label={t("documents.deleteFile", { name: getDocOriginalName(doc) })}
                         onClick={(e) => {
                             e.stopPropagation();
                             onStartDelete(doc.id);

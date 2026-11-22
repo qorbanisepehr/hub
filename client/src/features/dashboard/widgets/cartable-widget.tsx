@@ -32,6 +32,7 @@ import {
 } from "@/components/ui/table";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { usePermission } from "@/features/auth";
+import { t } from "@/lib/i18n";
 import { unifiedInboxColumns } from "@/features/reporting/columns";
 import { SOURCE_LABELS } from "@/features/reporting/constants";
 import { useUnifiedInbox } from "@/features/reporting/hooks";
@@ -43,7 +44,7 @@ const WIDGET_PER_PAGE = 5;
 
 /** «همه» + one pill per known source, mirroring SOURCE_LABELS. */
 const SOURCE_PILLS = [
-    { value: "all", label: "همه" },
+    { value: "all", label: t("dashboard.all") },
     ...Object.entries(SOURCE_LABELS).map(([value, label]) => ({
         value,
         label,
@@ -181,13 +182,13 @@ export function CartableWidget() {
             <CardHeader className="flex-row items-center justify-between">
                 <CardTitle className="flex items-center gap-2">
                     <IconInbox className="size-5" />
-                    کارتابل
+                    {t("dashboard.nav.cartable")}
                 </CardTitle>
                 <Link
                     to="/reports/unified-inbox"
                     className="flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
                 >
-                    همه اقلام
+                    {t("dashboard.allItems")}
                     <IconArrowLeft className="size-4" />
                 </Link>
             </CardHeader>
@@ -216,15 +217,15 @@ export function CartableWidget() {
                 ) : isError ? (
                     <EmptyState
                         icon={IconInbox}
-                        message="دریافت اقلام ناموفق بود"
+                        message={t("dashboard.cartableLoadError")}
                     />
                 ) : items.length === 0 ? (
                     <EmptyState
                         icon={IconInbox}
                         message={
                             source === "all"
-                                ? "اقلامی برای نمایش وجود ندارد"
-                                : "قلمی از این سامانه یافت نشد"
+                                ? t("reporting.cartableEmpty")
+                                : t("dashboard.cartableEmptyForSource")
                         }
                     />
                 ) : (
@@ -266,13 +267,15 @@ export function CartableWidget() {
                                     <div className="flex items-center justify-between gap-2">
                                         <div className="flex items-center gap-2">
                                             <p className="text-xs text-muted-foreground">
-                                                صفحه{" "}
-                                                {page.toLocaleString("fa-IR")}{" "}
-                                                از{" "}
-                                                {Math.max(
-                                                    lastPage,
-                                                    1,
-                                                ).toLocaleString("fa-IR")}
+                                                {t("dashboard.pager", {
+                                                    page: page.toLocaleString(
+                                                        "fa-IR",
+                                                    ),
+                                                    total: Math.max(
+                                                        lastPage,
+                                                        1,
+                                                    ).toLocaleString("fa-IR"),
+                                                })}
                                             </p>
                                         </div>
                                         <div className="flex items-center gap-1">
@@ -289,7 +292,7 @@ export function CartableWidget() {
                                                 }
                                             >
                                                 <span className="sr-only">
-                                                    صفحه قبل
+                                                    {t("dashboard.previousPage")}
                                                 </span>
                                                 <IconChevronRight className="size-4 ltr:-scale-x-100" />
                                             </Button>
@@ -310,7 +313,7 @@ export function CartableWidget() {
                                                 }
                                             >
                                                 <span className="sr-only">
-                                                    صفحه بعد
+                                                    {t("dashboard.nextPage")}
                                                 </span>
                                                 <IconChevronLeft className="size-4 ltr:-scale-x-100" />
                                             </Button>

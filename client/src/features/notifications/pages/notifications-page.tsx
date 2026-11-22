@@ -26,6 +26,7 @@ import {
 import { ListPageHeader } from "@/components/layout";
 import { Button } from "@/components/ui/button";
 import { ResponsiveDialog } from "@/components/ui/responsive-dialog";
+import { t } from "@/lib/i18n";
 import { downloadQueuedBundle } from "@/features/board-meetings/api";
 import { getNotificationColumns } from "@/features/notifications/columns";
 import { NOTIFICATION_STATUS_OPTIONS } from "@/features/notifications/constants";
@@ -141,9 +142,8 @@ export function NotificationsPage() {
             // Almost always the 24-hour window having passed, which is the one
             // expiry the reader can do something about — so the message says so
             // instead of leaving them to wonder whether to try again.
-            toast.error("این بسته دیگر در دسترس نیست.", {
-                description:
-                    "بسته‌ها ۲۴ ساعت نگه‌داری می‌شوند؛ لطفاً دوباره بسازید.",
+            toast.error(t("notifications.bundleGone"), {
+                description: t("notifications.bundleRetention"),
             });
         } finally {
             setDownloadingToken(null);
@@ -179,7 +179,7 @@ export function NotificationsPage() {
                 ? [
                       {
                           icon: <IconExternalLink className="size-4" />,
-                          label: "باز کردن",
+                          label: t("notifications.open"),
                           onClick: () => openNotification(notification),
                       } satisfies RowAction,
                   ]
@@ -188,7 +188,7 @@ export function NotificationsPage() {
                 ? [
                       {
                           icon: <IconCheck className="size-4" />,
-                          label: "علامت‌گذاری به‌عنوان خوانده‌شده",
+                          label: t("notifications.markRead"),
                           onClick: () => markRead.mutate(notification.id),
                       } satisfies RowAction,
                   ]
@@ -197,7 +197,7 @@ export function NotificationsPage() {
                 ? [
                       {
                           icon: <IconDownload className="size-4" />,
-                          label: "دانلود بسته",
+                          label: t("notifications.downloadBundle"),
                           onClick: () => void downloadBundle(token),
                           disabled: downloadingToken === token,
                       } satisfies RowAction,
@@ -219,13 +219,13 @@ export function NotificationsPage() {
                 meta={meta}
                 isLoading={isLoading}
                 isError={isError}
-                title="اعلان‌ها"
-                totalLabel="اعلان"
+                title={t("notifications.title")}
+                totalLabel={t("notifications.unit")}
                 icon={IconBell}
                 header={
                     <ListPageHeader
-                        title="اعلان‌ها"
-                        description="رویدادهای مربوط به شما"
+                        title={t("notifications.title")}
+                        description={t("notifications.description")}
                     />
                 }
                 columnFilters={url.columnFilters}
@@ -233,7 +233,7 @@ export function NotificationsPage() {
                 filterFields={[
                     {
                         id: "unread",
-                        label: "وضعیت خواندن",
+                        label: t("notifications.readStatus"),
                         type: "select",
                         options: NOTIFICATION_STATUS_OPTIONS,
                     },
@@ -241,7 +241,7 @@ export function NotificationsPage() {
                 actions={[
                     {
                         id: "read-all",
-                        label: "خواندن همه",
+                        label: t("notifications.readAll"),
                         icon: IconChecklist,
                         onClick: () => markAll.mutate(),
                         disabled:
@@ -249,7 +249,7 @@ export function NotificationsPage() {
                     },
                     {
                         id: "delete-read",
-                        label: "حذف خوانده‌شده‌ها",
+                        label: t("notifications.deleteRead"),
                         icon: IconTrash,
                         destructive: true,
                         onClick: () => setDeleteReadOpen(true),
@@ -261,7 +261,7 @@ export function NotificationsPage() {
                     },
                     {
                         id: "refresh",
-                        label: "بازخوانی",
+                        label: t("notifications.reload"),
                         icon: IconRefresh,
                         onClick: () =>
                             queryClient.invalidateQueries({
@@ -270,7 +270,7 @@ export function NotificationsPage() {
                         disabled: isFetching,
                     },
                 ]}
-                emptyMessage="اعلانی برای نمایش وجود ندارد"
+                emptyMessage={t("notifications.empty")}
                 onRetry={() =>
                     queryClient.invalidateQueries({
                         queryKey: notificationKeys.all,
@@ -296,8 +296,8 @@ export function NotificationsPage() {
                                         badges={[
                                             {
                                                 label: unread
-                                                    ? "خوانده‌نشده"
-                                                    : "خوانده‌شده",
+                                                    ? t("notifications.unread")
+                                                    : t("notifications.read"),
                                                 tone: unread
                                                     ? "warning"
                                                     : "outline",
@@ -323,8 +323,8 @@ export function NotificationsPage() {
             <ResponsiveDialog
                 open={deleteReadOpen}
                 onOpenChange={setDeleteReadOpen}
-                title="حذف اعلان‌های خوانده‌شده"
-                description="این عمل قابل بازگشت نیست."
+                title={t("notifications.deleteReadTitle")}
+                description={t("notifications.deleteReadDescription")}
                 footer={
                     <>
                         <Button
@@ -332,7 +332,7 @@ export function NotificationsPage() {
                             variant="outline"
                             onClick={() => setDeleteReadOpen(false)}
                         >
-                            انصراف
+                            {t("common.cancel")}
                         </Button>
                         <Button
                             variant="destructive"
@@ -348,13 +348,15 @@ export function NotificationsPage() {
 
                                         toast.success(
                                             deleted === 0
-                                                ? "اعلان خوانده‌شده‌ای برای حذف نبود."
-                                                : `${deleted.toLocaleString("fa-IR")} اعلان خوانده‌شده حذف شد.`,
+                                                ? t("notifications.deleteReadNone")
+                                                : t("notifications.deleteReadDone", {
+                                                      count: deleted.toLocaleString("fa-IR"),
+                                                  }),
                                         );
                                     },
                                     onError: () => {
                                         toast.error(
-                                            "حذف اعلان‌های خوانده‌شده انجام نشد.",
+                                            t("notifications.deleteReadFailed"),
                                         );
                                     },
                                 });
@@ -366,14 +368,13 @@ export function NotificationsPage() {
                             ) : (
                                 <IconTrash className="size-4" />
                             )}
-                            حذف خوانده‌شده‌ها
+                            {t("notifications.deleteRead")}
                         </Button>
                     </>
                 }
             >
                 <p className="text-sm leading-relaxed text-muted-foreground">
-                    همه اعلان‌های خوانده‌شده برای همیشه حذف می‌شوند؛ اعلان‌های
-                    خوانده‌نشده باقی می‌مانند.
+                    {t("notifications.deleteReadBody")}
                 </p>
             </ResponsiveDialog>
         </>

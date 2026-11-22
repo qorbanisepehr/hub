@@ -70,6 +70,122 @@ const EMPTY_PAGE = {
     meta: { current_page: 1, last_page: 1, per_page: 10, total: 0 },
 };
 
+// ── round-9 fixtures: unified inbox (کارتابل), attendance, notifications ────
+const INBOX_ITEMS = [
+    {
+        source: "automation",
+        sender: {
+            matched: true,
+            display_name: "سارا محمدی",
+            username: "sara",
+            avatar_url: null,
+            org_role: "کارشناس منابع انسانی",
+            user_id: 2,
+            external_name: null,
+        },
+        document_number: "۱۲۳۴",
+        title: "نامهٔ اداری داخلی",
+        document_type: "letter",
+        received_at: "2026-11-19T09:30:00+03:30",
+        cartable_action: "action_required",
+        status: "unseen",
+        external_reference: "automation:1001",
+        external_url: null,
+    },
+    {
+        source: "rahkaran",
+        sender: {
+            matched: false,
+            display_name: "شرکت راهکاران",
+            username: null,
+            avatar_url: null,
+            org_role: null,
+            user_id: null,
+            external_name: "شرکت راهکاران",
+        },
+        document_number: "۸۸",
+        title: "درخواست مرخصی",
+        document_type: "request",
+        received_at: "2026-11-18T14:05:00+03:30",
+        cartable_action: "signature",
+        status: "seen",
+        external_reference: "rahkaran:1002",
+        external_url: "https://example.com/rahkaran/1002",
+    },
+    {
+        source: "bizagi",
+        sender: {
+            matched: true,
+            display_name: "مینا رستمی",
+            username: "mina",
+            avatar_url: null,
+            org_role: "مدیر فناوری اطلاعات",
+            user_id: 4,
+            external_name: null,
+        },
+        document_number: "۵۵۲",
+        title: "تسک گردش کار",
+        document_type: "task",
+        received_at: "2026-11-17T11:45:00+03:30",
+        cartable_action: "information",
+        status: "done",
+        external_reference: "bizagi:1003",
+        external_url: null,
+    },
+];
+const ATTENDANCE_RECORDS = [
+    {
+        employee_identifier: "۱۰۰۱",
+        date: "2026-11-19",
+        entry_at: "2026-11-19T08:02:00+03:30",
+        exit_at: "2026-11-19T16:58:00+03:30",
+        worked_minutes: 480,
+    },
+    {
+        employee_identifier: "۱۰۰۱",
+        date: "2026-11-18",
+        entry_at: "2026-11-18T08:25:00+03:30",
+        exit_at: "2026-11-18T16:00:00+03:30",
+        worked_minutes: 455,
+    },
+    {
+        employee_identifier: "۱۰۰۱",
+        date: "2026-11-17",
+        entry_at: null,
+        exit_at: null,
+        worked_minutes: null,
+    },
+];
+const NOTIFICATIONS = [
+    {
+        id: "n1",
+        type: "questionnaire.submitted",
+        title: "پرسشنامهٔ جدید ثبت شد",
+        body: "پرسشنامهٔ «نمونهٔ کارمند» برای بررسی ارسال شد.",
+        data: { resource: { type: "questionnaire", id: "7" } },
+        read_at: null,
+        created_at: "2026-11-19T12:00:00+03:30",
+    },
+    {
+        id: "n2",
+        type: "board-meeting.summary",
+        title: "خلاصهٔ جلسه آماده است",
+        body: null,
+        data: { resource: { type: "board-meeting", id: "3", action: "review-summary" } },
+        read_at: "2026-11-18T10:00:00+03:30",
+        created_at: "2026-11-18T09:00:00+03:30",
+    },
+    {
+        id: "n3",
+        type: "export.bundle",
+        title: "بستهٔ خروجی آمادهٔ دانلود است",
+        body: "بستهٔ خروجی جلسات ساخته شد و ۲۴ ساعت در دسترس است.",
+        data: { resource: { type: "export-bundle", id: "token-abc", action: "download" } },
+        read_at: "2026-11-17T18:00:00+03:30",
+        created_at: "2026-11-17T17:00:00+03:30",
+    },
+];
+
 // ── rbac fixtures (round-8 DOM verification) ─────────────────────────────
 const NOW = "2026-11-20T10:00:00+03:30";
 const ROLE = (id, name, display, extra = {}) => ({
@@ -264,16 +380,54 @@ const STUBS = {
         data: { role: USER.active_role, permissions: {} },
     }),
     "/api/form-options": () => ({ data: {} }),
-    "/api/notifications": () => EMPTY_PAGE,
-    "/api/notifications/unread-count": () => ({ data: { count: 0 } }),
-    "/api/reports/unified-inbox": () => EMPTY_PAGE,
+    "/api/notifications": () => ({
+        data: NOTIFICATIONS,
+        meta: {
+            current_page: 1,
+            last_page: 1,
+            per_page: 10,
+            total: NOTIFICATIONS.length,
+        },
+    }),
+    "/api/notifications/unread-count": () => ({ data: { count: 1 } }),
+    "/api/reports/unified-inbox": () => ({
+        data: INBOX_ITEMS,
+        meta: {
+            current_page: 1,
+            last_page: 1,
+            per_page: 10,
+            total: INBOX_ITEMS.length,
+        },
+        report: "unified-inbox",
+        generated_at: new Date().toISOString(),
+        sources: { automation: "success", rahkaran: "success", bizagi: "success" },
+        metadata: {},
+        warnings: [{ source: "bizagi", code: "partial" }],
+    }),
     "/api/reports/attendance": () => ({
-        ...EMPTY_PAGE,
+        data: ATTENDANCE_RECORDS,
+        meta: {
+            current_page: 1,
+            last_page: 1,
+            per_page: 10,
+            total: ATTENDANCE_RECORDS.length,
+        },
         report: "attendance",
         generated_at: new Date().toISOString(),
         freshness: "live",
         metadata: {},
         warnings: [],
+    }),
+    "/api/imports/entities": () => ({
+        data: [
+            { entity: "employees", label: "کارمندان", kind: "tabular" },
+            {
+                entity: "board-meetings",
+                label: "جلسات هیئت مدیره",
+                kind: "document",
+                max_files: 50,
+            },
+        ],
     }),
     // rbac
     "/api/roles": () => ({

@@ -3,6 +3,7 @@ import { useNavigate } from "@tanstack/react-router";
 import { toast } from "sonner";
 
 import { notificationHref } from "@/features/notifications/notification-href";
+import { t } from "@/lib/i18n";
 import type { AppNotification } from "@/features/notifications/types";
 
 /**
@@ -59,7 +60,7 @@ export function useRealtimeNotificationToast() {
                     description: notification.body ?? undefined,
                     duration: 8000,
                     action: {
-                        label: "مشاهده",
+                        label: t("notifications.view"),
                         onClick: open,
                     },
                 });

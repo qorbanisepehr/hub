@@ -1,6 +1,7 @@
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAuth } from "@/features/auth";
 import { getUserDisplayName } from "@/lib/user-display";
+import { t } from "@/lib/i18n";
 import { RevealGroup, RevealItem } from "@/components/motion";
 import { CartableWidget } from "../widgets/cartable-widget";
 import { AttendanceWidget } from "../widgets/attendance-widget";
@@ -22,7 +23,9 @@ export function DashboardPage() {
     if (!user) {
         return (
             <div className="flex flex-1 flex-col items-center justify-center p-6">
-                <p className="text-muted-foreground">لطفاً وارد شوید</p>
+                <p className="text-muted-foreground">
+                    {t("dashboard.pleaseLogin")}
+                </p>
             </div>
         );
     }
@@ -31,7 +34,9 @@ export function DashboardPage() {
         <div className="flex flex-1 flex-col gap-4 p-4 lg:p-6">
             <div className="text-center lg:text-start">
                 <p className="text-lg font-medium">
-                    خوش آمدید، {getUserDisplayName(user)}
+                    {t("dashboard.welcome", {
+                        name: getUserDisplayName(user),
+                    })}
                 </p>
                 <p className="text-sm text-muted-foreground mt-1">{user.email}</p>
             </div>

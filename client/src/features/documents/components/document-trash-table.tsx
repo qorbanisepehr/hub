@@ -20,6 +20,7 @@ import {
 import { ConfirmDeleteActions } from "./confirm-delete-actions";
 import { DocumentFileCell } from "./document-file-cell";
 import { toPersianDate } from "@/lib/date-format";
+import { t } from "@/lib/i18n";
 import {
     getDocOriginalName,
     getDocFileSizeFormatted,
@@ -51,7 +52,7 @@ export function DocumentTrashTable({
         () => [
             {
                 accessorKey: "category.name",
-                header: "دسته‌بندی",
+                header: t("documents.fields.category"),
                 cell: ({ row }) => (
                     <span className="text-sm">
                         {row.original.category?.name ?? "—"}
@@ -60,12 +61,12 @@ export function DocumentTrashTable({
             },
             {
                 accessorKey: "structure_name",
-                header: "فایل",
+                header: t("documents.fields.file"),
                 cell: ({ row }) => <DocumentFileCell doc={row.original} />,
             },
             {
                 id: "file_size",
-                header: "اندازه",
+                header: t("documents.fields.size"),
                 cell: ({ row }) => {
                     const formatted = getDocFileSizeFormatted(row.original);
                     const parts = formatted.split(" ");
@@ -83,7 +84,7 @@ export function DocumentTrashTable({
             },
             {
                 accessorKey: "deleted_at",
-                header: "تاریخ حذف",
+                header: t("documents.trash.deletedAt"),
                 cell: ({ row }) => (
                     <span className="text-sm text-muted-foreground whitespace-nowrap">
                         {toPersianDate(row.original.deleted_at)}
@@ -109,7 +110,7 @@ export function DocumentTrashTable({
                                     onRestore(doc.id);
                                 }}
                                 disabled={isRestoring}
-                                aria-label={`Restore ${getDocOriginalName(doc)}`}
+                                aria-label={t("documents.restoreFile", { name: getDocOriginalName(doc) })}
                             >
                                 {isRestoring ? (
                                     <IconLoader2 className="size-3.5 animate-spin" />
@@ -133,7 +134,7 @@ export function DocumentTrashTable({
                                         onStartForceDelete(doc.id);
                                     }}
                                     disabled={isForceDeleting}
-                                    aria-label={`Permanently delete ${getDocOriginalName(doc)}`}
+                                    aria-label={t("documents.deleteForeverFile", { name: getDocOriginalName(doc) })}
                                 >
                                     {isForceDeleting ? (
                                         <IconLoader2 className="size-3.5 animate-spin" />

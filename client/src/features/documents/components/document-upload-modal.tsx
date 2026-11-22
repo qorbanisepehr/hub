@@ -2,6 +2,7 @@ import { useState } from "react";
 import { IconAlertTriangle } from "@tabler/icons-react";
 import { ResponsiveDialog } from "@/components/ui/responsive-dialog";
 import { Button } from "@/components/ui/button";
+import { t } from "@/lib/i18n";
 import { DocumentUploadForm } from "./document-upload-form";
 
 type DocumentUploadModalProps = {
@@ -38,8 +39,8 @@ export function DocumentUploadModal({
             <ResponsiveDialog
                 open={open}
                 onOpenChange={handleOpenChange}
-                title="آپلود مدرک"
-                description="فایل را انتخاب و اطلاعات را تکمیل کنید"
+                title={t("documents.upload.title")}
+                description={t("documents.upload.description")}
             >
                 <DocumentUploadForm
                     documentableType={documentableType}
@@ -55,20 +56,20 @@ export function DocumentUploadModal({
                 title={
                     <span className="flex items-center gap-2">
                         <IconAlertTriangle className="size-5 text-orange-500" />
-                        تغییرات ذخیره نشده
+                        {t("documents.upload.unsavedTitle")}
                     </span>
                 }
-                description="تغییراتی اعمال کرده‌اید که ذخیره نشده است. آیا مطمئن هستید که می‌خواهید این پنجره را ببندید؟"
+                description={t("documents.upload.unsavedDescription")}
                 footer={
                     <>
                         <Button
                             variant="outline"
                             onClick={() => setConfirmClose(false)}
                         >
-                            بازگشت
+                            {t("common.back")}
                         </Button>
                         <Button variant="default" onClick={handleConfirmClose}>
-                            بستن
+                            {t("common.close")}
                         </Button>
                     </>
                 }

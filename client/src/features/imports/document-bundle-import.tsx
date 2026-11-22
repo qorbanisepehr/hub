@@ -33,6 +33,7 @@ import {
 import { Textarea } from "@/components/ui/textarea";
 import { ErrorBanner } from "@/components/layout";
 import { getApiError } from "@/lib/error-utils";
+import { t } from "@/lib/i18n";
 import {
     ARCHIVE_DOCUMENT_PATTERN,
     confirmDocumentBundle,
@@ -51,10 +52,10 @@ type Phase = "upload" | "preview" | "report";
 const FILE_TYPES_ACCEPTED = ".pdf,.jpg,.jpeg,.png,.webp";
 
 const STATUS_LABEL: Record<DocumentBundlePlanRow["status"], string> = {
-    ready: "آمادهٔ ورود",
-    duplicate: "تکراری",
-    pattern: "نامطابق با الگو",
-    no_meeting: "جلسه یافت نشد",
+    ready: t("imports.bundle.statusReady"),
+    duplicate: t("imports.bundle.statusDuplicate"),
+    pattern: t("imports.bundle.statusPattern"),
+    no_meeting: t("imports.bundle.statusNoMeeting"),
 };
 
 /**
@@ -128,19 +129,16 @@ export function DocumentBundleImport() {
     return (
         <Card>
             <CardHeader>
-                <CardTitle>ورود گروهی اسناد از آرشیو</CardTitle>
+                <CardTitle>{t("imports.bundle.title")}</CardTitle>
                 <CardDescription>
-                    نام هر فایل، بر اساس الگو، جلسه و شمارهٔ ثبت مصوبه را تعیین
-                    می‌کند. پیش‌نمایش نشان می‌دهد هر فایل به کدام جلسه و با کدام
-                    شماره وارد می‌شود — تا پیش از تأیید، هیچ فایلی ذخیره
-                    نمی‌شود.
+                    {t("imports.bundle.description")}
                 </CardDescription>
             </CardHeader>
             <CardContent className="space-y-6">
                 {phase === "upload" && (
                     <>
                         <div className="space-y-2">
-                            <Label>موجودیت</Label>
+                            <Label>{t("imports.bundle.entity")}</Label>
                             <RadioGroup
                                 value={entityName}
                                 onValueChange={(value) => {
@@ -172,7 +170,7 @@ export function DocumentBundleImport() {
 
                         <div className="space-y-2">
                             <div className="flex flex-wrap items-center justify-between gap-2">
-                                <Label>الگوی نام فایل</Label>
+                                <Label>{t("imports.bundle.patternLabel")}</Label>
                                 <Button
                                     type="button"
                                     variant="ghost"
@@ -181,7 +179,7 @@ export function DocumentBundleImport() {
                                     onClick={() => setPattern(ARCHIVE_DOCUMENT_PATTERN)}
                                 >
                                     <IconRefresh className="size-4" />
-                                    الگوی پیش‌فرض
+                                    {t("imports.bundle.defaultPattern")}
                                 </Button>
                             </div>
                             <Textarea
@@ -192,9 +190,7 @@ export function DocumentBundleImport() {
                                 className="font-mono text-xs"
                             />
                             <p className="text-xs text-muted-foreground">
-                                گروه‌های نامدار: number (شماره)، date (تاریخ شمسی
-                                yyyy-MM-dd)، ordinal (اختیاری، پسوند -N). مثال
-                                آرشیو: 1002-2(1401-10-12).pdf
+                                {t("imports.bundle.patternHelp")}
                             </p>
                         </div>
 
@@ -205,7 +201,7 @@ export function DocumentBundleImport() {
                                 onClick={() => fileInput.current?.click()}
                             >
                                 <IconFiles className="size-4" />
-                                انتخاب فایل‌ها
+                                {t("imports.bundle.chooseFiles")}
                             </Button>
                             <input
                                 ref={fileInput}
@@ -221,7 +217,11 @@ export function DocumentBundleImport() {
                                     setPhase("upload");
                                     setCapNotice(
                                         picked.length > maxFiles
-                                            ? `حداکثر ${maxFiles} فایل در هر اجرا مجاز است؛ ${picked.length - maxFiles} فایل نادیده گرفته شد.`
+                                            ? t("imports.bundle.capNotice", {
+                                                  max: maxFiles,
+                                                  ignored:
+                                                      picked.length - maxFiles,
+                                              })
                                             : null,
                                     );
                                 }}
@@ -230,12 +230,16 @@ export function DocumentBundleImport() {
                             {files.length > 0 && (
                                 <span className="flex items-center gap-1.5 text-sm text-muted-foreground">
                                     <IconFiles className="size-4" />
-                                    {files.length} فایل انتخاب شد
+                                    {t("imports.bundle.filesSelected", {
+                                        n: files.length,
+                                    })}
                                 </span>
                             )}
 
                             <span className="text-xs text-muted-foreground">
-                                حداکثر {maxFiles} فایل در هر اجرا
+                                {t("imports.bundle.maxPerRun", {
+                                    max: maxFiles,
+                                })}
                             </span>
                         </div>
 
@@ -257,7 +261,7 @@ export function DocumentBundleImport() {
                             <ErrorBanner
                                 message={
                                     getApiError(dryRun.error) ??
-                                    "خطا در بررسی فایل‌ها."
+                                    t("imports.bundle.dryRunError")
                                 }
                             />
                         )}
@@ -272,7 +276,7 @@ export function DocumentBundleImport() {
                                 ) : (
                                     <IconUpload className="size-4" />
                                 )}
-                                بررسی فایل‌ها
+                                {t("imports.bundle.reviewFiles")}
                             </Button>
                         </div>
                     </>
@@ -314,10 +318,14 @@ function BundlePlanPreview({
         <div className="space-y-6">
             <div className="flex flex-wrap items-center gap-2">
                 {plan.importable > 0 && (
-                    <Badge variant="secondary">آمادهٔ ورود</Badge>
+                    <Badge variant="secondary">
+                        {t("imports.bundle.statusReady")}
+                    </Badge>
                 )}
                 {plan.rejected > 0 && (
-                    <Badge variant="destructive">نیازمند بررسی</Badge>
+                    <Badge variant="destructive">
+                        {t("imports.bundle.needsReview")}
+                    </Badge>
                 )}
                 <span className="text-sm text-muted-foreground">
                     {plan.pattern}
@@ -325,10 +333,17 @@ function BundlePlanPreview({
             </div>
 
             <div className="grid grid-cols-3 gap-4 text-center">
-                <BundleStatBox label="کل فایل‌ها" value={plan.total} />
-                <BundleStatBox label="قابل ورود" value={plan.importable} tone="success" />
                 <BundleStatBox
-                    label="رد شده"
+                    label={t("imports.bundle.totalFiles")}
+                    value={plan.total}
+                />
+                <BundleStatBox
+                    label={t("imports.statImportable")}
+                    value={plan.importable}
+                    tone="success"
+                />
+                <BundleStatBox
+                    label={t("imports.statRejected")}
                     value={plan.rejected}
                     tone={plan.rejected > 0 ? "danger" : undefined}
                 />
@@ -337,10 +352,10 @@ function BundlePlanPreview({
             <Table>
                 <TableHeader>
                     <TableRow>
-                        <TableHead>نام فایل</TableHead>
-                        <TableHead>شمارهٔ ثبت</TableHead>
-                        <TableHead>جلسه</TableHead>
-                        <TableHead>وضعیت</TableHead>
+                        <TableHead>{t("imports.bundle.fileName")}</TableHead>
+                        <TableHead>{t("imports.bundle.registryNumber")}</TableHead>
+                        <TableHead>{t("imports.bundle.meeting")}</TableHead>
+                        <TableHead>{t("imports.bundle.status")}</TableHead>
                     </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -360,10 +375,12 @@ function BundlePlanPreview({
                     ) : (
                         <IconCircleCheck className="size-4" />
                     )}
-                    تأیید و ورود {plan.importable} فایل
+                    {t("imports.bundle.confirmImportFiles", {
+                        n: plan.importable,
+                    })}
                 </Button>
                 <Button variant="ghost" onClick={onBack}>
-                    بازگشت
+                    {t("common.back")}
                 </Button>
             </div>
         </div>
@@ -422,21 +439,25 @@ function BundleOutcomeReport({
                 <Badge variant={failed.length === 0 ? "secondary" : "destructive"}>
                     {failed.length === 0
                         ? imported.length > 0
-                            ? "ورود انجام شد"
-                            : "ورودی ثبت نشد"
-                        : "ورود با خطا"}
+                            ? t("imports.bundle.done")
+                            : t("imports.bundle.nothingImported")
+                        : t("imports.bundle.completedWithErrors")}
                 </Badge>
             </div>
 
             <div className="grid grid-cols-3 gap-4 text-center">
-                <BundleStatBox label="وارد شده" value={imported.length} tone="success" />
                 <BundleStatBox
-                    label="رد شده"
+                    label={t("imports.bundle.imported")}
+                    value={imported.length}
+                    tone="success"
+                />
+                <BundleStatBox
+                    label={t("imports.statRejected")}
                     value={skipped.length}
                     tone={skipped.length > 0 ? "danger" : undefined}
                 />
                 <BundleStatBox
-                    label="ناموفق"
+                    label={t("imports.bundle.failed")}
                     value={failed.length}
                     tone={failed.length > 0 ? "danger" : undefined}
                 />
@@ -444,7 +465,7 @@ function BundleOutcomeReport({
 
             {imported.length > 0 && (
                 <div className="space-y-2">
-                    <Label>وارد شده</Label>
+                    <Label>{t("imports.bundle.imported")}</Label>
                     <ul className="space-y-2">
                         {imported.map((item) => (
                             <BundleImportedRow key={item.source_file} item={item} />
@@ -455,7 +476,7 @@ function BundleOutcomeReport({
 
             {skipped.length > 0 && (
                 <div className="space-y-2">
-                    <Label>رد شده</Label>
+                    <Label>{t("imports.statRejected")}</Label>
                     <ul className="space-y-2">
                         {skipped.map((item) => (
                             <BundleRejectedRow
@@ -470,7 +491,7 @@ function BundleOutcomeReport({
 
             {failed.length > 0 && (
                 <div className="space-y-2">
-                    <Label>ناموفق</Label>
+                    <Label>{t("imports.bundle.failed")}</Label>
                     <ul className="space-y-2">
                         {failed.map((item) => (
                             <BundleRejectedRow
@@ -484,7 +505,7 @@ function BundleOutcomeReport({
             )}
 
             <Button variant="outline" onClick={onDone}>
-                وارد کردن دستهٔ دیگر
+                {t("imports.bundle.importAnotherBatch")}
             </Button>
         </div>
     );
@@ -499,7 +520,14 @@ function BundleImportedRow({ item }: { item: DocumentBundleImported }) {
     return (
         <li className="rounded-lg bg-emerald-50 p-3 text-sm text-emerald-700">
             <span className="font-medium">{item.source_file}</span>
-            {item.meeting && <span> → جلسهٔ {item.meeting.label}</span>}
+            {item.meeting && (
+                <span>
+                    {" "}
+                    {t("imports.bundle.meetingRef", {
+                        label: item.meeting.label,
+                    })}
+                </span>
+            )}
             {registryNumber && <span> ({registryNumber})</span>}
         </li>
     );

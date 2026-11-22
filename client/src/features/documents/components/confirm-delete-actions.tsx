@@ -1,6 +1,7 @@
 import { IconLoader2, IconTrash } from "@tabler/icons-react";
 
 import { AttachmentAction } from "@/components/ui/attachment";
+import { t } from "@/lib/i18n";
 
 export function ConfirmDeleteActions({
     docId,
@@ -21,7 +22,7 @@ export function ConfirmDeleteActions({
                     onConfirm(docId);
                 }}
                 disabled={isPending}
-                aria-label="تأیید حذف"
+                aria-label={t("common.confirmDelete")}
                 className="text-destructive hover:text-destructive"
             >
                 {isPending ? (
@@ -36,7 +37,7 @@ export function ConfirmDeleteActions({
                     onCancel();
                 }}
                 disabled={isPending}
-                aria-label="انصراف"
+                aria-label={t("common.cancel")}
             >
                 <span className="text-xs">✕</span>
             </AttachmentAction>
