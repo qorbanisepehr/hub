@@ -165,7 +165,7 @@ export default function CommandPaletteDialog({
         <Dialog open={open} onOpenChange={onOpenChange}>
             <DialogContent
                 showCloseButton={false}
-                className="inset-x-0 top-[12%] bottom-auto my-0 overflow-hidden p-0 sm:top-[16%] sm:max-w-lg"
+                className="inset-x-0 top-[12%] bottom-auto my-0 overflow-hidden p-0 pb-2 sm:top-[16%] sm:max-w-lg"
             >
                 <DialogTitle className="sr-only">
                     {t("palette.title")}

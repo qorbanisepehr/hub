@@ -126,7 +126,12 @@ export function CommandPaletteTrigger({ className }: { className?: string }) {
                 {t("common.searchEllipsis")}
             </span>
             <kbd className="text-muted-foreground ms-auto hidden h-5 items-center rounded border bg-muted px-1.5 font-mono text-[10px] font-medium sm:inline-flex">
-                {isMac ? "⌘ K" : "Ctrl K"}
+                {/* The inner span, not the kbd, carries dir="ltr": the bidi
+                    algorithm treats ⌘ as neutral, so in the inherited RTL the
+                    Mac variant would render «⌘ K» as «K ⌘». Setting the
+                    direction on the kbd itself would instead re-resolve its
+                    ms-auto and push the pill off the row's end. */}
+                <span dir="ltr">{isMac ? "⌘ K" : "Ctrl K"}</span>
             </kbd>
         </Button>
     );
