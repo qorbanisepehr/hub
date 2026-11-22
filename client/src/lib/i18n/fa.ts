@@ -54,11 +54,13 @@ export const fa = {
         toggleSidebar: "باز و بسته کردن نوار کناری",
         logo: "لوگو",
         logotype: "لوگوتایپ",
+        loadingForm: "در حال بارگذاری فرم",
     },
     theme: {
         light: "روشن",
         dark: "تاریک",
         system: "سیستم",
+        toggle: "تغییر پوسته",
     },
     palette: {
         title: "پالت فرمان",
@@ -169,6 +171,33 @@ export const fa = {
         failed: "خطا در ایجاد خروجی.",
         templateSuccess: "قالب خالی با موفقیت دانلود شد.",
         templateFailed: "خطا در دانلود قالب.",
+        matchingRowsOnly: "خروجی فقط شامل ردیف‌های مطابق این فیلترها است.",
+        calendar: "تقویم تاریخ‌ها",
+        calendarPersian: "شمسی",
+        calendarGregorian: "میلادی",
+        calendarBoth: "هر دو",
+        detailSheets: "ردیف‌های تکرارشونده در شیت جداگانه",
+        detailSheetsHint:
+            "بستگان، سوابق تحصیلی، حساب‌های بانکی و سوابق بیمه هر کارمند در شیتی جداگانه نوشته می‌شوند؛ ستون تعداد در لیست اصلی به آن شیت لینک می‌شود. فقط در خروجی اکسل اعمال می‌شود.",
+        numbers: "اعداد",
+        digitsLatin: "انگلیسی",
+        digitsPersian: "فارسی",
+        persianDigitsWarning:
+            "اعداد فارسی در اکسل به‌عنوان متن شناخته می‌شوند و مرتب‌سازی/فیلتر عددی از کار می‌افتد.",
+        fileFormat: "قالب فایل",
+        documentFormatHint:
+            "خروجی PDF و Word برای مطالعه انسانی است: سرستونها، تاریخ شمسی و اعداد فارسی همیشه اعمال میشوند و تعداد ردیفها محدود به سقف خروجی همزمان است؛ بیش از آن خطا میگیرید — فیلترها را دقیقتر کنید یا اکسل بگیرید.",
+        columns: "ستون‌های خروجی",
+        selectAll: "همه",
+        selectNone: "هیچیک",
+        noSelectionHint: "بدون انتخاب، همه ستون‌ها در خروجی قرار می‌گیرند.",
+        loadingFields: "در حال بارگذاری فیلدها…",
+        printMenu: {
+            title: "چاپ و دریافت سند",
+            error: "خطا در دریافت سند.",
+            downloadPdf: "دانلود PDF",
+            downloadWord: "دانلود Word",
+        },
     },
     access: {
         protectedTitle: "دسترسی محافظت‌شده",
@@ -179,6 +208,17 @@ export const fa = {
     },
     userMenu: {
         roleSwitched: "نقش فعال تغییر کرد.",
+    },
+    unsavedChanges: {
+        title: "تغییرات ذخیره نشده",
+        description:
+            "تغییرات شما ذخیره نشده است. اگر خارج شوید، تغییرات از دست می‌رود.",
+        leave: "خروج بدون ذخیره",
+    },
+    searchSelect: {
+        loadingMore: "بارگذاری...",
+        loadedCount: "{count} مورد بارگذاری شد",
+        createNew: "ایجاد مورد جدید",
     },
     /** Shared form chrome (components/forms) — caller-provided labels stay in features. */
     forms: {
@@ -2521,6 +2561,15 @@ export const fa = {
         deleteReadNone: "اعلان خوانده‌شده‌ای برای حذف نبود.",
         deleteReadDone: "{count} اعلان خوانده‌شده حذف شد.",
         deleteReadFailed: "حذف اعلان‌های خوانده‌شده انجام نشد.",
+        bell: {
+            titleWithUnread: "اعلان‌ها ({count} خوانده‌نشده)",
+            badgeMax: "۹۹+",
+            newCount: "{count} جدید",
+            marking: "در حال ثبت…",
+            empty: "اعلانی ندارید",
+            viewAll: "مشاهده همه",
+            continue: "ادامه",
+        },
     },
     /**
      * The dashboard feature — the shell's navigation tree (sidebar, palette

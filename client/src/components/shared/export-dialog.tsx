@@ -214,7 +214,7 @@ export function ExportDialog({
                             ))}
                         </div>
                         <p className="text-xs text-muted-foreground">
-                            خروجی فقط شامل ردیف‌های مطابق این فیلترها است.
+                            {t("export.matchingRowsOnly")}
                         </p>
                     </div>
                 )}
@@ -222,7 +222,7 @@ export function ExportDialog({
                 {showPresentation && !isDocument && (
                     <div className="space-y-4">
                         <div className="space-y-2">
-                            <Label>تقویم تاریخ‌ها</Label>
+                            <Label>{t("export.calendar")}</Label>
                             <RadioGroup
                                 value={presentation.calendar}
                                 onValueChange={(value) =>
@@ -235,9 +235,18 @@ export function ExportDialog({
                             >
                                 {(
                                     [
-                                        { value: "persian", label: "شمسی" },
-                                        { value: "gregorian", label: "میلادی" },
-                                        { value: "both", label: "هر دو" },
+                                        {
+                                            value: "persian",
+                                            label: t("export.calendarPersian"),
+                                        },
+                                        {
+                                            value: "gregorian",
+                                            label: t("export.calendarGregorian"),
+                                        },
+                                        {
+                                            value: "both",
+                                            label: t("export.calendarBoth"),
+                                        },
                                     ] as const
                                 ).map((option) => (
                                     <div
@@ -277,20 +286,17 @@ export function ExportDialog({
                                         htmlFor="export-detail-sheets"
                                         className="font-normal cursor-pointer"
                                     >
-                                        ردیف‌های تکرارشونده در شیت جداگانه
+                                        {t("export.detailSheets")}
                                     </Label>
                                 </div>
                                 <p className="text-xs text-muted-foreground">
-                                    بستگان، سوابق تحصیلی، حساب‌های بانکی و
-                                    سوابق بیمه هر کارمند در شیتی جداگانه نوشته
-                                    می‌شوند؛ ستون تعداد در لیست اصلی به آن شیت
-                                    لینک می‌شود. فقط در خروجی اکسل اعمال می‌شود.
+                                    {t("export.detailSheetsHint")}
                                 </p>
                             </div>
                         )}
 
                         <div className="space-y-2">
-                            <Label>اعداد</Label>
+                            <Label>{t("export.numbers")}</Label>
                             <RadioGroup
                                 value={presentation.digits}
                                 onValueChange={(value) =>
@@ -303,8 +309,14 @@ export function ExportDialog({
                             >
                                 {(
                                     [
-                                        { value: "latin", label: "انگلیسی" },
-                                        { value: "persian", label: "فارسی" },
+                                        {
+                                            value: "latin",
+                                            label: t("export.digitsLatin"),
+                                        },
+                                        {
+                                            value: "persian",
+                                            label: t("export.digitsPersian"),
+                                        },
                                     ] as const
                                 ).map((option) => (
                                     <div
@@ -325,15 +337,14 @@ export function ExportDialog({
                                 ))}
                             </RadioGroup>
                             <p className="text-xs text-muted-foreground">
-                                اعداد فارسی در اکسل به‌عنوان متن شناخته می‌شوند
-                                و مرتب‌سازی/فیلتر عددی از کار می‌افتد.
+                                {t("export.persianDigitsWarning")}
                             </p>
                         </div>
                     </div>
                 )}
 
                 <div className="space-y-2">
-                    <Label>قالب فایل</Label>
+                    <Label>{t("export.fileFormat")}</Label>
                     <RadioGroup
                         value={format}
                         onValueChange={(value) =>
@@ -361,18 +372,14 @@ export function ExportDialog({
                     </RadioGroup>
                     {isDocument && (
                         <p className="text-xs text-muted-foreground">
-                            خروجی PDF و Word برای مطالعه انسانی است: سرستونها،
-                            تاریخ شمسی و اعداد فارسی همیشه اعمال میشوند و
-                            تعداد ردیفها محدود به سقف خروجی همزمان است؛ بیش از
-                            آن خطا میگیرید — فیلترها را دقیقتر کنید یا اکسل
-                            بگیرید.
+                            {t("export.documentFormatHint")}
                         </p>
                     )}
                 </div>
 
                 <div className="space-y-2">
                     <div className="flex items-center justify-between">
-                        <Label>ستون‌های خروجی</Label>
+                        <Label>{t("export.columns")}</Label>
                         <Button
                             variant="ghost"
                             size="sm"
@@ -385,18 +392,20 @@ export function ExportDialog({
                             ) : (
                                 <IconSquare className="size-4" />
                             )}
-                            {allSelected ? "هیچیک" : "همه"}
+                            {allSelected
+                                ? t("export.selectNone")
+                                : t("export.selectAll")}
                         </Button>
                     </div>
                     {selectedFields.length === 0 && (
                         <p className="text-xs text-muted-foreground">
-                            بدون انتخاب، همه ستون‌ها در خروجی قرار می‌گیرند.
+                            {t("export.noSelectionHint")}
                         </p>
                     )}
                     {fieldsLoading ? (
                         <div className="text-muted-foreground flex items-center gap-2 py-4 text-sm">
                             <IconLoader2 className="size-4 animate-spin" />
-                            در حال بارگذاری فیلدها…
+                            {t("export.loadingFields")}
                         </div>
                     ) : (
                         <div className="grid max-h-64 grid-cols-1 gap-2 overflow-y-auto sm:grid-cols-2">

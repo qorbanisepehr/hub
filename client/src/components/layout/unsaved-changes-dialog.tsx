@@ -3,6 +3,7 @@ import { IconAlertTriangle } from "@tabler/icons-react";
 
 import { Button } from "@/components/ui/button";
 import { ResponsiveDialog } from "@/components/ui/responsive-dialog";
+import { t } from "@/lib/i18n";
 
 type UnsavedChangesDialogProps = {
     isDirty: boolean;
@@ -39,20 +40,20 @@ export function UnsavedChangesDialog({ isDirty, isSubmitting }: UnsavedChangesDi
             title={
                 <span className="flex items-center gap-2">
                     <IconAlertTriangle className="size-5 text-orange-500" />
-                    تغییرات ذخیره نشده
+                    {t("unsavedChanges.title")}
                 </span>
             }
-            description="تغییرات شما ذخیره نشده است. اگر خارج شوید، تغییرات از دست می‌رود."
+            description={t("unsavedChanges.description")}
             footer={
                 <>
                     <Button variant="outline" onClick={() => blocker.reset?.()}>
-                        بازگشت
+                        {t("common.back")}
                     </Button>
                     <Button
                         variant="default"
                         onClick={() => blocker.proceed?.()}
                     >
-                        خروج بدون ذخیره
+                        {t("unsavedChanges.leave")}
                     </Button>
                 </>
             }

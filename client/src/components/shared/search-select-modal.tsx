@@ -265,14 +265,18 @@ export function SearchSelectModal<T>({
                                 <div className="flex items-center justify-center gap-2 py-2.5">
                                     <IconLoader2 className="size-3.5 animate-spin text-muted-foreground" />
                                     <span className="text-xs text-muted-foreground">
-                                        بارگذاری...
+                                        {t("searchSelect.loadingMore")}
                                     </span>
                                 </div>
                             )}
 
                             {!hasNextPage && items.length > 0 && (
                                 <p className="py-2 text-center text-xs text-muted-foreground">
-                                    {items.length} مورد بارگذاری شد
+                                    {t("searchSelect.loadedCount", {
+                                        count: items.length.toLocaleString(
+                                            "fa-IR",
+                                        ),
+                                    })}
                                 </p>
                             )}
                         </div>
@@ -291,7 +295,7 @@ export function SearchSelectModal<T>({
                         className="w-full justify-start gap-2"
                     >
                         <IconPlus className="size-4" />
-                        ایجاد مورد جدید
+                        {t("searchSelect.createNew")}
                     </Button>
                 )}
             </div>

@@ -19,6 +19,7 @@ import {
 } from "@tabler/icons-react";
 import { useState } from "react";
 import { toast } from "sonner";
+import { t } from "@/lib/i18n";
 
 type DocumentPrintMenuProps = {
     /**
@@ -42,7 +43,7 @@ type DocumentPrintMenuProps = {
 export function DocumentPrintMenu({
     fetchDocument,
     filenamePrefix,
-    ariaLabel = "چاپ و دریافت سند",
+    ariaLabel = t("export.printMenu.title"),
 }: DocumentPrintMenuProps) {
     const [pendingFormat, setPendingFormat] = useState<"pdf" | "docx" | null>(
         null,
@@ -60,7 +61,7 @@ export function DocumentPrintMenu({
                 EXPORT_MIME_TYPES[format],
             );
         } catch (err) {
-            toast.error(getApiError(err) ?? "خطا در دریافت سند.");
+            toast.error(getApiError(err) ?? t("export.printMenu.error"));
         } finally {
             setPendingFormat(null);
         }
@@ -89,14 +90,14 @@ export function DocumentPrintMenu({
                     disabled={pendingFormat !== null}
                 >
                     <IconFileTypePdf className="size-4" />
-                    دانلود PDF
+                    {t("export.printMenu.downloadPdf")}
                 </DropdownMenuItem>
                 <DropdownMenuItem
                     onClick={() => download("docx")}
                     disabled={pendingFormat !== null}
                 >
                     <IconFileTypeDocx className="size-4" />
-                    دانلود Word
+                    {t("export.printMenu.downloadWord")}
                 </DropdownMenuItem>
             </DropdownMenuContent>
         </DropdownMenu>
