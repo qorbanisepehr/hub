@@ -6,6 +6,7 @@ import { SectionRow } from "@/components/shared/section-row";
 import { SectionRepeaterTable } from "@/components/shared/section-repeater-table";
 import { SectionCard } from "./section-card";
 import { boolLabel, dateValue } from "./shared";
+import { t } from "@/lib/i18n";
 
 type WorkExperienceViewProps = {
     data: Record<string, unknown>;
@@ -22,7 +23,7 @@ type WorkExperienceViewProps = {
 
 export function WorkExperienceView({
     data,
-    title = "سوابق شغلی",
+    title = t("employees.sections.workHistory"),
     action,
     extra,
     docsFor,
@@ -32,32 +33,32 @@ export function WorkExperienceView({
             <div className="space-y-6">
                 <SectionRepeaterTable
                     items={data.work_experiences}
-                    emptyLabel="سابقه شغلی ثبت نشده است."
+                    emptyLabel={t("employees.profileViews.work.empty")}
                     columns={[
-                        { label: "شرکت", render: (i) => i.company },
-                        { label: "سمت", render: (i) => i.position },
-                        { label: "صنعت", render: (i) => i.industry },
-                        { label: "محل کار", render: (i) => i.location },
-                        { label: "از تاریخ", render: (i) => dateValue(i.from) },
-                        { label: "تا تاریخ", render: (i) => dateValue(i.to) },
+                        { label: t("employees.profileViews.work.company"), render: (i) => i.company },
+                        { label: t("employees.profileViews.work.position"), render: (i) => i.position },
+                        { label: t("employees.profileViews.work.industry"), render: (i) => i.industry },
+                        { label: t("employees.profileViews.work.workplace"), render: (i) => i.location },
+                        { label: t("employees.fields.fromDate"), render: (i) => dateValue(i.from) },
+                        { label: t("employees.fields.toDate"), render: (i) => dateValue(i.to) },
                         {
-                            label: "نوع قرارداد",
+                            label: t("employees.profileViews.work.contractType"),
                             render: (i) => i.contract_type,
                         },
                         {
-                            label: "آخرین حقوق",
+                            label: t("employees.profileViews.work.lastSalary"),
                             render: (i) => i.last_salary,
                         },
                         {
-                            label: "دلیل ترک",
+                            label: t("employees.profileViews.work.leaveReason"),
                             render: (i) => i.leave_reason,
                         },
-                        { label: "مدیر", render: (i) => i.manager_name },
-                        { label: "تلفن", render: (i) => i.phone },
+                        { label: t("employees.profileViews.work.manager"), render: (i) => i.manager_name },
+                        { label: t("employees.fields.phone"), render: (i) => i.phone },
                         ...(docsFor
                             ? [
                                   {
-                                      label: "پیوست",
+                                      label: t("employees.fields.attachment"),
                                       render: (
                                           _i: Record<string, unknown>,
                                           index: number,
@@ -74,17 +75,17 @@ export function WorkExperienceView({
                 />
                 <SectionRow
                     hideEmpty
-                    label="دستاوردها"
+                    label={t("employees.profileViews.work.achievements")}
                     value={data.achievements}
                 />
                 <SectionRow
                     hideEmpty
-                    label="مجاز به تماس با مدیران قبلی"
+                    label={t("employees.profileViews.work.mayContactManagers")}
                     value={boolLabel(data.allow_contact_previous_managers)}
                 />
                 <SectionRow
                     hideEmpty
-                    label="توضیحات محدودیت تماس"
+                    label={t("employees.profileViews.work.contactLimitationNotes")}
                     value={data.contact_restriction_description}
                 />
             </div>

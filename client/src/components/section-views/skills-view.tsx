@@ -4,6 +4,7 @@ import { SectionRepeaterTable } from "@/components/shared/section-repeater-table
 import { SectionCard } from "./section-card";
 import { asRecord, dateValue } from "./shared";
 import { useFormOptionsByGroup } from "@/features/form-options/hooks/use-form-options";
+import { t } from "@/lib/i18n";
 
 type SkillsViewProps = {
     data: Record<string, unknown>;
@@ -14,7 +15,7 @@ type SkillsViewProps = {
 
 export function SkillsView({
     data,
-    title = "مهارت‌ها",
+    title = t("employees.sections.skills"),
     action,
     extra,
 }: SkillsViewProps) {
@@ -35,31 +36,35 @@ export function SkillsView({
         <SectionCard title={title} action={action}>
             <div className="space-y-6">
                 <div>
-                    <p className="text-sm font-medium mb-2">زبان‌ها</p>
+                    <p className="text-sm font-medium mb-2">
+                        {t("employees.profileViews.skills.languages")}
+                    </p>
                     <SectionRepeaterTable
                         items={data.languages}
-                        emptyLabel="زبانی ثبت نشده است."
+                        emptyLabel={t("employees.profileViews.skills.languagesEmpty")}
                         columns={[
-                            { label: "زبان", render: (i) => languageLabel(i.language) },
-                            { label: "خواندن", render: (i) => i.reading },
-                            { label: "نوشتن", render: (i) => i.writing },
-                            { label: "صحبت کردن", render: (i) => i.speaking },
+                            { label: t("employees.profileViews.skills.language"), render: (i) => languageLabel(i.language) },
+                            { label: t("employees.profileViews.skills.reading"), render: (i) => i.reading },
+                            { label: t("employees.profileViews.skills.writing"), render: (i) => i.writing },
+                            { label: t("employees.profileViews.skills.speaking"), render: (i) => i.speaking },
                             {
-                                label: "درک مطلب",
+                                label: t("employees.profileViews.skills.comprehension"),
                                 render: (i) => i.comprehension,
                             },
                         ]}
                     />
                 </div>
                 <div>
-                    <p className="text-sm font-medium mb-2">گواهینامه‌ها</p>
+                    <p className="text-sm font-medium mb-2">
+                        {t("employees.profileViews.skills.certificates")}
+                    </p>
                     <SectionRepeaterTable
                         items={data.certificates}
-                        emptyLabel="گواهینامه‌ای ثبت نشده است."
+                        emptyLabel={t("employees.profileViews.skills.certificatesEmpty")}
                         columns={[
-                            { label: "عنوان", render: (i) => i.title },
+                            { label: t("employees.profileViews.title"), render: (i) => i.title },
                             {
-                                label: "اعتبار تا",
+                                label: t("employees.profileViews.skills.validUntil"),
                                 render: (i) => dateValue(i.expire_at),
                             },
                         ]}
@@ -68,7 +73,7 @@ export function SkillsView({
                 {specialSkills.length > 0 && (
                     <div>
                         <p className="text-sm font-medium mb-2">
-                            مهارت‌های خاص
+                            {t("employees.profileViews.skills.specialSkills")}
                         </p>
                         <div className="flex flex-wrap gap-2">
                             {specialSkills.map((skill, index) => (
@@ -85,27 +90,27 @@ export function SkillsView({
                 )}
                 <div>
                     <p className="text-sm font-medium mb-2">
-                        مهارت‌های تخصصی نرم‌افزاری
+                        {t("employees.profileViews.skills.softwareSkills")}
                     </p>
                     <SectionRepeaterTable
                         items={software.specialized}
-                        emptyLabel="مهارت تخصصی ثبت نشده است."
+                        emptyLabel={t("employees.profileViews.skills.softwareEmpty")}
                         columns={[
-                            { label: "نام", render: (i) => i.name },
-                            { label: "سطح", render: (i) => i.level },
+                            { label: t("employees.profileViews.skills.name"), render: (i) => i.name },
+                            { label: t("employees.profileViews.skills.level"), render: (i) => i.level },
                         ]}
                     />
                 </div>
                 <div>
                     <p className="text-sm font-medium mb-2">
-                        مهارت‌های عمومی نرم‌افزاری
+                        {t("employees.profileViews.skills.generalSoftwareSkills")}
                     </p>
                     <SectionRepeaterTable
                         items={software.general}
-                        emptyLabel="مهارت عمومی ثبت نشده است."
+                        emptyLabel={t("employees.profileViews.skills.generalEmpty")}
                         columns={[
-                            { label: "نام", render: (i) => i.name },
-                            { label: "سطح", render: (i) => i.level },
+                            { label: t("employees.profileViews.skills.name"), render: (i) => i.name },
+                            { label: t("employees.profileViews.skills.level"), render: (i) => i.level },
                         ]}
                     />
                 </div>

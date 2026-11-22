@@ -13,6 +13,7 @@ import {
 } from "./use-option-label";
 
 import type { EntityDocument } from "@/hooks/use-entity-documents";
+import { t } from "@/lib/i18n";
 
 type EducationViewProps = {
     data: Record<string, unknown>;
@@ -34,7 +35,7 @@ type EducationViewProps = {
 
 export function EducationView({
     data,
-    title = "سوابق تحصیلی",
+    title = t("employees.sections.education"),
     action,
     extra,
     missingFor,
@@ -50,25 +51,25 @@ export function EducationView({
             <div className="space-y-6">
                 <SectionRepeaterTable
                     items={education.education_records}
-                    emptyLabel="سابقه تحصیلی ثبت نشده است."
+                    emptyLabel={t("employees.profileViews.education.empty")}
                     columns={[
-                        { label: "مدرک", render: (i) => degreeLabel(i.degree as string | undefined) },
-                        { label: "رشته", render: (i) => i.field },
-                        { label: "گرایش", render: (i) => i.orientation },
-                        { label: "دانشگاه", render: (i) => universityLabel(i.institution as string | undefined) },
-                        { label: "محل", render: (i) => i.location },
-                        { label: "از تاریخ", render: (i) => dateValue(i.from) },
-                        { label: "تا تاریخ", render: (i) => dateValue(i.to) },
+                        { label: t("employees.profileViews.education.degree"), render: (i) => degreeLabel(i.degree as string | undefined) },
+                        { label: t("employees.profileViews.education.field"), render: (i) => i.field },
+                        { label: t("employees.profileViews.education.orientation"), render: (i) => i.orientation },
+                        { label: t("employees.profileViews.education.university"), render: (i) => universityLabel(i.institution as string | undefined) },
+                        { label: t("employees.profileViews.education.location"), render: (i) => i.location },
+                        { label: t("employees.fields.fromDate"), render: (i) => dateValue(i.from) },
+                        { label: t("employees.fields.toDate"), render: (i) => dateValue(i.to) },
                         {
-                            label: "تاریخ فارغ‌التحصیلی",
+                            label: t("employees.profileViews.education.graduationDate"),
                             render: (i) => dateValue(i.graduation_date),
                         },
-                        { label: "معدل", render: (i) => i.gpa },
-                        { label: "پایان‌نامه", render: (i) => i.thesis_title },
+                        { label: t("employees.profileViews.education.gpa"), render: (i) => i.gpa },
+                        { label: t("employees.profileViews.education.thesis"), render: (i) => i.thesis_title },
                         ...(docsFor
                             ? [
                                   {
-                                      label: "پیوست",
+                                      label: t("employees.fields.attachment"),
                                       render: (_i: Record<string, unknown>, index: number) => (
                                           <RepeaterAttachmentCell
                                               docs={docsFor(index)}
@@ -81,7 +82,7 @@ export function EducationView({
                         ...(missingFor
                             ? [
                                   {
-                                      label: "وضعیت مدارک",
+                                      label: t("employees.profileViews.education.docsStatus"),
                                       render: (_i: Record<string, unknown>, index: number) => (
                                           <MissingDocsBadge
                                               missing={missingFor(index)}
@@ -95,34 +96,34 @@ export function EducationView({
                 {isStudent && (
                     <div className="rounded-lg border p-4">
                         <p className="text-sm font-medium mb-3">
-                            وضعیت دانشجویی
+                            {t("employees.profileViews.education.studentStatus")}
                         </p>
                         <div className="grid gap-6 md:grid-cols-2">
                             <Card className="border-0 shadow-none">
                                 <CardContent className="divide-y p-0">
                                     <SectionRow
                                         hideEmpty
-                                        label="مقطع تحصیلی"
+                                        label={t("employees.profileViews.education.studentLevel")}
                                         value={degreeLabel(education.student_degree as string | undefined)}
                                     />
                                     <SectionRow
                                         hideEmpty
-                                        label="رشته تحصیلی"
+                                        label={t("employees.profileViews.education.studentField")}
                                         value={education.student_field}
                                     />
                                     <SectionRow
                                         hideEmpty
-                                        label="دانشگاه"
+                                        label={t("employees.profileViews.education.university")}
                                         value={universityLabel(education.student_university as string | undefined)}
                                     />
                                     <SectionRow
                                         hideEmpty
-                                        label="کشور"
+                                        label={t("employees.profileViews.education.country")}
                                         value={education.student_country}
                                     />
                                     <SectionRow
                                         hideEmpty
-                                        label="شهر"
+                                        label={t("employees.profileViews.contact.city")}
                                         value={education.student_city}
                                     />
                                 </CardContent>
@@ -131,32 +132,32 @@ export function EducationView({
                                 <CardContent className="divide-y p-0">
                                     <SectionRow
                                         hideEmpty
-                                        label="ترم فعلی"
+                                        label={t("employees.profileViews.education.currentTerm")}
                                         value={education.student_semester}
                                     />
                                     <SectionRow
                                         hideEmpty
-                                        label="واحدهای گذرانده"
+                                        label={t("employees.profileViews.education.passedUnits")}
                                         value={education.passed_units}
                                     />
                                     <SectionRow
                                         hideEmpty
-                                        label="واحدهای باقی‌مانده"
+                                        label={t("employees.profileViews.education.remainingUnits")}
                                         value={education.remaining_units}
                                     />
                                     <SectionRow
                                         hideEmpty
-                                        label="معدل"
+                                        label={t("employees.profileViews.education.gpa")}
                                         value={education.student_gpa}
                                     />
                                     <SectionRow
                                         hideEmpty
-                                        label="تاریخ شروع"
+                                        label={t("employees.fields.startDate")}
                                         value={dateValue(education.study_start)}
                                     />
                                     <SectionRow
                                         hideEmpty
-                                        label="تاریخ فارغ‌التحصیلی مورد انتظار"
+                                        label={t("employees.profileViews.education.expectedGraduation")}
                                         value={dateValue(
                                             education.expected_graduation,
                                         )}
@@ -167,25 +168,25 @@ export function EducationView({
                         <div className="mt-4">
                             <SectionRow
                                 hideEmpty
-                                label="ارائه پایان‌نامه"
+                                label={t("employees.profileViews.education.thesisDefense")}
                                 value={boolLabel(education.thesis_submitted)}
                             />
                         </div>
                         <SectionRow
                             hideEmpty
-                            label="عنوان پایان‌نامه"
+                            label={t("employees.profileViews.education.thesisTitle")}
                             value={education.student_thesis_title}
                         />
                         <SectionRow
                             hideEmpty
-                            label="روزهای آزاد در هفته"
+                            label={t("employees.profileViews.education.freeDaysPerWeek")}
                             value={education.free_days_per_week}
                         />
                     </div>
                 )}
                 <SectionRow
                     hideEmpty
-                    label="توضیحات تحصیلی"
+                    label={t("employees.profileViews.education.notes")}
                     value={education.education_description}
                 />
             </div>

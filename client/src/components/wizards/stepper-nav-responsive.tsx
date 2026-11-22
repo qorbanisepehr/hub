@@ -8,6 +8,7 @@ import {
     DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import type { WizardStep } from "./use-wizard-state";
+import { t } from "@/lib/i18n";
 
 type StepperNavResponsiveProps = {
     steps: readonly WizardStep[];
@@ -44,7 +45,7 @@ export function StepperNavResponsive({
                             <Button
                                 variant="outline"
                                 className="h-9 w-full gap-1"
-                                aria-label="انتخاب مرحله"
+                                aria-label={t("employees.profileViews.selectStep")}
                             />
                         }
                     >

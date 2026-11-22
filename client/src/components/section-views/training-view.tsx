@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { SectionRow } from "@/components/shared/section-row";
 import { SectionRepeaterTable } from "@/components/shared/section-repeater-table";
 import { SectionCard } from "./section-card";
+import { t } from "@/lib/i18n";
 
 type TrainingViewProps = {
     data: Record<string, unknown>;
@@ -13,7 +14,7 @@ type TrainingViewProps = {
 
 export function TrainingView({
     data,
-    title = "دوره‌ها و پژوهش‌ها",
+    title = t("employees.profileViews.trainingTitle"),
     action,
     extra,
 }: TrainingViewProps) {
@@ -21,32 +22,36 @@ export function TrainingView({
         <SectionCard title={title} action={action}>
             <div className="space-y-6">
                 <div>
-                    <p className="text-sm font-medium mb-2">دوره‌های آموزشی</p>
+                    <p className="text-sm font-medium mb-2">
+                        {t("employees.profileViews.training.courses")}
+                    </p>
                     <SectionRepeaterTable
                         items={data.training_courses}
-                        emptyLabel="دوره آموزشی ثبت نشده است."
+                        emptyLabel={t("employees.profileViews.training.coursesEmpty")}
                         columns={[
-                            { label: "نام دوره", render: (i) => i.course_name },
-                            { label: "مدت", render: (i) => i.duration },
-                            { label: "موسسه", render: (i) => i.institution },
-                            { label: "ارزیابی", render: (i) => i.evaluation },
+                            { label: t("employees.profileViews.training.courseName"), render: (i) => i.course_name },
+                            { label: t("employees.fields.duration"), render: (i) => i.duration },
+                            { label: t("employees.profileViews.training.institution"), render: (i) => i.institution },
+                            { label: t("employees.profileViews.training.evaluation"), render: (i) => i.evaluation },
                         ]}
                     />
                 </div>
                 <SectionRow
                     hideEmpty
-                    label="عضویت‌های حرفه‌ای"
+                    label={t("employees.profileViews.training.memberships")}
                     value={data.professional_memberships}
                 />
                 <div>
-                    <p className="text-sm font-medium mb-2">پژوهش‌ها</p>
+                    <p className="text-sm font-medium mb-2">
+                        {t("employees.profileViews.training.researches")}
+                    </p>
                     <SectionRepeaterTable
                         items={data.researches}
-                        emptyLabel="پژوهشی ثبت نشده است."
+                        emptyLabel={t("employees.profileViews.training.researchesEmpty")}
                         columns={[
-                            { label: "عنوان", render: (i) => i.title },
-                            { label: "نوع", render: (i) => i.type },
-                            { label: "سال", render: (i) => i.year },
+                            { label: t("employees.profileViews.title"), render: (i) => i.title },
+                            { label: t("employees.profileViews.training.type"), render: (i) => i.type },
+                            { label: t("employees.profileViews.training.year"), render: (i) => i.year },
                         ]}
                     />
                 </div>
