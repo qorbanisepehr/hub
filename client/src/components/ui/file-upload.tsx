@@ -9,6 +9,7 @@ import {
 } from "@tabler/icons-react";
 
 import { cn } from "@/lib/utils";
+import { t } from "@/lib/i18n";
 import { getFileIcon } from "@/lib/file-utils";
 import { getFileColorClasses } from "@/lib/file-utils";
 import { formatBytes } from "@/lib/file-utils";
@@ -43,9 +44,9 @@ type FileUploadProps = {
 };
 
 const ACCEPTED_FILE_TYPES: AcceptedFileType[] = [
-    { label: "تصویر", icon: IconPhoto },
+    { label: t("uploads.typeImage"), icon: IconPhoto },
     { label: "PDF", icon: IconUpload },
-    { label: "جدول", icon: IconFileSpreadsheet },
+    { label: t("uploads.typeTable"), icon: IconFileSpreadsheet },
 ];
 const DEFAULT_ACCEPT = [
     ".pdf",
@@ -100,7 +101,7 @@ function toUploadItems(files: FileList | File[]): FileUploadItem[] {
     return Array.from(files).map((file) => ({
         id: `${file.name}-${file.size}-${file.lastModified}`,
         name: file.name,
-        type: file.type || "نوع نامشخص",
+        type: file.type || t("uploads.unknownType"),
         size: file.size,
         url: URL.createObjectURL(file),
     }));
@@ -145,13 +146,13 @@ function UploadIconCluster({
 export function FileUpload({
     accept = DEFAULT_ACCEPT,
     acceptedFileTypes = ACCEPTED_FILE_TYPES,
-    browseLabel = "انتخاب فایل‌ها",
+    browseLabel = t("uploads.browse"),
     className,
-    description = "PDF, DOC/DOCX, XLSX, CSV, PNG, یا JPG",
-    draggingLabel = "برای اضافه کردن رها کنید",
+    description = t("uploads.description"),
+    draggingLabel = t("uploads.dragging"),
     multiple = true,
     showFileList = true,
-    title = "برای آپلود کلیک کنید یا فایل‌ها را رها کنید",
+    title = t("uploads.dropTitle"),
     onFilesAccepted,
     onFilesChange,
 }: FileUploadProps) {
@@ -170,7 +171,7 @@ export function FileUpload({
                 .slice(0, multiple ? undefined : 1);
 
             if (acceptedFiles.length === 0) {
-                setRejectionMessage("این نوع فایل پشتیبانی نمی‌شود.");
+                setRejectionMessage(t("uploads.unsupportedType"));
                 return;
             }
 
@@ -325,7 +326,7 @@ export function FileUpload({
                                     removeFile();
                                 }}
                                 className="rounded-full p-1 text-muted-foreground hover:bg-muted hover:text-foreground"
-                                aria-label="حذف فایل"
+                                aria-label={t("uploads.removeFile")}
                             >
                                 <IconX className="size-4" />
                             </button>

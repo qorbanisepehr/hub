@@ -3,6 +3,7 @@
 import * as React from "react";
 import { IconCheck, IconLoader2, IconTrash, IconX } from "@tabler/icons-react";
 
+import { t } from "@/lib/i18n";
 import { Button } from "@/components/ui/button";
 
 type Props = {
@@ -26,9 +27,9 @@ type Props = {
 export function ConfirmDeleteButton({
     onConfirm,
     isPending,
-    label = "حذف",
-    confirmLabel = "تأیید حذف",
-    cancelLabel = "انصراف",
+    label = t("common.delete"),
+    confirmLabel = t("common.confirmDelete"),
+    cancelLabel = t("common.cancel"),
     variant = "destructive",
     confirmVariant = "default",
     size,
