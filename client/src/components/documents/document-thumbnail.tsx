@@ -4,6 +4,7 @@ import * as React from "react";
 import { IconDownload } from "@tabler/icons-react";
 
 import { cn } from "@/lib/utils";
+import { t } from "@/lib/i18n";
 import { getFileIcon } from "@/lib/file-utils";
 import { getFileColorClasses } from "@/lib/file-utils";
 import { renderPdfThumbnailUrl } from "@/lib/pdf-thumbnail-utils";
@@ -327,7 +328,9 @@ export function DocumentThumbnail({
                                     e.stopPropagation();
                                     onDownload(doc);
                                 }}
-                                aria-label={`دانلود ${originalName}`}
+                                aria-label={t("documents.downloadFile", {
+                                    name: originalName,
+                                })}
                             >
                                 <IconDownload className="size-3.5" />
                             </Button>
@@ -344,7 +347,7 @@ export function DocumentThumbnail({
                                         onConfirmDelete(doc.id);
                                     }}
                                     disabled={isDeleting}
-                                    aria-label="تأیید حذف"
+                                    aria-label={t("common.confirmDelete")}
                                 >
                                     {isDeleting ? (
                                         <span className="text-xs font-bold">✓</span>
@@ -361,7 +364,7 @@ export function DocumentThumbnail({
                                         onCancelDelete();
                                     }}
                                     disabled={isDeleting}
-                                    aria-label="لغو حذف"
+                                    aria-label={t("documents.cancelDelete")}
                                 >
                                     <span className="text-xs">✕</span>
                                 </Button>
@@ -432,7 +435,9 @@ export function DocumentThumbnail({
                                         e.stopPropagation();
                                         onDownload(doc);
                                     }}
-                                    aria-label={`دانلود ${originalName}`}
+                                    aria-label={t("documents.downloadFile", {
+                                        name: originalName,
+                                    })}
                                 >
                                     <IconDownload className="size-3.5" />
                                 </Button>

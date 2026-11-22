@@ -13,6 +13,7 @@ import {
 } from "@tabler/icons-react";
 
 import { cn } from "@/lib/utils";
+import { t } from "@/lib/i18n";
 import { formatBytes } from "@/lib/file-utils";
 import { getFileIcon } from "@/lib/file-utils";
 import { getFileColorClasses } from "@/lib/file-utils";
@@ -62,7 +63,7 @@ export function groupDocumentsByCategory<T extends EntityDocument>(
 
         if (!group) {
             group = {
-                label: doc.category?.name ?? "سایر مدارک",
+                label: doc.category?.name ?? t("documents.otherDocsCategory"),
                 docs: [],
             };
             byKey.set(key, group);
@@ -130,11 +131,11 @@ const VIEW_BUTTONS: {
     icon: typeof IconTable;
     label: string;
 }[] = [
-    { mode: "table", icon: IconTable, label: "جدول" },
-    { mode: "grouped", icon: IconColumns, label: "جدول دسته‌بندی" },
-    { mode: "tree", icon: IconFolder, label: "پوشه‌ای" },
-    { mode: "card", icon: IconLayoutGrid, label: "کارتی" },
-    { mode: "list", icon: IconList, label: "لیستی" },
+    { mode: "table", icon: IconTable, label: t("documents.view.table") },
+    { mode: "grouped", icon: IconColumns, label: t("documents.view.grouped") },
+    { mode: "tree", icon: IconFolder, label: t("documents.view.tree") },
+    { mode: "card", icon: IconLayoutGrid, label: t("documents.view.card") },
+    { mode: "list", icon: IconList, label: t("documents.view.list") },
 ];
 
 function handleDownload(doc: EntityDocument) {
@@ -197,7 +198,9 @@ function DownloadButton({ doc }: { doc: EntityDocument }) {
                 e.stopPropagation();
                 handleDownload(doc);
             }}
-            aria-label={`دانلود ${doc.structure_name}`}
+            aria-label={t("documents.downloadFile", {
+                name: doc.structure_name,
+            })}
         >
             <IconDownload className="size-3.5" />
         </Button>
@@ -215,10 +218,10 @@ function DocumentTableView({
         <Table>
             <TableHeader>
                 <TableRow>
-                    <TableHead>فایل</TableHead>
-                    <TableHead>دسته‌بندی</TableHead>
-                    <TableHead>نوع</TableHead>
-                    <TableHead>اندازه</TableHead>
+                    <TableHead>{t("documents.fields.file")}</TableHead>
+                    <TableHead>{t("documents.fields.category")}</TableHead>
+                    <TableHead>{t("documents.fields.type")}</TableHead>
+                    <TableHead>{t("documents.fields.size")}</TableHead>
                     <TableHead className="w-12" />
                 </TableRow>
             </TableHeader>
@@ -443,7 +446,10 @@ function DocumentCardListView({
                                                 e.stopPropagation();
                                                 handleDownload(doc);
                                             }}
-                                            aria-label={`دانلود ${doc.structure_name}`}
+                                            aria-label={t(
+                                                "documents.downloadFile",
+                                                { name: doc.structure_name },
+                                            )}
                                         >
                                             <IconDownload className="size-3.5" />
                                         </AttachmentAction>
@@ -483,7 +489,10 @@ function DocumentCardListView({
                                                 e.stopPropagation();
                                                 handleDownload(doc);
                                             }}
-                                            aria-label={`دانلود ${doc.structure_name}`}
+                                            aria-label={t(
+                                                "documents.downloadFile",
+                                                { name: doc.structure_name },
+                                            )}
                                         >
                                             <IconDownload className="size-3.5" />
                                         </AttachmentAction>
@@ -522,12 +531,14 @@ export function DocumentViewer({ documents, className }: DocumentViewerProps) {
         <div className={cn("space-y-4", className)}>
             <div className="flex items-center justify-between">
                 <span className="text-sm text-muted-foreground">
-                    {documents.length} مدرک
+                    {t("documents.count", {
+                        count: documents.length.toLocaleString("fa-IR"),
+                    })}
                 </span>
                 <div
                     className="flex items-center gap-0.5 rounded-lg border p-0.5"
                     role="group"
-                    aria-label="حالت نمایش"
+                    aria-label={t("documents.viewMode")}
                 >
                     {VIEW_BUTTONS.map(({ mode, icon: Icon, label }) => (
                         <Tooltip key={mode}>

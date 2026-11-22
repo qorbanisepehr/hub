@@ -8,6 +8,7 @@ import { FileThumbnail } from "@/components/ui/file-thumbnail";
 import { toLightboxDocument } from "@/components/documents";
 import { openPreview } from "@/features/documents/preview-store";
 import { cn } from "@/lib/utils";
+import { t } from "@/lib/i18n";
 import { getFileIcon, getFileColorClasses } from "@/lib/file-utils";
 import type { FileUploadVariantProps } from "../file-upload-field";
 
@@ -105,7 +106,7 @@ export function ThumbnailVariant({
                                             }
                                         }}
                                         className="rounded-full p-1.5 text-white hover:bg-white/20"
-                                        aria-label="پیش‌نمایش"
+                                        aria-label={t("viewer.preview")}
                                     >
                                         <IconEye className="size-4" />
                                     </button>
@@ -123,8 +124,8 @@ export function ThumbnailVariant({
                             )}
                             <span className="text-xs">
                                 {isUploading
-                                    ? "در حال آپلود..."
-                                    : "انتخاب فایل"}
+                                    ? t("documents.uploading")
+                                    : t("documents.upload.browse")}
                             </span>
                         </div>
                     )}
@@ -147,7 +148,7 @@ export function ThumbnailVariant({
                             }
                         }}
                         className="rounded-full p-1 text-muted-foreground hover:bg-muted hover:text-foreground"
-                        aria-label="پیش‌نمایش"
+                        aria-label={t("viewer.preview")}
                     >
                         <IconEye className="size-4" />
                     </button>

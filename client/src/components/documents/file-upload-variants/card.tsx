@@ -5,6 +5,7 @@ import { IconLoader2, IconUpload } from "@tabler/icons-react";
 import { BaseDropzone } from "@/components/shared/base-dropzone";
 import { FileThumbnail } from "@/components/ui/file-thumbnail";
 import { cn } from "@/lib/utils";
+import { t } from "@/lib/i18n";
 import { getFileIcon, getFileColorClasses, formatBytes } from "@/lib/file-utils";
 import type { FileUploadVariantProps } from "../file-upload-field";
 
@@ -128,8 +129,8 @@ export function CardVariant({
                         )}
                         <span className="text-xs">
                             {isUploading
-                                ? "در حال آپلود..."
-                                : "انتخاب فایل"}
+                                ? t("documents.uploading")
+                                : t("documents.upload.browse")}
                         </span>
                     </div>
                 )}

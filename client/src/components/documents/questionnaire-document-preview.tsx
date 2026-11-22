@@ -4,6 +4,7 @@ import * as React from "react";
 import { IconFile, IconX } from "@tabler/icons-react";
 
 import { cn } from "@/lib/utils";
+import { t } from "@/lib/i18n";
 import { openPreview } from "@/features/documents/preview-store";
 import { FileThumbnail } from "@/components/ui/file-thumbnail";
 import { getFileIcon } from "@/lib/file-utils";
@@ -42,7 +43,9 @@ export function QuestionnaireDocThumbnail({
         return (
             <DocumentPreviewTrigger
                 onClick={() => onClick?.()}
-                ariaLabel={`پیش‌نمایش ${doc.structure_name}`}
+                ariaLabel={t("documents.previewFile", {
+                    name: doc.structure_name,
+                })}
                 className={cn(
                     "overflow-hidden rounded-md border bg-background cursor-pointer hover:ring-2 hover:ring-primary/50 transition-all",
                     sizeClass,
@@ -61,7 +64,9 @@ export function QuestionnaireDocThumbnail({
     return (
         <DocumentPreviewTrigger
             onClick={() => onClick?.()}
-            ariaLabel={`پیش‌نمایش ${doc.structure_name}`}
+            ariaLabel={t("documents.previewFile", {
+                name: doc.structure_name,
+            })}
             className={cn(
                 "flex shrink-0 items-center justify-center rounded-md border cursor-pointer hover:ring-2 hover:ring-primary/50 transition-all",
                 getFileColorClasses(doc.mime_type),
@@ -109,7 +114,9 @@ export function QuestionnaireDocumentPreview({
                         <DocumentPreviewTrigger
                             key={doc.usage_id}
                             onClick={() => openLightbox(i)}
-                            ariaLabel={`پیش‌نمایش ${doc.structure_name}`}
+                            ariaLabel={t("documents.previewFile", {
+                                name: doc.structure_name,
+                            })}
                             className="flex items-center gap-2 rounded-md border bg-background px-2 py-1 cursor-pointer hover:bg-muted/50 transition-colors"
                         >
                             {isImageMime(doc.mime_type) ? (
@@ -145,7 +152,9 @@ export function QuestionnaireDocumentPreview({
                         >
                             <DocumentPreviewTrigger
                                 onClick={() => openLightbox(i)}
-                                ariaLabel={`پیش‌نمایش ${doc.structure_name}`}
+                                ariaLabel={t("documents.previewFile", {
+                                    name: doc.structure_name,
+                                })}
                                 className="flex items-center gap-3 flex-1 min-w-0 cursor-pointer"
                             >
                                 {isImageMime(doc.mime_type) ? (

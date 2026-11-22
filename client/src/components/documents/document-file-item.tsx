@@ -4,6 +4,7 @@ import { useMemo } from "react";
 import { IconReplace } from "@tabler/icons-react";
 
 import { cn } from "@/lib/utils";
+import { t } from "@/lib/i18n";
 import { ConfirmDeleteButton } from "@/components/ui/confirm-delete-button";
 import { FileThumbnail } from "@/components/ui/file-thumbnail";
 import { getFileIcon } from "@/lib/file-utils";
@@ -49,8 +50,8 @@ export function DocumentFileItem({
     const { deleteDocument, isDeleting } = useDocumentDelete({
         entity,
         uuid,
-        successMessage: "مدرک حذف شد.",
-        errorMessage: "خطا در حذف مدرک.",
+        successMessage: t("documents.deleteSuccessToast"),
+        errorMessage: t("documents.deleteErrorToast"),
     });
 
     const isImage = doc.mime_type.startsWith("image/");
@@ -82,7 +83,9 @@ export function DocumentFileItem({
                 <div className={cn("flex flex-col items-start gap-0.5", className)}>
                     <DocumentPreviewTrigger
                         onClick={showPreview}
-                        ariaLabel={`پیش‌نمایش ${doc.structure_name}`}
+                        ariaLabel={t("documents.previewFile", {
+                            name: doc.structure_name,
+                        })}
                         className="flex items-center gap-1 px-1 py-0.5"
                     >
                         {thumbnail}
@@ -101,7 +104,9 @@ export function DocumentFileItem({
                                     onReplace(doc);
                                 }}
                                 className="rounded-full p-1 text-muted-foreground hover:bg-muted hover:text-foreground"
-                                aria-label={`جایگزینی ${doc.structure_name}`}
+                                aria-label={t("documents.replaceFile", {
+                                    name: doc.structure_name,
+                                })}
                             >
                                 <IconReplace className="size-3.5" />
                             </button>
@@ -124,7 +129,9 @@ export function DocumentFileItem({
             <div className={cn("flex items-center gap-3", className)}>
                 <DocumentPreviewTrigger
                     onClick={showPreview}
-                    ariaLabel={`پیش‌نمایش ${doc.structure_name}`}
+                    ariaLabel={t("documents.previewFile", {
+                        name: doc.structure_name,
+                    })}
                     className="flex min-w-0 flex-1 items-center gap-3"
                 >
                     {thumbnail}
@@ -145,7 +152,9 @@ export function DocumentFileItem({
                             onReplace(doc);
                         }}
                         className="rounded-full p-1 text-muted-foreground hover:bg-muted hover:text-foreground"
-                        aria-label={`جایگزینی ${doc.structure_name}`}
+                        aria-label={t("documents.replaceFile", {
+                            name: doc.structure_name,
+                        })}
                     >
                         <IconReplace className="size-4" />
                     </button>
