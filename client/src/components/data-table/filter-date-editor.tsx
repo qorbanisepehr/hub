@@ -1,4 +1,5 @@
 import { DatePicker } from "@/components/ui/date-picker";
+import { t } from "@/lib/i18n";
 import type { FilterEditorProps } from "@/components/reui/filters/filters-types";
 
 /**
@@ -30,7 +31,7 @@ export function FilterDateEditor({
                     // ask the user to confirm what they already pointed at.
                     commit(next);
                 }}
-                placeholder="انتخاب تاریخ"
+                placeholder={t("dataTable.datePlaceholder")}
             />
         </div>
     );

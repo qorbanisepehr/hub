@@ -5,6 +5,7 @@ import {
     TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
+import { t } from "@/lib/i18n";
 import type { ToolbarIcon } from "./toolbar-types";
 
 /** One rendering a list can offer for the same data. */
@@ -43,7 +44,7 @@ export function ViewModeSwitcher({
     return (
         <div
             role="group"
-            aria-label="حالت نمایش"
+            aria-label={t("dataTable.viewMode")}
             className={cn(
                 "flex items-center gap-0.5 rounded-lg border p-0.5",
                 className,

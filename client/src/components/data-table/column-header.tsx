@@ -3,6 +3,7 @@ import {
     type RowData,
     type StockFeatures,
 } from "@tanstack/react-table";
+import { t } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import {
@@ -79,7 +80,7 @@ export function DataTableColumnHeader<TData extends RowData, TValue>({
                         ) : (
                             <span className="text-muted-foreground/70">✕</span>
                         )}
-                        صعودی
+                        {t("dataTable.sortAsc")}
                     </DropdownMenuItem>
                     <DropdownMenuItem
                         onClick={() => {
@@ -95,7 +96,7 @@ export function DataTableColumnHeader<TData extends RowData, TValue>({
                         ) : (
                             <span className="text-muted-foreground/70">✕</span>
                         )}
-                        نزولی
+                        {t("dataTable.sortDesc")}
                     </DropdownMenuItem>
                     <DropdownMenuSeparator />
                     <DropdownMenuSub>
@@ -105,7 +106,7 @@ export function DataTableColumnHeader<TData extends RowData, TValue>({
                             ) : (
                                 <IconPin className="size-3.5 text-muted-foreground/70" />
                             )}
-                            <span>سنجاق‌کردن ستون</span>
+                            <span>{t("dataTable.pinColumn")}</span>
                         </DropdownMenuSubTrigger>
                         <DropdownMenuSubContent alignOffset={-2}>
                             <DropdownMenuItem
@@ -118,7 +119,7 @@ export function DataTableColumnHeader<TData extends RowData, TValue>({
                                         <span className="size-0.5 bg-muted-foreground/50" />
                                     )}
                                 </span>
-                                سنجاق به راست (ابتدا)
+                                {t("dataTable.pinStart")}
                             </DropdownMenuItem>
                             <DropdownMenuItem onClick={() => column.pin("end")}>
                                 <span className="relative flex size-4 items-center justify-center">
@@ -128,7 +129,7 @@ export function DataTableColumnHeader<TData extends RowData, TValue>({
                                         <span className="size-0.5 bg-muted-foreground/50" />
                                     )}
                                 </span>
-                                سنجاق به چپ (انتها)
+                                {t("dataTable.pinEnd")}
                             </DropdownMenuItem>
                             <DropdownMenuItem onClick={() => column.pin(false)}>
                                 <span className="relative flex size-4 items-center justify-center">
@@ -138,7 +139,7 @@ export function DataTableColumnHeader<TData extends RowData, TValue>({
                                         <span className="size-0.5 bg-muted-foreground/50" />
                                     )}
                                 </span>
-                                بدون سنجاق
+                                {t("dataTable.unpin")}
                             </DropdownMenuItem>
                         </DropdownMenuSubContent>
                     </DropdownMenuSub>
@@ -149,7 +150,7 @@ export function DataTableColumnHeader<TData extends RowData, TValue>({
                                 onClick={() => column.toggleVisibility(false)}
                             >
                                 <IconEyeOff className="size-3.5 text-muted-foreground/70" />
-                                مخفی کردن
+                                {t("dataTable.hideColumn")}
                             </DropdownMenuItem>
                         </>
                     )}
