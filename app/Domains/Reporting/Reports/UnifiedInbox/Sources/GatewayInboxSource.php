@@ -5,6 +5,7 @@ namespace App\Domains\Reporting\Reports\UnifiedInbox\Sources;
 use App\Contracts\External\InboxGateway;
 use App\Domains\Reporting\Reports\UnifiedInbox\InboxSourceResult;
 use Carbon\CarbonImmutable;
+use Illuminate\Contracts\Debug\ExceptionHandler;
 use Throwable;
 
 /**
@@ -42,10 +43,21 @@ final class GatewayInboxSource implements InboxSource
             // The boundary intentionally keeps one dead system from failing
             // the whole report — but the cause still reaches the handler, so
             // a programming error stays distinguishable from an external
-            // service outage in the logs.
-            report($e);
+            // service outage in the logs. The report kernel is also exercised
+            // app-less (its unit tests never boot Laravel), where no handler
+            // is bound and report() would itself throw — the guard keeps the
+            // containment the boundary exists for instead of becoming the
+            // crash.
+            $this->reportIfHandlerIsBound($e);
 
             return InboxSourceResult::unavailable($this->key);
+        }
+    }
+
+    private function reportIfHandlerIsBound(Throwable $e): void
+    {
+        if (app()->bound(ExceptionHandler::class)) {
+            report($e);
         }
     }
 }
