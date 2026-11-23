@@ -1,126 +1,181 @@
 import { DEFAULT_FILTER_OPERATOR_LABELS } from "@/components/reui/filters/filters-operators";
 import type { FilterLabels } from "@/components/reui/filters/filters-types";
+import { t } from "@/lib/i18n";
+
+/** Persian digits for the counts, depths and positions the bar announces. */
+const faIR = (count: number) => count.toLocaleString("fa-IR");
 
 /**
  * Persian chrome copy for the reui FilterBar, spread over the shipped English
  * defaults (resolveFilterLabels shallow-merges, so only the overridden keys
  * matter and function-valued labels never fall back half-translated).
+ *
+ * Every string now lives in the typed dictionary — `dataTable.filterBar.*`
+ * for the chrome and `dataTable.filterOperators.*` for the operator wording,
+ * with generic vocabulary reusing common.*. What stays in this file is the
+ * reui contract itself: the function-valued labels that compose runtime
+ * values with dictionary `{param}` patterns, and the separator primitives
+ * (« > », «،») that are formatting, not copy.
  */
 export const FA_FILTER_LABELS: Partial<FilterLabels> = {
-    addFilter: "افزودن فیلتر",
-    advancedFilter: "فیلتر پیشرفته",
-    showRecords: "در این نمایش، رکوردها را نشان بده",
-    builderEmpty: "فیلتری وجود ندارد",
-    builderEmptyHint: "برای محدود کردن نتایج، یک فیلتر اضافه کنید.",
-    addCondition: "افزودن فیلتر",
-    addConditionGroup: "افزودن گروه",
-    addToGroup: "افزودن فیلتر به این گروه",
-    removeGroup: "حذف گروه",
-    wrapInGroup: "قرار دادن در گروه",
-    ungroup: "خروج از گروه",
-    moveToTopLevel: "انتقال به سطح اصلی",
-    moveToGroup: (position) => `انتقال به گروه ${position}`,
-    reorder: "جابجایی",
-    reorderHint: "برای جابجایی، Alt را با کلیدهای بالا/پایین نگه دارید",
-    groupAll: "همه موارد زیر برقرار باشند…",
-    groupAny: "حداقل یکی از موارد زیر برقرار باشد…",
-    groupPlaceholder: "فیلترها را اینجا بکشید",
-    rowLabel: (condition, depth) => `${condition}، سطح ${depth}`,
-    groupLabel: (description, depth) => `${description}، سطح ${depth}`,
-    groupAnnouncement: (added) => (added ? "گروه اضافه شد" : "گروه حذف شد"),
+    addFilter: t("dataTable.filterBar.addFilter"),
+    advancedFilter: t("dataTable.filterBar.advancedFilter"),
+    showRecords: t("dataTable.filterBar.showRecords"),
+    builderEmpty: t("dataTable.filterBar.builderEmpty"),
+    builderEmptyHint: t("dataTable.filterBar.builderEmptyHint"),
+    addCondition: t("dataTable.filterBar.addFilter"),
+    addConditionGroup: t("dataTable.filterBar.addConditionGroup"),
+    addToGroup: t("dataTable.filterBar.addToGroup"),
+    removeGroup: t("dataTable.filterBar.removeGroup"),
+    wrapInGroup: t("dataTable.filterBar.wrapInGroup"),
+    ungroup: t("dataTable.filterBar.ungroup"),
+    moveToTopLevel: t("dataTable.filterBar.moveToTopLevel"),
+    moveToGroup: (position) =>
+        t("dataTable.filterBar.moveToGroup", { position: faIR(position) }),
+    reorder: t("dataTable.filterBar.reorder"),
+    reorderHint: t("dataTable.filterBar.reorderHint"),
+    groupAll: t("dataTable.filterBar.groupAll"),
+    groupAny: t("dataTable.filterBar.groupAny"),
+    groupPlaceholder: t("dataTable.filterBar.groupPlaceholder"),
+    rowLabel: (condition, depth) =>
+        t("dataTable.filterBar.rowLabel", { condition, depth: faIR(depth) }),
+    groupLabel: (description, depth) =>
+        t("dataTable.filterBar.groupLabel", {
+            description,
+            depth: faIR(depth),
+        }),
+    groupAnnouncement: (added) =>
+        added
+            ? t("dataTable.filterBar.groupAdded")
+            : t("dataTable.filterBar.groupRemoved"),
     reorderAnnouncement: (label, position, total) =>
-        `${label} به موقعیت ${position} از ${total} منتقل شد`,
+        t("dataTable.filterBar.reorderAnnouncement", {
+            label,
+            position: faIR(position),
+            total: faIR(total),
+        }),
     moveAnnouncement: (label, destination, position, total) =>
-        `${label} به ${destination}، موقعیت ${position} از ${total} منتقل شد`,
-    clearAll: "پاک کردن همه",
-    groupMenu: "گزینه‌های گروه",
-    searchFields: "جستجوی ویژگی…",
-    searchOperators: "جستجوی شرط…",
-    searchOptions: "جستجو…",
-    back: "بازگشت",
-    clear: "پاک کردن",
-    apply: "اعمال",
-    discard: "لغو تغییرات",
-    empty: "نتیجه‌ای یافت نشد",
-    loading: "در حال بارگذاری…",
-    loadingMore: "در حال بارگذاری موارد بیشتر…",
-    loadMore: "بارگذاری موارد بیشتر",
-    error: "خطا در بارگذاری",
-    retry: "تلاش مجدد",
-    where: "با شرط",
-    and: "و",
-    or: "یا",
-    combinator: "تغییر ترکیب‌کننده",
-    combinatorLabel: (word) => `${word}، تغییر ترکیب‌کننده`,
-    duplicate: "تکثیر",
-    negate: "نفی کردن",
-    convertToAdvanced: "ویرایشگر پیشرفته",
-    remove: "حذف",
-    chipMenu: (fieldLabel) => `گزینه‌های فیلتر ${fieldLabel}`,
-    filtersLabel: "فیلترها",
+        t("dataTable.filterBar.moveAnnouncement", {
+            label,
+            destination,
+            position: faIR(position),
+            total: faIR(total),
+        }),
+    clearAll: t("dataTable.filterBar.clearAll"),
+    groupMenu: t("dataTable.filterBar.groupMenu"),
+    searchFields: t("dataTable.filterBar.searchFields"),
+    searchOperators: t("dataTable.filterBar.searchOperators"),
+    searchOptions: t("common.searchEllipsis"),
+    back: t("common.back"),
+    clear: t("common.clear"),
+    apply: t("dataTable.filterBar.apply"),
+    discard: t("dataTable.filterBar.discard"),
+    empty: t("common.noResults"),
+    loading: t("common.loadingEllipsis"),
+    loadingMore: t("dataTable.filterBar.loadingMore"),
+    loadMore: t("dataTable.filterBar.loadMore"),
+    error: t("dataTable.filterBar.error"),
+    retry: t("common.retry"),
+    where: t("dataTable.filterBar.where"),
+    and: t("dataTable.filterBar.and"),
+    or: t("dataTable.filterBar.or"),
+    combinator: t("dataTable.filterBar.combinator"),
+    combinatorLabel: (word) =>
+        t("dataTable.filterBar.combinatorLabel", { word }),
+    duplicate: t("dataTable.filterBar.duplicate"),
+    negate: t("dataTable.filterBar.negate"),
+    convertToAdvanced: t("dataTable.filterBar.convertToAdvanced"),
+    remove: t("common.delete"),
+    chipMenu: (fieldLabel) =>
+        t("dataTable.filterBar.chipMenu", { fieldLabel }),
+    filtersLabel: t("dataTable.filters"),
     filterLabel: (condition) => condition,
-    readOnly: "فقط‌خواندنی. این فیلترها قابل تغییر نیستند.",
+    readOnly: t("dataTable.filterBar.readOnly"),
     pathSeparator: " > ",
-    valuePlaceholder: "مقدار را وارد کنید…",
-    selectPlaceholder: "انتخاب کنید…",
-    noValue: "بدون مقدار",
-    selectCondition: "انتخاب شرط",
-    incomplete: "فیلتر ناقص",
-    branchAffordance: "باز کردن فهرست",
-    exclusiveHint: "قابل ترکیب با سایر گزینه‌ها نیست",
+    valuePlaceholder: t("dataTable.filterBar.valuePlaceholder"),
+    selectPlaceholder: t("dataTable.filterBar.selectPlaceholder"),
+    noValue: t("dataTable.filterBar.noValue"),
+    selectCondition: t("dataTable.filterBar.selectCondition"),
+    incomplete: t("dataTable.filterBar.incomplete"),
+    branchAffordance: t("dataTable.filterBar.branchAffordance"),
+    exclusiveHint: t("dataTable.filterBar.exclusiveHint"),
     exclusiveAnnouncement: (label, cleared) =>
         cleared === 1
-            ? `${label} انتخاب شد. یک انتخاب دیگر پاک شد.`
-            : `${label} انتخاب شد. ${cleared} انتخاب دیگر پاک شد.`,
-    itemCount: (count) => `${count} مورد`,
-    fieldsLabel: "ویژگی‌ها",
+            ? t("dataTable.filterBar.exclusiveOne", { label })
+            : t("dataTable.filterBar.exclusiveMany", {
+                  label,
+                  cleared: faIR(cleared),
+              }),
+    itemCount: (count) =>
+        t("dataTable.filterBar.itemCount", { count: faIR(count) }),
+    fieldsLabel: t("dataTable.filterBar.fieldsLabel"),
     resultsAnnouncement: (count) =>
-        count === 1 ? "یک نتیجه" : `${count} نتیجه`,
-    actionsLabel: "عملیات",
+        count === 1
+            ? t("dataTable.filterBar.resultsOne")
+            : t("dataTable.filterBar.resultsMany", { count: faIR(count) }),
+    actionsLabel: t("common.actions"),
     stepAnnouncement: (step, label) => {
-        if (step === "field") return `یک ویژگی انتخاب کنید. ${label}`;
-        if (step === "operator") return `برای ${label} شرط را انتخاب کنید`;
-        return `مقدار ${label} را وارد کنید`;
+        if (step === "field") {
+            return t("dataTable.filterBar.stepField", { label });
+        }
+        if (step === "operator") {
+            return t("dataTable.filterBar.stepOperator", { label });
+        }
+        return t("dataTable.filterBar.stepValue", { label });
     },
     countAnnouncement: (count) =>
-        count === 1 ? "یک فیلتر اعمال شد" : `${count} فیلتر اعمال شد`,
-    valueCount: (count) => `${count} انتخاب شده`,
-    valueDetail: (summary, values) => `${summary}: ${values.join("، ")}`,
-    valueRange: (from, to) => `از ${from} تا ${to}`,
-    rangeFrom: (fieldLabel) => `${fieldLabel} از`,
-    rangeTo: (fieldLabel) => `${fieldLabel} تا`,
-    rangeSeparator: "تا",
-    negated: (operatorLabel) => `${operatorLabel} نباشد`,
-    issueOperator: "شرط را انتخاب کنید",
-    issueValue: "مقدار را وارد کنید",
-    issueRange: "هر دو سر بازه را وارد کنید",
-    issueRangeOrder: "پایان بازه قبل از شروع آن است",
-    issueEmptyGroup: "این گروه هنوز شرطی ندارد",
+        count === 1
+            ? t("dataTable.filterBar.countOne")
+            : t("dataTable.filterBar.countMany", { count: faIR(count) }),
+    valueCount: (count) =>
+        t("dataTable.filterBar.valueCount", { count: faIR(count) }),
+    valueDetail: (summary, values) =>
+        t("dataTable.filterBar.valueDetail", {
+            summary,
+            values: values.join("، "),
+        }),
+    valueRange: (from, to) => t("dataTable.filterBar.valueRange", { from, to }),
+    rangeFrom: (fieldLabel) =>
+        t("dataTable.filterBar.rangeFrom", { fieldLabel }),
+    rangeTo: (fieldLabel) => t("dataTable.filterBar.rangeTo", { fieldLabel }),
+    rangeSeparator: t("dataTable.filterBar.rangeSeparator"),
+    negated: (operatorLabel) =>
+        t("dataTable.filterBar.negated", { operator: operatorLabel }),
+    issueOperator: t("dataTable.filterBar.issueOperator"),
+    issueValue: t("dataTable.filterBar.issueValue"),
+    issueRange: t("dataTable.filterBar.issueRange"),
+    issueRangeOrder: t("dataTable.filterBar.issueRangeOrder"),
+    issueEmptyGroup: t("dataTable.filterBar.issueEmptyGroup"),
     issueSummary: (count) =>
         count === 1
-            ? "یک ردیف نیاز به توجه دارد"
-            : `${count} ردیف نیاز به توجه دارند`,
+            ? t("dataTable.filterBar.issueOne")
+            : t("dataTable.filterBar.issueMany", { count: faIR(count) }),
 };
 
-/** Persian operator wording for the shipped operator catalog. */
+/**
+ * Persian operator wording for the shipped operator catalog, keyed by the
+ * reui pack's snake_case operator ids. The catalog operators our field
+ * definitions never offer (the has_* / is_before family) stay on the shipped
+ * English defaults — translated copy is moved, never invented.
+ */
 export const FA_FILTER_OPERATOR_LABELS = {
     ...DEFAULT_FILTER_OPERATOR_LABELS,
-    contains: "شامل",
-    not_contains: "شامل نباشد",
-    starts_with: "شروع شود با",
-    ends_with: "پایان یابد به",
-    is: "برابر",
-    is_not: "مخالف",
-    empty: "خالی",
-    not_empty: "پر",
-    eq: "مساوی =",
-    neq: "نامساوی ≠",
-    gt: "بزرگ‌تر از >",
-    gte: "بزرگ‌تر یا مساوی ≥",
-    lt: "کوچک‌تر از <",
-    lte: "کوچک‌تر یا مساوی ≤",
-    between: "بین",
-    not_between: "خارج از بازه",
-    is_any_of: "یکی از",
-    is_none_of: "هیچ‌کدام از",
+    contains: t("dataTable.filterOperators.contains"),
+    not_contains: t("dataTable.filterOperators.notContains"),
+    starts_with: t("dataTable.filterOperators.startsWith"),
+    ends_with: t("dataTable.filterOperators.endsWith"),
+    is: t("dataTable.filterOperators.is"),
+    is_not: t("dataTable.filterOperators.isNot"),
+    empty: t("dataTable.filterOperators.isEmpty"),
+    not_empty: t("dataTable.filterOperators.isNotEmpty"),
+    eq: t("dataTable.filterOperators.eq"),
+    neq: t("dataTable.filterOperators.neq"),
+    gt: t("dataTable.filterOperators.gt"),
+    gte: t("dataTable.filterOperators.gte"),
+    lt: t("dataTable.filterOperators.lt"),
+    lte: t("dataTable.filterOperators.lte"),
+    between: t("dataTable.filterOperators.between"),
+    not_between: t("dataTable.filterOperators.notBetween"),
+    is_any_of: t("dataTable.filterOperators.isAnyOf"),
+    is_none_of: t("dataTable.filterOperators.isNoneOf"),
 } as const;
