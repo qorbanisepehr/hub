@@ -15,13 +15,16 @@ require base_path('routes/channels.php');
 // config/grants.php. Registered once here instead of being duplicated across
 // domain route files; `{entity}` resolves via GrantAccessController/Resolver.
 Route::post('{entity}/{uuid}/request-access', [GrantAccessController::class, 'requestAccess'])
+    ->name('grants.request-access')
     ->middleware('throttle:questionnaire-otp-send');
 Route::post('{entity}/{uuid}/verify-access-otp', [GrantAccessController::class, 'verifyAccessOtp'])
+    ->name('grants.verify-access-otp')
     ->middleware('throttle:questionnaire-otp-verify');
 
 // Existence check (public, no OTP/rate limit) so clients can show a 404
 // before offering the protected access form.
-Route::get('{entity}/{uuid}/exists', [GrantAccessController::class, 'exists']);
+Route::get('{entity}/{uuid}/exists', [GrantAccessController::class, 'exists'])
+    ->name('grants.exists');
 
 require base_path('app/Domains/Auth/routes/api.php');
 require base_path('app/Domains/Employee/routes/api.php');

@@ -21,13 +21,22 @@ Route::get('settings/branding/theme', [BrandingController::class, 'theme'])
 
 // Admin management
 Route::middleware(['auth:sanctum', 'permission:branding.manage'])->group(function () {
-    Route::put('settings/branding', [BrandingController::class, 'update']);
-    Route::post('settings/branding/logo', [BrandingController::class, 'uploadLogo']);
-    Route::delete('settings/branding/logo', [BrandingController::class, 'deleteLogo']);
-    Route::post('settings/branding/logotype', [BrandingController::class, 'uploadLogotype']);
-    Route::delete('settings/branding/logotype', [BrandingController::class, 'deleteLogotype']);
-    Route::post('settings/branding/favicon', [BrandingController::class, 'uploadFavicon']);
-    Route::delete('settings/branding/favicon', [BrandingController::class, 'deleteFavicon']);
-    Route::post('settings/branding/og_image', [BrandingController::class, 'uploadOgImage']);
-    Route::delete('settings/branding/og_image', [BrandingController::class, 'deleteOgImage']);
+    Route::put('settings/branding', [BrandingController::class, 'update'])
+        ->name('settings.branding.update');
+    Route::post('settings/branding/logo', [BrandingController::class, 'uploadLogo'])
+        ->name('settings.branding.logo.upload');
+    Route::delete('settings/branding/logo', [BrandingController::class, 'deleteLogo'])
+        ->name('settings.branding.logo.delete');
+    Route::post('settings/branding/logotype', [BrandingController::class, 'uploadLogotype'])
+        ->name('settings.branding.logotype.upload');
+    Route::delete('settings/branding/logotype', [BrandingController::class, 'deleteLogotype'])
+        ->name('settings.branding.logotype.delete');
+    Route::post('settings/branding/favicon', [BrandingController::class, 'uploadFavicon'])
+        ->name('settings.branding.favicon.upload');
+    Route::delete('settings/branding/favicon', [BrandingController::class, 'deleteFavicon'])
+        ->name('settings.branding.favicon.delete');
+    Route::post('settings/branding/og_image', [BrandingController::class, 'uploadOgImage'])
+        ->name('settings.branding.og_image.upload');
+    Route::delete('settings/branding/og_image', [BrandingController::class, 'deleteOgImage'])
+        ->name('settings.branding.og_image.delete');
 });
