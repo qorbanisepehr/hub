@@ -6,10 +6,10 @@ This document is the source of truth for **adding to or changing the settings sy
 
 ## 1. Architecture Overview
 
-Settings have **no database tables and no models**. Everything is:
+The settings system is deliberately **two-repo**: branding lives in files, structured data lives in one typed database store.
 
-- **Scalar settings** → one small JSON file per key under `config('settings.storage_path')` (default `storage/app/settings`), named `<key>.json`. Example: `storage/app/settings/branding.json`.
-- **Branding images** → files on the dedicated `branding` filesystem disk (`storage/app/branding`, see `config/filesystems.php`). One file per image kind, named `<kind>.<uploaded-extension>` (e.g. `logo.svg`, `favicon.png`). The public URL has **no extension** — it is a fixed route path versioned by file mtime.
+- **Branding (files)** — scalar settings → one small JSON file per key under `config('settings.storage_path')` (default `storage/app/settings`), named `<key>.json`. Example: `storage/app/settings/branding.json`. Branding images → files on the dedicated `branding` filesystem disk (`storage/app/branding`, see `config/filesystems.php`). One file per image kind, named `<kind>.<uploaded-extension>` (e.g. `logo.svg`, `favicon.png`). The public URL has **no extension** — it is a fixed route path versioned by file mtime.
+- **Structured settings (database)** — anything typed that other domains own (today: the AI provider/model/agent registry and its default pointers, via `App\Domains\Ai`) is stored in the **`system_settings`** table (migration `2026_10_03_000001_create_system_settings_table.php`) through `Repositories/DatabaseSystemSettingsRepository.php` + the `SystemSetting` model, behind the `SystemSettingsRepositoryInterface` contract. Values are typed Setting objects; secrets are encrypted at rest. **Branding is the only file-stored exception** — every new settings surface belongs in `system_settings` as a typed Setting class, without a migration of its own.
 
 ```
 storage/app/settings/branding.json   ← scalar settings (name, colors, theme tokens)
@@ -43,8 +43,11 @@ app.blade.php
 
 | File | Responsibility |
 |------|----------------|
-| `Repositories/SettingsRepositoryInterface.php` | Persistence contract (`get`, `set`, `lastModified`, `flush`) |
+| `Repositories/SettingsRepositoryInterface.php` | Persistence contract (`get`, `set`, `lastModified`, `flush`) — branding's file store |
 | `Repositories/FileSettingsRepository.php` | JSON file implementation (atomic temp-file writes, request-scoped in-memory cache) |
+| `Repositories/SystemSettingsRepositoryInterface.php` | Persistence contract for the typed `system_settings` store (put/get typed Setting objects, encrypted secrets) |
+| `Repositories/DatabaseSystemSettingsRepository.php` | Database implementation over the `SystemSetting` model |
+| `Models/SystemSetting.php` | Eloquent model behind `system_settings` — the one model of this domain, owned by the typed store, not by branding |
 | `Services/SettingsService.php` | The single service: `branding()`, `updateBranding()`, `uploadImage()`, `deleteImage()`, `serveImage()`, `flush()`. Bound as a **singleton** in `AppServiceProvider`. |
 | `Support/BrandingSettings.php` | Immutable DTO; `toArray()` **is** the JSON contract sent to the client. |
 | `Support/Branding.php` | Static read facade for Blade (`name()`, `logoUrl()`, `data()`, …). |
@@ -78,7 +81,7 @@ Other touch points: `resources/views/app.blade.php`, `client/vite-env.d.ts`, `cl
 
 ## 3. Core Conventions (invariants)
 
-1. **No DB.** Settings are JSON files; images are files on the `branding` disk. Do not add tables/models for settings.
+1. **Two stores, one rule each.** Branding is JSON files + the `branding` disk — never move it into the database. Every other settings surface is a typed Setting class in `system_settings` (no new tables; the store is general) — never a new JSON file. Do not add ad-hoc tables/models for settings.
 2. **snake_case** for JSON keys, API fields, URL segments, and config keys. The DTO property is camelCase (`logoUrl`), `toArray()` emits snake_case (`logo_url`).
 3. **`toArray()` is the contract.** Any field you want the client (or Blade) to read must be added to `BrandingSettings::toArray()`, the PHPDoc array shape, the client `BrandingSettings` type, and `vite-env.d.ts`.
 4. **`branding()` is memoized per request.** `SettingsService` caches it; every mutation reassigns `$this->brandingCache = $this->buildBranding()`. `flush()` clears both service + repository caches.

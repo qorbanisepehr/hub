@@ -27,7 +27,9 @@ class OtpService
      * is delivered by queueing an `OtpMail` to that recipient. When the
      * channel is `mobile` and a recipient is given, it is delivered through
      * the configured SMS sender. This method is the single place where the
-     * plaintext code exists, so delivery happens here and nowhere else.
+     * plaintext code exists, so delivery happens here and nowhere else —
+     * and the code itself never leaves: nothing is returned, so no caller
+     * can accidentally surface it in a response or a log of its own.
      *
      * `$delivery` is optional presentation context about the request the code
      * was issued for; it only affects the rendered mail and is ignored by SMS.
@@ -38,7 +40,7 @@ class OtpService
         OtpContext $context,
         ?string $recipient = null,
         ?OtpDeliveryContext $delivery = null,
-    ): string {
+    ): void {
         $code = $this->generateCode();
         $ttl = $this->ttl($channel);
         $expiresAt = now()->addSeconds($ttl);
@@ -63,8 +65,6 @@ class OtpService
         if ($channel === 'mobile' && $recipient !== null) {
             app(SmsSender::class)->send($recipient, __('auth.sms_otp_body', ['code' => $code]));
         }
-
-        return $code;
     }
 
     /**

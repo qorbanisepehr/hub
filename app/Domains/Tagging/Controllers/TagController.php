@@ -33,11 +33,10 @@ class TagController
         ListQuery::search($query, ListQuery::filter($request), self::SEARCHABLE);
 
         $sort = ListQuery::sort($request, ['name', 'taggables_count'], 'taggables_count');
-        if ($sort === 'name') {
-            $query->orderBy($sort, ListQuery::order($request, 'asc'));
-        } else {
-            $query->orderByRaw('"taggables_count" '.ListQuery::order($request, 'desc'));
-        }
+        // orderBy() quotes the alias per the active driver's grammar, so the
+        // withCount() alias sorts on PostgreSQL, MySQL and SQLite alike — the
+        // previous orderByRaw hard-coded PostgreSQL's double-quoted identifier.
+        $query->orderBy($sort, ListQuery::order($request, $sort === 'name' ? 'asc' : 'desc'));
 
         $tags = $query->paginate(ListQuery::perPage($request, 50, 200));
 

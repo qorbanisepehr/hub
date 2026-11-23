@@ -50,9 +50,7 @@ class UserController
 
         if ($request->has('has_employee')) {
             $hasEmployee = filter_var($request->input('has_employee'), FILTER_VALIDATE_BOOLEAN);
-            if (! $hasEmployee) {
-                $query->doesntHave('employee');
-            }
+            $query->{$hasEmployee ? 'has' : 'doesntHave'}('employee');
         }
 
         if ($request->has('is_active')) {

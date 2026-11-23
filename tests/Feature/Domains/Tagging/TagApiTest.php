@@ -35,6 +35,31 @@ describe('GET /api/tags', function () {
             ->and($response->json('meta.total'))->toBe(2)
             ->and($response->json('data.0.usage_count'))->toBeGreaterThanOrEqual(2);
     });
+
+    it('sorts by usage count in the requested direction', function () {
+        $a = BoardMeeting::factory()->create();
+        $b = BoardMeeting::factory()->create();
+        $service = app(TagService::class);
+
+        $service->syncTags($a, ['پروژه سونگون']);
+        $service->syncTags($b, ['پروژه سونگون']);
+        $service->syncTags($a, ['تنخواه']);
+
+        $user = createUserWithPermissions(['tag.view']);
+
+        // Ascending usage count — least-used first (the driver-agnostic
+        // orderBy on the withCount alias replaced the PostgreSQL-only
+        // orderByRaw, so the direction must survive the swap).
+        $asc = actingAs($user)->getJson('/api/tags?sort=taggables_count&order=asc')->assertOk();
+        $ascSlugs = collect($asc->json('data'))->pluck('slug')->all();
+
+        expect($ascSlugs)->toBe(['تنخواه', 'پروژه سونگون']);
+
+        $byName = actingAs($user)->getJson('/api/tags?sort=name&order=desc')->assertOk();
+        $nameSlugs = collect($byName->json('data'))->pluck('slug')->all();
+
+        expect($nameSlugs)->toBe(['پروژه سونگون', 'تنخواه']);
+    });
 });
 
 describe('POST /api/tags', function () {

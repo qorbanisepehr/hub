@@ -41,6 +41,16 @@ final class OtpMail extends Mailable implements ShouldQueue
         return $this->delivery;
     }
 
+    /**
+     * The delivered code. Intended for delivery assertions (tests read the
+     * code from the queued mail instead of from the issuing service, which
+     * no longer returns the plaintext).
+     */
+    public function code(): string
+    {
+        return $this->code;
+    }
+
     public function envelope(): Envelope
     {
         return new Envelope(
