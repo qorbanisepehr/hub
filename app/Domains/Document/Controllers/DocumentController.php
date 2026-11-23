@@ -423,12 +423,17 @@ class DocumentController extends Controller
         );
     }
 
+    /**
+     * Twin of DocumentRepository::getThumbnailPath — thumbnails are always
+     * WebP, so the derived extension is .webp regardless of the source
+     * format. Keep the two derivations in sync until the document HTTP
+     * layer converges on the service.
+     */
     private function getThumbnailPath(string $originalPath): string
     {
         $dir = pathinfo($originalPath, PATHINFO_DIRNAME);
         $name = pathinfo($originalPath, PATHINFO_FILENAME);
-        $ext = pathinfo($originalPath, PATHINFO_EXTENSION);
 
-        return "{$dir}/{$name}_thumb.{$ext}";
+        return "{$dir}/{$name}_thumb.webp";
     }
 }

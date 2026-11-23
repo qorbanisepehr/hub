@@ -89,14 +89,19 @@ class DocumentRepository implements DocumentRepositoryInterface
 
     /**
      * Derive the thumbnail path from an original file path.
-     * Convention: /path/to/file.webp → /path/to/file_thumb.webp
+     * Convention: /path/to/file.ext → /path/to/file_thumb.webp — thumbnails
+     * are always encoded as WebP (see GenerateDocumentThumbnail), so the
+     * extension is .webp regardless of the source format. The served
+     * Content-Type then matches the bytes instead of the original's.
+     *
+     * DocumentController keeps a private twin of this derivation; keep the
+     * two in sync until the document HTTP layer converges on the service.
      */
     public function getThumbnailPath(string $originalPath): string
     {
         $dir = pathinfo($originalPath, PATHINFO_DIRNAME);
         $name = pathinfo($originalPath, PATHINFO_FILENAME);
-        $ext = pathinfo($originalPath, PATHINFO_EXTENSION);
 
-        return "{$dir}/{$name}_thumb.{$ext}";
+        return "{$dir}/{$name}_thumb.webp";
     }
 }

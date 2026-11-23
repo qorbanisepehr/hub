@@ -10,6 +10,7 @@ use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
+use RuntimeException;
 
 class GenerateDocumentThumbnail implements ShouldQueue
 {
@@ -43,8 +44,15 @@ class GenerateDocumentThumbnail implements ShouldQueue
         $thumbAbsPath = $disk->path($thumbRelPath);
 
         $thumbDir = dirname($thumbAbsPath);
-        if (! is_dir($thumbDir)) {
-            mkdir($thumbDir, 0755, true);
+        // The is-dir re-check after mkdir closes the TOCTOU window between
+        // two workers creating the same directory concurrently.
+        if (! is_dir($thumbDir) && ! mkdir($thumbDir, 0755, true) && ! is_dir($thumbDir)) {
+            Log::warning('Thumbnail generation skipped: unable to create thumbnail directory', [
+                'document_id' => $this->document->id,
+                'directory' => $thumbDir,
+            ]);
+
+            return;
         }
 
         $maxWidth = config('documents.thumbnail.max_width', 300);
@@ -75,14 +83,29 @@ class GenerateDocumentThumbnail implements ShouldQueue
             default => null,
         };
 
-        if ($srcImage === null) {
+        // The loaders return false (not null) on unreadable/corrupt input;
+        // the match arm above only yields null for unsupported types.
+        if (! $srcImage instanceof \GdImage) {
+            Log::warning('Thumbnail generation skipped: unable to decode source image', [
+                'document_id' => $this->document->id,
+                'path' => $sourcePath,
+            ]);
+
             return;
         }
 
         $thumbImage = null;
 
         try {
+            // Allocation can legitimately fail (huge dimensions, memory
+            // pressure): guard the false return instead of letting it surface
+            // as a TypeError from the next GD call.
             $thumbImage = imagecreatetruecolor($newWidth, $newHeight);
+
+            if (! $thumbImage instanceof \GdImage) {
+                throw new RuntimeException("imagecreatetruecolor({$newWidth}x{$newHeight}) failed");
+            }
+
             imagesavealpha($thumbImage, true);
             $transparent = imagecolorallocatealpha($thumbImage, 0, 0, 0, 127);
             imagefill($thumbImage, 0, 0, $transparent);
@@ -94,7 +117,9 @@ class GenerateDocumentThumbnail implements ShouldQueue
                 imagesx($srcImage), imagesy($srcImage),
             );
 
-            imagewebp($thumbImage, $thumbAbsPath, $quality);
+            if (imagewebp($thumbImage, $thumbAbsPath, $quality) === false) {
+                throw new RuntimeException('imagewebp failed to write the thumbnail');
+            }
 
             Log::info('Thumbnail generated', [
                 'document_id' => $this->document->id,
@@ -106,12 +131,15 @@ class GenerateDocumentThumbnail implements ShouldQueue
                 'error' => $e->getMessage(),
             ]);
         } finally {
-            if (isset($thumbImage)) {
-                unset($thumbImage);
+            // unset() only drops the reference; in a long-lived queue worker
+            // the GD images must be released explicitly or they linger until
+            // the next garbage-collection cycle.
+            if ($thumbImage instanceof \GdImage) {
+                imagedestroy($thumbImage);
+                $thumbImage = null;
             }
-            if (isset($srcImage)) {
-                unset($srcImage);
-            }
+
+            imagedestroy($srcImage);
         }
     }
 }
