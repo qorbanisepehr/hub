@@ -335,6 +335,11 @@ export const fa = {
         auditRetention: "سیاست نگهداری لاگ‌ها",
         auditDetail: "جزئیات رویداد",
     },
+    /** Browser tab title patterns (components/layout/document-title.tsx). */
+    tabTitle: {
+        page: "{page} · {app}",
+        withUnread: "({count}) {title}",
+    },
     /** Shared zod/issue fallbacks, field-rule messages and document-requirement messages. */
     validation: {
         invalidField: "مقدار واردشده برای این فیلد معتبر نیست.",
