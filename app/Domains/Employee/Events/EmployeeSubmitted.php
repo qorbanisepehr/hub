@@ -2,7 +2,7 @@
 
 namespace App\Domains\Employee\Events;
 
-use App\Events\BaseAuditEvent;
+use App\Support\Audit\BaseAuditEvent;
 use Illuminate\Database\Eloquent\Model;
 
 class EmployeeSubmitted extends BaseAuditEvent

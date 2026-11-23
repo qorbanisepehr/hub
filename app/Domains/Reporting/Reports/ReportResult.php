@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Domains\Reporting;
+namespace App\Domains\Reporting\Reports;
 
 use Carbon\CarbonImmutable;
 

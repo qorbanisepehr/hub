@@ -3,7 +3,7 @@
 namespace App\Domains\Ai\Events;
 
 use App\Domains\Ai\Value\AiModel;
-use App\Events\BaseAuditEvent;
+use App\Support\Audit\BaseAuditEvent;
 
 /**
  * A model inside a provider was added, edited, or removed.

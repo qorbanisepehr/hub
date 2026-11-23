@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Domains\Reporting;
+namespace App\Domains\Reporting\Reports;
 
 /**
  * The one contract every report honors (plan §15): a stable business key

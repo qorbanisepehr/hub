@@ -1,6 +1,6 @@
 <?php
 
-use App\Events\BaseAuditEvent;
+use App\Support\Audit\BaseAuditEvent;
 use Tests\TestCase;
 
 /*

@@ -2,7 +2,7 @@
 
 namespace App\Domains\Reporting\Reports\UnifiedInbox;
 
-use App\Domains\Reporting\ReportResult;
+use App\Domains\Reporting\Reports\ReportResult;
 use Carbon\CarbonImmutable;
 
 /**

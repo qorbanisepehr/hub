@@ -2,8 +2,8 @@
 
 namespace App\Domains\BoardMeeting\Models;
 
-use App\Casts\AgendaItemListCast;
-use App\Casts\AttendeeListCast;
+use App\Domains\BoardMeeting\Casts\AgendaItemListCast;
+use App\Domains\BoardMeeting\Casts\AttendeeListCast;
 use App\Contracts\Documentable;
 use App\Domains\Tagging\Concerns\Taggable;
 use App\Support\DocumentableTrait;

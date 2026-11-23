@@ -3,7 +3,7 @@
 namespace App\Domains\BoardMeeting\Events;
 
 use App\Domains\BoardMeeting\Models\BoardMeeting;
-use App\Events\BaseAuditEvent;
+use App\Support\Audit\BaseAuditEvent;
 
 /**
  * A person edited one meeting's human-owned columns — title, minutes,

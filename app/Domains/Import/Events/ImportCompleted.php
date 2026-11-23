@@ -2,7 +2,7 @@
 
 namespace App\Domains\Import\Events;
 
-use App\Events\BaseAuditEvent;
+use App\Support\Audit\BaseAuditEvent;
 
 /**
  * One auditable record per completed import run — tabular (spreadsheet) and

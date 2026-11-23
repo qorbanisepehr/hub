@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Services;
+namespace App\Domains\Document\Auth;
 
 use App\Contracts\Authorization;
 use App\Contracts\Documentable;

@@ -5,7 +5,7 @@ namespace App\Domains\Document\Enums;
 /**
  * Operation vocabulary for document authorization. Permission names stay out of
  * the Document domain: the adapter maps each action to the concrete Role-based
- * permissions (see App\Services\DocumentAuthorizationService).
+ * permissions (see App\Domains\Document\Auth\DocumentAuthorizationService).
  */
 enum DocumentAction: string
 {

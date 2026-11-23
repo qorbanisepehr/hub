@@ -2,7 +2,7 @@
 
 namespace App\Domains\BoardMeeting\Events;
 
-use App\Events\BaseAuditEvent;
+use App\Support\Audit\BaseAuditEvent;
 use App\Support\Exports\Templates\FileTemplate;
 
 /**

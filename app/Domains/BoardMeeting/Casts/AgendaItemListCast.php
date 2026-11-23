@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Casts;
+namespace App\Domains\BoardMeeting\Casts;
 
 use App\Domains\BoardMeeting\Value\AgendaItem;
 

@@ -2,7 +2,7 @@
 
 namespace App\Domains\Settings\Events;
 
-use App\Events\BaseAuditEvent;
+use App\Support\Audit\BaseAuditEvent;
 
 class BrandingUpdated extends BaseAuditEvent
 {

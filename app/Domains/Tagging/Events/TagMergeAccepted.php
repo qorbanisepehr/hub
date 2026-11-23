@@ -2,7 +2,7 @@
 
 namespace App\Domains\Tagging\Events;
 
-use App\Events\BaseAuditEvent;
+use App\Support\Audit\BaseAuditEvent;
 
 /**
  * A person accepted a consolidation proposal and the hub folded tags together.

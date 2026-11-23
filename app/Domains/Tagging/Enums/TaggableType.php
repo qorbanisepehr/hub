@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Domains\Tagging;
+namespace App\Domains\Tagging\Enums;
 
 use App\Domains\BoardMeeting\Models\BoardMeeting;
 

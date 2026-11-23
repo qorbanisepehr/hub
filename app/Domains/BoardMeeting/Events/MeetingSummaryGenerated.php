@@ -5,7 +5,7 @@ namespace App\Domains\BoardMeeting\Events;
 use App\Domains\BoardMeeting\Enums\SummaryWriteMode;
 use App\Domains\BoardMeeting\Models\BoardMeeting;
 use App\Domains\BoardMeeting\Value\MeetingSummary;
-use App\Events\BaseAuditEvent;
+use App\Support\Audit\BaseAuditEvent;
 
 /**
  * One summary run finished and reported. One event per run, whatever became of

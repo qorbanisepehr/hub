@@ -16,7 +16,7 @@ use App\Domains\Settings\Repositories\FileSettingsRepository;
 use App\Domains\Settings\Repositories\SettingsRepositoryInterface;
 use App\Domains\Settings\Repositories\SystemSettingsRepositoryInterface;
 use App\Domains\Settings\Services\SettingsService;
-use App\Services\DocumentAuthorizationService;
+use App\Domains\Document\Auth\DocumentAuthorizationService;
 use App\Support\Sms\Contracts\SmsSender;
 use App\Support\Sms\Senders\LogSmsSender;
 use Illuminate\Support\ServiceProvider;

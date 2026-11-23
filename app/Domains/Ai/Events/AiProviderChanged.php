@@ -3,7 +3,7 @@
 namespace App\Domains\Ai\Events;
 
 use App\Domains\Ai\Value\AiProvider;
-use App\Events\BaseAuditEvent;
+use App\Support\Audit\BaseAuditEvent;
 
 /**
  * A provider was created, edited, promoted to default, or removed.

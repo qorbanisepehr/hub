@@ -2,7 +2,7 @@
 
 namespace App\Domains\Document\Events;
 
-use App\Events\BaseAuditEvent;
+use App\Support\Audit\BaseAuditEvent;
 
 /**
  * One audit record per downloaded bundle (aggregate of the single-file

@@ -3,7 +3,7 @@
 namespace App\Domains\Settings\Events;
 
 use App\Domains\Settings\Enums\BrandingImageType;
-use App\Events\BaseAuditEvent;
+use App\Support\Audit\BaseAuditEvent;
 
 class BrandingImageDeleted extends BaseAuditEvent
 {

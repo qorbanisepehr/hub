@@ -2,8 +2,8 @@
 
 namespace App\Domains\Reporting\Reports\UnifiedInbox;
 
-use App\Domains\Reporting\Report;
-use App\Domains\Reporting\ReportRequest;
+use App\Domains\Reporting\Reports\Report;
+use App\Domains\Reporting\Reports\ReportRequest;
 use App\Domains\Reporting\Reports\UnifiedInbox\Sources\InboxSource;
 use App\Domains\Reporting\Reports\UnifiedInbox\Sources\InboxSourceRegistry;
 use Carbon\CarbonImmutable;
