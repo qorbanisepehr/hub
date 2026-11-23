@@ -277,9 +277,12 @@ class FormOptionService
     }
 
     /**
-     * Whether every given value is an active option of the group.
+     * Whether every given value is an active option of the group. Repeated
+     * values are the caller's business — a duplicated but valid value must
+     * not fail the check — so the comparison runs against the distinct
+     * value list, not the raw array length.
      *
-     * @param  string[]  $values
+     * @param  list<string>  $values
      */
     public function areValid(string $group, array $values): bool
     {
@@ -287,13 +290,15 @@ class FormOptionService
             return true;
         }
 
+        $distinctValues = array_values(array_unique($values));
+
         $validCount = FormOption::query()
             ->ofGroup($group)
-            ->whereIn('value', $values)
+            ->whereIn('value', $distinctValues)
             ->active()
             ->count();
 
-        return $validCount === count($values);
+        return $validCount === count($distinctValues);
     }
 
     public function create(array $data): FormOption
