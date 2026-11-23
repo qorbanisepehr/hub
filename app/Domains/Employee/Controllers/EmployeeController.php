@@ -17,6 +17,7 @@ use App\Domains\FormOptions\Services\FormOptionService;
 use App\Support\Exports\Concerns\StreamsTabularExports;
 use App\Support\Exports\DocumentExportService;
 use App\Support\Exports\ExportService;
+use App\Support\Imports\ImportService;
 use App\Support\Exports\Value\ExportOptions;
 use App\Support\Exports\Value\ExportRequest;
 use App\Support\ListQuery;
@@ -55,6 +56,7 @@ class EmployeeController
         private DocumentExportService $documents,
         private FieldAccess $fieldAccess,
         private FormOptionService $formOptions,
+        private ImportService $imports,
     ) {}
 
     /**
@@ -131,7 +133,7 @@ class EmployeeController
     {
         $format = $request->query('format', 'xlsx');
 
-        if (! in_array($format, ['xlsx', 'csv'], true)) {
+        if (! in_array($format, $this->imports->templateFormats(), true)) {
             throw new HttpResponseException(
                 response()->json(
                     ['message' => __('authorization.format_not_supported')],
@@ -161,7 +163,7 @@ class EmployeeController
     {
         $format = $request->query('format', 'xlsx');
 
-        if (! in_array($format, ['xlsx', 'csv', 'pdf', 'docx'], true)) {
+        if (! in_array($format, [...$this->exports->tabularFormats(), ...$this->exports->documentFormats()], true)) {
             return response()->json(['message' => __('authorization.format_not_supported')], 422);
         }
 
@@ -170,7 +172,7 @@ class EmployeeController
             new ExportRequest(
                 fields: self::exportFieldsQuery($request),
                 format: $format,
-                options: in_array($format, ['pdf', 'docx'], true)
+                options: in_array($format, $this->exports->documentFormats(), true)
                     ? new ExportOptions
                     : EmployeeExporter::defaultOptions($format),
                 presentation: self::exportPresentationQuery($request),
@@ -192,7 +194,7 @@ class EmployeeController
 
         $format = $request->query('format', 'pdf');
 
-        if (! in_array($format, ['pdf', 'docx'], true)) {
+        if (! in_array($format, $this->documents->formats(), true)) {
             return response()->json(['message' => __('authorization.format_not_supported')], 422);
         }
 

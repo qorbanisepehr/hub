@@ -17,6 +17,7 @@ use Illuminate\Support\Carbon;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpFoundation\StreamedResponse;
+use App\Support\Exports\StreamedFile;
 
 class AuditLogController
 {
@@ -95,12 +96,7 @@ class AuditLogController
         $exporter = new AuditLogExporter($this->queryService);
         $file = $this->exports->run($exporter, $exportRequest);
 
-        return response()->streamDownload(function () use ($file): void {
-            $stream = fopen('php://output', 'w');
-            $file->copyTo($stream);
-        }, $file->filename, [
-            'Content-Type' => $file->mimeType,
-        ]);
+        return StreamedFile::export($file, $this->exports->dispositionFilename($file))->download();
     }
 
     /**

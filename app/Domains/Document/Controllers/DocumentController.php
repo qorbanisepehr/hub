@@ -29,6 +29,7 @@ use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Routing\Controller;
 use Illuminate\Support\Facades\Storage;
 use Symfony\Component\HttpFoundation\StreamedResponse;
+use App\Support\Exports\StreamedFile;
 
 class DocumentController extends Controller
 {
@@ -339,17 +340,12 @@ class DocumentController extends Controller
 
         event(new DocumentsZipped($usages->count(), array_map(intval(...), $ids)));
 
-        return response()->streamDownload(
-            function () use ($bundle): void {
-                try {
-                    readfile($bundle['path']);
-                } finally {
-                    @unlink($bundle['path']);
-                }
-            },
+        return StreamedFile::fromDisk(
+            $bundle['path'],
             $bundle['filename'],
-            ['Content-Type' => 'application/zip'],
-        );
+            'application/zip',
+            afterSend: static fn (): bool => @unlink($bundle['path']),
+        )->download();
     }
 
     private function applyEntityScope(Builder $query, Request $request): void

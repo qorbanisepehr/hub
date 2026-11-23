@@ -7,6 +7,7 @@ use App\Support\Exports\Value\ExportFile;
 use App\Support\Exports\Value\PresentationOptions;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\StreamedResponse;
+use App\Support\Exports\StreamedFile;
 
 /**
  * The three HTTP-side idioms every tabular export endpoint shares: the
@@ -25,13 +26,7 @@ trait StreamsTabularExports
      */
     protected function streamExport(ExportService $exports, ExportFile $file): StreamedResponse
     {
-        return response()->streamDownload(function () use ($file): void {
-            $stream = fopen('php://output', 'w');
-            $file->copyTo($stream);
-        }, $exports->dispositionFilename($file), [
-            'Content-Type' => $file->mimeType,
-            'Cache-Control' => 'no-store',
-        ]);
+        return StreamedFile::export($file, $exports->dispositionFilename($file))->download();
     }
 
     /**

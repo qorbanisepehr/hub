@@ -27,6 +27,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Symfony\Component\HttpFoundation\StreamedResponse;
+use App\Support\Exports\StreamedFile;
 
 /**
  * The library of template files a meeting can be exported with.
@@ -212,13 +213,9 @@ final class FileTemplateController
             $template->format(),
         );
 
-        return response()->streamDownload(function () use ($file): void {
-            $stream = fopen('php://output', 'w');
-            $file->copyTo($stream);
-        }, 'preview-'.$template->slug().'.'.pathinfo($file->filename, PATHINFO_EXTENSION), [
-            'Content-Type' => $file->mimeType,
-            'Cache-Control' => 'no-store',
-        ]);
+        $filename = 'preview-'.$template->slug().'.'.pathinfo($file->filename, PATHINFO_EXTENSION);
+
+        return StreamedFile::export($file, $filename)->download();
     }
 
     public function store(StoreFileTemplateRequest $request): JsonResponse
@@ -368,13 +365,14 @@ final class FileTemplateController
             abort(404, __('board_meeting.template.file_missing'));
         }
 
-        return response()->streamDownload(function () use ($stream): void {
-            stream_copy_to_stream($stream, fopen('php://output', 'w'));
-            fclose($stream);
-        }, $template->slug().'.'.$template->format(), [
-            'Content-Type' => $this->rawMime($template->format()),
-            'Cache-Control' => 'no-store',
-        ]);
+        return StreamedFile::callback(
+            static function () use ($stream): void {
+                stream_copy_to_stream($stream, fopen('php://output', 'w'));
+            },
+            $template->slug().'.'.$template->format(),
+            $this->rawMime($template->format()),
+            afterSend: static fn (): bool => fclose($stream),
+        )->download();
     }
 
     public function destroy(Request $request, string $slug): JsonResponse

@@ -28,6 +28,7 @@ use InvalidArgumentException;
 use LogicException;
 use RuntimeException;
 use Symfony\Component\HttpFoundation\StreamedResponse as SymfonyStreamedResponse;
+use App\Support\Exports\StreamedFile;
 
 /**
  * The import surface: catalog (what can be imported), template download,
@@ -271,25 +272,18 @@ final class ImportController
     }
 
     /**
-     * Stream an ExportFile as a download response (the same pattern the
-     * export endpoints use — streamDownload so tests and HTTP both work).
+     * Stream an ExportFile as a download response through the shared
+     * StreamedFile kernel, so headers and cleanup stay uniform.
      */
     private function stream(ExportFile $file): SymfonyStreamedResponse
     {
-        return response()->streamDownload(function () use ($file): void {
-            $out = fopen('php://output', 'w');
-            $file->copyTo($out);
-            fclose($out);
-        }, $this->exports->dispositionFilename($file), [
-            'Content-Type' => $file->mimeType,
-            'Cache-Control' => 'no-store',
-        ]);
+        return StreamedFile::export($file, $this->exports->dispositionFilename($file))->download();
     }
 
     private function formatFrom(Request $request, string $default): string
     {
         $format = $request->query('format', $request->input('format', $default));
 
-        return in_array($format, ['xlsx', 'csv'], true) ? $format : $default;
+        return in_array($format, $this->imports->templateFormats(), true) ? $format : $default;
     }
 }

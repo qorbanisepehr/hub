@@ -47,6 +47,7 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Collection;
 use Symfony\Component\HttpFoundation\StreamedResponse;
+use App\Support\Exports\StreamedFile;
 
 /**
  * Board meeting list/detail/update/export. The registry is a read-and-
@@ -384,12 +385,7 @@ class BoardMeetingController
             abort(404, __('board_meeting.print.bundle_gone'));
         }
 
-        return response()->streamDownload(function () use ($stored): void {
-            readfile($stored['path']);
-        }, $stored['filename'], [
-            'Content-Type' => 'application/zip',
-            'Cache-Control' => 'no-store',
-        ]);
+        return StreamedFile::fromDisk($stored['path'], $stored['filename'], 'application/zip')->download();
     }
 
     /**
@@ -473,13 +469,12 @@ class BoardMeetingController
      */
     private function streamBundle(BundleFile $bundle): StreamedResponse
     {
-        return response()->streamDownload(function () use ($bundle): void {
-            try {
-                readfile($bundle->path);
-            } finally {
-                $bundle->delete();
-            }
-        }, $bundle->filename, ['Content-Type' => $bundle->mimeType]);
+        return StreamedFile::fromDisk(
+            $bundle->path,
+            $bundle->filename,
+            $bundle->mimeType,
+            afterSend: static fn (): bool => $bundle->delete(),
+        )->download();
     }
 
     /**
@@ -629,13 +624,7 @@ class BoardMeetingController
      */
     private function streamSheet($file, DocumentExportService $documents): StreamedResponse
     {
-        return response()->streamDownload(function () use ($file): void {
-            $stream = fopen('php://output', 'w');
-            $file->copyTo($stream);
-        }, $documents->dispositionFilename($file), [
-            'Content-Type' => $file->mimeType,
-            'Cache-Control' => 'no-store',
-        ]);
+        return StreamedFile::export($file, $documents->dispositionFilename($file))->download();
     }
 
     /**

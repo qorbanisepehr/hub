@@ -25,6 +25,18 @@ final class ReaderRegistry
         return isset($this->readers[$format]);
     }
 
+    /**
+     * Every format the import side can read back — the source of truth for
+     * which formats a fill-and-import template may be produced in (a
+     * template the user cannot re-upload is a trap, not a feature).
+     *
+     * @return list<string>
+     */
+    public function allFormats(): array
+    {
+        return array_keys($this->readers);
+    }
+
     public function get(string $format): TabularReader
     {
         return $this->readers[$format]

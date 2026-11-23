@@ -34,6 +34,28 @@ final class ExportService
     ) {}
 
     /**
+     * The tabular formats this service can produce — the writer registry's
+     * truth, so controllers validate against the kernel instead of a
+     * copied list.
+     *
+     * @return list<string>
+     */
+    public function tabularFormats(): array
+    {
+        return $this->writers->allFormats();
+    }
+
+    /**
+     * The document formats this service can produce (pdf, docx, …).
+     *
+     * @return list<string>
+     */
+    public function documentFormats(): array
+    {
+        return $this->documents->allFormats();
+    }
+
+    /**
      * @param  resource|null  $stream  Writable stream; defaults to php://temp so
      *                                 callers without an HTTP context (jobs, tests) still work.
      */

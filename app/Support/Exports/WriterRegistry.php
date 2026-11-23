@@ -24,6 +24,19 @@ final class WriterRegistry
         return isset($this->writers[$format]);
     }
 
+    /**
+     * Every registered format name — the single source of truth for the
+     * format allowlist controllers validate against (the sibling of
+     * DocumentRendererRegistry::allFormats). A list copied into a
+     * controller would be a second place to forget an addition.
+     *
+     * @return list<string>
+     */
+    public function allFormats(): array
+    {
+        return array_keys($this->writers);
+    }
+
     public function get(string $format): TabularWriter
     {
         return $this->writers[$format]

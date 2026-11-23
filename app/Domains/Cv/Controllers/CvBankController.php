@@ -18,6 +18,7 @@ use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Routing\Controller;
 use Illuminate\Support\Str;
 use Symfony\Component\HttpFoundation\StreamedResponse;
+use App\Support\Exports\StreamedFile;
 
 class CvBankController extends Controller
 {
@@ -155,7 +156,7 @@ class CvBankController extends Controller
 
         $format = $request->query('format', 'pdf');
 
-        if (! in_array($format, ['pdf', 'docx'], true)) {
+        if (! in_array($format, $this->documents->formats(), true)) {
             return response()->json(['message' => __('authorization.format_not_supported')], 422);
         }
 
@@ -165,13 +166,7 @@ class CvBankController extends Controller
             $format,
         );
 
-        return response()->streamDownload(function () use ($file): void {
-            $stream = fopen('php://output', 'w');
-            $file->copyTo($stream);
-        }, $this->documents->dispositionFilename($file), [
-            'Content-Type' => $file->mimeType,
-            'Cache-Control' => 'no-store',
-        ]);
+        return StreamedFile::export($file, $this->documents->dispositionFilename($file))->download();
     }
 
     /**

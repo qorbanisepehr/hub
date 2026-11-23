@@ -27,6 +27,19 @@ final class ImportService
     ) {}
 
     /**
+     * The formats a fill-and-import template can round-trip: what the
+     * reader registry accepts, because a template the import side cannot
+     * read back is not a template. Controllers validate template downloads
+     * against this, never against a copied list.
+     *
+     * @return list<string>
+     */
+    public function templateFormats(): array
+    {
+        return $this->readers->allFormats();
+    }
+
+    /**
      * Dry-run: read the file, map it onto the accepted columns, normalize
      * human words to stored values, validate every mapped row, and return
      * the plan. One streaming pass, one row in memory at a time, nothing
