@@ -16,6 +16,7 @@ return [
     'bulk_uploaded' => ':count documents uploaded successfully.',
     'bulk_skipped' => ':count duplicate documents skipped.',
     'bulk_failed' => ':count documents failed to upload.',
+    'import_file_failed' => 'Saving this file failed.',
     'zip_uploaded' => 'Zip file processed successfully.',
     'zip_root_file' => 'File must be placed in a category folder.',
     'zip_category_not_applicable' => 'Category is not applicable to this employee.',

@@ -120,7 +120,11 @@ final class UnifiedInboxReport implements Report
     {
         try {
             return $source->fetch($query->from, $query->to);
-        } catch (Throwable) {
+        } catch (Throwable $e) {
+            // Same contract as GatewayInboxSource: the failure is contained,
+            // but the cause is reported so it never disappears silently.
+            report($e);
+
             return InboxSourceResult::unavailable($source->key());
         }
     }

@@ -38,7 +38,13 @@ final class GatewayInboxSource implements InboxSource
                 $this->key,
                 $this->gateway->inbox($from, $to),
             );
-        } catch (Throwable) {
+        } catch (Throwable $e) {
+            // The boundary intentionally keeps one dead system from failing
+            // the whole report — but the cause still reaches the handler, so
+            // a programming error stays distinguishable from an external
+            // service outage in the logs.
+            report($e);
+
             return InboxSourceResult::unavailable($this->key);
         }
     }

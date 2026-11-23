@@ -270,10 +270,17 @@ class DocumentService
                 $usage = $this->newestUsageFor($entity, $document->id);
                 $imported[] = $this->documentPayload($document, $usage, $serveRouteName);
             } catch (Throwable $exception) {
+                // The report the user sees carries a stable, translated
+                // reason — never the raw exception, which can contain a file
+                // system path or a SQL fragment. The real cause goes to the
+                // handler instead, so a programming error surfaces in the
+                // log rather than in a user's browser.
+                report($exception);
+
                 $failed[] = [
                     'file' => $file->getClientOriginalName(),
                     'metadata' => $metadata,
-                    'reason' => $exception->getMessage(),
+                    'reason' => __('document.import_file_failed'),
                 ];
             }
         }

@@ -88,9 +88,12 @@ class TagController
 
     public function destroy(Tag $tag): JsonResponse
     {
-        event(new TagDeleted($tag));
-
         $tag->delete();
+
+        // Audited writes fire their event only after the write committed —
+        // the same discipline every other flow here follows; an event for a
+        // delete that never happened is a false audit record.
+        event(new TagDeleted($tag));
 
         return response()->json(['message' => __('messages.deleted_successfully')]);
     }
