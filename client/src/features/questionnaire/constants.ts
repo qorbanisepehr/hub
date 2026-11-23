@@ -3,6 +3,7 @@ import type {
     DocumentRequirementSpec,
 } from "@/lib/validation-helpers";
 import { t } from "@/lib/i18n";
+import { JALALI_MONTHS } from "@/lib/jalali";
 
 export const GENDER_OPTIONS = [
     { value: "male", label: t("questionnaire.options.gender.male") },
@@ -51,21 +52,32 @@ export const SOFTWARE_LEVEL_OPTIONS = [
     { value: "4", label: t("questionnaire.options.softwareLevel.l4") },
 ];
 
-/** Jalali (Persian) month names, in calendar order. */
-export const JALALI_MONTH_OPTIONS = [
-    { value: "farvardin", label: t("questionnaire.options.jalaliMonth.farvardin") },
-    { value: "ordibehesht", label: t("questionnaire.options.jalaliMonth.ordibehesht") },
-    { value: "khordad", label: t("questionnaire.options.jalaliMonth.khordad") },
-    { value: "tir", label: t("questionnaire.options.jalaliMonth.tir") },
-    { value: "mordad", label: t("questionnaire.options.jalaliMonth.mordad") },
-    { value: "shahrivar", label: t("questionnaire.options.jalaliMonth.shahrivar") },
-    { value: "mehr", label: t("questionnaire.options.jalaliMonth.mehr") },
-    { value: "aban", label: t("questionnaire.options.jalaliMonth.aban") },
-    { value: "azar", label: t("questionnaire.options.jalaliMonth.azar") },
-    { value: "dey", label: t("questionnaire.options.jalaliMonth.dey") },
-    { value: "bahman", label: t("questionnaire.options.jalaliMonth.bahman") },
-    { value: "esfand", label: t("questionnaire.options.jalaliMonth.esfand") },
-];
+/** Stored month keys for the Jalali-month question, in calendar order. */
+const JALALI_MONTH_KEYS = [
+    "farvardin",
+    "ordibehesht",
+    "khordad",
+    "tir",
+    "mordad",
+    "shahrivar",
+    "mehr",
+    "aban",
+    "azar",
+    "dey",
+    "bahman",
+    "esfand",
+] as const;
+
+/**
+ * Jalali month select. Labels are calendar data from lib/jalali's
+ * JALALI_MONTHS — the same single source the date picker and the meeting
+ * calendar render from — and the values stay the stored Latin month keys.
+ */
+export const JALALI_MONTH_OPTIONS: { value: string; label: string }[] =
+    JALALI_MONTHS.map((label, index) => ({
+        value: JALALI_MONTH_KEYS[index]!,
+        label,
+    }));
 
 export const YES_NO_OPTIONS = [
     { value: "true", label: t("questionnaire.options.yesNo.yes") },

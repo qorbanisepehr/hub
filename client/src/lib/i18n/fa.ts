@@ -1252,20 +1252,12 @@ export const fa = {
                 p100: "۱۰۰٪ در حد زبان مادری",
             },
             softwareLevel: { l1: "۱", l2: "۲", l3: "۳", l4: "۴" },
-            jalaliMonth: {
-                farvardin: "فروردین",
-                ordibehesht: "اردیبهشت",
-                khordad: "خرداد",
-                tir: "تیر",
-                mordad: "مرداد",
-                shahrivar: "شهریور",
-                mehr: "مهر",
-                aban: "آبان",
-                azar: "آذر",
-                dey: "دی",
-                bahman: "بهمن",
-                esfand: "اسفند",
-            },
+            /**
+             * No jalaliMonth block here: month names are calendar data, not
+             * copy — the questionnaire's month select reads them from
+             * JALALI_MONTHS in lib/jalali, the same single source the date
+             * picker and the meeting calendar render from.
+             */
         },
         /** The wizard's ten steps; labels also title section cards and reviews. */
         steps: {
