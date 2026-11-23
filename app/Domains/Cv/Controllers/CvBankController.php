@@ -14,6 +14,7 @@ use App\Support\ListQuery;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Routing\Controller;
 use Illuminate\Support\Str;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -109,11 +110,12 @@ class CvBankController extends Controller
 
     public function show(Request $request, string $cv): JsonResponse
     {
-        // A UUID literal can't be compared against the uuid column by Postgres
-        // when the route receives the numeric id, so branch on the value type.
-        $model = Str::isUuid($cv)
-            ? Cv::with('questionnaire')->with('documentUsages.document')->with('reviewer.employee')->with('reviewer.activeRole')->where('uuid', $cv)->firstOrFail()
-            : Cv::with('questionnaire')->with('documentUsages.document')->with('reviewer.employee')->with('reviewer.activeRole')->where('id', $cv)->firstOrFail();
+        $model = $this->resolveCv($cv, [
+            'questionnaire',
+            'documentUsages.document',
+            'reviewer.employee',
+            'reviewer.activeRole',
+        ]);
 
         $this->authorization->authorize($request->user(), 'cv.view', $model);
         CvResource::preloadLifecycleUsers($request, [$model]);
@@ -125,7 +127,7 @@ class CvBankController extends Controller
 
     public function createQuestionnaire(Request $request, string $cv): JsonResponse
     {
-        $model = Cv::where('uuid', $cv)->firstOrFail();
+        $model = $this->resolveCv($cv);
 
         $this->authorization->authorize($request->user(), 'cv.create-questionnaire', $model);
 
@@ -147,9 +149,7 @@ class CvBankController extends Controller
      */
     public function document(Request $request, string $cv): StreamedResponse|JsonResponse
     {
-        $model = Str::isUuid($cv)
-            ? Cv::where('uuid', $cv)->firstOrFail()
-            : Cv::where('id', $cv)->firstOrFail();
+        $model = $this->resolveCv($cv);
 
         $this->authorization->authorize($request->user(), 'cv.view', $model);
 
@@ -172,5 +172,29 @@ class CvBankController extends Controller
             'Content-Type' => $file->mimeType,
             'Cache-Control' => 'no-store',
         ]);
+    }
+
+    /**
+     * Resolve a bank record by its stable uuid or its numeric id — the twin
+     * of QuestionnaireManagementController::resolveQuestionnaire(). The two
+     * lookups never share an OR branch, and the shape of the reference
+     * decides which column is queried: on PostgreSQL a uuid column
+     * comparison with a plain integer aborts the whole query (22P02), and a
+     * non-numeric, non-uuid reference aborts the id comparison the same
+     * way — anything that is neither is a clean 404, never a 500.
+     *
+     * @param  list<string>  $with
+     */
+    private function resolveCv(string $cv, array $with = []): Cv
+    {
+        if (Str::isUuid($cv)) {
+            return Cv::with($with)->where('uuid', $cv)->firstOrFail();
+        }
+
+        if (! ctype_digit($cv)) {
+            throw new ModelNotFoundException;
+        }
+
+        return Cv::with($with)->where('id', (int) $cv)->firstOrFail();
     }
 }
