@@ -3,6 +3,7 @@
 namespace Database\Factories;
 
 use App\Domains\Employee\Models\Employee;
+use Faker\Generator;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
@@ -12,11 +13,22 @@ class EmployeeFactory extends Factory
 {
     protected static ?string $lastPersonnelCode = null;
 
+    /**
+     * One shared fa_IR generator for the whole process. definition() used
+     * to build a fresh Faker on every create(), which reset the unique()
+     * tracker each time — the small fa_IR email pool then collided on the
+     * employees.email unique index once every few runs. Keeping a single
+     * generator makes the tracker cumulative, and mobile and id_number
+     * draw through it too.
+     */
+    protected static ?Generator $sharedFaker = null;
+
     public function definition(): array
     {
-        $this->faker = \Faker\Factory::create('fa_IR');
+        $faker = static::$sharedFaker ??= \Faker\Factory::create('fa_IR');
+        $this->faker = $faker;
 
-        $genderKey = $this->faker->randomElement(['male', 'female']);
+        $genderKey = $faker->randomElement(['male', 'female']);
 
         return [
             'personnel_code' => static::$lastPersonnelCode = str_pad(
@@ -25,24 +37,24 @@ class EmployeeFactory extends Factory
                 '0',
                 STR_PAD_LEFT,
             ),
-            'first_name' => $this->faker->firstName($genderKey),
-            'last_name' => $this->faker->lastName(),
+            'first_name' => $faker->firstName($genderKey),
+            'last_name' => $faker->lastName(),
             'gender' => $genderKey,
-            'birth_date' => $this->faker->date('Y-m-d', '2000-01-01'),
+            'birth_date' => $faker->date('Y-m-d', '2000-01-01'),
             'id_number' => $this->generateValidIdNumber(),
-            'marital_status' => $this->faker->randomElement(['single', 'married']),
-            'email' => $this->faker->unique()->safeEmail(),
-            'mobile' => '09'.$this->faker->numberBetween(100000000, 999999999),
-            'employment_type' => $this->faker->randomElement(['official', 'contractual', 'project-based']),
-            'hire_date' => $this->faker->date('Y-m-d', 'now'),
-            'employment_status' => $this->faker->randomElement(['active', 'inactive']),
+            'marital_status' => $faker->randomElement(['single', 'married']),
+            'email' => $faker->unique()->safeEmail(),
+            'mobile' => '09'.$faker->unique()->numberBetween(100000000, 999999999),
+            'employment_type' => $faker->randomElement(['official', 'contractual', 'project-based']),
+            'hire_date' => $faker->date('Y-m-d', 'now'),
+            'employment_status' => $faker->randomElement(['active', 'inactive']),
         ];
     }
 
     private function generateValidIdNumber(): string
     {
         do {
-            $code = (string) $this->faker->numberBetween(100000000, 999999999);
+            $code = (string) static::$sharedFaker->unique()->numberBetween(100000000, 999999999);
 
         } while (strlen(count_chars($code, 3)) === 1);
 

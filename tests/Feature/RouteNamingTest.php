@@ -11,14 +11,14 @@ use Illuminate\Support\Facades\Route;
 | Named routes are the app's addressing contract: payload URL builders
 | (documentPayload and friends), client-side helpers and future signed
 | links all resolve by name, and an unnamed route is invisible to that
-| machinery — the review found 124 of them. The single exemption is
-| Laravel's own broadcasting auth endpoint, which Broadcast::routes()
-| registers namelessly.
+| machinery — the review found 124 of them. The exemptions are the two
+| framework-owned routes: the broadcasting auth endpoint (registered
+| namelessly under api/ by Broadcast::routes()) and the /up health check.
 |
 */
 
 it('names every application route', function () {
-    $exempt = ['broadcasting/auth'];
+    $exempt = ['api/broadcasting/auth', 'up'];
 
     $unnamed = collect(Route::getRoutes()->getRoutes())
         ->reject(fn ($route) => $route->getName() !== null)

@@ -61,7 +61,15 @@ describe('deleteUsage atomicity', function () {
         [$document, $usage] = seedDocumentWithUsage($employee);
 
         $failingRepository = Mockery::mock(DocumentRepositoryInterface::class);
-        $failingRepository->shouldReceive('deleteUsageById')->once()->andReturn(true);
+        // The mock must delete for real, like the repository it stands in
+        // for — and that means a HARD delete: ->delete() on a SoftDeletes
+        // model only soft-deletes, the withTrashed() remainder count never
+        // reaches zero, and the failing document cleanup is never reached.
+        $failingRepository->shouldReceive('deleteUsageById')->once()->andReturnUsing(function () use ($usage): bool {
+            DocumentUsage::query()->whereKey($usage->id)->forceDelete();
+
+            return true;
+        });
         $failingRepository->shouldReceive('deleteDocument')->once()->andThrow(new RuntimeException('disk unavailable'));
 
         $service = new DocumentService($failingRepository, app(SectionRegistryLocator::class));

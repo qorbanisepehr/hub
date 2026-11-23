@@ -261,8 +261,11 @@ describe('employee export endpoints', function () {
         $user = createUserWithPermissions(['employee.list']);
         grantEmployeeExportPermission($user);
 
+        // "json" is a registered document renderer since B4 and legitimately
+        // answers 200 — "xml" is in no registry, so it is the honest probe
+        // for the unsupported-format rejection.
         $this->actingAs($user)
-            ->get('/api/employees/export?format=json')
+            ->get('/api/employees/export?format=xml')
             ->assertStatus(422);
     });
 

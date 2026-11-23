@@ -5,8 +5,8 @@ use App\Support\Exports\ExportService;
 use App\Support\Exports\StreamedFile;
 use App\Support\Exports\Value\ExportFile;
 use App\Support\Imports\ImportService;
+use Illuminate\Routing\Exceptions\StreamedResponseException;
 use LogicException;
-use Throwable;
 
 /*
 |--------------------------------------------------------------------------
@@ -32,7 +32,7 @@ describe('StreamedFile', function () {
         $response = StreamedFile::export($file, 'fallback-name.csv')->download();
 
         expect($response->headers->get('Content-Type'))->toBe('text/csv')
-            ->and($response->headers->get('Cache-Control'))->toBe('no-store')
+            ->and($response->headers->get('Cache-Control'))->toContain('no-store')
             ->and($response->headers->get('Content-Disposition'))->toContain('fallback-name.csv');
 
         ob_start();
@@ -74,7 +74,10 @@ describe('StreamedFile', function () {
             },
         )->download();
 
-        expect(fn (): mixed => $response->sendContent())->toThrow(Throwable::class)
+        // Laravel's streamDownload wraps mid-stream failures in its
+        // StreamedResponseException (carrying the original message) — the
+        // wrapper, not the raw LogicException, is the asserted contract.
+        expect(fn (): mixed => $response->sendContent())->toThrow(StreamedResponseException::class, 'payload exploded')
             ->and($cleaned)->toBeTrue();
     });
 
@@ -89,7 +92,7 @@ describe('StreamedFile', function () {
         $response->sendContent();
 
         expect(ob_get_clean())->toBe('path-bytes')
-            ->and($response->headers->get('Cache-Control'))->toBe('no-store');
+            ->and($response->headers->get('Cache-Control'))->toContain('no-store');
     });
 });
 

@@ -41,9 +41,12 @@ describe('GET /api/tags', function () {
         $b = BoardMeeting::factory()->create();
         $service = app(TagService::class);
 
-        $service->syncTags($a, ['پروژه سونگون']);
+        // syncTags() is full-sync: a later call on the same meeting
+        // replaces its tag set instead of adding to it, so the shared tag
+        // only counts twice when both meetings carry it at rest — a
+        // third "additive" call here would silently detach it instead.
+        $service->syncTags($a, ['پروژه سونگون', 'تنخواه']);
         $service->syncTags($b, ['پروژه سونگون']);
-        $service->syncTags($a, ['تنخواه']);
 
         $user = createUserWithPermissions(['tag.view']);
 
