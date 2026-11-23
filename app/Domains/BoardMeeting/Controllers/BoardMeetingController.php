@@ -473,7 +473,7 @@ class BoardMeetingController
             $bundle->path,
             $bundle->filename,
             $bundle->mimeType,
-            afterSend: static fn (): bool => $bundle->delete(),
+            afterSend: static fn () => $bundle->delete(),
         )->download();
     }
 

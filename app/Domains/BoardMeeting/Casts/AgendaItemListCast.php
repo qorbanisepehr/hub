@@ -2,6 +2,7 @@
 
 namespace App\Domains\BoardMeeting\Casts;
 
+use App\Casts\ValueObjectListCast;
 use App\Domains\BoardMeeting\Value\AgendaItem;
 
 /**

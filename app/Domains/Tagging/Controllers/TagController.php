@@ -3,6 +3,7 @@
 namespace App\Domains\Tagging\Controllers;
 
 use App\Contracts\Authorization;
+use App\Domains\Tagging\Enums\TaggableType;
 use App\Domains\Tagging\Events\TagCreated;
 use App\Domains\Tagging\Events\TagDeleted;
 use App\Domains\Tagging\Events\TagUpdated;
@@ -10,7 +11,6 @@ use App\Domains\Tagging\Models\Tag;
 use App\Domains\Tagging\Requests\TagRequest;
 use App\Domains\Tagging\Resources\TagResource;
 use App\Domains\Tagging\Services\TagService;
-use App\Domains\Tagging\TaggableType;
 use App\Support\ListQuery;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\JsonResponse;
