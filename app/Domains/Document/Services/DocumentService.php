@@ -302,30 +302,42 @@ class DocumentService
 
     /**
      * Remove a single document usage (unlink from one category/record),
-     * keeping the file when the document is shared elsewhere. When the
-     * last usage goes, the file and the document record are removed.
+     * keeping the file when the document is shared elsewhere. When no usage
+     * row remains at all — live or trashed — the file and the document
+     * record are removed, inside one transaction on a locked document row
+     * (see lockDocumentRow) so the decision cannot race a concurrent usage
+     * writer.
      */
     public function deleteUsage(int $usageId, Documentable $entity): bool
     {
-        $usage = DocumentUsage::query()
-            ->whereKey($usageId)
-            ->where('entity_type', get_class($entity))
-            ->where('entity_id', $entity->getKey())
-            ->first();
+        return DB::transaction(function () use ($usageId, $entity): bool {
+            $usage = DocumentUsage::query()
+                ->whereKey($usageId)
+                ->where('entity_type', get_class($entity))
+                ->where('entity_id', $entity->getKey())
+                ->first();
 
-        if (! $usage) {
-            return false;
-        }
+            if (! $usage) {
+                return false;
+            }
 
-        $document = $usage->document;
+            $document = $usage->document;
 
-        $this->repository->deleteUsageById($usageId, get_class($entity), $entity->getKey());
+            // Serialize concurrent usage writers (restore, re-attach) on the
+            // document row for the rest of this transaction — the upload path
+            // takes the entity row for the same reason — so the remaining-
+            // usage count below is decided against the truth, not against a
+            // snapshot a racing insert invalidates a moment later.
+            $this->lockDocumentRow($document);
 
-        if ($document && $document->usages()->count() === 0) {
-            $this->repository->deleteDocument($document);
-        }
+            $this->repository->deleteUsageById($usageId, get_class($entity), $entity->getKey());
 
-        return true;
+            if ($document && $this->remainingUsageCount($document) === 0) {
+                $this->repository->deleteDocument($document);
+            }
+
+            return true;
+        });
     }
 
     /**
@@ -376,30 +388,36 @@ class DocumentService
 
     /**
      * Permanently delete a trashed usage (file + record when nothing shares
-     * the document anymore).
+     * the document anymore). Runs in one transaction on the locked document
+     * row; the document only goes when no usage row at all remains, so
+     * sibling trashed usages keep their restore path.
      */
     public function forceDeleteUsage(int $usageId, Documentable $entity): bool
     {
-        $usage = DocumentUsage::query()
-            ->withTrashed()
-            ->whereKey($usageId)
-            ->where('entity_type', get_class($entity))
-            ->where('entity_id', $entity->getKey())
-            ->first();
+        return DB::transaction(function () use ($usageId, $entity): bool {
+            $usage = DocumentUsage::query()
+                ->withTrashed()
+                ->whereKey($usageId)
+                ->where('entity_type', get_class($entity))
+                ->where('entity_id', $entity->getKey())
+                ->first();
 
-        if (! $usage) {
-            return false;
-        }
+            if (! $usage) {
+                return false;
+            }
 
-        $document = $usage->document;
+            $document = $usage->document;
 
-        $usage->forceDelete();
+            $this->lockDocumentRow($document);
 
-        if ($document && $document->usages()->count() === 0) {
-            $this->repository->deleteDocument($document);
-        }
+            $usage->forceDelete();
 
-        return true;
+            if ($document && $this->remainingUsageCount($document) === 0) {
+                $this->repository->deleteDocument($document);
+            }
+
+            return true;
+        });
     }
 
     /**
@@ -712,6 +730,39 @@ class DocumentService
         }
 
         return Storage::disk($disk)->response($path);
+    }
+
+    /**
+     * Hold the document row (FOR UPDATE) for the rest of the current
+     * transaction so concurrent usage writers serialize against the
+     * "is anything left?" decision: usage inserts block on the parent row
+     * through the foreign-key key-share lock, and any future attach flow
+     * can take the same lock explicitly. A null document (usage whose
+     * document already went away) needs no lock.
+     */
+    private function lockDocumentRow(?Document $document): void
+    {
+        if ($document !== null) {
+            Document::query()
+                ->whereKey($document->getKey())
+                ->lockForUpdate()
+                ->first();
+        }
+    }
+
+    /**
+     * Usage rows still tied to the document, live OR trashed. The document
+     * and its file may only be removed when this is zero: the FK cascade
+     * hard-deletes every usage row, so a document that still has trashed
+     * usages must survive until they are restored or explicitly purged —
+     * counting only live usages would quietly destroy the restore path the
+     * trash flow promises.
+     */
+    private function remainingUsageCount(Document $document): int
+    {
+        return DocumentUsage::withTrashed()
+            ->where('document_id', $document->getKey())
+            ->count();
     }
 
     private function getIdentifier(Documentable $entity): string
