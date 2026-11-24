@@ -1,9 +1,9 @@
 <?php
 
-namespace App\Domains\BoardMeeting\Requests;
+namespace App\Domains\Templates\Requests;
 
-use App\Domains\BoardMeeting\Exports\BoardMeetingSheetExport;
 use App\Support\Exports\Templates\FileTemplateInspector;
+use App\Support\Exports\Templates\TemplateDomains;
 use App\Support\Exports\Templates\TemplateFillerRegistry;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -139,7 +139,7 @@ class StoreFileTemplateRequest extends FormRequest
      */
     private function allowedDomains(): array
     {
-        return [BoardMeetingSheetExport::TEMPLATE_DOMAIN];
+        return TemplateDomains::all();
     }
 
     /**

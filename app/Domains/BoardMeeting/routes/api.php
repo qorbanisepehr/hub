@@ -5,8 +5,8 @@ use App\Domains\BoardMeeting\Controllers\BoardMeetingController;
 use App\Domains\BoardMeeting\Controllers\BoardMeetingDocumentController;
 use App\Domains\BoardMeeting\Controllers\BoardMeetingExportController;
 use App\Domains\BoardMeeting\Controllers\BoardMeetingSheetController;
+use App\Domains\BoardMeeting\Controllers\BoardMeetingTemplateAuthoringController;
 use App\Domains\BoardMeeting\Controllers\BoardMeetingTemplateController;
-use App\Domains\BoardMeeting\Controllers\FileTemplateController;
 use App\Domains\BoardMeeting\Controllers\MeetingSummaryController;
 use Illuminate\Support\Facades\Route;
 
@@ -133,65 +133,33 @@ Route::middleware('auth:sanctum')->group(function () {
     });
 
     /*
-     * TEMPLATE FILES a meeting can be exported with.
+     * TEMPLATE AUTHORING for board meetings — the two endpoints of the
+     * templates group that are genuinely of this domain: the fields cheat
+     * sheet (the meeting's own names) and the preview (a template filled
+     * with a real meeting). The library's own CRUD lives in
+     * app/Domains/Templates/routes/api.php now (review B8), under the same
+     * `templates/` prefix and the same `templates.*` names.
      *
      * Above `{meeting}` for the same reason the other literal paths are: a
      * parameter declared first would capture `word-templates` as a meeting id.
      */
     Route::prefix('templates')->group(function (): void {
-        Route::get('/', [FileTemplateController::class, 'index'])
-            ->name('templates.index')
-            ->middleware('permission:export-template.view');
-
         // The cheat sheet. A separate path from the library because it is the
         // answer to a different question — what may a template contain — and the
         // export button needs only the list.
-        Route::get('fields', [FileTemplateController::class, 'fields'])
+        Route::get('fields', [BoardMeetingTemplateAuthoringController::class, 'fields'])
             ->name('templates.fields')
             ->middleware('permission:export-template.view');
-
-        Route::post('/', [FileTemplateController::class, 'store'])
-            ->name('templates.store')
-            ->middleware('permission:export-template.manage');
 
         // The authoring loop: fill the stored template with the newest meeting
         // so a person can see the layout instead of guessing from the syntax
         // checker. It reads a real meeting, so it needs both permissions.
-        Route::post('{slug}/preview', [FileTemplateController::class, 'preview'])
+        Route::post('{slug}/preview', [BoardMeetingTemplateAuthoringController::class, 'preview'])
             ->name('templates.preview')
             ->middleware([
                 'permission:export-template.manage',
                 'permission:board-meeting.export',
             ])
-            ->where('slug', '[A-Za-z0-9][A-Za-z0-9._-]*');
-
-        // The raw bytes of a template's file, for the download-edit-replace
-        // loop. GET because it is a pure read; no meeting is filled into the
-        // bytes, so it asks for template management alone and not the
-        // meeting-export permission the preview needs.
-        Route::get('{slug}/file', [FileTemplateController::class, 'download'])
-            ->name('templates.download')
-            ->middleware('permission:export-template.manage')
-            ->where('slug', '[A-Za-z0-9][A-Za-z0-9._-]*');
-
-        // The replacement of a template's FILE. A POST rather than the PUT the
-        // review suggested: PHP does not populate `$_FILES` for a PUT multipart
-        // request, and a replacement that works only in tests is worse than no
-        // endpoint. The slug, name, format and default flag stay; only the bytes
-        // and the size/mime that describe them change.
-        Route::post('{slug}/file', [FileTemplateController::class, 'replace'])
-            ->name('templates.replace')
-            ->middleware('permission:export-template.manage')
-            ->where('slug', '[A-Za-z0-9][A-Za-z0-9._-]*');
-
-        Route::put('{slug}', [FileTemplateController::class, 'update'])
-            ->name('templates.update')
-            ->middleware('permission:export-template.manage')
-            ->where('slug', '[A-Za-z0-9][A-Za-z0-9._-]*');
-
-        Route::delete('{slug}', [FileTemplateController::class, 'destroy'])
-            ->name('templates.destroy')
-            ->middleware('permission:export-template.manage')
             ->where('slug', '[A-Za-z0-9][A-Za-z0-9._-]*');
     });
 

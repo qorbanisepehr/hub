@@ -5,6 +5,7 @@ namespace App\Domains\BoardMeeting\Exports;
 use App\Domains\BoardMeeting\Models\BoardMeeting;
 use App\Domains\BoardMeeting\Value\MeetingSummary;
 use App\Support\Exports\Contract\DocumentSource;
+use App\Support\Exports\Templates\TemplateDomains;
 use App\Support\Exports\Templates\TemplateResolver;
 use App\Support\Exports\Value\Document\DocumentField;
 use App\Support\Exports\Value\Document\DocumentSection;
@@ -44,9 +45,11 @@ final class BoardMeetingSheetExport implements DocumentSource
     /**
      * The templates group's domain name for this sheet. Where its overrides are
      * addressed, not a display name - renaming the class or the sheet must not
-     * silently orphan every template an administrator has written.
+     * silently orphan every template an administrator has written. The key
+     * itself is owned by the template-domain registry, so the library's
+     * validation and this constant can never name two different domains.
      */
-    public const TEMPLATE_DOMAIN = 'boardmeeting';
+    public const TEMPLATE_DOMAIN = TemplateDomains::BOARD_MEETING;
 
     public function __construct(
         private readonly TemplateResolver $templates,
