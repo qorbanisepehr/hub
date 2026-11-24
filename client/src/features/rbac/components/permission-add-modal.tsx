@@ -5,7 +5,6 @@ import {
     IconMinus,
     IconSearch,
 } from "@tabler/icons-react";
-import { useInfiniteQuery } from "@tanstack/react-query";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Badge } from "@/components/ui/badge";
@@ -14,8 +13,7 @@ import { ResponsiveDialog } from "@/components/ui/responsive-dialog";
 import { t } from "@/lib/i18n";
 import { usePermissions } from "@/features/rbac/hooks/use-permissions";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
-import { fetchPermissionsPaginated } from "@/features/rbac/api";
-import { permissionKeys } from "@/lib/query-keys";
+import { usePermissionsSearch } from "@/features/rbac/hooks/use-permissions";
 import { PAGINATION, DEBOUNCE } from "@/lib/constants";
 
 interface PermissionAddModalProps {
@@ -184,24 +182,7 @@ function PermissionsTab({
     const scrollRef = useRef<HTMLDivElement | null>(null);
 
     const { data, isLoading, isFetchingNextPage, hasNextPage, fetchNextPage } =
-        useInfiniteQuery({
-            queryKey: permissionKeys.search(debouncedSearch),
-            queryFn: async ({ pageParam = 1 }) => {
-                const res = await fetchPermissionsPaginated({
-                    filter: debouncedSearch || undefined,
-                    page: pageParam,
-                    per_page: PAGE_SIZE,
-                });
-                return res.data;
-            },
-            getNextPageParam: (lastPage) => {
-                if (lastPage.meta.current_page < lastPage.meta.last_page) {
-                    return lastPage.meta.current_page + 1;
-                }
-                return undefined;
-            },
-            initialPageParam: 1,
-        });
+        usePermissionsSearch(debouncedSearch, PAGE_SIZE);
 
     const allItems = useMemo(
         () => data?.pages?.flatMap((p) => p.data) ?? [],

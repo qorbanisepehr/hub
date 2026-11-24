@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { useParams } from "@tanstack/react-router";
-import { useQuery } from "@tanstack/react-query";
 import {
     IconPencil,
     IconMasksTheater,
@@ -18,7 +17,7 @@ import {
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { t } from "@/lib/i18n";
-import { fetchUser } from "@/features/rbac/api";
+import { useUser } from "@/features/rbac/hooks/use-users";
 import { getApiError } from "@/lib/error-utils";
 import { RoleBadge } from "@/features/rbac/components/role-badge";
 import { UserRoleManager } from "@/features/rbac/components/user-role-manager";
@@ -32,7 +31,6 @@ import { SectionRow } from "@/components/shared/section-row";
 import { PageLayout } from "@/components/layout";
 import { ErrorPage } from "@/components/layout";
 import { PageHeader } from "@/components/layout";
-import { userKeys } from "@/lib/query-keys";
 
 export function UserViewPage() {
     const { userId } = useParams({ from: "/protected/users/$userId" });
@@ -44,13 +42,7 @@ export function UserViewPage() {
         isError,
         error,
         refetch,
-    } = useQuery({
-        queryKey: userKeys.detail(Number(userId)),
-        queryFn: async () => {
-            const { data } = await fetchUser(Number(userId));
-            return data.data;
-        },
-    });
+    } = useUser(Number(userId));
 
     if (isLoading) {
         return <ViewSkeleton leftRows={4} rightRows={2} />;

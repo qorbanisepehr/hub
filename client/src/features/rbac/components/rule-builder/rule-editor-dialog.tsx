@@ -1,5 +1,4 @@
 import { useMemo, useState } from "react";
-import { useMutation } from "@tanstack/react-query";
 import { IconPlus, IconLoader2 } from "@tabler/icons-react";
 
 import { Button } from "@/components/ui/button";
@@ -19,8 +18,8 @@ import {
 import { ResponsiveDialog } from "@/components/ui/responsive-dialog";
 import { Field, FieldLabel } from "@/components/ui/field";
 import { t } from "@/lib/i18n";
+import { usePreviewRule } from "@/features/rbac/hooks/use-rule-builder";
 import { UserSearchSelect } from "@/features/rbac/components/user-search-select";
-import { previewRule } from "@/features/rbac/api";
 import { getApiError } from "@/lib/error-utils";
 import type { UserListItem } from "@/features/rbac/types";
 import type {
@@ -107,9 +106,7 @@ export function RuleEditorDialog({
         return Array.from(grouped.values());
     }, [permissions]);
 
-    const previewMutation = useMutation({
-        mutationFn: previewRule,
-    });
+    const previewMutation = usePreviewRule();
 
     const setPermission = (permissionId: number) => {
         setDraft((current) => ({

@@ -1,44 +1,23 @@
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useNavigate, useParams } from "@tanstack/react-router";
-import { toast } from "sonner";
 
 import { t } from "@/lib/i18n";
-import { fetchRole, updateRole } from "@/features/rbac/api";
-import type { UpdateRoleData } from "@/features/rbac/types";
 import { RoleForm } from "@/features/rbac/components/role-form";
 import { getApiError } from "@/lib/error-utils";
+import { useRole, useUpdateRole } from "@/features/rbac/hooks/use-roles";
 import { PageLayout } from "@/components/layout";
 import { ErrorPage } from "@/components/layout";
 import { PageHeader } from "@/components/layout";
 import { PageSkeleton } from "@/components/layout";
-import { roleKeys } from "@/lib/query-keys";
 
 export function RoleEditPage() {
     const { roleId } = useParams({ from: "/protected/roles/$roleId" });
     const roleIdNum = Number(roleId);
     const navigate = useNavigate();
-    const queryClient = useQueryClient();
 
-    const { data: roleData, isLoading: roleLoading, isError } = useQuery({
-        queryKey: roleKeys.detail(roleIdNum),
-        queryFn: async () => {
-            const { data } = await fetchRole(roleIdNum);
-            return data;
-        },
-    });
+        const { data: roleData, isLoading: roleLoading, isError } =
+        useRole(roleIdNum);
 
-    const updateMutation = useMutation({
-        mutationFn: (data: UpdateRoleData) => updateRole(roleIdNum, data),
-        onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: roleKeys.all });
-            queryClient.invalidateQueries({ queryKey: roleKeys.detail(roleIdNum) });
-            toast.success(t("rbac.roles.updated"));
-            navigate({ to: "/roles" });
-        },
-        onError: (err: unknown) => {
-            toast.error(getApiError(err));
-        },
-    });
+    const updateMutation = useUpdateRole(roleIdNum);
 
     if (roleLoading) {
         return <PageSkeleton />;
@@ -119,7 +98,11 @@ export function RoleEditPage() {
                             role?.requirements?.description ?? null,
                     },
                 }}
-                onSubmit={(values) => updateMutation.mutate(values)}
+                onSubmit={(values) =>
+                    updateMutation.mutate(values, {
+                        onSuccess: () => navigate({ to: "/roles" }),
+                    })
+                }
                 isPending={updateMutation.isPending}
                 error={getApiError(updateMutation.error)}
                 submitLabel={t("rbac.shared.saveChanges")}

@@ -1,14 +1,12 @@
 import { useEffect } from "react";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, getRouteApi } from "@tanstack/react-router";
 import { IconHash, IconPlus, IconRefresh, IconUserCog } from "@tabler/icons-react";
-import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { t } from "@/lib/i18n";
-import { deleteRole, fetchRoles, toggleRole } from "@/features/rbac/api";
+import { useQueryClient } from "@tanstack/react-query";
+import type { RoleListParams } from "@/features/rbac/api";
 import { RoleRowActions, getRoleColumns } from "@/features/rbac/columns";
-import { getApiError } from "@/lib/error-utils";
 import { PERMISSIONS } from "@/lib/permissions";
 import {
     DataTablePage,
@@ -23,6 +21,11 @@ import {
     useDataTableUrlState,
 } from "@/hooks/use-data-table-page";
 import { roleKeys } from "@/lib/query-keys";
+import {
+    useDeleteRole,
+    useRolesList,
+    useToggleRole,
+} from "@/features/rbac/hooks/use-roles";
 
 const route = getRouteApi("/protected/roles");
 
@@ -58,54 +61,24 @@ export function RolesPage() {
     const activeIsActive = url.activeValue("is_active");
     const { ensurePageInRange } = url;
 
-    const { data, isLoading, isError, isFetching } = useQuery({
-        queryKey: roleKeys.list({
-            page: url.pagination.pageIndex + 1,
-            per_page: url.pagination.pageSize,
-            sort: url.activeSort?.id,
-            order: url.activeSort?.desc ? "desc" : "asc",
-            filter: url.globalFilter,
-            is_active: activeIsActive,
-        }),
-        queryFn: async () => {
-            const { data: response } = await fetchRoles({
-                page: url.pagination.pageIndex + 1,
-                per_page: url.pagination.pageSize,
-                sort: url.activeSort?.id,
-                order: url.activeSort?.desc ? "desc" : "asc",
-                filter: url.globalFilter || undefined,
-                is_active:
-                    activeIsActive === "true"
-                        ? true
-                        : activeIsActive === "false"
-                          ? false
-                          : undefined,
-            });
-            return response;
-        },
-    });
+        const listParams: RoleListParams = {
+        page: url.pagination.pageIndex + 1,
+        per_page: url.pagination.pageSize,
+        sort: url.activeSort?.id,
+        order: url.activeSort?.desc ? "desc" : "asc",
+        filter: url.globalFilter || undefined,
+        is_active:
+            activeIsActive === "true"
+                ? true
+                : activeIsActive === "false"
+                  ? false
+                  : undefined,
+    };
 
-    const toggleMutation = useMutation({
-        mutationFn: (id: number) => toggleRole(id),
-        onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: roleKeys.all });
-            toast.success(t("rbac.roles.statusUpdated"));
-        },
-        onError: (err: unknown) => {
-            toast.error(getApiError(err));
-        },
-    });
+    const { data, isLoading, isError, isFetching } = useRolesList(listParams);
 
-    const deleteMutation = useMutation({
-        mutationFn: (id: number) => deleteRole(id),
-        onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: roleKeys.all });
-            toast.success(t("rbac.roles.deleted"));
-        },
-        onError: (err: unknown) => {
-            toast.error(getApiError(err));
-        },
-    });
+    const toggleMutation = useToggleRole();
+    const deleteMutation = useDeleteRole();
 
     const columns = getRoleColumns({
         onToggle: (role) => toggleMutation.mutate(role.id),

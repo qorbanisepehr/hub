@@ -14,8 +14,8 @@ import {
     AvatarGroupCount,
 } from "@/components/ui/avatar";
 import { t } from "@/lib/i18n";
+import { useAssignChartMember } from "@/features/rbac/hooks/use-roles";
 import { PermissionGuard } from "@/features/auth/components/permission-guard";
-import { assignUserRole } from "@/features/rbac/api";
 import { RoleRequirementsView } from "@/features/rbac/components/role-requirements-view";
 import { UserSearchSelect } from "@/features/rbac/components/user-search-select";
 import { UserAvatar } from "@/components/shared/user-avatar";
@@ -26,9 +26,7 @@ import type {
     RoleChartRole,
     RoleChartUser,
 } from "@/features/rbac/types";
-import { getApiError } from "@/lib/error-utils";
 import { PERMISSIONS } from "@/lib/permissions";
-import { roleKeys, userKeys } from "@/lib/query-keys";
 import { getUserDisplayName } from "@/lib/user-display";
 import { cn } from "@/lib/utils";
 import {
@@ -40,11 +38,9 @@ import {
     IconPlus,
     IconUserEdit,
 } from "@tabler/icons-react";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import type { ReactNode } from "react";
-import { toast } from "sonner";
 
 /** Header shows the role's members as an overlapping avatar stack. */
 const HEADER_AVATAR_LIMIT = 3;
@@ -247,23 +243,10 @@ export function RoleDetailModal({
     open: boolean;
     onOpenChange: (open: boolean) => void;
 }) {
-    const queryClient = useQueryClient();
     const [tab, setTab] = useState("info");
     const [selectedUserId, setSelectedUserId] = useState<number | null>(null);
 
-    const assignUserMutation = useMutation({
-        mutationFn: (userId: number) => assignUserRole(userId, role!.id),
-        onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: roleKeys.chart() });
-            queryClient.invalidateQueries({ queryKey: roleKeys.all });
-            queryClient.invalidateQueries({ queryKey: userKeys.all });
-            setSelectedUserId(null);
-            toast.success(t("rbac.chart.memberAdded"));
-        },
-        onError: (err) => {
-            toast.error(getApiError(err));
-        },
-    });
+    const assignUserMutation = useAssignChartMember(role!.id);
 
     if (!role) {
         return null;
@@ -407,6 +390,12 @@ export function RoleDetailModal({
                                                 if (selectedUserId != null) {
                                                     assignUserMutation.mutate(
                                                         selectedUserId,
+                                                        {
+                                                            onSuccess: () =>
+                                                                setSelectedUserId(
+                                                                    null,
+                                                                ),
+                                                        },
                                                     );
                                                 }
                                             }}

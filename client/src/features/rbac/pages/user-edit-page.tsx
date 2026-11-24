@@ -1,47 +1,27 @@
 import { useParams } from "@tanstack/react-router";
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { isAxiosError } from "axios";
-import { toast } from "sonner";
 
 import { t } from "@/lib/i18n";
-import { fetchUser, updateUser } from "@/features/rbac/api";
+import { useUpdateUser, useUser } from "@/features/rbac/hooks/use-users";
+import type { UpdateUserData } from "@/features/rbac/types";
 import { getApiError } from "@/lib/error-utils";
 import { UserForm } from "@/features/rbac/components/user-form";
 import { PageLayout } from "@/components/layout";
 import { ErrorPage } from "@/components/layout";
 import { PageHeader } from "@/components/layout";
 import { PageSkeleton } from "@/components/layout";
-import { userKeys } from "@/lib/query-keys";
 
 export function UserEditPage() {
     const { userId } = useParams({ from: "/protected/users/$userId/edit" });
-    const queryClient = useQueryClient();
 
     const {
         data: user,
         isLoading,
         isError,
         error,
-    } = useQuery({
-        queryKey: userKeys.detail(Number(userId)),
-        queryFn: async () => {
-            const { data } = await fetchUser(Number(userId));
-            return data.data;
-        },
-    });
+    } = useUser(Number(userId));
 
-    const mutation = useMutation({
-        mutationFn: (data: Parameters<typeof updateUser>[1]) =>
-            updateUser(Number(userId), data),
-        onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: userKeys.all });
-            queryClient.invalidateQueries({ queryKey: userKeys.detail(Number(userId)) });
-            toast.success(t("rbac.users.updated"));
-        },
-        onError: (err: unknown) => {
-            toast.error(getApiError(err));
-        },
-    });
+    const mutation = useUpdateUser(Number(userId));
 
     if (isLoading) {
         return <PageSkeleton />;
@@ -95,7 +75,7 @@ export function UserEditPage() {
                         delete payload.password;
                         delete payload.password_confirmation;
                     }
-                    mutation.mutate(payload as Parameters<typeof updateUser>[1]);
+                    mutation.mutate(payload as UpdateUserData);
                 }}
                 isPending={mutation.isPending}
                 error={getApiError(mutation.error)}

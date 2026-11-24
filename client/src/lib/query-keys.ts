@@ -13,6 +13,7 @@ export const employeeKeys = {
     detail: (id: number) => [...employeeKeys.details(), id] as const,
     select: (search: string) =>
         [...employeeKeys.all, "select", search] as const,
+    exportFields: () => [...employeeKeys.all, "export-fields"] as const,
 };
 
 export const documentKeys = {
@@ -47,6 +48,7 @@ export const roleKeys = {
         [...roleKeys.all, "select", search] as const,
     filterOptions: () => [...roleKeys.all, "filter-options"] as const,
     chart: () => [...roleKeys.all, "chart"] as const,
+    chartExportFields: () => [...roleKeys.all, "chart-export-fields"] as const,
     options: () => [...roleKeys.all, "options"] as const,
 };
 

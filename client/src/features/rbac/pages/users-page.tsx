@@ -1,5 +1,5 @@
 import { useEffect, useMemo } from "react";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQueryClient } from "@tanstack/react-query";
 import { Link, getRouteApi } from "@tanstack/react-router";
 import {
     IconPlus,
@@ -10,7 +10,6 @@ import {
 
 import { Button } from "@/components/ui/button";
 import { t } from "@/lib/i18n";
-import { fetchUsers, fetchRoleOptions } from "@/features/rbac/api";
 import { UserRowActionsCell, getUserColumns } from "@/features/rbac/user-columns";
 import {
     DataTablePage,
@@ -26,7 +25,10 @@ import {
 } from "@/hooks/use-data-table-page";
 import { PERMISSIONS } from "@/lib/permissions";
 import { getUserDisplayName } from "@/lib/user-display";
-import { roleKeys, userKeys } from "@/lib/query-keys";
+import { userKeys } from "@/lib/query-keys";
+import { useRoleFilterOptions } from "@/features/rbac/hooks/use-roles";
+import { useUsers } from "@/features/rbac/hooks/use-users";
+import type { UserListParams } from "@/features/rbac/api";
 
 const route = getRouteApi("/protected/users");
 
@@ -68,42 +70,24 @@ export function UsersPage() {
     const activeIsActive = url.activeValue("is_active");
     const { ensurePageInRange } = url;
 
-    const { data, isLoading, isError, isFetching } = useQuery({
-        queryKey: userKeys.list({
-            page: url.pagination.pageIndex + 1,
-            per_page: url.pagination.pageSize,
-            sort: url.activeSort?.id,
-            order: url.activeSort?.desc ? "desc" : "asc",
-            filter: url.globalFilter,
-            role: activeRole,
-            is_active: activeIsActive,
-        }),
-        queryFn: async () => {
-            const { data: response } = await fetchUsers({
-                page: url.pagination.pageIndex + 1,
-                per_page: url.pagination.pageSize,
-                sort: url.activeSort?.id,
-                order: url.activeSort?.desc ? "desc" : "asc",
-                filter: url.globalFilter || undefined,
-                role: activeRole || undefined,
-                is_active:
-                    activeIsActive === "true"
-                        ? true
-                        : activeIsActive === "false"
-                          ? false
-                          : undefined,
-            });
-            return response;
-        },
-    });
+    const listParams: UserListParams = {
+        page: url.pagination.pageIndex + 1,
+        per_page: url.pagination.pageSize,
+        sort: url.activeSort?.id,
+        order: url.activeSort?.desc ? "desc" : "asc",
+        filter: url.globalFilter || undefined,
+        role: activeRole || undefined,
+        is_active:
+            activeIsActive === "true"
+                ? true
+                : activeIsActive === "false"
+                  ? false
+                  : undefined,
+    };
 
-    const { data: rolesData } = useQuery({
-        queryKey: roleKeys.filterOptions(),
-        queryFn: async () => {
-            const { data: response } = await fetchRoleOptions();
-            return response.data;
-        },
-    });
+    const { data, isLoading, isError, isFetching } = useUsers(listParams);
+
+    const { data: rolesData } = useRoleFilterOptions();
 
     const tableData = data?.data ?? [];
     const meta = data?.meta;

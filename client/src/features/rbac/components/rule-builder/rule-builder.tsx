@@ -1,5 +1,4 @@
 import { useMemo, useState } from "react";
-import { useQuery } from "@tanstack/react-query";
 import { IconPlus, IconSearch, IconTrash } from "@tabler/icons-react";
 import { cn } from "@/lib/utils";
 
@@ -18,8 +17,7 @@ import {
 } from "@/components/ui/select";
 import { t } from "@/lib/i18n";
 import { usePermissions } from "@/features/rbac/hooks/use-permissions";
-import { fetchRuleBuilderMeta } from "@/features/rbac/api";
-import { ruleBuilderKeys } from "@/lib/query-keys";
+import { useRuleBuilderMeta } from "@/features/rbac/hooks/use-rule-builder";
 import type {
     AccessRuleInput,
     Permission,
@@ -51,14 +49,7 @@ interface RuleBuilderProps {
 }
 
 export function RuleBuilder({ value, onChange }: RuleBuilderProps) {
-    const { data: meta } = useQuery({
-        queryKey: ruleBuilderKeys.meta(),
-        queryFn: async () => {
-            const { data } = await fetchRuleBuilderMeta();
-            return data.data;
-        },
-        staleTime: 5 * 60 * 1000,
-    });
+        const { data: meta } = useRuleBuilderMeta();
 
     const { data: groups, isLoading } = usePermissions();
     const permissions = useMemo(() => flattenPermissions(groups), [groups]);

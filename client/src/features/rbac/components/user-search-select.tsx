@@ -1,12 +1,10 @@
 import { useState } from "react";
-import { useInfiniteQuery } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { t } from "@/lib/i18n";
-import { fetchUsers } from "@/features/rbac/api";
 import { SearchSelectModal } from "@/components/shared/search-select-modal";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
-import { userKeys } from "@/lib/query-keys";
-import { PAGINATION, DEBOUNCE } from "@/lib/constants";
+import { useUserSearchSelect } from "@/features/rbac/hooks/use-users";
+import { DEBOUNCE } from "@/lib/constants";
 import { getUserDisplayName } from "@/lib/user-display";
 import type { UserListItem } from "@/features/rbac/types";
 
@@ -36,24 +34,7 @@ export function UserSearchSelect({
     const debouncedSearch = useDebouncedValue(search, DEBOUNCE.SEARCH);
 
     const { data, isLoading, fetchNextPage, hasNextPage, isFetchingNextPage } =
-        useInfiniteQuery({
-            queryKey: userKeys.select(debouncedSearch, hasEmployee),
-            queryFn: async ({ pageParam = 1 }) => {
-                const { data: response } = await fetchUsers({
-                    filter: debouncedSearch || undefined,
-                    has_employee: hasEmployee,
-                    per_page: PAGINATION.SEARCH_PAGE_SIZE,
-                    page: pageParam,
-                });
-                return response;
-            },
-            getNextPageParam: (lastPage) =>
-                lastPage.meta.current_page < lastPage.meta.last_page
-                    ? lastPage.meta.current_page + 1
-                    : undefined,
-            initialPageParam: 1,
-            staleTime: 5 * 60 * 1000,
-        });
+        useUserSearchSelect(debouncedSearch, hasEmployee);
 
     const allItems = data?.pages.flatMap((p) => p.data) ?? [];
     const filteredItems = allItems.filter((u) => !excludeIds.includes(u.id));

@@ -1,11 +1,9 @@
-import { useQuery } from "@tanstack/react-query";
 import { isAxiosError } from "axios";
 import { IconShieldOff, IconMasksTheater } from "@tabler/icons-react";
 import { Badge } from "@/components/ui/badge";
 import { EmptyState, ErrorSection, ViewSkeleton } from "@/components/layout";
 import { t } from "@/lib/i18n";
-import { fetchUserAuthorization } from "@/features/rbac/api";
-import { userKeys } from "@/lib/query-keys";
+import { useUserAuthorization } from "@/features/rbac/hooks/use-users";
 import type { AuthorizationResponse } from "@/features/auth/types";
 
 type PermissionGroups = Record<string, { allowed: string[]; denied: string[] }>;
@@ -38,13 +36,7 @@ export function EffectivePermissionsView({ userId }: EffectivePermissionsViewPro
         isError,
         error,
         refetch,
-    } = useQuery({
-        queryKey: userKeys.authorization(userId),
-        queryFn: async () => {
-            const res = await fetchUserAuthorization(userId);
-            return res.data.data;
-        },
-    });
+    } = useUserAuthorization(userId);
 
     if (isLoading) {
         return <ViewSkeleton leftRows={3} />;

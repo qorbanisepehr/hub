@@ -1,5 +1,4 @@
 import { useMemo, useState } from "react";
-import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { IconDownload, IconLoader2 } from "@tabler/icons-react";
 import { Button } from "@/components/ui/button";
@@ -17,12 +16,8 @@ import { ResponsiveDialog } from "@/components/ui/responsive-dialog";
 import { getApiError } from "@/lib/error-utils";
 import { saveBlobResponse, exportDateStamp, EXPORT_MIME_TYPES } from "@/lib/download";
 import { t } from "@/lib/i18n";
-import {
-    exportRoleChart,
-    fetchChartExportFields,
-    type ChartExportField,
-} from "@/features/rbac/api";
-import { useRoleChart } from "@/features/rbac/hooks/use-roles";
+import { exportRoleChart, type ChartExportField } from "@/features/rbac/api";
+import { useChartExportFields, useRoleChart } from "@/features/rbac/hooks/use-roles";
 
 type ExportChartDialogProps = {
     open: boolean;
@@ -41,14 +36,7 @@ export function ExportChartDialog({
     const [selectedFields, setSelectedFields] = useState<string[]>([]);
     const [isExporting, setIsExporting] = useState(false);
 
-    const { data: fields } = useQuery({
-        queryKey: ["chart-export-fields"],
-        queryFn: async () => {
-            const { data } = await fetchChartExportFields();
-            return data.data;
-        },
-        enabled: open,
-    });
+        const { data: fields } = useChartExportFields(open);
     const fieldList: ChartExportField[] = fields ?? [];
 
     const rootOptions = useMemo(
