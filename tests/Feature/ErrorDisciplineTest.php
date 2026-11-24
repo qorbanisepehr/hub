@@ -3,12 +3,11 @@
 use App\Contracts\External\InboxGateway;
 use App\Domains\Document\Models\DocumentUsage;
 use App\Domains\Document\Repositories\DocumentRepositoryInterface;
-use App\Domains\Document\Services\DocumentService;
+use App\Domains\Document\Services\DocumentUploader;
 use App\Domains\Employee\Models\Employee;
 use App\Domains\Reporting\Reports\UnifiedInbox\Sources\GatewayInboxSource;
 use App\Domains\Tagging\Events\TagDeleted;
 use App\Domains\Tagging\Models\Tag;
-use App\Support\Sections\SectionRegistryLocator;
 use Carbon\CarbonImmutable;
 use Illuminate\Contracts\Debug\ExceptionHandler;
 use Illuminate\Http\UploadedFile;
@@ -68,7 +67,10 @@ describe('bulk upload failure reason', function () {
             ->andThrow(new RuntimeException('SQLSTATE[HY000] /var/www/hrhub/storage secret path leak'));
         $leakyRepository->shouldReceive('deleteUsageById')->never();
 
-        $service = new DocumentService($leakyRepository, app(SectionRegistryLocator::class));
+        // The failure is injected where the work now lives: the uploader
+        // owns the batch loop and its report, so the mock plugs straight
+        // into it.
+        $service = new DocumentUploader($leakyRepository);
 
         $report = $service->bulkUpload(
             $employee,

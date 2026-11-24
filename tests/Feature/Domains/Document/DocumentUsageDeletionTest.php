@@ -4,8 +4,8 @@ use App\Domains\Document\Models\Document;
 use App\Domains\Document\Models\DocumentUsage;
 use App\Domains\Document\Repositories\DocumentRepositoryInterface;
 use App\Domains\Document\Services\DocumentService;
+use App\Domains\Document\Services\DocumentUsageLifecycle;
 use App\Domains\Employee\Models\Employee;
-use App\Support\Sections\SectionRegistryLocator;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use RuntimeException;
@@ -72,7 +72,10 @@ describe('deleteUsage atomicity', function () {
         });
         $failingRepository->shouldReceive('deleteDocument')->once()->andThrow(new RuntimeException('disk unavailable'));
 
-        $service = new DocumentService($failingRepository, app(SectionRegistryLocator::class));
+        // The failure is injected where the work now lives: the lifecycle
+        // owns the unlink-and-cleanup decision, so the mock plugs straight
+        // into it.
+        $service = new DocumentUsageLifecycle($failingRepository);
 
         expect(fn () => $service->deleteUsage($usage->id, $employee))
             ->toThrow(RuntimeException::class);
@@ -130,7 +133,7 @@ describe('forceDeleteUsage atomicity and semantics', function () {
         $failingRepository = Mockery::mock(DocumentRepositoryInterface::class);
         $failingRepository->shouldReceive('deleteDocument')->once()->andThrow(new RuntimeException('disk unavailable'));
 
-        $service = new DocumentService($failingRepository, app(SectionRegistryLocator::class));
+        $service = new DocumentUsageLifecycle($failingRepository);
 
         expect(fn () => $service->forceDeleteUsage($usage->id, $employee))
             ->toThrow(RuntimeException::class);
