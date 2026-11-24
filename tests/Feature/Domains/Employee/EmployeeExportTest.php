@@ -650,4 +650,57 @@ describe('employee export endpoints', function () {
         $this->assertSame('1234567890', $dependents[1][1]);
         $this->assertSame('مریم', $dependents[1][4]); // first_name leaf
     });
+
+    /*
+     * B7 regression: the export reads the SAME scope as the list —
+     * EmployeeListQuery::scoped() — instead of the second, narrower copy
+     * (status pair only) it used to build. Gender, the hire-date window
+     * and the free-text search must narrow the exported rows exactly as
+     * they narrow the list, or the file quietly disagrees with the
+     * screen it came from.
+     */
+    it('exports the rows the list shows — the shared scope, not a narrower copy', function () {
+        $user = createUserWithPermissions(['employee.list']);
+        grantEmployeeExportPermission($user);
+
+        $kept = Employee::factory()->create([
+            'first_name' => 'Sara',
+            'gender' => 'female',
+            'hire_date' => now()->subDays(2)->toDateString(),
+        ]);
+        Employee::factory()->create([
+            'first_name' => 'Ali',
+            'gender' => 'male',
+            'hire_date' => now()->subDays(30)->toDateString(),
+        ]);
+
+        // The list each filter narrows to the one kept row.
+        $this->actingAs($user)->getJson('/api/employees?gender=female')
+            ->assertOk()
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.id', $kept->id);
+
+        $exportNames = function (string $query) use ($user): array {
+            $content = $this->actingAs($user)
+                ->get('/api/employees/export?format=csv&fields=personal_info.first_name&'.$query)
+                ->assertStatus(200)
+                ->streamedContent();
+
+            // csv with a BOM and \r\n rows; the first line is the header.
+            $lines = explode("\r\n", substr($content, 3));
+
+            return array_map(
+                fn (string $line) => str_getcsv($line)[0],
+                array_slice($lines, 1, count($lines) - 2),
+            );
+        };
+
+        // The export narrows the same way — through the same scope.
+        $this->assertSame(['Sara'], $exportNames('gender=female'));
+        $this->assertSame(
+            ['Sara'],
+            $exportNames('hire_date_from='.now()->subDays(5)->toDateString()),
+        );
+        $this->assertSame(['Sara'], $exportNames('filter=Sara'));
+    });
 });

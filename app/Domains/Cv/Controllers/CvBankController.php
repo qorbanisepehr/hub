@@ -6,19 +6,20 @@ use App\Contracts\Authorization;
 use App\Domains\Cv\Exports\CvDocument;
 use App\Domains\Cv\Models\Cv;
 use App\Domains\Cv\Resources\CvResource;
+use App\Domains\Cv\Services\CvBankListQuery;
 use App\Domains\Cv\Services\CvService;
 use App\Domains\FormOptions\Services\FormOptionService;
 use App\Domains\Questionnaire\Resources\QuestionnaireResource;
 use App\Support\Exports\DocumentExportService;
+use App\Support\Exports\StreamedFile;
 use App\Support\ListQuery;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
-use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Routing\Controller;
 use Illuminate\Support\Str;
 use Symfony\Component\HttpFoundation\StreamedResponse;
-use App\Support\Exports\StreamedFile;
 
 class CvBankController extends Controller
 {
@@ -34,15 +35,9 @@ class CvBankController extends Controller
         'status',
     ];
 
-    private const SEARCHABLE = [
-        'first_name',
-        'last_name',
-        'email',
-        'mobile',
-    ];
-
     public function __construct(
         private Authorization $authorization,
+        private CvBankListQuery $listQuery,
         private CvService $cvService,
         private DocumentExportService $documents,
         private FormOptionService $formOptions,
@@ -59,44 +54,7 @@ class CvBankController extends Controller
 
     public function index(Request $request): AnonymousResourceCollection
     {
-        $query = Cv::query()
-            ->with('documentUsages.document')
-            ->with('reviewer.employee')
-            ->with('reviewer.activeRole');
-
-        $this->authorization->scope($request->user(), 'cv.view', $query);
-
-        ListQuery::search($query, ListQuery::filter($request), self::SEARCHABLE);
-
-        ListQuery::validateDateFilters($request);
-
-        if ($request->filled('status')) {
-            $query->where('status', $request->input('status'));
-        }
-
-        if ($request->filled('status_not')) {
-            $query->where('status', '!=', $request->input('status_not'));
-        }
-
-        foreach (['mobile_verified' => 'mobile_verified_at', 'email_verified' => 'email_verified_at'] as $param => $column) {
-            if (! $request->has($param)) {
-                continue;
-            }
-
-            if (filter_var($request->input($param), FILTER_VALIDATE_BOOLEAN)) {
-                $query->whereNotNull($column);
-            } else {
-                $query->whereNull($column);
-            }
-        }
-
-        if ($request->filled('date_from')) {
-            $query->where('created_at', '>=', $request->input('date_from'));
-        }
-
-        if ($request->filled('date_to')) {
-            $query->where('created_at', '<=', $request->input('date_to'));
-        }
+        $query = $this->listQuery->scoped($request);
 
         $query->orderBy(
             $this->sortColumn(ListQuery::sort($request, self::SORTABLE, 'created_at')),
