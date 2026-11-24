@@ -1,7 +1,10 @@
 <?php
 
+use App\Domains\BoardMeeting\Controllers\BoardMeetingBundleController;
 use App\Domains\BoardMeeting\Controllers\BoardMeetingController;
 use App\Domains\BoardMeeting\Controllers\BoardMeetingDocumentController;
+use App\Domains\BoardMeeting\Controllers\BoardMeetingExportController;
+use App\Domains\BoardMeeting\Controllers\BoardMeetingSheetController;
 use App\Domains\BoardMeeting\Controllers\BoardMeetingTemplateController;
 use App\Domains\BoardMeeting\Controllers\FileTemplateController;
 use App\Domains\BoardMeeting\Controllers\MeetingSummaryController;
@@ -20,25 +23,25 @@ Route::middleware('auth:sanctum')->group(function () {
 
     // Export: also declared before `{meeting}` (a literal path must never
     // be captured by the parameter).
-    Route::get('board-meetings/export/fields', [BoardMeetingController::class, 'exportFields'])
+    Route::get('board-meetings/export/fields', [BoardMeetingExportController::class, 'exportFields'])
         ->name('board-meetings.export-fields')
         ->middleware('permission:board-meeting.export');
 
-    Route::get('board-meetings/export', [BoardMeetingController::class, 'export'])
+    Route::get('board-meetings/export', [BoardMeetingExportController::class, 'export'])
         ->name('board-meetings.export')
         ->middleware('permission:board-meeting.export');
 
     // One meeting as a printable PDF, on `board-meeting.export` like the
     // registry export above: taking a copy of a meeting away is that
     // permission's job, whether the copy is a table of many or one sheet.
-    Route::get('board-meetings/{meeting}/export/pdf', [BoardMeetingController::class, 'exportPdf'])
+    Route::get('board-meetings/{meeting}/export/pdf', [BoardMeetingSheetController::class, 'exportPdf'])
         ->name('board-meetings.export.pdf')
         ->middleware('permission:board-meeting.export');
 
     // The same sheet as Word. A separate action rather than a `?format=` on the
     // PDF one: the route then says what it returns, and a .docx is editable —
     // "print this" and "hand me something I can change" are different requests.
-    Route::get('board-meetings/{meeting}/export/docx', [BoardMeetingController::class, 'exportDocx'])
+    Route::get('board-meetings/{meeting}/export/docx', [BoardMeetingSheetController::class, 'exportDocx'])
         ->name('board-meetings.export.docx')
         ->middleware('permission:board-meeting.export');
 
@@ -47,21 +50,21 @@ Route::middleware('auth:sanctum')->group(function () {
     // board-meeting.documents.download inside the action — deny-all, because a
     // bundle that quietly contained a file the user may not download would be a
     // way around that permission rather than a use of it.
-    Route::get('board-meetings/{meeting}/export/zip', [BoardMeetingController::class, 'exportBundle'])
+    Route::get('board-meetings/{meeting}/export/zip', [BoardMeetingBundleController::class, 'exportBundle'])
         ->name('board-meetings.export.zip')
         ->middleware('permission:board-meeting.export');
 
     // The sheet as Markdown — diffable, greppable, and readable by an agent
     // with no parser in between. Free in the kernel: a registered renderer and
     // one line through the same streamMeetingSheet the other formats use.
-    Route::get('board-meetings/{meeting}/export/md', [BoardMeetingController::class, 'exportMarkdown'])
+    Route::get('board-meetings/{meeting}/export/md', [BoardMeetingSheetController::class, 'exportMarkdown'])
         ->name('board-meetings.export.md')
         ->middleware('permission:board-meeting.export');
 
     // The same sheet as JSON, for a system on the other end rather than for a
     // person. No button on purpose: an interchange surface is API-first, and the
     // hub's whole purpose is that another system can read what this one holds.
-    Route::get('board-meetings/{meeting}/export/json', [BoardMeetingController::class, 'exportJson'])
+    Route::get('board-meetings/{meeting}/export/json', [BoardMeetingSheetController::class, 'exportJson'])
         ->name('board-meetings.export.json')
         ->middleware('permission:board-meeting.export');
 
@@ -70,22 +73,22 @@ Route::middleware('auth:sanctum')->group(function () {
     // comfortably — the same reason the document bundle is POST.
     // The formats a bundle can be rendered in. Read from the renderer registry so
     // the dialog cannot offer a stale list — a hardcoded one fails by omission.
-    Route::get('board-meetings/export/bundle/formats', [BoardMeetingController::class, 'bundleFormats'])
+    Route::get('board-meetings/export/bundle/formats', [BoardMeetingBundleController::class, 'bundleFormats'])
         ->name('board-meetings.export.bundle-formats')
         ->middleware('permission:board-meeting.export');
 
-    Route::post('board-meetings/export/bundle', [BoardMeetingController::class, 'exportBundleBulk'])
+    Route::post('board-meetings/export/bundle', [BoardMeetingBundleController::class, 'exportBundleBulk'])
         ->name('board-meetings.export.bundle')
         ->middleware('permission:board-meeting.export');
 
     // A queued bundle is downloaded with the same permission that queued it: the
     // token is the primary key, so this is not a back door around the route
     // above — it is the same gate reached by a different route.
-    Route::get('board-meetings/export/bundle/{token}', [BoardMeetingController::class, 'downloadBundle'])
+    Route::get('board-meetings/export/bundle/{token}', [BoardMeetingBundleController::class, 'downloadBundle'])
         ->name('board-meetings.export.bundle-download')
         ->middleware('permission:board-meeting.export');
 
-    Route::post('board-meetings/export/bundle/{token}/cancel', [BoardMeetingController::class, 'cancelBundle'])
+    Route::post('board-meetings/export/bundle/{token}/cancel', [BoardMeetingBundleController::class, 'cancelBundle'])
         ->name('board-meetings.export.bundle-cancel')
         ->middleware('permission:board-meeting.export');
 
