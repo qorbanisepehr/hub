@@ -6,9 +6,10 @@ import {
     type ColumnDef,
     type StockFeatures,
 } from "@tanstack/react-table";
-import { IconArrowBackUp, IconLoader2, IconTrash } from "@tabler/icons-react";
+import { IconArrowBackUp, IconLoader2 } from "@tabler/icons-react";
 
 import { Button } from "@/components/ui/button";
+import { ConfirmDeleteButton } from "@/components/ui/confirm-delete-button";
 import {
     Table,
     TableHeader,
@@ -17,7 +18,6 @@ import {
     TableRow,
     TableCell,
 } from "@/components/ui/table";
-import { ConfirmDeleteActions } from "./confirm-delete-actions";
 import { DocumentFileCell } from "./document-file-cell";
 import { toPersianDate } from "@/lib/date-format";
 import { t } from "@/lib/i18n";
@@ -29,24 +29,18 @@ import type { Document } from "@/features/documents/types";
 
 type DocumentTrashTableProps = {
     documents: Document[];
-    confirmingDeleteId: number | null;
     restoringIds: Set<number>;
     forceDeletingIds: Set<number>;
     onRestore: (id: number) => void;
-    onStartForceDelete: (id: number) => void;
     onConfirmForceDelete: (id: number) => void;
-    onCancelForceDelete: () => void;
 };
 
 export function DocumentTrashTable({
     documents,
-    confirmingDeleteId,
     restoringIds,
     forceDeletingIds,
     onRestore,
-    onStartForceDelete,
     onConfirmForceDelete,
-    onCancelForceDelete,
 }: DocumentTrashTableProps) {
     const columns = React.useMemo<ColumnDef<StockFeatures, Document>[]>(
         () => [
@@ -98,7 +92,6 @@ export function DocumentTrashTable({
                     const doc = row.original;
                     const isRestoring = restoringIds.has(doc.id);
                     const isForceDeleting = forceDeletingIds.has(doc.id);
-                    const isConfirming = confirmingDeleteId === doc.id;
 
                     return (
                         <div className="flex items-center justify-end gap-1">
@@ -118,44 +111,25 @@ export function DocumentTrashTable({
                                     <IconArrowBackUp className="size-3.5" />
                                 )}
                             </Button>
-                            {isConfirming ? (
-                                <ConfirmDeleteActions
-                                    docId={doc.id}
-                                    isPending={isForceDeleting}
-                                    onConfirm={onConfirmForceDelete}
-                                    onCancel={onCancelForceDelete}
-                                />
-                            ) : (
-                                <Button
-                                    variant="ghost"
-                                    size="icon-xs"
-                                    onClick={(e) => {
-                                        e.stopPropagation();
-                                        onStartForceDelete(doc.id);
-                                    }}
-                                    disabled={isForceDeleting}
-                                    aria-label={t("documents.deleteForeverFile", { name: getDocOriginalName(doc) })}
-                                >
-                                    {isForceDeleting ? (
-                                        <IconLoader2 className="size-3.5 animate-spin" />
-                                    ) : (
-                                        <IconTrash className="size-3.5" />
-                                    )}
-                                </Button>
-                            )}
+                            <ConfirmDeleteButton
+                                iconOnly
+                                size="icon-xs"
+                                stopPropagation
+                                ariaLabel={t("documents.deleteForeverFile", { name: getDocOriginalName(doc) })}
+                                message={t("documents.trash.deleteForeverMessage", { name: getDocOriginalName(doc) })}
+                                onConfirm={() => onConfirmForceDelete(doc.id)}
+                                isPending={isForceDeleting}
+                            />
                         </div>
                     );
                 },
             },
         ],
         [
-            confirmingDeleteId,
             restoringIds,
             forceDeletingIds,
             onRestore,
-            onStartForceDelete,
             onConfirmForceDelete,
-            onCancelForceDelete,
         ],
     );
 

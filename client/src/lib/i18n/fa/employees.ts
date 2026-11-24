@@ -587,6 +587,9 @@ export const employees = {
         manageRoles: "مدیریت نقش‌ها",
         disconnect: "عدم اتصال",
         disconnectConfirm: "قطع اتصال کاربر",
+        /** Consequence text for the F11 unlink confirm dialog. */
+        disconnectMessage:
+            "اتصال این کارمند به حساب کاربری قطع می‌شود.",
         connectUser: "اتصال کاربر",
     },
     /** Zod messages shared by the inline field validators and submit schemas. */

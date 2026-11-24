@@ -2,8 +2,6 @@ import * as React from "react";
 import {
     IconChevronRight,
     IconDownload,
-    IconLoader2,
-    IconTrash,
     IconFolder,
     IconFolderOpen,
 } from "@tabler/icons-react";
@@ -11,6 +9,7 @@ import {
 import { cn } from "@/lib/utils";
 import { getFileTypeLabel } from "@/lib/file-utils";
 import { DocumentThumbnail } from "@/components/documents";
+import { ConfirmDeleteButton } from "@/components/ui/confirm-delete-button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Button } from "@/components/ui/button";
 import {
@@ -21,7 +20,6 @@ import {
     TableRow,
     TableCell,
 } from "@/components/ui/table";
-import { ConfirmDeleteActions } from "./confirm-delete-actions";
 import { t } from "@/lib/i18n";
 import { toPersianDate } from "@/lib/date-format";
 import type { Document, DocumentCategory } from "@/features/documents/types";
@@ -37,11 +35,8 @@ function TopLevelGroup({
     documents,
     onPreview,
     onDownload,
-    confirmingDeleteId,
     deletingIds,
-    onStartDelete,
     onConfirmDelete,
-    onCancelDelete,
     selectedIds,
     onSelectionChange,
 }: {
@@ -49,11 +44,8 @@ function TopLevelGroup({
     documents: Document[];
     onPreview: (doc: Document) => void;
     onDownload: (doc: Document) => void;
-    confirmingDeleteId: number | null;
     deletingIds: Set<number>;
-    onStartDelete: (id: number) => void;
     onConfirmDelete: (id: number) => void;
-    onCancelDelete: () => void;
     selectedIds: number[];
     onSelectionChange: (ids: number[]) => void;
 }) {
@@ -102,11 +94,8 @@ function TopLevelGroup({
                         documents={documents}
                         onPreview={onPreview}
                         onDownload={onDownload}
-                        confirmingDeleteId={confirmingDeleteId}
                         deletingIds={deletingIds}
-                        onStartDelete={onStartDelete}
                         onConfirmDelete={onConfirmDelete}
-                        onCancelDelete={onCancelDelete}
                         selectedIds={selectedIds}
                         onSelectionChange={onSelectionChange}
                     />
@@ -120,11 +109,8 @@ function FirstLevelGroup({
     documents,
     onPreview,
     onDownload,
-    confirmingDeleteId,
     deletingIds,
-    onStartDelete,
     onConfirmDelete,
-    onCancelDelete,
     selectedIds,
     onSelectionChange,
 }: {
@@ -132,11 +118,8 @@ function FirstLevelGroup({
     documents: Document[];
     onPreview: (doc: Document) => void;
     onDownload: (doc: Document) => void;
-    confirmingDeleteId: number | null;
     deletingIds: Set<number>;
-    onStartDelete: (id: number) => void;
     onConfirmDelete: (id: number) => void;
-    onCancelDelete: () => void;
     selectedIds: number[];
     onSelectionChange: (ids: number[]) => void;
 }) {
@@ -184,11 +167,8 @@ function FirstLevelGroup({
                         exactCategory={exactCategory}
                         onPreview={onPreview}
                         onDownload={onDownload}
-                        confirmingDeleteId={confirmingDeleteId}
                         deletingIds={deletingIds}
-                        onStartDelete={onStartDelete}
                         onConfirmDelete={onConfirmDelete}
-                        onCancelDelete={onCancelDelete}
                         selectedIds={selectedIds}
                         onSelectionChange={onSelectionChange}
                     />
@@ -202,11 +182,8 @@ function FileRow({
     exactCategory,
     onPreview,
     onDownload,
-    confirmingDeleteId,
     deletingIds,
-    onStartDelete,
     onConfirmDelete,
-    onCancelDelete,
     selectedIds,
     onSelectionChange,
 }: {
@@ -214,16 +191,12 @@ function FileRow({
     exactCategory: string;
     onPreview: (doc: Document) => void;
     onDownload: (doc: Document) => void;
-    confirmingDeleteId: number | null;
     deletingIds: Set<number>;
-    onStartDelete: (id: number) => void;
     onConfirmDelete: (id: number) => void;
-    onCancelDelete: () => void;
     selectedIds: number[];
     onSelectionChange: (ids: number[]) => void;
 }) {
     const isDeleting = deletingIds.has(doc.id);
-    const isConfirming = confirmingDeleteId === doc.id;
 
     return (
         <TableRow
@@ -297,27 +270,15 @@ function FileRow({
                     >
                         <IconDownload className="size-3.5" />
                     </Button>
-                    {isConfirming ? (
-                        <ConfirmDeleteActions
-                            docId={doc.id}
-                            isPending={isDeleting}
-                            onConfirm={onConfirmDelete}
-                            onCancel={onCancelDelete}
-                        />
-                    ) : (
-                        <Button
-                            variant="ghost"
-                            size="icon-xs"
-                            onClick={() => onStartDelete(doc.id)}
-                            disabled={isDeleting}
-                        >
-                            {isDeleting ? (
-                                <IconLoader2 className="size-3.5 animate-spin" />
-                            ) : (
-                                <IconTrash className="size-3.5" />
-                            )}
-                        </Button>
-                    )}
+                    <ConfirmDeleteButton
+                        iconOnly
+                        size="icon-xs"
+                        stopPropagation
+                        ariaLabel={t("documents.deleteFile", { name: getDocOriginalName(doc) })}
+                        message={t("documents.deleteConfirmMessage", { name: getDocOriginalName(doc) })}
+                        onConfirm={() => onConfirmDelete(doc.id)}
+                        isPending={isDeleting}
+                    />
                 </div>
             </TableCell>
         </TableRow>
@@ -329,11 +290,8 @@ type DocumentGroupedTableProps = {
     documents: Document[];
     onPreview: (doc: Document) => void;
     onDownload: (doc: Document) => void;
-    confirmingDeleteId: number | null;
     deletingIds: Set<number>;
-    onStartDelete: (id: number) => void;
     onConfirmDelete: (id: number) => void;
-    onCancelDelete: () => void;
     selectedIds: number[];
     onSelectionChange: (ids: number[]) => void;
 };
@@ -343,11 +301,8 @@ export function DocumentGroupedTable({
     documents,
     onPreview,
     onDownload,
-    confirmingDeleteId,
     deletingIds,
-    onStartDelete,
     onConfirmDelete,
-    onCancelDelete,
     selectedIds,
     onSelectionChange,
 }: DocumentGroupedTableProps) {
@@ -372,11 +327,8 @@ export function DocumentGroupedTable({
                         documents={documents}
                         onPreview={onPreview}
                         onDownload={onDownload}
-                        confirmingDeleteId={confirmingDeleteId}
                         deletingIds={deletingIds}
-                        onStartDelete={onStartDelete}
                         onConfirmDelete={onConfirmDelete}
-                        onCancelDelete={onCancelDelete}
                         selectedIds={selectedIds}
                         onSelectionChange={onSelectionChange}
                     />

@@ -1,7 +1,5 @@
-import * as React from "react";
 import {
     IconDownload,
-    IconTrash,
 } from "@tabler/icons-react";
 
 import {
@@ -14,8 +12,8 @@ import {
     AttachmentTrigger,
 } from "@/components/ui/attachment";
 import { DocumentThumbnail } from "@/components/documents";
+import { ConfirmDeleteButton } from "@/components/ui/confirm-delete-button";
 import { t } from "@/lib/i18n";
-import { ConfirmDeleteActions } from "./confirm-delete-actions";
 import { buildParentPath, getExactCategoryName, getDocOriginalName } from "@/features/documents/types";
 import type { Document, DocumentCategory } from "@/features/documents/types";
 
@@ -23,22 +21,16 @@ export function CardAttachmentItem({
     doc,
     categories,
     isDeleting,
-    isConfirming,
     onPreview,
     onDownload,
-    onStartDelete,
     onConfirmDelete,
-    onCancelDelete,
 }: {
     doc: Document;
     categories?: DocumentCategory[];
     isDeleting: boolean;
-    isConfirming: boolean;
     onPreview: (doc: Document) => void;
     onDownload: (doc: Document) => void;
-    onStartDelete: (id: number) => void;
     onConfirmDelete: (id: number) => void;
-    onCancelDelete: () => void;
 }) {
     const originalName = getDocOriginalName(doc);
 
@@ -76,25 +68,15 @@ export function CardAttachmentItem({
                 >
                     <IconDownload className="size-3.5" />
                 </AttachmentAction>
-                {isConfirming ? (
-                    <ConfirmDeleteActions
-                        docId={doc.id}
-                        isPending={isDeleting}
-                        onConfirm={onConfirmDelete}
-                        onCancel={onCancelDelete}
-                    />
-                ) : (
-                    <AttachmentAction
-                        aria-label={t("documents.deleteFile", { name: originalName })}
-                        onClick={(e) => {
-                            e.stopPropagation();
-                            onStartDelete(doc.id);
-                        }}
-                        disabled={isDeleting}
-                    >
-                        <IconTrash className="size-3.5" />
-                    </AttachmentAction>
-                )}
+                <ConfirmDeleteButton
+                    iconOnly
+                    size="icon-xs"
+                    stopPropagation
+                    ariaLabel={t("documents.deleteFile", { name: originalName })}
+                    message={t("documents.deleteConfirmMessage", { name: originalName })}
+                    onConfirm={() => onConfirmDelete(doc.id)}
+                    isPending={isDeleting}
+                />
             </AttachmentActions>
         </Attachment>
     );

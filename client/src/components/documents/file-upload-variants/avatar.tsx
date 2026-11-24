@@ -112,6 +112,9 @@ export function AvatarVariant({
                             )}
                         </>
                     ) : (
+                        /* Deliberately not the shared EmptyState: this slot is
+                         * smaller than the compact density (text-[10px], no
+                         * vertical padding) to fit the avatar-sized box. */
                         <div className="flex flex-col items-center gap-1 text-muted-foreground">
                             {isUploading ? (
                                 <IconLoader2 className="size-6 animate-spin" />

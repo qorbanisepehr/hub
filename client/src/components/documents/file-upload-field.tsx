@@ -8,6 +8,7 @@ import { fetchDocumentCategories } from "@/features/documents/api";
 import { useDocumentRequirements } from "@/features/documents/hooks/use-document-requirements";
 import type { DocumentCategory } from "@/features/documents/types";
 import { resolvePlacementRequirement } from "@/features/documents/types";
+import { t } from "@/lib/i18n";
 import { useDocumentDelete } from "@/hooks/use-document-delete";
 import { useDocumentUpload } from "@/hooks/use-document-upload";
 import type { EntityDocument } from "@/hooks/use-entity-documents";
@@ -210,6 +211,10 @@ export function FileUploadField({
                 onConfirm={() => deleteDocument(doc.usage_id)}
                 isPending={isDeleting}
                 stopPropagation
+                ariaLabel={t("documents.deleteFile", { name: doc.structure_name })}
+                message={t("documents.deleteConfirmMessage", {
+                    name: doc.structure_name,
+                })}
                 className={overLay ? "text-primary-foreground" : ""}
             />
         ) : null;

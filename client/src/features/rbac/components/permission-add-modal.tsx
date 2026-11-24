@@ -10,6 +10,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { ResponsiveDialog } from "@/components/ui/responsive-dialog";
+import { EmptyState } from "@/components/layout";
 import { t } from "@/lib/i18n";
 import { usePermissions } from "@/features/rbac/hooks/use-permissions";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
@@ -112,10 +113,11 @@ function GroupsTab({
             </div>
             <div className="max-h-72 overflow-y-auto overscroll-contain space-y-1 p-1">
                 {filtered.length === 0 ? (
-                    <div className="flex flex-col items-center justify-center py-8 text-muted-foreground">
-                        <IconSearch className="mb-2 size-8 opacity-40" />
-                        <p className="text-sm">{t("rbac.permissions.noGroups")}</p>
-                    </div>
+                    <EmptyState
+                        icon={IconSearch}
+                        message={t("rbac.permissions.noGroups")}
+                        variant="compact"
+                    />
                 ) : (
                     filtered.map((group) => {
                         const groupPermIds =
@@ -241,14 +243,15 @@ function PermissionsTab({
                 className="max-h-72 overflow-y-auto overscroll-contain space-y-1 p-1"
             >
                 {allItems.length === 0 ? (
-                    <div className="flex flex-col items-center justify-center py-8 text-muted-foreground">
-                        <IconSearch className="mb-2 size-8 opacity-40" />
-                        <p className="text-sm">
-                            {debouncedSearch
+                    <EmptyState
+                        icon={IconSearch}
+                        message={
+                            debouncedSearch
                                 ? t("common.noResults")
-                                : t("rbac.permissions.noPermissions")}
-                        </p>
-                    </div>
+                                : t("rbac.permissions.noPermissions")
+                        }
+                        variant="compact"
+                    />
                 ) : (
                     allItems.map((perm) => {
                         const isChecked = selectedSet.has(perm.id);

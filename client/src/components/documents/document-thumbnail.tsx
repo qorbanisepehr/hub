@@ -1,16 +1,12 @@
 "use client";
 
 import * as React from "react";
-import { IconDownload } from "@tabler/icons-react";
 
 import { cn } from "@/lib/utils";
-import { t } from "@/lib/i18n";
 import { getFileIcon } from "@/lib/file-utils";
 import { getFileColorClasses } from "@/lib/file-utils";
 import { renderPdfThumbnailUrl } from "@/lib/pdf-thumbnail-utils";
 import { FileThumbnail } from "@/components/ui/file-thumbnail";
-import { Button } from "@/components/ui/button";
-import { ConfirmDeleteButton } from "@/components/ui/confirm-delete-button";
 import { openPreview } from "@/features/documents/preview-store";
 import {
     Document,
@@ -42,14 +38,6 @@ type DocumentThumbnailProps = {
     showUploader?: boolean;
     clickable?: boolean;
     onPreview?: () => void;
-    showActions?: boolean;
-    onDownload?: (doc: Document) => void;
-    onDelete?: (doc: Document) => void;
-    isDeleting?: boolean;
-    isConfirming?: boolean;
-    onStartDelete?: (id: number) => void;
-    onConfirmDelete?: (id: number) => void;
-    onCancelDelete?: () => void;
     className?: string;
 };
 
@@ -192,14 +180,6 @@ export function DocumentThumbnail({
     showUploader = false,
     clickable = false,
     onPreview,
-    showActions = false,
-    onDownload,
-    onDelete,
-    isDeleting = false,
-    isConfirming = false,
-    onStartDelete,
-    onConfirmDelete,
-    onCancelDelete,
     className,
 }: DocumentThumbnailProps) {
     const mimeType = getDocMimeType(doc);
@@ -317,70 +297,6 @@ export function DocumentThumbnail({
                         {doc.uploader_name}
                     </p>
                 )}
-                {showActions && (
-                    <div className="flex items-center gap-1 mt-1">
-                        {onDownload && (
-                            <Button
-                                type="button"
-                                variant="ghost"
-                                size="icon-xs"
-                                onClick={(e) => {
-                                    e.stopPropagation();
-                                    onDownload(doc);
-                                }}
-                                aria-label={t("documents.downloadFile", {
-                                    name: originalName,
-                                })}
-                            >
-                                <IconDownload className="size-3.5" />
-                            </Button>
-                        )}
-                        {isConfirming && onConfirmDelete && onCancelDelete ? (
-                            <div className="flex items-center gap-1">
-                                <Button
-                                    type="button"
-                                    variant="ghost"
-                                    size="icon-xs"
-                                    className="text-destructive hover:text-destructive"
-                                    onClick={(e) => {
-                                        e.stopPropagation();
-                                        onConfirmDelete(doc.id);
-                                    }}
-                                    disabled={isDeleting}
-                                    aria-label={t("common.confirmDelete")}
-                                >
-                                    {isDeleting ? (
-                                        <span className="text-xs font-bold">✓</span>
-                                    ) : (
-                                        <span className="text-xs font-bold">✓</span>
-                                    )}
-                                </Button>
-                                <Button
-                                    type="button"
-                                    variant="ghost"
-                                    size="icon-xs"
-                                    onClick={(e) => {
-                                        e.stopPropagation();
-                                        onCancelDelete();
-                                    }}
-                                    disabled={isDeleting}
-                                    aria-label={t("documents.cancelDelete")}
-                                >
-                                    <span className="text-xs">✕</span>
-                                </Button>
-                            </div>
-                        ) : (
-                            onDelete &&
-                            onStartDelete && (
-                                <ConfirmDeleteButton
-                                    iconOnly
-                                    isPending={isDeleting}
-                                    onConfirm={() => onDelete(doc)}
-                                />
-                            )
-                        )}
-                    </div>
-                )}
             </div>
         </div>
     );
@@ -423,64 +339,6 @@ export function DocumentThumbnail({
                         <p className="text-xs text-muted-foreground">
                             {doc.uploader_name}
                         </p>
-                    )}
-                    {showActions && (
-                        <div className="flex items-center gap-1 mt-1">
-                            {onDownload && (
-                                <Button
-                                    type="button"
-                                    variant="ghost"
-                                    size="icon-xs"
-                                    onClick={(e) => {
-                                        e.stopPropagation();
-                                        onDownload(doc);
-                                    }}
-                                    aria-label={t("documents.downloadFile", {
-                                        name: originalName,
-                                    })}
-                                >
-                                    <IconDownload className="size-3.5" />
-                                </Button>
-                            )}
-                            {isConfirming && onConfirmDelete && onCancelDelete ? (
-                                <div className="flex items-center gap-1">
-                                    <Button
-                                        type="button"
-                                        variant="ghost"
-                                        size="icon-xs"
-                                        className="text-destructive hover:text-destructive"
-                                        onClick={(e) => {
-                                            e.stopPropagation();
-                                            onConfirmDelete(doc.id);
-                                        }}
-                                        disabled={isDeleting}
-                                    >
-                                        <span className="text-xs font-bold">✓</span>
-                                    </Button>
-                                    <Button
-                                        type="button"
-                                        variant="ghost"
-                                        size="icon-xs"
-                                        onClick={(e) => {
-                                            e.stopPropagation();
-                                            onCancelDelete();
-                                        }}
-                                        disabled={isDeleting}
-                                    >
-                                        <span className="text-xs">✕</span>
-                                    </Button>
-                                </div>
-                            ) : (
-                                onDelete &&
-                                onStartDelete && (
-                                    <ConfirmDeleteButton
-                                        iconOnly
-                                        isPending={isDeleting}
-                                        onConfirm={() => onDelete(doc)}
-                                    />
-                                )
-                            )}
-                        </div>
                     )}
                 </div>
             </ThumbnailClickHandler>

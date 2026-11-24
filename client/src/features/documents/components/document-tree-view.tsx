@@ -4,8 +4,6 @@ import {
     IconDownload,
     IconFolder,
     IconFolderOpen,
-    IconLoader2,
-    IconTrash,
     IconChevronsUpRight,
     IconChevronsDownRight,
 } from "@tabler/icons-react";
@@ -15,8 +13,8 @@ import { t } from "@/lib/i18n";
 import { getFileTypeLabel } from "@/lib/file-utils";
 import { toPersianDate } from "@/lib/date-format";
 import { DocumentThumbnail } from "@/components/documents";
+import { ConfirmDeleteButton } from "@/components/ui/confirm-delete-button";
 import { Button } from "@/components/ui/button";
-import { ConfirmDeleteActions } from "./confirm-delete-actions";
 import type { Document, DocumentCategory } from "@/features/documents/types";
 import { getDocOriginalName, getDocMimeType, getDocFileSizeFormatted, collectDocs } from "@/features/documents/types";
 
@@ -26,22 +24,16 @@ function TopLevelFolder({
     expandAll,
     onPreview,
     onDownload,
-    confirmingDeleteId,
     deletingIds,
-    onStartDelete,
     onConfirmDelete,
-    onCancelDelete,
 }: {
     category: DocumentCategory;
     documents: Document[];
     expandAll: boolean | null;
     onPreview: (doc: Document) => void;
     onDownload: (doc: Document) => void;
-    confirmingDeleteId: number | null;
     deletingIds: Set<number>;
-    onStartDelete: (id: number) => void;
     onConfirmDelete: (id: number) => void;
-    onCancelDelete: () => void;
 }) {
     const [expanded, setExpanded] = React.useState(true);
 
@@ -94,11 +86,8 @@ function TopLevelFolder({
                         expandAll={expandAll}
                         onPreview={onPreview}
                         onDownload={onDownload}
-                        confirmingDeleteId={confirmingDeleteId}
                         deletingIds={deletingIds}
-                        onStartDelete={onStartDelete}
                         onConfirmDelete={onConfirmDelete}
-                        onCancelDelete={onCancelDelete}
                     />
                 ))}
         </div>
@@ -111,22 +100,16 @@ function FirstLevelFolder({
     expandAll,
     onPreview,
     onDownload,
-    confirmingDeleteId,
     deletingIds,
-    onStartDelete,
     onConfirmDelete,
-    onCancelDelete,
 }: {
     category: DocumentCategory;
     documents: Document[];
     expandAll: boolean | null;
     onPreview: (doc: Document) => void;
     onDownload: (doc: Document) => void;
-    confirmingDeleteId: number | null;
     deletingIds: Set<number>;
-    onStartDelete: (id: number) => void;
     onConfirmDelete: (id: number) => void;
-    onCancelDelete: () => void;
 }) {
     const [expanded, setExpanded] = React.useState(true);
 
@@ -176,11 +159,8 @@ function FirstLevelFolder({
                             exactCategory={exactCategory}
                             onPreview={onPreview}
                             onDownload={onDownload}
-                            confirmingDeleteId={confirmingDeleteId}
                             deletingIds={deletingIds}
-                            onStartDelete={onStartDelete}
                             onConfirmDelete={onConfirmDelete}
-                            onCancelDelete={onCancelDelete}
                         />
                     ))}
                 </div>
@@ -194,24 +174,17 @@ function TreeFileItem({
     exactCategory,
     onPreview,
     onDownload,
-    confirmingDeleteId,
     deletingIds,
-    onStartDelete,
     onConfirmDelete,
-    onCancelDelete,
 }: {
     doc: Document;
     exactCategory: string;
     onPreview: (doc: Document) => void;
     onDownload: (doc: Document) => void;
-    confirmingDeleteId: number | null;
     deletingIds: Set<number>;
-    onStartDelete: (id: number) => void;
     onConfirmDelete: (id: number) => void;
-    onCancelDelete: () => void;
 }) {
     const isDeleting = deletingIds.has(doc.id);
-    const isConfirming = confirmingDeleteId === doc.id;
 
     return (
         <div
@@ -258,30 +231,15 @@ function TreeFileItem({
                 >
                     <IconDownload className="size-3.5" />
                 </Button>
-                {isConfirming ? (
-                    <ConfirmDeleteActions
-                        docId={doc.id}
-                        isPending={isDeleting}
-                        onConfirm={onConfirmDelete}
-                        onCancel={onCancelDelete}
-                    />
-                ) : (
-                    <Button
-                        variant="ghost"
-                        size="icon-xs"
-                        onClick={(e) => {
-                            e.stopPropagation();
-                            onStartDelete(doc.id);
-                        }}
-                        disabled={isDeleting}
-                    >
-                        {isDeleting ? (
-                            <IconLoader2 className="size-3.5 animate-spin" />
-                        ) : (
-                            <IconTrash className="size-3.5" />
-                        )}
-                    </Button>
-                )}
+                <ConfirmDeleteButton
+                    iconOnly
+                    size="icon-xs"
+                    stopPropagation
+                    ariaLabel={t("documents.deleteFile", { name: getDocOriginalName(doc) })}
+                    message={t("documents.deleteConfirmMessage", { name: getDocOriginalName(doc) })}
+                    onConfirm={() => onConfirmDelete(doc.id)}
+                    isPending={isDeleting}
+                />
             </div>
         </div>
     );
@@ -292,11 +250,8 @@ type DocumentTreeViewProps = {
     documents: Document[];
     onPreview: (doc: Document) => void;
     onDownload: (doc: Document) => void;
-    confirmingDeleteId: number | null;
     deletingIds: Set<number>;
-    onStartDelete: (id: number) => void;
     onConfirmDelete: (id: number) => void;
-    onCancelDelete: () => void;
 };
 
 export function DocumentTreeView({
@@ -304,11 +259,8 @@ export function DocumentTreeView({
     documents,
     onPreview,
     onDownload,
-    confirmingDeleteId,
     deletingIds,
-    onStartDelete,
     onConfirmDelete,
-    onCancelDelete,
 }: DocumentTreeViewProps) {
     const [expandAll, setExpandAll] = React.useState<boolean | null>(null);
 
@@ -344,11 +296,8 @@ export function DocumentTreeView({
                         expandAll={expandAll}
                         onPreview={onPreview}
                         onDownload={onDownload}
-                        confirmingDeleteId={confirmingDeleteId}
                         deletingIds={deletingIds}
-                        onStartDelete={onStartDelete}
                         onConfirmDelete={onConfirmDelete}
-                        onCancelDelete={onCancelDelete}
                     />
                 ))}
             </div>

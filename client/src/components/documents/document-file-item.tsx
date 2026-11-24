@@ -116,6 +116,8 @@ export function DocumentFileItem({
                                 iconOnly
                                 isPending={isDeleting}
                                 onConfirm={() => deleteDocument(doc.usage_id)}
+                                ariaLabel={t("documents.deleteFile", { name: doc.structure_name })}
+                                message={t("documents.deleteConfirmMessage", { name: doc.structure_name })}
                             />
                         )}
                     </div>
@@ -164,6 +166,8 @@ export function DocumentFileItem({
                         iconOnly
                         isPending={isDeleting}
                         onConfirm={() => deleteDocument(doc.usage_id)}
+                        ariaLabel={t("documents.deleteFile", { name: doc.structure_name })}
+                        message={t("documents.deleteConfirmMessage", { name: doc.structure_name })}
                     />
                 )}
             </div>

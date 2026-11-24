@@ -14,6 +14,9 @@ export const documents = {
     empty: "هیچ مدرکی آپلود نشده است",
     downloadFile: "دانلود {name}",
     deleteFile: "حذف {name}",
+    /** Consequence text for the F11 delete confirm dialog. */
+    deleteConfirmMessage:
+        "«{name}» به سطل زباله منتقل می‌شود و بعداً قابل بازگردانی است.",
     restoreFile: "بازیابی {name}",
     deleteForeverFile: "حذف همیشگی {name}",
     goToSlide: "رفتن به اسلاید {n}",
@@ -61,6 +64,9 @@ export const documents = {
         deletedAt: "تاریخ حذف",
         restoredToast: "مدرک بازیابی شد",
         deletedForeverToast: "مدرک برای همیشه حذف شد",
+        /** Consequence text for the F11 force-delete confirm dialog. */
+        deleteForeverMessage:
+            "«{name}» برای همیشه حذف می‌شود؛ این عمل قابل بازگشت نیست.",
     },
     library: {
         title: "کتابخانه مدارک",
@@ -77,7 +83,6 @@ export const documents = {
     incompleteDocs: "مدارک ناقص",
     incompleteDocItem: "{label} ({count} از {min})",
     uploading: "در حال آپلود...",
-    cancelDelete: "لغو حذف",
     otherDocsCategory: "سایر مدارک",
     count: "{count} مدرک",
     previewFile: "پیش‌نمایش {name}",

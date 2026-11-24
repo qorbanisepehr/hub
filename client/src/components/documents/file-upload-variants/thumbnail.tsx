@@ -5,6 +5,7 @@ import { IconEye, IconLoader2, IconUpload } from "@tabler/icons-react";
 
 import { BaseDropzone } from "@/components/shared/base-dropzone";
 import { FileThumbnail } from "@/components/ui/file-thumbnail";
+import { EmptyState } from "@/components/layout";
 import { toLightboxDocument } from "@/components/documents";
 import { openPreview } from "@/features/documents/preview-store";
 import { cn } from "@/lib/utils";
@@ -115,19 +116,20 @@ export function ThumbnailVariant({
                                 </div>
                             )}
                         </>
-                    ) : (
+                    ) : isUploading ? (
                         <div className="flex size-full flex-col items-center justify-center gap-1.5 text-muted-foreground">
-                            {isUploading ? (
-                                <IconLoader2 className="size-6 animate-spin" />
-                            ) : (
-                                <IconUpload className="size-6" />
-                            )}
+                            <IconLoader2 className="size-6 animate-spin" />
                             <span className="text-xs">
-                                {isUploading
-                                    ? t("documents.uploading")
-                                    : t("documents.upload.browse")}
+                                {t("documents.uploading")}
                             </span>
                         </div>
+                    ) : (
+                        <EmptyState
+                            icon={IconUpload}
+                            message={t("documents.upload.browse")}
+                            variant="compact"
+                            className="size-full justify-center"
+                        />
                     )}
                 </div>
             </BaseDropzone>

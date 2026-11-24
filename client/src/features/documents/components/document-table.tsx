@@ -7,13 +7,13 @@ import {
     type RowSelectionState,
     type StockFeatures,
 } from "@tanstack/react-table";
-import { IconDownload, IconLoader2, IconTrash } from "@tabler/icons-react";
+import { IconDownload } from "@tabler/icons-react";
 
 import { Button } from "@/components/ui/button";
+import { ConfirmDeleteButton } from "@/components/ui/confirm-delete-button";
 import { t } from "@/lib/i18n";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Table, TableHeader, TableBody, TableHead, TableRow, TableCell } from "@/components/ui/table";
-import { ConfirmDeleteActions } from "./confirm-delete-actions";
 import { DocumentFileCell } from "./document-file-cell";
 import { toPersianDate } from "@/lib/date-format";
 import { buildParentPath, getExactCategoryName, getDocFileSizeFormatted, getDocOriginalName } from "@/features/documents/types";
@@ -24,11 +24,8 @@ type DocumentTableProps = {
     categories?: DocumentCategory[];
     onPreview: (doc: Document) => void;
     onDownload: (doc: Document) => void;
-    confirmingDeleteId: number | null;
     deletingIds: Set<number>;
-    onStartDelete: (id: number) => void;
     onConfirmDelete: (id: number) => void;
-    onCancelDelete: () => void;
     selectedIds: number[];
     onSelectionChange: (ids: number[]) => void;
 };
@@ -38,11 +35,8 @@ export function DocumentTable({
     categories,
     onPreview,
     onDownload,
-    confirmingDeleteId,
     deletingIds,
-    onStartDelete,
     onConfirmDelete,
-    onCancelDelete,
     selectedIds,
     onSelectionChange,
 }: DocumentTableProps) {
@@ -176,7 +170,6 @@ export function DocumentTable({
                 cell: ({ row }) => {
                     const doc = row.original;
                     const isDeleting = deletingIds.has(doc.id);
-                    const isConfirming = confirmingDeleteId === doc.id;
 
                     return (
                         <div className="flex items-center justify-end gap-1">
@@ -192,31 +185,15 @@ export function DocumentTable({
                             >
                                 <IconDownload className="size-3.5" />
                             </Button>
-                            {isConfirming ? (
-                                <ConfirmDeleteActions
-                                    docId={doc.id}
-                                    isPending={isDeleting}
-                                    onConfirm={onConfirmDelete}
-                                    onCancel={onCancelDelete}
-                                />
-                            ) : (
-                                <Button
-                                    variant="ghost"
-                                    size="icon-xs"
-                                    onClick={(e) => {
-                                        e.stopPropagation();
-                                        onStartDelete(doc.id);
-                                    }}
-                                    disabled={isDeleting}
-                                    aria-label={t("documents.deleteFile", { name: getDocOriginalName(doc) })}
-                                >
-                                    {isDeleting ? (
-                                        <IconLoader2 className="size-3.5 animate-spin" />
-                                    ) : (
-                                        <IconTrash className="size-3.5" />
-                                    )}
-                                </Button>
-                            )}
+                            <ConfirmDeleteButton
+                                iconOnly
+                                size="icon-xs"
+                                stopPropagation
+                                ariaLabel={t("documents.deleteFile", { name: getDocOriginalName(doc) })}
+                                message={t("documents.deleteConfirmMessage", { name: getDocOriginalName(doc) })}
+                                onConfirm={() => onConfirmDelete(doc.id)}
+                                isPending={isDeleting}
+                            />
                         </div>
                     );
                 },
@@ -224,12 +201,9 @@ export function DocumentTable({
         ],
         [
             categories,
-            confirmingDeleteId,
             deletingIds,
             onDownload,
-            onStartDelete,
             onConfirmDelete,
-            onCancelDelete,
         ],
     );
 

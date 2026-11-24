@@ -148,6 +148,7 @@ export function LinkedUserSection({ employee }: { employee: Employee }) {
                                 isPending={updateMutation.isPending}
                                 label={t("employees.linkedUser.disconnect")}
                                 confirmLabel={t("employees.linkedUser.disconnectConfirm")}
+                                message={t("employees.linkedUser.disconnectMessage")}
                                 variant="ghost"
                                 size="sm"
                             />

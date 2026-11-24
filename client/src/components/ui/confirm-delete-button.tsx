@@ -1,160 +1,86 @@
-"use client";
-
-import * as React from "react";
-import { IconCheck, IconLoader2, IconTrash, IconX } from "@tabler/icons-react";
+import { IconLoader2, IconTrash } from "@tabler/icons-react";
 
 import { t } from "@/lib/i18n";
 import { Button } from "@/components/ui/button";
+import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 
 type Props = {
     onConfirm: () => void;
     isPending?: boolean;
+    /** Trigger label; doubles as the dialog title (default: «حذف»). */
     label?: string;
+    /** Consequence text shown in the dialog (default: the shared message). */
+    message?: string;
+    /** Confirm-button label inside the dialog. */
     confirmLabel?: string;
-    cancelLabel?: string;
+    /** Labeled-trigger variant; icon-only triggers are always ghost. */
     variant?: React.ComponentProps<typeof Button>["variant"];
-    confirmVariant?: React.ComponentProps<typeof Button>["variant"];
     size?: React.ComponentProps<typeof Button>["size"];
-    /** Render confirmation UI as an absolute overlay instead of inline expansion */
-    overlay?: boolean;
-    /** Render as icon-only (no text). Confirmation renders inline ✓/✕ icons. */
+    /** Icon-only trigger (no text). */
     iconOnly?: boolean;
     disabled?: boolean;
     className?: string;
     stopPropagation?: boolean;
+    /** Accessible name for icon-only triggers (defaults to `label`). */
+    ariaLabel?: string;
 };
 
+/**
+ * Trash button whose destructive action goes through the shared
+ * {@link ConfirmDialog} (F11): click opens an alert dialog with the
+ * consequence text instead of the former inline two-step expansion.
+ */
 export function ConfirmDeleteButton({
     onConfirm,
-    isPending,
+    isPending = false,
     label = t("common.delete"),
-    confirmLabel = t("common.confirmDelete"),
-    cancelLabel = t("common.cancel"),
+    message = t("common.deleteConfirmMessage"),
+    confirmLabel,
     variant = "destructive",
-    confirmVariant = "default",
     size,
-    overlay = false,
     iconOnly = false,
     disabled = false,
     className,
     stopPropagation = false,
+    ariaLabel,
 }: Props) {
-    const [confirming, setConfirming] = React.useState(false);
+    const TriggerIcon = isPending ? IconLoader2 : IconTrash;
 
-    if (confirming) {
-        if (iconOnly) {
-            return (
-                <div className="flex items-center gap-1">
-                    <Button
-                        variant="ghost"
-                        size="icon-sm"
-                        disabled={isPending}
-                        className={className}
-                        onClick={(e) => {
-                            if (stopPropagation) e.stopPropagation();
-                            setConfirming(false);
-                            onConfirm();
-                        }}
-                    >
-                        {isPending ? (
-                            <IconLoader2 className="size-4 animate-spin" />
-                        ) : (
-                            <IconCheck className="size-4" />
-                        )}
-                    </Button>
-                    <Button
-                        variant="ghost"
-                        size="icon-sm"
-                        disabled={isPending}
-                        className={className}
-                        onClick={(e) => {
-                            if (stopPropagation) e.stopPropagation();
-                            setConfirming(false);
-                        }}
-                    >
-                        <IconX className="size-4" />
-                    </Button>
-                </div>
-            );
-        }
-
-        const content = (
-            <div className="flex items-center gap-2">
-                <Button
-                    variant={confirmVariant}
-                    size={size}
-                    disabled={isPending}
-                    className={className}
-                    onClick={(e) => {
-                        if (stopPropagation) e.stopPropagation();
-                        setConfirming(false);
-                        onConfirm();
-                    }}
-                >
-                    {isPending ? (
-                        <IconLoader2 className="size-4 animate-spin" />
-                    ) : (
-                        <IconTrash className="size-4" />
-                    )}
-                    {confirmLabel}
-                </Button>
-                <Button
-                    variant="outline"
-                    size={size}
-                    disabled={isPending}
-                    className={className}
-                    onClick={(e) => {
-                        if (stopPropagation) e.stopPropagation();
-                        setConfirming(false);
-                    }}
-                >
-                    <IconX className="size-4" />
-                    {cancelLabel}
-                </Button>
-            </div>
-        );
-
-        if (overlay) {
-            return (
-                <div className="absolute inset-y-0 inset-e-0 z-10 flex items-center gap-2 rounded-lg bg-background shadow-md">
-                    {content}
-                </div>
-            );
-        }
-
-        return content;
-    }
-
-    if (iconOnly) {
-        return (
-            <Button
-                variant="ghost"
-                size={size ?? "icon-sm"}
-                disabled={disabled}
-                className={className}
-                onClick={(e) => {
-                    if (stopPropagation) e.stopPropagation();
-                    setConfirming(true);
-                }}
-            >
-                <IconTrash className="size-4" />
-            </Button>
-        );
-    }
-
-    return (
+    const trigger = iconOnly ? (
+        <Button
+            variant="ghost"
+            size={size ?? "icon-sm"}
+            disabled={disabled || isPending}
+            className={className}
+            aria-label={ariaLabel ?? label}
+        >
+            <TriggerIcon
+                className={isPending ? "size-4 animate-spin" : "size-4"}
+            />
+        </Button>
+    ) : (
         <Button
             variant={variant}
             size={size}
-            disabled={disabled}
+            disabled={disabled || isPending}
             className={className}
-            onClick={(e) => {
-                if (stopPropagation) e.stopPropagation();
-                setConfirming(true);
-            }}
         >
-            <IconTrash className="size-4" />
+            <TriggerIcon
+                className={isPending ? "size-4 animate-spin" : "size-4"}
+            />
             {label}
         </Button>
+    );
+
+    return (
+        <ConfirmDialog
+            trigger={trigger}
+            title={label}
+            message={message}
+            confirmLabel={confirmLabel}
+            onConfirm={onConfirm}
+            isPending={isPending}
+            stopPropagation={stopPropagation}
+        />
     );
 }

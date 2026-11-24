@@ -2,6 +2,7 @@ export { AccessGate } from './access-gate';
 export { ActiveBadge } from './active-badge';
 export { AvatarUpload } from './avatar-upload';
 export { BaseDropzone } from './base-dropzone';
+export { ConfirmDialog } from './confirm-dialog';
 export { DocumentPrintMenu } from './document-print-menu';
 export { ExportDialog } from './export-dialog';
 export type {

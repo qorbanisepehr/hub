@@ -1,8 +1,8 @@
-import { type ReactNode, useState } from "react";
+import { type ReactElement, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
-import { IconDotsVertical, IconLoader2, IconTrash } from "@tabler/icons-react";
+import { IconDotsVertical, IconTrash } from "@tabler/icons-react";
 import { Button } from "@/components/ui/button";
-import { ResponsiveDialog } from "@/components/ui/responsive-dialog";
+import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import {
     DropdownMenu,
     DropdownMenuContent,
@@ -102,44 +102,27 @@ function ActionMenuItem({ action }: { action: ButtonAction }) {
     );
 }
 
-function DeleteDialogContent({
+function DeleteConfirmDialog({
     label,
+    message,
     onConfirm,
     isPending,
-    onOpenChange,
+    trigger,
 }: {
-    label: string;
+    label?: string;
+    message?: string;
     onConfirm: () => void;
     isPending?: boolean;
-    onOpenChange: (open: boolean) => void;
+    trigger: ReactElement;
 }) {
     return (
-        <>
-            <div className="flex items-center justify-end gap-2 pt-2">
-                <Button
-                    type="button"
-                    variant="outline"
-                    onClick={() => onOpenChange(false)}
-                >
-                    {t("common.cancel")}
-                </Button>
-                <Button
-                    variant="destructive"
-                    disabled={isPending}
-                    onClick={() => {
-                        onConfirm();
-                        onOpenChange(false);
-                    }}
-                >
-                    {isPending ? (
-                        <IconLoader2 className="size-4 animate-spin" />
-                    ) : (
-                        <IconTrash className="size-4" />
-                    )}
-                    {label}
-                </Button>
-            </div>
-        </>
+        <ConfirmDialog
+            trigger={trigger}
+            title={label ?? t("common.delete")}
+            message={message ?? t("common.deleteConfirmMessage")}
+            onConfirm={onConfirm}
+            isPending={isPending}
+        />
     );
 }
 
@@ -287,27 +270,18 @@ function DeleteConfirmButton({
     onConfirm: () => void;
     isPending?: boolean;
 }) {
-    const [open, setOpen] = useState(false);
-
     return (
-        <ResponsiveDialog
-            open={open}
-            onOpenChange={setOpen}
-            title={label}
-            description={message}
+        <DeleteConfirmDialog
+            label={label}
+            message={message}
+            onConfirm={onConfirm}
+            isPending={isPending}
             trigger={
-                <Button variant="ghost" size="icon-sm">
+                <Button variant="ghost" size="icon-sm" aria-label={label}>
                     <IconTrash className="size-4" />
                 </Button>
             }
-        >
-            <DeleteDialogContent
-                label={label}
-                onConfirm={onConfirm}
-                isPending={isPending}
-                onOpenChange={setOpen}
-            />
-        </ResponsiveDialog>
+        />
     );
 }
 
@@ -322,28 +296,19 @@ function DeleteConfirmMenuItem({
     onConfirm: () => void;
     isPending?: boolean;
 }) {
-    const [open, setOpen] = useState(false);
-
     return (
-        <ResponsiveDialog
-            open={open}
-            onOpenChange={setOpen}
-            title={label}
-            description={message}
+        <DeleteConfirmDialog
+            label={label}
+            message={message}
+            onConfirm={onConfirm}
+            isPending={isPending}
             trigger={
                 <DropdownMenuItem variant="destructive">
                     <IconTrash className="size-4" />
                     {label}
                 </DropdownMenuItem>
             }
-        >
-            <DeleteDialogContent
-                label={label}
-                onConfirm={onConfirm}
-                isPending={isPending}
-                onOpenChange={setOpen}
-            />
-        </ResponsiveDialog>
+        />
     );
 }
 

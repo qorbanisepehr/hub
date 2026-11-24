@@ -31,9 +31,6 @@ export function DocumentTrashModal({
     documentableId,
 }: DocumentTrashModalProps) {
     const queryClient = useQueryClient();
-    const [confirmingDeleteId, setConfirmingDeleteId] = React.useState<
-        number | null
-    >(null);
     const [restoringIds, setRestoringIds] = React.useState<Set<number>>(
         new Set(),
     );
@@ -97,16 +94,7 @@ export function DocumentTrashModal({
         restoreMutation.mutate(documentId);
     }
 
-    function handleStartForceDelete(documentId: number) {
-        setConfirmingDeleteId(documentId);
-    }
-
-    function handleCancelForceDelete() {
-        setConfirmingDeleteId(null);
-    }
-
     function handleConfirmForceDelete(documentId: number) {
-        setConfirmingDeleteId(null);
         setForceDeletingIds((prev) => new Set(prev).add(documentId));
         forceDeleteMutation.mutate(documentId);
     }
@@ -134,13 +122,10 @@ export function DocumentTrashModal({
             ) : (
                 <DocumentTrashTable
                     documents={trashedDocuments}
-                    confirmingDeleteId={confirmingDeleteId}
                     restoringIds={restoringIds}
                     forceDeletingIds={forceDeletingIds}
                     onRestore={handleRestore}
-                    onStartForceDelete={handleStartForceDelete}
                     onConfirmForceDelete={handleConfirmForceDelete}
-                    onCancelForceDelete={handleCancelForceDelete}
                 />
             )}
         </ResponsiveDialog>

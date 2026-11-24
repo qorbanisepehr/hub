@@ -70,12 +70,9 @@ function NestedCategoryCards({
     selectedCategory,
     onCategoryChange,
     deletingIds,
-    confirmingDeleteId,
     onPreview,
     onDownload,
-    onStartDelete,
     onConfirmDelete,
-    onCancelDelete,
 }: {
     categories: DocumentCategory[];
     documents: Document[];
@@ -83,12 +80,9 @@ function NestedCategoryCards({
     selectedCategory: string | null;
     onCategoryChange: (id: string | null) => void;
     deletingIds: Set<number>;
-    confirmingDeleteId: number | null;
     onPreview: (doc: Document) => void;
     onDownload: (doc: Document) => void;
-    onStartDelete: (id: number) => void;
     onConfirmDelete: (id: number) => void;
-    onCancelDelete: () => void;
 }) {
     const filterOptions = React.useMemo(
         () => buildFilterOptions(categories, documents),
@@ -167,14 +161,9 @@ function NestedCategoryCards({
                                             doc={doc}
                                             categories={categories}
                                             isDeleting={deletingIds.has(doc.id)}
-                                            isConfirming={
-                                                confirmingDeleteId === doc.id
-                                            }
                                             onPreview={onPreview}
                                             onDownload={onDownload}
-                                            onStartDelete={onStartDelete}
                                             onConfirmDelete={onConfirmDelete}
-                                            onCancelDelete={onCancelDelete}
                                         />
                                     ) : (
                                         <ListAttachmentItem
@@ -182,14 +171,9 @@ function NestedCategoryCards({
                                             doc={doc}
                                             categories={categories}
                                             isDeleting={deletingIds.has(doc.id)}
-                                            isConfirming={
-                                                confirmingDeleteId === doc.id
-                                            }
                                             onPreview={onPreview}
                                             onDownload={onDownload}
-                                            onStartDelete={onStartDelete}
                                             onConfirmDelete={onConfirmDelete}
-                                            onCancelDelete={onCancelDelete}
                                         />
                                     ),
                                 )}
@@ -238,9 +222,6 @@ export function DocumentList({
 }: DocumentListProps) {
     const queryClient = useQueryClient();
     const [viewMode, setViewMode] = React.useState<ViewMode>("grouped");
-    const [confirmingDeleteId, setConfirmingDeleteId] = React.useState<
-        number | null
-    >(null);
     const [deletingIds, setDeletingIds] = React.useState<Set<number>>(
         new Set(),
     );
@@ -295,16 +276,7 @@ export function DocumentList({
         if (index !== -1) openPreview(documents, index);
     }
 
-    function handleStartDelete(documentId: number) {
-        setConfirmingDeleteId(documentId);
-    }
-
-    function handleCancelDelete() {
-        setConfirmingDeleteId(null);
-    }
-
     function handleConfirmDelete(documentId: number) {
-        setConfirmingDeleteId(null);
         setDeletingIds((prev) => new Set(prev).add(documentId));
         deleteMutation.mutate(documentId);
     }
@@ -375,11 +347,8 @@ export function DocumentList({
                     categories={categories}
                     onPreview={handlePreview}
                     onDownload={handleDownload}
-                    confirmingDeleteId={confirmingDeleteId}
                     deletingIds={deletingIds}
-                    onStartDelete={handleStartDelete}
                     onConfirmDelete={handleConfirmDelete}
-                    onCancelDelete={handleCancelDelete}
                     selectedIds={selectedIds}
                     onSelectionChange={onSelectionChange}
                 />
@@ -391,11 +360,8 @@ export function DocumentList({
                     documents={documents}
                     onPreview={handlePreview}
                     onDownload={handleDownload}
-                    confirmingDeleteId={confirmingDeleteId}
                     deletingIds={deletingIds}
-                    onStartDelete={handleStartDelete}
                     onConfirmDelete={handleConfirmDelete}
-                    onCancelDelete={handleCancelDelete}
                     selectedIds={selectedIds}
                     onSelectionChange={onSelectionChange}
                 />
@@ -407,11 +373,8 @@ export function DocumentList({
                     documents={documents}
                     onPreview={handlePreview}
                     onDownload={handleDownload}
-                    confirmingDeleteId={confirmingDeleteId}
                     deletingIds={deletingIds}
-                    onStartDelete={handleStartDelete}
                     onConfirmDelete={handleConfirmDelete}
-                    onCancelDelete={handleCancelDelete}
                 />
             )}
 
@@ -423,12 +386,9 @@ export function DocumentList({
                     selectedCategory={selectedCategory}
                     onCategoryChange={setSelectedCategory}
                     deletingIds={deletingIds}
-                    confirmingDeleteId={confirmingDeleteId}
                     onPreview={handlePreview}
                     onDownload={handleDownload}
-                    onStartDelete={handleStartDelete}
                     onConfirmDelete={handleConfirmDelete}
-                    onCancelDelete={handleCancelDelete}
                 />
             )}
 

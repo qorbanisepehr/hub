@@ -12,6 +12,7 @@ import {
 
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
+import { EmptyState } from "@/components/layout";
 import {
     useFormOptionsByGroup,
 } from "@/features/form-options/hooks/use-form-options";
@@ -100,15 +101,15 @@ export function RoleRequirementsView({
 
     if (!hasRequirements) {
         return (
-            <div className="flex flex-col items-center justify-center py-10 text-center">
-                <IconCircleX className="mb-2 size-8 text-muted-foreground/40" />
-                <p className="text-sm font-medium text-card-foreground">
-                    {t("rbac.requirements.emptyTitle")}
-                </p>
-                <p className="mt-1 text-xs text-muted-foreground">
+            <EmptyState
+                icon={IconCircleX}
+                message={t("rbac.requirements.emptyTitle")}
+                variant="compact"
+            >
+                <p className="mt-1 text-xs">
                     {t("rbac.requirements.emptyHint")}
                 </p>
-            </div>
+            </EmptyState>
         );
     }
 

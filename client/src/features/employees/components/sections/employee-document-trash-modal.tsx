@@ -4,6 +4,7 @@ import { IconArrowBackUp, IconLoader2, IconTrashOff } from "@tabler/icons-react"
 import { EmptyState } from "@/components/layout";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
+import { ConfirmDeleteButton } from "@/components/ui/confirm-delete-button";
 import { ResponsiveDialog } from "@/components/ui/responsive-dialog";
 import { toPersianDate } from "@/lib/date-format";
 import { t } from "@/lib/i18n";
@@ -12,7 +13,6 @@ import {
     useForceDeleteEmployeeDocument,
     useRestoreEmployeeDocument,
 } from "@/features/employees/hooks/use-employee-documents";
-import { ConfirmDeleteActions } from "@/features/documents/components/confirm-delete-actions";
 
 type EmployeeDocumentTrashModalProps = {
     open: boolean;
@@ -25,9 +25,6 @@ export function EmployeeDocumentTrashModal({
     onOpenChange,
     employeeId,
 }: EmployeeDocumentTrashModalProps) {
-    const [confirmingDeleteId, setConfirmingDeleteId] = React.useState<
-        number | null
-    >(null);
     const [restoringIds, setRestoringIds] = React.useState<Set<number>>(
         new Set(),
     );
@@ -50,16 +47,7 @@ export function EmployeeDocumentTrashModal({
         });
     }
 
-    function handleStartForceDelete(usageId: number) {
-        setConfirmingDeleteId(usageId);
-    }
-
-    function handleCancelForceDelete() {
-        setConfirmingDeleteId(null);
-    }
-
     function handleConfirmForceDelete(usageId: number) {
-        setConfirmingDeleteId(null);
         setForceDeletingIds((prev) => new Set(prev).add(usageId));
         forceDeleteMutation.mutate(usageId, {
             onSettled: () => setForceDeletingIds(new Set()),
@@ -93,8 +81,6 @@ export function EmployeeDocumentTrashModal({
                         const isForceDeleting = forceDeletingIds.has(
                             doc.usage_id,
                         );
-                        const isConfirming =
-                            confirmingDeleteId === doc.usage_id;
 
                         return (
                             <div
@@ -128,32 +114,16 @@ export function EmployeeDocumentTrashModal({
                                             <IconArrowBackUp className="size-3.5" />
                                         )}
                                     </Button>
-                                    {isConfirming ? (
-                                        <ConfirmDeleteActions
-                                            docId={doc.usage_id}
-                                            isPending={isForceDeleting}
-                                            onConfirm={handleConfirmForceDelete}
-                                            onCancel={handleCancelForceDelete}
-                                        />
-                                    ) : (
-                                        <Button
-                                            variant="ghost"
-                                            size="icon-xs"
-                                            onClick={() =>
-                                                handleStartForceDelete(
-                                                    doc.usage_id,
-                                                )
-                                            }
-                                            disabled={isForceDeleting}
-                                            aria-label={t("employees.docs.deleteForeverAria", { name: doc.structure_name })}
-                                        >
-                                            {isForceDeleting ? (
-                                                <IconLoader2 className="size-3.5 animate-spin" />
-                                            ) : (
-                                                <IconTrashOff className="size-3.5" />
-                                            )}
-                                        </Button>
-                                    )}
+                                    <ConfirmDeleteButton
+                                        iconOnly
+                                        size="icon-xs"
+                                        ariaLabel={t("employees.docs.deleteForeverAria", { name: doc.structure_name })}
+                                        message={t("documents.trash.deleteForeverMessage", { name: doc.structure_name })}
+                                        onConfirm={() =>
+                                            handleConfirmForceDelete(doc.usage_id)
+                                        }
+                                        isPending={isForceDeleting}
+                                    />
                                 </div>
                             </div>
                         );
