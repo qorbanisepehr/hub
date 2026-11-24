@@ -1,13 +1,19 @@
 <?php
 
+use App\Domains\Authorization\Enums\AccessRuleEffect;
+use App\Domains\Authorization\Models\Permission;
+use App\Domains\Authorization\Models\PermissionGroup;
+use App\Domains\Authorization\Models\Role;
 use App\Domains\BoardMeeting\Models\BoardMeeting;
 use App\Domains\Document\Models\Document;
 use App\Domains\Document\Models\DocumentCategory;
 use App\Domains\Document\Services\DocumentService;
 use App\Domains\Employee\Models\Employee;
+use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 
 use function Pest\Laravel\actingAs;
@@ -258,5 +264,117 @@ describe('GET /api/board-meetings/documents/{uuid}/serve', function () {
         actingAs($user)
             ->getJson("/api/board-meetings/documents/{$document->uuid}/serve")
             ->assertNotFound();
+    });
+});
+
+/*
+ * The row-level serve guard (review table 3, row 5): the route's
+ * `board-meeting.documents.download` permission only proves the capability —
+ * the document policy (owner, sensitivity, conditional rules) is enforced
+ * against the served document's usage, the same way Employee and Document
+ * serve already were. Before the guard, a user who held the capability got
+ * every meeting document no matter what a policy said about it.
+ */
+describe('GET /api/board-meetings/documents/{uuid}/serve row-level policy', function () {
+    function meetingScopedDownloadRole(User $user, int $allowedMeetingId): Role
+    {
+        $group = PermissionGroup::updateOrCreate(
+            ['slug' => 'board-meeting.documents'],
+            ['name' => 'Board Meeting Documents'],
+        );
+
+        $permission = Permission::updateOrCreate(
+            ['name' => 'board-meeting.documents.download'],
+            ['display_name' => 'board-meeting.documents.download', 'group_id' => $group->id],
+        );
+
+        $role = Role::create([
+            'name' => 'meeting-scoped-'.uniqid(),
+            'display_name' => 'Meeting Scoped',
+            'is_active' => true,
+        ]);
+
+        $role->accessRules()->create([
+            'permission_id' => $permission->id,
+            'effect' => AccessRuleEffect::Allow,
+            'policy' => [
+                'all' => [
+                    ['attribute' => 'document_usage.entity_id', 'operator' => 'equals', 'value_source' => 'literal', 'value' => $allowedMeetingId],
+                ],
+            ],
+        ]);
+
+        $user->assignRole($role->id, true);
+
+        return $role;
+    }
+
+    /**
+     * A meeting document served through the guard twice: once for the
+     * meeting the policy allows, once for the one it does not. The two
+     * documents are identical except for the meeting they hang on, so the
+     * only thing that can turn the answer from 200 to 403 is the policy.
+     */
+    it('refuses a download the usage policy denies and serves the one it allows', function () {
+        Storage::fake('local');
+
+        $user = User::factory()->create();
+        meetingScopedDownloadRole($user, allowedMeetingId: 1);
+
+        $allowed = BoardMeeting::factory()->create(['id' => 1]);
+        $denied = BoardMeeting::factory()->create();
+        $category = meetingDocumentCategory();
+
+        $allowedDocument = app(DocumentService::class)->upload(
+            $allowed,
+            UploadedFile::fake()->createWithContent('allowed.pdf', 'allowed-body'),
+            $category,
+        );
+
+        $deniedDocument = app(DocumentService::class)->upload(
+            $denied,
+            UploadedFile::fake()->createWithContent('denied.pdf', 'denied-body'),
+            $category,
+        );
+
+        // The route gate passes for both: the capability is held. The policy
+        // passes for one document and refuses the other — the row-level
+        // answer the meeting surface used to skip entirely.
+        actingAs($user)
+            ->getJson("/api/board-meetings/documents/{$allowedDocument->uuid}/serve")
+            ->assertOk();
+
+        actingAs($user)
+            ->getJson("/api/board-meetings/documents/{$deniedDocument->uuid}/serve")
+            ->assertStatus(403);
+    });
+
+    it('records the download in the audit trail when it serves', function () {
+        Storage::fake('local');
+
+        $user = createUserWithPermissions(['board-meeting.documents.download']);
+        $meeting = BoardMeeting::factory()->create();
+        $category = meetingDocumentCategory();
+
+        $document = app(DocumentService::class)->upload(
+            $meeting,
+            UploadedFile::fake()->createWithContent('a.pdf', 'file-body'),
+            $category,
+        );
+
+        actingAs($user)
+            ->getJson("/api/board-meetings/documents/{$document->uuid}/serve")
+            ->assertOk();
+
+        // The same `document.downloaded` trail Employee and Document serve
+        // leave — a meeting scan is a document too, and its downloads are
+        // worth as much to the audit as anybody else's.
+        expect(
+            DB::table('audit_logs')
+                ->where('event', 'document.downloaded')
+                ->where('subject_type', 'document')
+                ->where('subject_id', $document->id)
+                ->exists(),
+        )->toBeTrue();
     });
 });

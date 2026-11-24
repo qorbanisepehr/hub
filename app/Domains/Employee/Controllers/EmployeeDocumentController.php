@@ -2,20 +2,25 @@
 
 namespace App\Domains\Employee\Controllers;
 
+use App\Contracts\Documentable;
 use App\Contracts\DocumentAuthorization;
 use App\Domains\Document\Auth\DocumentAuthorizationContext;
+use App\Domains\Document\Controllers\Concerns\AuthorizesDocumentRequests;
+use App\Domains\Document\Controllers\Concerns\StoresEntityDocuments;
 use App\Domains\Document\Enums\DocumentAction;
 use App\Domains\Document\Events\DocumentDeleted;
 use App\Domains\Document\Events\DocumentDownloaded;
 use App\Domains\Document\Models\Document;
 use App\Domains\Document\Models\DocumentCategory;
 use App\Domains\Document\Models\DocumentUsage;
+use App\Domains\Document\Resources\DocumentUsageResource;
 use App\Domains\Document\Services\DocumentCapabilities;
 use App\Domains\Document\Services\DocumentService;
 use App\Domains\Employee\Models\Employee;
 use App\Domains\Employee\Requests\ReplaceEmployeeDocumentRequest;
 use App\Domains\Employee\Requests\StoreEmployeeDocumentRequest;
 use App\Domains\Employee\Services\EmployeeService;
+use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
@@ -24,6 +29,9 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class EmployeeDocumentController extends Controller
 {
+    use AuthorizesDocumentRequests;
+    use StoresEntityDocuments;
+
     public function __construct(
         private DocumentService $documentService,
         private EmployeeService $employeeService,
@@ -52,7 +60,7 @@ class EmployeeDocumentController extends Controller
 
         return response()->json([
             'data' => $usages->map(
-                fn (DocumentUsage $usage) => $this->documentService->documentPayload($usage->document, $usage, 'employee.documents.serve'),
+                fn (DocumentUsage $usage) => new DocumentUsageResource($usage, $usage->document, 'employee.documents.serve'),
             )->values(),
             'capabilities' => $this->documentCapabilities->forEntity($actor, $employee),
         ]);
@@ -83,13 +91,11 @@ class EmployeeDocumentController extends Controller
             abort(401);
         }
 
-        if (! $this->documentAuthorization->authorize(
-            $actor,
+        $this->authorizeDocumentRequest(
+            $request,
             DocumentAction::LibrarySelect,
             DocumentAuthorizationContext::forOwner($employee),
-        )) {
-            abort(403, __('messages.permission_denied'));
-        }
+        );
 
         $categoryIds = $this->compatibleCategoryIds(
             $request->input('section_key'),
@@ -114,69 +120,39 @@ class EmployeeDocumentController extends Controller
 
         return response()->json([
             'data' => $usages->map(
-                fn (DocumentUsage $usage) => $this->documentService->documentPayload($usage->document, $usage, 'employee.documents.serve'),
+                fn (DocumentUsage $usage) => new DocumentUsageResource($usage, $usage->document, 'employee.documents.serve'),
             )->values(),
         ]);
     }
 
     public function store(StoreEmployeeDocumentRequest $request, Employee $employee): JsonResponse
     {
-        $this->authorizeEmployee($request, $employee, DocumentAction::Upload);
+        return $this->storeEntityDocument($request, $employee);
+    }
 
-        $file = $request->file('file');
-        $category = DocumentCategory::where('id', $request->document_category_id)->firstOrFail();
+    protected function documentDomain(): string
+    {
+        return 'employee';
+    }
 
-        $sectionKey = $request->input('section_key');
-        $fieldKey = $request->input('field_key');
-        $notes = $request->input('notes');
+    /**
+     * The row-level upload check the route's `employee.documents.upload`
+     * capability cannot express: the owner policy (unit, sensitivity) against
+     * the actual employee.
+     */
+    protected function authorizeDocumentUpload(FormRequest $request, Documentable $entity, DocumentCategory $category): void
+    {
+        $this->authorizeEmployee($request, $entity, DocumentAction::Upload);
+    }
 
-        $requirement = $this->employeeService
+    /**
+     * Employee resolves its requirements per placement rather than per
+     * category — the same slug can be governed differently in two sections.
+     */
+    protected function documentRequirementFor(DocumentCategory $category, ?string $sectionKey, ?string $fieldKey): ?array
+    {
+        return $this->employeeService
             ->resolveDocumentRequirement($category->slug, $sectionKey, $fieldKey);
-
-        $validationErrors = $this->documentService->validateDocument($file, $requirement ?? []);
-
-        if (! empty($validationErrors)) {
-            return response()->json([
-                'message' => $validationErrors[0],
-                'errors' => $validationErrors,
-            ], 422);
-        }
-
-        $usageCount = $this->documentService->usageCountForPlacement($employee, $category->id, $fieldKey, $notes);
-
-        if ($requirement && ($max = $requirement['max_files'] ?? null) !== null && $usageCount >= $max) {
-            return response()->json([
-                'message' => __('employee.documents.max_files_reached', ['count' => $max]),
-            ], 422);
-        }
-
-        // The entity-wide cap is enforced inside DocumentService::upload()'s
-        // write transaction (row lock + re-count), not here: a pre-check at
-        // this point is a check-then-act race two parallel uploads sail
-        // through, and only the upload itself is in a position to count what
-        // the racing requests have already committed.
-
-        $metadata = array_filter([
-            'notes' => $request->input('notes'),
-            'meta' => $this->documentService->decodeJson($request->input('meta')),
-            'form_data' => $this->documentService->decodeJson($request->input('form_data')),
-        ], fn ($value) => $value !== null);
-
-        $document = $this->documentService->upload(
-            $employee,
-            $file,
-            $category,
-            $sectionKey,
-            $fieldKey,
-            $metadata !== [] ? $metadata : null,
-        );
-
-        $usage = $this->documentService->newestUsageFor($employee, $document->id, $fieldKey, $notes);
-
-        return response()->json([
-            'data' => $this->documentService->documentPayload($document, $usage, 'employee.documents.serve'),
-            'message' => __('document.document_uploaded'),
-        ], 201);
     }
 
     public function replace(ReplaceEmployeeDocumentRequest $request, Employee $employee, int $usageId): JsonResponse
@@ -233,7 +209,7 @@ class EmployeeDocumentController extends Controller
         });
 
         return response()->json([
-            'data' => $this->documentService->documentPayload($document, $usage, 'employee.documents.serve'),
+            'data' => new DocumentUsageResource($usage, $document, 'employee.documents.serve'),
             'message' => __('employee.documents.replaced'),
         ], 201);
     }
@@ -285,7 +261,7 @@ class EmployeeDocumentController extends Controller
 
         return response()->json([
             'data' => $usages->map(
-                fn (DocumentUsage $usage) => $this->documentService->documentPayload($usage->document, $usage, 'employee.documents.serve'),
+                fn (DocumentUsage $usage) => new DocumentUsageResource($usage, $usage->document, 'employee.documents.serve'),
             )->values(),
             'capabilities' => $this->documentCapabilities->forEntity($actor, $employee),
         ]);
@@ -350,26 +326,11 @@ class EmployeeDocumentController extends Controller
             ->whereHas('usages')
             ->firstOrFail();
 
-        // Row-level guard mirroring DocumentController::serve: the route
-        // permission only proves the capability — the actual policy (owner
-        // unit, sensitivity, conditional rules) is enforced against the
-        // document's usage, so access scales with the actor's reach
-        // (e.g. HR managers in, everyone else out).
-        $actor = $request->user();
-
-        if ($actor === null) {
-            abort(401);
-        }
-
-        $usage = $document->usages()->whereNull('document_usages.deleted_at')->first();
-
-        $context = $usage !== null
-            ? DocumentAuthorizationContext::forUsage($usage)
-            : DocumentAuthorizationContext::forDocument($document);
-
-        if (! $this->documentAuthorization->authorize($actor, DocumentAction::Download, $context)) {
-            abort(403, __('messages.permission_denied'));
-        }
+        // Row-level guard: the route permission only proves the capability —
+        // the actual policy (owner unit, sensitivity, conditional rules) is
+        // enforced against the document's usage, so access scales with the
+        // actor's reach (e.g. HR managers in, everyone else out).
+        $this->authorizeDocumentUsage($request, $document, DocumentAction::Download);
 
         event(new DocumentDownloaded($document));
 
@@ -383,19 +344,11 @@ class EmployeeDocumentController extends Controller
      */
     private function authorizeEmployee(Request $request, Employee $employee, DocumentAction $action, ?DocumentUsage $usage = null): void
     {
-        $actor = $request->user();
-
-        if ($actor === null) {
-            abort(401);
-        }
-
         $context = $usage !== null
             ? DocumentAuthorizationContext::forUsage($usage)
             : DocumentAuthorizationContext::forOwner($employee);
 
-        if (! $this->documentAuthorization->authorize($actor, $action, $context)) {
-            abort(403, __('messages.permission_denied'));
-        }
+        $this->authorizeDocumentRequest($request, $action, $context);
     }
 
     /**

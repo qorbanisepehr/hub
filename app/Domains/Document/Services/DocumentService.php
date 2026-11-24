@@ -13,6 +13,7 @@ use App\Domains\Document\Models\Document;
 use App\Domains\Document\Models\DocumentCategory;
 use App\Domains\Document\Models\DocumentUsage;
 use App\Domains\Document\Repositories\DocumentRepositoryInterface;
+use App\Domains\Document\Resources\DocumentUsageResource;
 use App\Support\Sections\SectionDefinition;
 use App\Support\Sections\SectionRegistryLocator;
 use Illuminate\Database\Eloquent\Collection;
@@ -610,35 +611,16 @@ class DocumentService
 
     /**
      * Shared document payload used by every entity document endpoint. The
-     * superset carries the lifecycle keys (document_id, deleted_at) as
-     * additive fields; consumers read the keys they know.
+     * shape itself lives on {@see DocumentUsageResource} — the one builder —
+     * and this resolver stays for the service's own report rows (the bulk
+     * import report, the bundle import report), which need the array rather
+     * than the response. The superset carries the lifecycle keys
+     * (document_id, deleted_at) as additive fields; consumers read the keys
+     * they know.
      */
     public function documentPayload(Document $document, DocumentUsage $usage, string $serveRouteName): array
     {
-        $names = $this->structureNames($document, $usage);
-
-        return [
-            'id' => $document->id,
-            'usage_id' => $usage->id,
-            'document_id' => $document->id,
-            'uuid' => $document->uuid,
-            'mime_type' => $document->mime_type,
-            'size' => $document->size,
-            'category' => $document->category ? [
-                'id' => $document->category->id,
-                'name' => $document->category->name,
-                'slug' => $document->category->slug,
-            ] : null,
-            'structure_name' => $names['name'],
-            'structure_name_slug' => $names['slug'],
-            'section_key' => $usage->section_key,
-            'field_key' => $usage->field_key,
-            'notes' => $usage->metadata['notes'] ?? null,
-            'metadata' => $usage->metadata ?? [],
-            'deleted_at' => $usage->deleted_at?->toIso8601String(),
-            'url' => route($serveRouteName, ['uuid' => $document->uuid], false),
-            'download_url' => route($serveRouteName, ['uuid' => $document->uuid, 'download' => 1], false),
-        ];
+        return (new DocumentUsageResource($usage, $document, $serveRouteName))->resolve();
     }
 
     /**

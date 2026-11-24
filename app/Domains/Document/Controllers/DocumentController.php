@@ -5,6 +5,7 @@ namespace App\Domains\Document\Controllers;
 use App\Contracts\Documentable;
 use App\Contracts\DocumentAuthorization;
 use App\Domains\Document\Auth\DocumentAuthorizationContext;
+use App\Domains\Document\Controllers\Concerns\AuthorizesDocumentRequests;
 use App\Domains\Document\Enums\DocumentAction;
 use App\Domains\Document\Events\DocumentDownloaded;
 use App\Domains\Document\Events\DocumentForceDeleted;
@@ -20,6 +21,7 @@ use App\Domains\Document\Resources\DocumentResource;
 use App\Domains\Document\Services\DocumentService;
 use App\Domains\Document\Services\DocumentZipService;
 use App\Support\DocumentRouteType;
+use App\Support\Exports\StreamedFile;
 use App\Support\ListQuery;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
@@ -29,10 +31,11 @@ use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Routing\Controller;
 use Illuminate\Support\Facades\Storage;
 use Symfony\Component\HttpFoundation\StreamedResponse;
-use App\Support\Exports\StreamedFile;
 
 class DocumentController extends Controller
 {
+    use AuthorizesDocumentRequests;
+
     public function __construct(
         private readonly DocumentService $documentService,
         private readonly DocumentAuthorization $documentAuthorization,
@@ -74,7 +77,7 @@ class DocumentController extends Controller
             $request->input('document_category_id'),
         );
 
-        $this->authorizeRequest(
+        $this->authorizeDocumentRequest(
             $request,
             DocumentAction::Upload,
             DocumentAuthorizationContext::forOwner($owner),
@@ -157,7 +160,7 @@ class DocumentController extends Controller
 
     public function show(Request $request, Document $document): DocumentResource
     {
-        $this->authorizeDocument($request, $document, DocumentAction::View);
+        $this->authorizeDocumentUsage($request, $document, DocumentAction::View);
 
         $document->load('usages');
 
@@ -177,7 +180,7 @@ class DocumentController extends Controller
             abort(404);
         }
 
-        $this->authorizeRequest(
+        $this->authorizeDocumentRequest(
             $request,
             DocumentAction::Delete,
             DocumentAuthorizationContext::forUsage($usage),
@@ -217,7 +220,7 @@ class DocumentController extends Controller
             abort(404);
         }
 
-        $this->authorizeRequest(
+        $this->authorizeDocumentRequest(
             $request,
             DocumentAction::Restore,
             DocumentAuthorizationContext::forUsage($usage),
@@ -237,7 +240,7 @@ class DocumentController extends Controller
             abort(404);
         }
 
-        $this->authorizeRequest(
+        $this->authorizeDocumentRequest(
             $request,
             DocumentAction::ForceDelete,
             DocumentAuthorizationContext::forUsage($usage),
@@ -252,7 +255,7 @@ class DocumentController extends Controller
 
     public function serve(Document $document, Request $request): StreamedResponse
     {
-        $this->authorizeDocument($request, $document, DocumentAction::Download);
+        $this->authorizeDocumentUsage($request, $document, DocumentAction::Download);
 
         event(new DocumentDownloaded($document));
 
@@ -276,7 +279,7 @@ class DocumentController extends Controller
 
     public function download(Document $document, Request $request): StreamedResponse
     {
-        $this->authorizeDocument($request, $document, DocumentAction::Download);
+        $this->authorizeDocumentUsage($request, $document, DocumentAction::Download);
 
         event(new DocumentDownloaded($document));
 
@@ -371,52 +374,6 @@ class DocumentController extends Controller
         $entity = $usage->resolveEntity();
 
         return $entity instanceof Documentable ? $entity : null;
-    }
-
-    /**
-     * Authorize an operation against a resource context, mapping a 403 onto a
-     * `permission_denied` message. The route middleware already guarantees a
-     * capability; this is the resource-level (policy) check.
-     */
-    private function authorizeRequest(
-        Request $request,
-        DocumentAction $action,
-        DocumentAuthorizationContext $context,
-    ): void {
-        $actor = $request->user();
-
-        if ($actor === null) {
-            abort(401);
-        }
-
-        if (! $this->documentAuthorization->authorize($actor, $action, $context)) {
-            abort(403, __('messages.permission_denied'));
-        }
-    }
-
-    /**
-     * Authorize a document-level operation against its first usage, falling
-     * back to the bare document when no usage exists yet. Usage-level policies
-     * (section_key, field_key) evaluate against the usage resource.
-     */
-    private function authorizeDocument(
-        Request $request,
-        Document $document,
-        DocumentAction $action,
-    ): void {
-        if ($document->relationLoaded('usages')) {
-            $usage = $document->usages->first();
-        } else {
-            $usage = $document->usages()->whereNull('document_usages.deleted_at')->first();
-        }
-
-        $this->authorizeRequest(
-            $request,
-            $action,
-            $usage !== null
-                ? DocumentAuthorizationContext::forUsage($usage)
-                : DocumentAuthorizationContext::forDocument($document),
-        );
     }
 
     /**
