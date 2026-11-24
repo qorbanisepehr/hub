@@ -281,7 +281,11 @@ function SyntaxGuide({ syntax }: { syntax: { open: string; close: string } }) {
                     icon={<IconBraces className="size-4" />}
                     title={t("boardMeetings.guide.shapeWrappedTitle")}
                     note={t("boardMeetings.guide.shapeWrappedNote")}
-                    lines={[`${open}«|tag.name|» ${close}   →   «بودجه» «مالی»`]}
+                    lines={[
+                        `${open}«|tag.name|» ${close}   →   ${t(
+                            "boardMeetings.guide.shapeWrappedExample",
+                        )}`,
+                    ]}
                 />
             </CardContent>
         </Card>

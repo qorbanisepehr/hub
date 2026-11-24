@@ -70,19 +70,19 @@ export function BoardMeetingsSection() {
                                         <span className="text-muted-foreground">
                                             {t("home.meetings.meeting")}
                                         </span>
-                                        <span>هیئت‌مدیره — دور ۱۳</span>
+                                        <span>{t("home.meetings.sampleMeeting")}</span>
                                     </p>
                                     <p className="flex justify-between border-b pb-2">
                                         <span className="text-muted-foreground">
                                             {t("home.meetings.attendees")}
                                         </span>
-                                        <span>۵ نفر</span>
+                                        <span>{t("home.meetings.sampleAttendees")}</span>
                                     </p>
                                     <p className="flex justify-between border-b pb-2">
                                         <span className="text-muted-foreground">
                                             {t("home.meetings.attachments")}
                                         </span>
-                                        <span>۳ سند</span>
+                                        <span>{t("home.meetings.sampleAttachments")}</span>
                                     </p>
                                     <p className="flex justify-between">
                                         <span className="text-muted-foreground">
