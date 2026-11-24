@@ -595,4 +595,59 @@ describe('employee export endpoints', function () {
         $this->assertSame($employee->personnel_code, $monthly[1][0]);
         $this->assertSame('11,000,000', (string) $monthly[2][9]); // wage
     });
+
+    /*
+     * The parent anchors' triple role (review B6): the catalog leads with
+     * them, every base row carries them even when deselected, and every
+     * detail sheet is addressed by them. Selecting NEITHER and reading the
+     * detail rows back is the one walk that exercises all three at once —
+     * exactly the seams the 997-line exporter's split into catalog, sheets
+     * and labels could have let drift apart.
+     */
+    it('keeps detail rows addressable when both parent anchors are deselected', function () {
+        $user = createUserWithPermissions(['employee.list']);
+        grantEmployeeExportPermission($user);
+
+        $employee = Employee::factory()->create([
+            'first_name' => 'Ali',
+            'id_number' => '1234567890',
+        ]);
+        $employee->forceFill([
+            'section_dependents' => [
+                'dependents' => [
+                    ['first_name' => 'مریم'],
+                ],
+            ],
+        ])->save();
+
+        $path = exportTempPath();
+
+        $content = $this->actingAs($user)
+            ->get('/api/employees/export?format=xlsx&details=1&fields=personal_info.first_name')
+            ->assertStatus(200)
+            ->streamedContent();
+
+        file_put_contents($path, $content);
+
+        // Base sheet: the writer prepends the anchors from the detail
+        // sheets' parent keys (labels, not keys), then the one selected
+        // machine-keyed column — deselection removed nothing the detail
+        // writer needs.
+        $base = readXlsxSheet($path);
+        $this->assertSame('کد پرسنلی', $base[0][0]);
+        $this->assertSame('کد ملی', $base[0][1]);
+        $this->assertSame('personal_info.first_name', $base[0][2]);
+        $this->assertSame($employee->personnel_code, $base[1][0]);
+        $this->assertSame('1234567890', $base[1][1]);
+        $this->assertSame('Ali', $base[1][2]);
+
+        // The detail rows stay addressed by the row-carried anchors the
+        // user deselected — the ??= carry in the row stream, not the
+        // column selection, is what addresses them.
+        $dependents = readXlsxSheet($path, 'dependents');
+        $this->assertCount(2, $dependents); // header + one row
+        $this->assertSame($employee->personnel_code, $dependents[1][0]);
+        $this->assertSame('1234567890', $dependents[1][1]);
+        $this->assertSame('مریم', $dependents[1][4]); // first_name leaf
+    });
 });
