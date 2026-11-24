@@ -1,0 +1,72 @@
+/**
+ * Persian dictionary — the `reporting` section, verbatim from the
+ * former single-file fa.ts. House rules live in ./index.ts.
+ */
+export const reporting = {
+    cartableTitle: "کارتابل",
+    cartableDescription: "اقلام دریافتی از سامانه‌های خارجی در یک نمای واحد",
+    itemUnit: "قلم",
+    cartableSearchPlaceholder: "جستجو در عنوان، شماره، فرستنده...",
+    cartableEmpty: "اقلامی برای نمایش وجود ندارد",
+    viewAtSource: "مشاهده در منبع",
+    sourceUnavailable: "منبع {source} در دسترس نیست",
+    sourceWarning: "هشدار منبع داده",
+    refresh: "تازه‌سازی",
+    fromDate: "از تاریخ",
+    toDate: "تا تاریخ",
+    externalUser: "کاربر خارجی",
+    fields: {
+        status: "وضعیت",
+        source: "سامانه",
+        sender: "فرستنده",
+        documentNumber: "شماره مدرک",
+        title: "عنوان",
+        documentType: "نوع مدرک",
+        receivedAt: "تاریخ دریافت",
+        cartable: "کارتابل",
+        date: "تاریخ",
+        entry: "ورود",
+        exit: "خروج",
+        worked: "کارکرد",
+    },
+    sources: {
+        automation: "اتوماسیون اداری",
+        rahkaran: "راهکاران",
+        bizagi: "بیزاجی",
+    },
+    cartableActions: {
+        actionRequired: "جهت اقدام",
+        signature: "جهت امضا",
+        information: "جهت اطلاع",
+    },
+    status: {
+        unseen: "دیده نشده",
+        seen: "دیده شده",
+        done: "انجام شده",
+    },
+    documentTypes: {
+        letter: "نامه",
+        request: "درخواست",
+        task: "تسک",
+    },
+    attendanceTitle: "حضور و غیاب",
+    attendanceDescription: "گزارش ورود و خروج شما از سیستم منبع خارجی",
+    dayUnit: "روز",
+    attendanceSearchPlaceholder: "جستجو در تاریخ...",
+    attendanceEmpty: "برای این بازه سابقه‌ای ثبت نشده است",
+    noLinkedEmployee: "به حساب شما پروفایل کارمندی متصل نیست",
+    freshness: {
+        live: "زنده",
+        cached: "کش‌شده",
+        snapshot: "اسنپ‌شات",
+        synchronized: "همگام‌شده",
+    },
+    workedMinutes: {
+        minutes: "{n} دقیقه",
+        hours: "{n} ساعت",
+        hoursAndMinutes: "{hours} ساعت و {minutes} دقیقه",
+    },
+    entryAt: "ورود {time}",
+    exitAt: "خروج {time}",
+    noWorkedTime: "بدون کارکرد",
+} as const;
