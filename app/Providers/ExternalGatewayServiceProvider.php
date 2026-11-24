@@ -2,10 +2,7 @@
 
 namespace App\Providers;
 
-use App\Contracts\BoardMeeting\RegistrySync;
 use App\Contracts\External\AttendanceGateway;
-use App\Contracts\External\FarzinGateway;
-use App\Domains\Ingest\IngestRegistry;
 use App\Domains\Reporting\Reports\UnifiedInbox\SenderIdentityResolver;
 use App\Domains\Reporting\Reports\UnifiedInbox\Sources\GatewayInboxSource;
 use App\Domains\Reporting\Reports\UnifiedInbox\Sources\InboxSourceRegistry;
@@ -13,11 +10,6 @@ use App\Integrations\Automation\AutomationInboxMapper;
 use App\Integrations\Automation\FakeAutomationInboxGateway;
 use App\Integrations\Bizagi\BizagiInboxMapper;
 use App\Integrations\Bizagi\FakeBizagiInboxGateway;
-use App\Integrations\Farzin\BoardMeeting\FarzinRegistryImport;
-use App\Integrations\Farzin\FakeFarzinSource;
-use App\Integrations\Farzin\FarzinLetterNormalizer;
-use App\Integrations\Farzin\FarzinSessionNormalizer;
-use App\Integrations\Farzin\SqlsrvFarzinSource;
 use App\Integrations\Rahkaran\FakeRahkaranAttendanceGateway;
 use App\Integrations\Rahkaran\FakeRahkaranInboxGateway;
 use App\Integrations\Rahkaran\RahkaranAttendanceMapper;
@@ -44,35 +36,6 @@ class ExternalGatewayServiceProvider extends ServiceProvider
         $this->app->bind(RahkaranInboxMapper::class);
         $this->app->bind(RahkaranAttendanceMapper::class);
         $this->app->bind(SenderIdentityResolver::class);
-
-        $this->app->bind(FarzinGateway::class, function (): FarzinGateway {
-            return match ((string) config('integrations.farzin.driver')) {
-                'fake' => new FakeFarzinSource,
-                'sqlsrv' => new SqlsrvFarzinSource,
-                default => throw new RuntimeException(
-                    'Unknown FARZIN_DRIVER; supported: fake, sqlsrv.',
-                ),
-            };
-        });
-
-        $this->app->bind(RegistrySync::class, FarzinRegistryImport::class);
-
-        $this->app->singleton(IngestRegistry::class, function (): IngestRegistry {
-            $registry = new IngestRegistry;
-
-            $registry->register(
-                'farzin',
-                'Entity_A4letter',
-                $this->app->make(FarzinLetterNormalizer::class),
-            );
-            $registry->register(
-                'farzin',
-                'Entity_heyatModire',
-                $this->app->make(FarzinSessionNormalizer::class),
-            );
-
-            return $registry;
-        });
 
         $this->app->singleton(InboxSourceRegistry::class, function (): InboxSourceRegistry {
             $registry = new InboxSourceRegistry;

@@ -1,8 +1,8 @@
 <?php
 
-namespace App\Integrations\Farzin;
+namespace App\Domains\Ingest\Integrations\Farzin;
 
-use App\Contracts\External\FarzinGateway;
+use App\Domains\Ingest\Contracts\FarzinGateway;
 use Illuminate\Database\ConnectionInterface;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;

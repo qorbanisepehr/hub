@@ -1,19 +1,19 @@
 <?php
 
 use App\Contracts\BoardMeeting\RegistrySync;
-use App\Contracts\External\FarzinGateway;
 use App\Domains\BoardMeeting\Enums\AttendeeRole;
 use App\Domains\BoardMeeting\Events\BoardMeetingSynced;
 use App\Domains\BoardMeeting\Models\BoardMeeting;
 use App\Domains\BoardMeeting\Value\AgendaItem;
 use App\Domains\BoardMeeting\Value\Attendee;
 use App\Domains\Document\Models\DocumentUsage;
+use App\Domains\Ingest\Contracts\FarzinGateway;
 use App\Domains\Ingest\Contracts\Normalizer;
 use App\Domains\Ingest\IngestRegistry;
+use App\Domains\Ingest\Integrations\Farzin\FakeFarzinSource;
+use App\Domains\Ingest\Integrations\Farzin\FarzinVocabulary;
 use App\Domains\Ingest\Jobs\SyncIngestRecordsJob;
 use App\Domains\Ingest\Models\IntegrationRecord;
-use App\Integrations\Farzin\FakeFarzinSource;
-use App\Integrations\Farzin\FarzinVocabulary;
 use Database\Factories\BoardMeeting\BoardMeetingFactory;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Storage;

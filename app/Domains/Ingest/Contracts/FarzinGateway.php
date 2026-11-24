@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Contracts\External;
+namespace App\Domains\Ingest\Contracts;
 
 use Throwable;
 

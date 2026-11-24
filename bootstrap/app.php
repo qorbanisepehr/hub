@@ -6,7 +6,7 @@ use App\Domains\Authorization\Middleware\CheckPermission;
 use App\Domains\Authorization\Middleware\CheckRole;
 use App\Domains\Document\Exceptions\DocumentLimitExceeded;
 use App\Domains\Document\Exceptions\DocumentZipLimitExceeded;
-use App\Integrations\Farzin\FarzinUnavailableException;
+use App\Domains\Ingest\Integrations\Farzin\FarzinUnavailableException;
 use App\Integrations\Rahkaran\Exceptions\RahkaranException;
 use App\Support\Exports\BundleTooLarge;
 use App\Support\Exports\DocumentRowLimitExceeded;

@@ -1,13 +1,13 @@
 <?php
 
-namespace App\Integrations\Farzin\BoardMeeting;
+namespace App\Domains\Ingest\Integrations\Farzin\BoardMeeting;
 
 use App\Domains\BoardMeeting\Enums\AttendeeRole;
 use App\Domains\BoardMeeting\Value\AgendaItem;
 use App\Domains\BoardMeeting\Value\Attendee;
 use App\Domains\BoardMeeting\Value\IncomingMeeting;
+use App\Domains\Ingest\Integrations\Farzin\FarzinVocabulary;
 use App\Domains\Ingest\Models\IntegrationRecord;
-use App\Integrations\Farzin\FarzinVocabulary;
 use App\Support\External\PersianDateTime;
 use Illuminate\Support\Collection;
 

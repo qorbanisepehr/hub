@@ -1,15 +1,15 @@
 <?php
 
-namespace App\Integrations\Farzin\BoardMeeting;
+namespace App\Domains\Ingest\Integrations\Farzin\BoardMeeting;
 
 use App\Contracts\BoardMeeting\RegistrySync;
-use App\Contracts\External\FarzinGateway;
 use App\Domains\BoardMeeting\Services\BoardMeetingRegistry;
+use App\Domains\Ingest\Contracts\FarzinGateway;
 use App\Domains\Ingest\IngestRegistry;
+use App\Domains\Ingest\Integrations\Farzin\FarzinUnavailableException;
+use App\Domains\Ingest\Integrations\Farzin\FarzinVocabulary;
 use App\Domains\Ingest\Jobs\SyncIngestRecordsJob;
 use App\Domains\Ingest\Models\IntegrationRecord;
-use App\Integrations\Farzin\FarzinUnavailableException;
-use App\Integrations\Farzin\FarzinVocabulary;
 use Carbon\CarbonImmutable;
 use Throwable;
 

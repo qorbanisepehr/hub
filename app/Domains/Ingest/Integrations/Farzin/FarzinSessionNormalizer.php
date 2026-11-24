@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Integrations\Farzin;
+namespace App\Domains\Ingest\Integrations\Farzin;
 
 use App\Domains\Ingest\Contracts\Normalizer;
 use App\Support\Text\PersianTextNormalizer;
