@@ -1,11 +1,11 @@
 <?php
 
-namespace App\Http\Middleware;
+namespace App\Domains\Auth\Middleware;
 
-use App\Enums\GrantPurpose;
-use App\Enums\OtpContext;
-use App\Services\GrantResolver;
-use App\Services\OtpService;
+use App\Domains\Auth\Enums\GrantPurpose;
+use App\Domains\Auth\Enums\OtpContext;
+use App\Domains\Auth\Services\GrantResolver;
+use App\Domains\Auth\Services\OtpService;
 use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;

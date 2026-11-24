@@ -1,17 +1,17 @@
 <?php
 
-namespace App\Http\Concerns;
+namespace App\Domains\Auth\Concerns;
 
-use App\Enums\GrantPurpose;
-use App\Enums\OtpContext;
-use App\Enums\OtpSendStatus;
-use App\Http\Requests\Candidate\InitCandidateRequest;
-use App\Http\Requests\Candidate\VerifyInitOtpRequest;
-use App\Http\Requests\Candidate\VerifyOtpCodeRequest;
-use App\Models\PendingVerification;
-use App\Services\GrantResolver;
-use App\Services\OtpService;
-use App\Services\SessionGrantStore;
+use App\Domains\Auth\Enums\GrantPurpose;
+use App\Domains\Auth\Enums\OtpContext;
+use App\Domains\Auth\Enums\OtpSendStatus;
+use App\Domains\Auth\Models\PendingVerification;
+use App\Domains\Auth\Requests\Candidate\InitCandidateRequest;
+use App\Domains\Auth\Requests\Candidate\VerifyInitOtpRequest;
+use App\Domains\Auth\Requests\Candidate\VerifyOtpCodeRequest;
+use App\Domains\Auth\Services\GrantResolver;
+use App\Domains\Auth\Services\OtpService;
+use App\Domains\Auth\Services\SessionGrantStore;
 use App\Support\MobileNumber;
 use App\Support\ValidationRules;
 use Illuminate\Http\JsonResponse;
@@ -31,8 +31,8 @@ use Illuminate\Support\Arr;
  * @property SessionGrantStore $sessionGrants
  * @property GrantResolver $grantResolver
  *
- * @method \Illuminate\Http\JsonResponse otpLockedResponse(\App\Contracts\OtpVerifiable $verifiable, string $channel, \App\Enums\OtpContext $context)
- * @method \Illuminate\Http\JsonResponse|null respondToVerification(\App\Contracts\OtpVerifiable $verifiable, string $channel, \App\Enums\OtpContext $context, \App\Enums\OtpVerifyStatus $status)
+ * @method \Illuminate\Http\JsonResponse otpLockedResponse(\App\Contracts\OtpVerifiable $verifiable, string $channel, \App\Domains\Auth\Enums\OtpContext $context)
+ * @method \Illuminate\Http\JsonResponse|null respondToVerification(\App\Contracts\OtpVerifiable $verifiable, string $channel, \App\Domains\Auth\Enums\OtpContext $context, \App\Domains\Auth\Enums\OtpVerifyStatus $status)
  * @method string otpLang(string $key, array $replace = [])
  */
 trait InitiatesCandidate

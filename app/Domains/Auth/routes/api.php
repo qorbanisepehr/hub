@@ -1,8 +1,24 @@
 <?php
 
 use App\Domains\Auth\Controllers\AuthController;
+use App\Domains\Auth\Controllers\GrantAccessController;
 use App\Domains\Auth\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
+
+// Generic grant issuance (public, OTP-gated) for any entity in
+// config/grants.php. Registered once here instead of being duplicated across
+// domain route files; `{entity}` resolves via GrantAccessController/Resolver.
+Route::post('{entity}/{uuid}/request-access', [GrantAccessController::class, 'requestAccess'])
+    ->name('grants.request-access')
+    ->middleware('throttle:questionnaire-otp-send');
+Route::post('{entity}/{uuid}/verify-access-otp', [GrantAccessController::class, 'verifyAccessOtp'])
+    ->name('grants.verify-access-otp')
+    ->middleware('throttle:questionnaire-otp-verify');
+
+// Existence check (public, no OTP/rate limit) so clients can show a 404
+// before offering the protected access form.
+Route::get('{entity}/{uuid}/exists', [GrantAccessController::class, 'exists'])
+    ->name('grants.exists');
 
 Route::prefix('auth')->group(function () {
     Route::post('login', [AuthController::class, 'login'])->name('auth.login')->middleware('throttle:auth-login');

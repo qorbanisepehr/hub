@@ -1,16 +1,16 @@
 <?php
 
-namespace App\Http\Middleware;
+namespace App\Domains\Auth\Middleware;
 
 use App\Contracts\Authorization;
 use App\Contracts\OtpVerifiable;
+use App\Domains\Auth\Enums\GrantPurpose;
+use App\Domains\Auth\Enums\OtpContext;
+use App\Domains\Auth\Services\GrantResolver;
+use App\Domains\Auth\Services\OtpService;
+use App\Domains\Auth\Services\SessionGrantStore;
 use App\Domains\Document\Models\Document;
 use App\Domains\Document\Models\DocumentUsage;
-use App\Enums\GrantPurpose;
-use App\Enums\OtpContext;
-use App\Services\GrantResolver;
-use App\Services\OtpService;
-use App\Services\SessionGrantStore;
 use Closure;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;

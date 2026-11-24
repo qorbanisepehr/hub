@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Services;
+namespace App\Domains\Auth\Services;
 
 use App\Contracts\OtpVerifiable;
 use Illuminate\Database\Eloquent\ModelNotFoundException;

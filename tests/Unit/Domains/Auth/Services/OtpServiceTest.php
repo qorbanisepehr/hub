@@ -1,11 +1,11 @@
 <?php
 
-namespace Tests\Unit\Services;
+namespace Tests\Unit\Domains\Auth\Services;
 
-use App\Enums\OtpContext;
-use App\Enums\OtpSendStatus;
+use App\Domains\Auth\Enums\OtpContext;
+use App\Domains\Auth\Enums\OtpSendStatus;
+use App\Domains\Auth\Services\OtpService;
 use App\Models\User;
-use App\Services\OtpService;
 use App\Support\Mail\OtpDeliveryContext;
 use App\Support\Mail\OtpMail;
 use App\Support\Sms\Contracts\SmsSender;

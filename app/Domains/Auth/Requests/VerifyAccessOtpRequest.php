@@ -1,8 +1,8 @@
 <?php
 
-namespace App\Http\Requests;
+namespace App\Domains\Auth\Requests;
 
-use App\Enums\GrantPurpose;
+use App\Domains\Auth\Enums\GrantPurpose;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 

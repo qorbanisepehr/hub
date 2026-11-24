@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Services;
+namespace App\Domains\Auth\Services;
 
 /**
  * Remembers OTP access grants in the session so browser-native requests

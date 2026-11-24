@@ -1,12 +1,12 @@
 <?php
 
-namespace App\Services;
+namespace App\Domains\Auth\Services;
 
 use App\Contracts\OtpVerifiable;
-use App\Enums\GrantPurpose;
-use App\Enums\OtpContext;
-use App\Enums\OtpSendStatus;
-use App\Enums\OtpVerifyStatus;
+use App\Domains\Auth\Enums\GrantPurpose;
+use App\Domains\Auth\Enums\OtpContext;
+use App\Domains\Auth\Enums\OtpSendStatus;
+use App\Domains\Auth\Enums\OtpVerifyStatus;
 use App\Support\Mail\OtpDeliveryContext;
 use App\Support\Mail\OtpMail;
 use App\Support\Sms\Contracts\SmsSender;

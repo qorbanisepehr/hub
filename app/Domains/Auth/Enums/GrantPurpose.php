@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Enums;
+namespace App\Domains\Auth\Enums;
 
 /**
  * The purpose a grant is issued for and the level of access it confers.

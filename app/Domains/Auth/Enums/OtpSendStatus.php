@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Enums;
+namespace App\Domains\Auth\Enums;
 
 enum OtpSendStatus: string
 {

@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Requests\Candidate;
+namespace App\Domains\Auth\Requests\Candidate;
 
 use Illuminate\Foundation\Http\FormRequest;
 

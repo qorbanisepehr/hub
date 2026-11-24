@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Models;
+namespace App\Domains\Auth\Models;
 
 use App\Casts\MobileNumberCast;
 use App\Contracts\OtpVerifiable;

@@ -1,14 +1,14 @@
 <?php
 
-namespace App\Http\Controllers;
+namespace App\Domains\Auth\Controllers;
 
-use App\Enums\GrantPurpose;
-use App\Enums\OtpContext;
-use App\Http\Requests\VerifyAccessOtpRequest;
-use App\Http\Responses\OtpResponder;
-use App\Services\GrantResolver;
-use App\Services\OtpService;
-use App\Services\SessionGrantStore;
+use App\Domains\Auth\Concerns\OtpResponder;
+use App\Domains\Auth\Enums\GrantPurpose;
+use App\Domains\Auth\Enums\OtpContext;
+use App\Domains\Auth\Requests\VerifyAccessOtpRequest;
+use App\Domains\Auth\Services\GrantResolver;
+use App\Domains\Auth\Services\OtpService;
+use App\Domains\Auth\Services\SessionGrantStore;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Routing\Controller;
 use Symfony\Component\HttpFoundation\Response;

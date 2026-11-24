@@ -1,11 +1,11 @@
 <?php
 
-namespace App\Http\Responses;
+namespace App\Domains\Auth\Concerns;
 
 use App\Contracts\OtpVerifiable;
-use App\Enums\OtpContext;
-use App\Enums\OtpSendStatus;
-use App\Enums\OtpVerifyStatus;
+use App\Domains\Auth\Enums\OtpContext;
+use App\Domains\Auth\Enums\OtpSendStatus;
+use App\Domains\Auth\Enums\OtpVerifyStatus;
 use Illuminate\Http\JsonResponse;
 
 /**

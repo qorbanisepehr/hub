@@ -3,6 +3,9 @@
 namespace App\Domains\Auth\Controllers;
 
 use App\Contracts\Authorization;
+use App\Domains\Auth\Concerns\OtpResponder;
+use App\Domains\Auth\Enums\OtpContext;
+use App\Domains\Auth\Enums\OtpVerifyStatus;
 use App\Domains\Auth\Events\LoginFailed;
 use App\Domains\Auth\Events\LoginSucceeded;
 use App\Domains\Auth\Events\LogoutSucceeded;
@@ -11,11 +14,8 @@ use App\Domains\Auth\Requests\LoginWithPasswordRequest;
 use App\Domains\Auth\Requests\VerifyOtpRequest;
 use App\Domains\Auth\Resources\UserResource;
 use App\Domains\Auth\Services\AuthService;
-use App\Enums\OtpContext;
-use App\Enums\OtpVerifyStatus;
-use App\Http\Responses\OtpResponder;
+use App\Domains\Auth\Services\OtpService;
 use App\Models\User;
-use App\Services\OtpService;
 use App\Support\Mail\OtpDeliveryContext;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;

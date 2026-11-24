@@ -1,5 +1,9 @@
 <?php
 
+use App\Domains\Auth\Enums\GrantPurpose;
+use App\Domains\Auth\Enums\OtpContext;
+use App\Domains\Auth\Models\PendingVerification;
+use App\Domains\Auth\Services\OtpService;
 use App\Domains\Cv\Models\Cv;
 use App\Domains\Cv\Services\CvService;
 use App\Domains\Document\Models\Document;
@@ -8,10 +12,6 @@ use App\Domains\Document\Models\DocumentUsage;
 use App\Domains\Employee\Models\Employee;
 use App\Domains\Questionnaire\Models\Questionnaire;
 use App\Domains\Questionnaire\Repositories\QuestionnaireRepositoryInterface;
-use App\Enums\GrantPurpose;
-use App\Enums\OtpContext;
-use App\Models\PendingVerification;
-use App\Services\OtpService;
 use App\Support\Mail\OtpMail;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Http\UploadedFile;
