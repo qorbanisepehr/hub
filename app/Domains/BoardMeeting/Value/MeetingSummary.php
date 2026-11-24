@@ -5,8 +5,6 @@ namespace App\Domains\BoardMeeting\Value;
 use App\Domains\Ai\Value\AiRun;
 use App\Domains\BoardMeeting\Ai\MeetingSummaryAgent;
 use App\Domains\BoardMeeting\Ai\MeetingSummaryField;
-use Carbon\CarbonImmutable;
-use DateTimeInterface;
 
 /**
  * One summary, in the shape §۶.۳ stores on the meeting.
@@ -30,6 +28,14 @@ use DateTimeInterface;
  * into the database is read again in whatever language the UI is in next
  * year, so it must be translatable rather than already translated; the field
  * states use the same discipline for `error`.
+ *
+ * The decision verbs that COMPARE two of these — narrowing a run to the
+ * fields a person accepted, folding a run over what the row already holds,
+ * judging and clearing an in-flight stamp — live on
+ * {@see MeetingSummaryDecision}, the other half of the state machine. This
+ * class is the artifact those decisions read and write: it keeps the shape,
+ * the vocabulary, the serialization, and the two state reads a caller can
+ * make without deciding anything (`isInFlight`, `withPending`).
  *
  * @phpstan-type FieldState array{status: string, error?: string, generated_at: string|null}
  * @phpstan-type Values array<string, string|list<string>|list<array{name: string, slug: string}>>
@@ -182,119 +188,6 @@ final readonly class MeetingSummary
     {
         return $this->status === self::STATUS_PENDING
             || $this->pending?->status === self::STATUS_PENDING;
-    }
-
-    /**
-     * Whether the in-flight stamp is old enough that no run can be behind it.
-     *
-     * A `pending` stamp is only ever a lie in one direction. It is written
-     * when a run starts and cleared when it reports, so a run that dies
-     * without reporting — a worker killed mid-call, a queue stopped with the
-     * job still on it — leaves the stamp behind and the row says "queued" for
-     * ever. The queue is no help: a job nothing ever picked up is exactly the
-     * case where nothing retries it and nothing fails it.
-     *
-     * The age is measured against the bounds of a live run, not a guessed
-     * timeout: a worker kills a call at the job's `$timeout`, and the
-     * uniqueness lock that owns the run expires sooner than this threshold
-     * too, so anything older than both is work nobody is doing. Clearing it
-     * therefore cannot take a run away from a worker still performing it.
-     *
-     * `$assumedStart` is the fallback for a stamp written before `started_at`
-     * existed: the row's own `updated_at`, which is when the stamp landed. A
-     * stamp with no date at all is treated the same, because it can never be
-     * told apart from a dead one and the cost of guessing wrong is one run.
-     */
-    public function hasAbandonedRun(
-        int $afterSeconds,
-        string|DateTimeInterface|null $assumedStart = null,
-        ?DateTimeInterface $now = null,
-    ): bool {
-        if (! $this->isInFlight()) {
-            return false;
-        }
-
-        $startedAt = $this->pending?->startedAt ?? $this->startedAt ?? $assumedStart;
-
-        if ($startedAt === null) {
-            return true;
-        }
-
-        return CarbonImmutable::parse($startedAt)
-            ->addSeconds($afterSeconds)
-            ->lte($now ?? CarbonImmutable::now());
-    }
-
-    /**
-     * This row with an abandoned run cleared.
-     *
-     * What "cleared" means depends on what the stamp was hiding. Content that
-     * survives the run — the fields of a row under `Review` (whose own
-     * content the run never touched), or those an `Apply`-mode stamp carried
-     * over — is kept and its status re-derived, so the row reads as what it
-     * actually holds rather than as a failure. Only a row with nothing else in
-     * it becomes a failure, and then with a reason naming what happened:
-     * leaving it `pending` would lie again, and `none` would claim a decision
-     * nobody made.
-     */
-    public function withoutAbandonedRun(): self
-    {
-        if ($this->fields === []) {
-            return self::failure(self::REASON_ABANDONED);
-        }
-
-        $status = self::deriveStatus($this->fields);
-
-        return $this->copy([
-            'status' => $status,
-            // The reason only ever explains a row with nothing usable in it;
-            // a row whose fields survived says nothing rather than claiming a
-            // failure it did not have.
-            'error' => $status === self::STATUS_FAILED ? self::REASON_ABANDONED : null,
-            'pending' => null,
-            'startedAt' => null,
-        ]);
-    }
-
-    /**
-     * This row with its in-flight stamp removed, because the run will not
-     * report.
-     *
-     * Not the same repair as {@see withoutAbandonedRun()}, even though both
-     * clear a stamp. That one answers "nothing is behind this stamp any more";
-     * this one answers "somebody stopped it", and the difference is the empty
-     * case. A row with nothing else in it goes back to `none` — asked about,
-     * nothing accepted — rather than to a failure with a reason, because a
-     * meeting whose only run was cancelled has not failed at anything. Calling
-     * it `abandoned` would report a lost job, and a reason exists to explain
-     * something that went wrong, not something a person chose.
-     *
-     * The two shapes of an in-flight stamp decide how it is removed. Under
-     * `Review` the run lives on `pending` and the record itself was never
-     * touched, so dropping the proposal restores it exactly. Under `Apply` the
-     * run *is* the row, so there is nothing to drop back to: the status is
-     * re-derived from the fields the stamp carried over, which is what those
-     * fields actually hold.
-     */
-    public function withoutRun(): self
-    {
-        if ($this->pending !== null) {
-            return $this->copy(['pending' => null, 'startedAt' => null]);
-        }
-
-        if ($this->fields === []) {
-            return self::none();
-        }
-
-        $status = self::deriveStatus($this->fields);
-
-        return $this->copy([
-            'status' => $status,
-            // Only a row that ends up with nothing usable keeps a reason; the
-            // reason already on the row explained a different state.
-            'error' => $status === self::STATUS_FAILED ? $this->error : null,
-            'startedAt' => null,
-        ]);
     }
 
     /**
@@ -524,115 +417,20 @@ final readonly class MeetingSummary
     }
 
     /**
-     * This run seen as only the fields a person accepted.
-     *
-     * The same narrowing the agent was asked for, on the way back: accepting
-     * two of five fields writes a summary of two, so its status is derived from
-     * those two and not from the run as a whole. A field the run left empty can
-     * still be accepted — it carries its failed state, and merging that over a
-     * stored value keeps the stored one, so ticking it changes nothing rather
-     * than blanking the row.
-     *
-     * @param  list<MeetingSummaryField>  $accepted
-     */
-    public function narrowedTo(array $accepted): self
-    {
-        $values = [];
-        $states = [];
-
-        foreach ($accepted as $field) {
-            $name = $field->value;
-
-            $values[$name] = $this->values[$name] ?? ($field->isList() ? [] : null);
-            $states[$name] = $this->fields[$name] ?? [
-                'status' => self::FIELD_FAILED,
-                'error' => self::REASON_EMPTY,
-                'generated_at' => null,
-            ];
-        }
-
-        return $this->copy([
-            'status' => self::deriveStatus($states),
-            'values' => $values,
-            'fields' => $states,
-        ]);
-    }
-
-    /**
-     * Fold this run's outcome into whatever the row already held.
-     *
-     * Overwriting instead would make the second run of a meeting destroy the
-     * first, and D26 is built on the opposite promise: regenerating one bad
-     * field must leave the other four alone. So the rules are —
-     *
-     *  - a field this run filled replaces the old value;
-     *  - a field this run could not fill *keeps* its old value, because a
-     *    failed regeneration throwing away a good answer helps nobody, while
-     *    the state map still says the field failed and `generated_at: null`
-     *    still says the value on screen is older than the run that just
-     *    finished. Nothing stale is ever presented as fresh;
-     *  - a field this run was not asked about is carried over untouched;
-     *  - the envelope describes this run, not an average of them — "which
-     *    model wrote this?" has to name the model that wrote the most recent
-     *    thing written;
-     *  - any undecided proposal is dropped, because this run supersedes it
-     *    rather than queueing behind it.
-     *
-     * The row status is then re-derived from the *merged* field map rather
-     * than carried over, because it answers a question about the row and not
-     * about the run: regenerating one field that comes back empty leaves four
-     * good fields and one bad one, which is partial, and deriving from this
-     * run alone would call it failed and throw away a working summary. A run
-     * that never judged any field — pending, or failed before a model was
-     * reached — keeps saying so, since it knows nothing about the others.
-     *
-     * The row `error` follows the same rule and for the same reason. Carrying
-     * the run's reason over unconditionally would store `partial` next to
-     * `no_fields_returned` — a row that has usable content telling the reader
-     * something went wrong. A reason exists to explain a row with nothing
-     * usable in it, so it survives only while the status is `failed`, and the
-     * failures inside a partially-successful row are already named per field.
-     */
-    public function mergedOver(?self $previous): self
-    {
-        if ($previous === null) {
-            return $this;
-        }
-
-        $values = $this->values;
-
-        foreach ($previous->values as $name => $value) {
-            $refilled = array_key_exists($name, $values)
-                && ($this->fields[$name]['status'] ?? null) === self::FIELD_OK;
-
-            if (! $refilled) {
-                $values[$name] = $value;
-            }
-        }
-
-        $fields = $this->fields + $previous->fields;
-        $status = $this->fields === [] ? $this->status : self::deriveStatus($fields);
-
-        return $this->copy([
-            'status' => $status,
-            'values' => $values,
-            'fields' => $fields,
-            'error' => $status === self::STATUS_FAILED ? $this->error : null,
-            // Whatever the row was waiting on, this run has answered.
-            'pending' => null,
-        ]);
-    }
-
-    /**
      * §۶.۳: every field ok is `ok`, some is `partial`, none is `failed`.
      *
      * An empty map is `none` rather than `failed` — nothing was judged, which
      * is not the same as everything having failed. The callers that mean
      * "failed" for an empty map say so themselves, with a reason key.
      *
+     * @internal Public for one caller beside this class:
+     * {@see MeetingSummaryDecision} re-derives row statuses through the same
+     * §۶.۳ rule, so the vocabulary stays one rule rather than two that agree
+     * today. Everything else should read `status`, not derive it.
+     *
      * @param  array<string, FieldState>  $fields
      */
-    private static function deriveStatus(array $fields): string
+    public static function deriveStatus(array $fields): string
     {
         if ($fields === []) {
             return self::STATUS_NONE;
@@ -693,15 +491,22 @@ final readonly class MeetingSummary
      * Every derived summary goes through here rather than through a second
      * hand-written constructor call, because a property added to this class
      * and forgotten in one of them is a silent data loss that no test of the
-     * four operations would necessarily catch.
+     * decision object's five operations would necessarily catch.
      *
      * `array_key_exists`, not `??`, because `pending`, `error` and `startedAt`
      * all take a meaningful null: `??` would make "clear the proposal"
      * unreachable and silently keep the one being cleared.
      *
+     * @internal Public for one caller beside this class:
+     * {@see MeetingSummaryDecision} reconstitutes through here for exactly
+     * the reason below — its derived summaries must go through the same
+     * single reconstruction path, or a property added here and forgotten
+     * there is the same silent data loss. Everything else should build a
+     * summary through a named constructor, not by patching one.
+     *
      * @param  array<string, mixed>  $overrides
      */
-    private function copy(array $overrides): self
+    public function copy(array $overrides): self
     {
         $read = fn (string $key, mixed $fallback): mixed => array_key_exists($key, $overrides)
             ? $overrides[$key]

@@ -8,6 +8,7 @@ use App\Domains\BoardMeeting\Exceptions\NoPendingSummary;
 use App\Domains\BoardMeeting\Exceptions\StalePendingSummary;
 use App\Domains\BoardMeeting\Models\BoardMeeting;
 use App\Domains\BoardMeeting\Value\MeetingSummary;
+use App\Domains\BoardMeeting\Value\MeetingSummaryDecision;
 use App\Domains\Tagging\Services\TagService;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
@@ -71,7 +72,7 @@ final readonly class MeetingSummaryApplier
             return $result;
         }
 
-        $result = $run->mergedOver($previous);
+        $result = (new MeetingSummaryDecision($run))->mergedOver($previous);
 
         $this->persist($meeting, $result, $this->tagsThisRunDecided($run, $result));
 
@@ -92,13 +93,19 @@ final readonly class MeetingSummaryApplier
     {
         $stored = MeetingSummary::fromArray($meeting->summary);
 
-        if ($stored === null || ! $stored->hasAbandonedRun(self::ABANDONED_AFTER, $meeting->updated_at)) {
+        if ($stored === null) {
+            return false;
+        }
+
+        $decision = new MeetingSummaryDecision($stored);
+
+        if (! $decision->hasAbandonedRun(self::ABANDONED_AFTER, $meeting->updated_at)) {
             return false;
         }
 
         // No tags: a dead run decided none, and the row's own tag set is not
         // this method's to touch.
-        $this->persist($meeting, $stored->withoutAbandonedRun(), null);
+        $this->persist($meeting, $decision->withoutAbandonedRun(), null);
 
         return true;
     }
@@ -185,7 +192,7 @@ final readonly class MeetingSummaryApplier
                     continue;
                 }
 
-                $this->persist($meeting, $stored->withoutRun(), null);
+                $this->persist($meeting, (new MeetingSummaryDecision($stored))->withoutRun(), null);
                 $cleared++;
             }
 
@@ -297,9 +304,14 @@ final readonly class MeetingSummaryApplier
                 throw StalePendingSummary::for($meeting);
             }
 
+            // The accept decision in two steps, because each step decides
+            // about a different subject: first the candidate narrows to what
+            // was accepted, then that result folds over the stored row.
+            $chosen = (new MeetingSummaryDecision($candidate))->narrowedTo($accepted);
+
             $result = $accepted === []
                 ? $previous->withPending(null)
-                : $candidate->narrowedTo($accepted)->mergedOver($previous);
+                : (new MeetingSummaryDecision($chosen))->mergedOver($previous);
 
             $this->persist($fresh, $result, $this->tagProposals($candidate, $tagSlugs));
 
