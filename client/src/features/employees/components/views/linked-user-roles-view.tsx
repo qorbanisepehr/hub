@@ -1,4 +1,3 @@
-import { useQuery } from "@tanstack/react-query";
 import { IconMasksTheater, IconLock } from "@tabler/icons-react";
 
 import { Badge } from "@/components/ui/badge";
@@ -6,11 +5,10 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { EmptyState } from "@/components/layout";
 import { Skeleton } from "@/components/ui/skeleton";
 import { usePermission } from "@/features/auth/components/permission-guard";
-import { fetchUserRoles } from "@/features/rbac/api";
-import { userKeys } from "@/lib/query-keys";
 import { PERMISSIONS } from "@/lib/permissions";
 import type { Employee } from "@/features/employees/types";
 import { t } from "@/lib/i18n";
+import { useUserRoles } from "@/features/rbac/hooks/use-users";
 
 export function LinkedUserRolesView({
     user,
@@ -19,14 +17,10 @@ export function LinkedUserRolesView({
 }) {
     const canViewRoles = usePermission([PERMISSIONS.ROLE_VIEW]);
 
-    const { data: userRoles, isLoading } = useQuery({
-        queryKey: userKeys.roles(user.id),
-        queryFn: async () => {
-            const { data } = await fetchUserRoles(user.id);
-            return data;
-        },
-        enabled: canViewRoles,
-    });
+    const { data: userRoles, isLoading } = useUserRoles(
+        user.id,
+        canViewRoles,
+    );
 
     if (!canViewRoles) {
         return (

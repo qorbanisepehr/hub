@@ -1,23 +1,18 @@
 import * as React from "react";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { IconArrowBackUp, IconLoader2, IconTrashOff } from "@tabler/icons-react";
-import { toast } from "sonner";
 
-import { getApiError } from "@/lib/error-utils";
-import { documentKeys } from "@/lib/query-keys";
 import { EmptyState } from "@/components/layout";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
 import { ResponsiveDialog } from "@/components/ui/responsive-dialog";
 import { toPersianDate } from "@/lib/date-format";
 import { t } from "@/lib/i18n";
-import { ConfirmDeleteActions } from "@/features/documents/components/confirm-delete-actions";
 import {
-    fetchEmployeeTrashedDocuments,
-    forceDeleteEmployeeDocument,
-    restoreEmployeeDocument,
-    type TrashedEmployeeDocument,
-} from "@/features/employees/api";
+    useEmployeeTrashedDocuments,
+    useForceDeleteEmployeeDocument,
+    useRestoreEmployeeDocument,
+} from "@/features/employees/hooks/use-employee-documents";
+import { ConfirmDeleteActions } from "@/features/documents/components/confirm-delete-actions";
 
 type EmployeeDocumentTrashModalProps = {
     open: boolean;
@@ -25,18 +20,11 @@ type EmployeeDocumentTrashModalProps = {
     employeeId: number;
 };
 
-const trashKey = (employeeId: number) =>
-    documentKeys.trashed("employees", String(employeeId));
-
-const activeKey = (employeeId: number) =>
-    documentKeys.entityDocuments("employees", String(employeeId));
-
 export function EmployeeDocumentTrashModal({
     open,
     onOpenChange,
     employeeId,
 }: EmployeeDocumentTrashModalProps) {
-    const queryClient = useQueryClient();
     const [confirmingDeleteId, setConfirmingDeleteId] = React.useState<
         number | null
     >(null);
@@ -47,58 +35,19 @@ export function EmployeeDocumentTrashModal({
         new Set(),
     );
 
-    const { data: trashedDocuments, isLoading } = useQuery({
-        queryKey: trashKey(employeeId),
-        enabled: open,
-        queryFn: async () => {
-            const { data } = await fetchEmployeeTrashedDocuments(employeeId);
-            return data.data;
-        },
-    });
+    const { data: trashedDocuments, isLoading } = useEmployeeTrashedDocuments(
+        employeeId,
+        open,
+    );
 
-    const refreshActive = () => {
-        queryClient.invalidateQueries({ queryKey: activeKey(employeeId) });
-    };
-
-    const restoreMutation = useMutation({
-        mutationFn: (usageId: number) =>
-            restoreEmployeeDocument(employeeId, usageId),
-        onSuccess: (_, usageId) => {
-            queryClient.setQueryData<TrashedEmployeeDocument[]>(
-                trashKey(employeeId),
-                (old) => old?.filter((d) => d.usage_id !== usageId),
-            );
-            setRestoringIds(new Set());
-            refreshActive();
-            toast.success(t("employees.docs.restored"));
-        },
-        onError: (err: unknown) => {
-            setRestoringIds(new Set());
-            toast.error(getApiError(err));
-        },
-    });
-
-    const forceDeleteMutation = useMutation({
-        mutationFn: (usageId: number) =>
-            forceDeleteEmployeeDocument(employeeId, usageId),
-        onSuccess: (_, usageId) => {
-            queryClient.setQueryData<TrashedEmployeeDocument[]>(
-                trashKey(employeeId),
-                (old) => old?.filter((d) => d.usage_id !== usageId),
-            );
-            setForceDeletingIds(new Set());
-            refreshActive();
-            toast.success(t("employees.docs.deletedForever"));
-        },
-        onError: (err: unknown) => {
-            setForceDeletingIds(new Set());
-            toast.error(getApiError(err));
-        },
-    });
+    const restoreMutation = useRestoreEmployeeDocument(employeeId);
+    const forceDeleteMutation = useForceDeleteEmployeeDocument(employeeId);
 
     function handleRestore(usageId: number) {
         setRestoringIds((prev) => new Set(prev).add(usageId));
-        restoreMutation.mutate(usageId);
+        restoreMutation.mutate(usageId, {
+            onSettled: () => setRestoringIds(new Set()),
+        });
     }
 
     function handleStartForceDelete(usageId: number) {
@@ -112,7 +61,9 @@ export function EmployeeDocumentTrashModal({
     function handleConfirmForceDelete(usageId: number) {
         setConfirmingDeleteId(null);
         setForceDeletingIds((prev) => new Set(prev).add(usageId));
-        forceDeleteMutation.mutate(usageId);
+        forceDeleteMutation.mutate(usageId, {
+            onSettled: () => setForceDeletingIds(new Set()),
+        });
     }
 
     return (

@@ -1,32 +1,25 @@
 import { Link, useNavigate, useParams } from "@tanstack/react-router";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useSelector } from "@tanstack/react-store";
 import { IconPencil } from "@tabler/icons-react";
 import { isAxiosError } from "axios";
-import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { ConfirmDeleteButton } from "@/components/ui/confirm-delete-button";
 import { DocumentPrintMenu } from "@/components/shared/document-print-menu";
-import {
-    fetchEmployee,
-    fetchEmployeeDocument,
-    deleteEmployee,
-} from "@/features/employees/api";
+import { fetchEmployeeDocument } from "@/features/employees/api";
 import { getApiError } from "@/lib/error-utils";
 import { t } from "@/lib/i18n";
+import { useDeleteEmployee, useEmployee } from "@/features/employees/hooks/use-employees";
 import { EmployeeProfileView } from "@/features/employees/components/employee-profile-view";
 import { profileViewStore } from "@/features/employees/profile-view-store";
 import { ViewSkeleton } from "@/components/layout";
 import { PageLayout } from "@/components/layout";
 import { ErrorPage } from "@/components/layout";
 import { PageHeader } from "@/components/layout";
-import { employeeKeys } from "@/lib/query-keys";
 
 export function EmployeeViewPage() {
     const { id } = useParams({ from: "/protected/employees/$id" });
     const navigate = useNavigate();
-    const queryClient = useQueryClient();
     const employeeId = Number(id);
     // The active view tab deep-links the edit button: the edit form opens on
     // the same keyed hash section the user was reading (#contracts, ...).
@@ -38,25 +31,9 @@ export function EmployeeViewPage() {
         isLoading,
         isError,
         error,
-    } = useQuery({
-        queryKey: employeeKeys.detail(employeeId),
-        queryFn: async () => {
-            const { data } = await fetchEmployee(employeeId);
-            return data.data;
-        },
-    });
+    } = useEmployee(employeeId);
 
-    const deleteMutation = useMutation({
-        mutationFn: () => deleteEmployee(employeeId),
-        onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: employeeKeys.all });
-            toast.success(t("employees.list.deleted"));
-            navigate({ to: "/employees" });
-        },
-        onError: (err: unknown) => {
-            toast.error(getApiError(err));
-        },
-    });
+    const deleteMutation = useDeleteEmployee(employeeId);
 
     if (isLoading) {
         return <ViewSkeleton leftRows={6} columns={1} />;
@@ -121,7 +98,9 @@ export function EmployeeViewPage() {
                     )}
                     {employee.capabilities.delete && (
                         <ConfirmDeleteButton
-                            onConfirm={() => deleteMutation.mutate()}
+                            onConfirm={() => deleteMutation.mutate(undefined, {
+                onSuccess: () => navigate({ to: "/employees" }),
+            })}
                             isPending={deleteMutation.isPending}
                         />
                     )}

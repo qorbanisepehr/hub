@@ -1,7 +1,5 @@
 import { useState } from "react";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { toast } from "sonner";
 import {
     IconLink,
     IconLoader2,
@@ -20,11 +18,9 @@ import {
 } from "@/components/ui/card";
 import { SectionRow } from "@/components/shared/section-row";
 import { ConfirmDeleteButton } from "@/components/ui/confirm-delete-button";
-import { updateEmployee } from "@/features/employees/api";
 import { UserSearchSelect } from "@/features/rbac/components/user-search-select";
-import { employeeKeys } from "@/lib/query-keys";
-import { getApiError } from "@/lib/error-utils";
 import { t } from "@/lib/i18n";
+import { useLinkEmployeeUser } from "@/features/employees/hooks/use-employees";
 import type { Employee } from "@/features/employees/types";
 import type { UserListItem } from "@/features/rbac/types";
 
@@ -34,31 +30,21 @@ import type { UserListItem } from "@/features/rbac/types";
  * select/create/unlink behaviour is available in both places.
  */
 export function LinkedUserSection({ employee }: { employee: Employee }) {
-    const queryClient = useQueryClient();
     const [editing, setEditing] = useState(false);
     const [selected, setSelected] = useState<UserListItem | null>(null);
 
-    const updateMutation = useMutation({
-        mutationFn: (userId: number | null) =>
-            updateEmployee(employee.id, { user_id: userId }),
-        onSuccess: () => {
-            queryClient.invalidateQueries({
-                queryKey: employeeKeys.detail(employee.id),
-            });
-            toast.success(t("employees.linkedUser.updated"));
-            setEditing(false);
-            setSelected(null);
-        },
-        onError: (error: unknown) => {
-            toast.error(getApiError(error));
-        },
-    });
+    const updateMutation = useLinkEmployeeUser(employee.id);
 
     const user = employee.user;
 
     const handleSave = () => {
         if (selected) {
-            updateMutation.mutate(selected.id);
+            updateMutation.mutate(selected.id, {
+                onSuccess: () => {
+                    setEditing(false);
+                    setSelected(null);
+                },
+            });
         }
     };
 
@@ -151,7 +137,14 @@ export function LinkedUserSection({ employee }: { employee: Employee }) {
                             </Button>
                             <div className="flex-1" />
                             <ConfirmDeleteButton
-                                onConfirm={() => updateMutation.mutate(null)}
+                                onConfirm={() =>
+                                    updateMutation.mutate(null, {
+                                        onSuccess: () => {
+                                            setEditing(false);
+                                            setSelected(null);
+                                        },
+                                    })
+                                }
                                 isPending={updateMutation.isPending}
                                 label={t("employees.linkedUser.disconnect")}
                                 confirmLabel={t("employees.linkedUser.disconnectConfirm")}

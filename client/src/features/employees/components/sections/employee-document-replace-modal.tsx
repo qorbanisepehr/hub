@@ -1,17 +1,14 @@
 import * as React from "react";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { IconFileUpload, IconLoader2, IconX } from "@tabler/icons-react";
-import { toast } from "sonner";
 
 import { getApiError } from "@/lib/error-utils";
 import { t } from "@/lib/i18n";
-import { documentKeys } from "@/lib/query-keys";
 import { FILE_UPLOAD } from "@/lib/constants";
 import { Button } from "@/components/ui/button";
 import { ResponsiveDialog } from "@/components/ui/responsive-dialog";
 import { FileUpload } from "@/components/ui/file-upload";
-import { replaceEmployeeDocument } from "@/features/employees/api";
 import type { EmployeeDocument } from "@/features/employees/hooks/use-employee-documents";
+import { useReplaceEmployeeDocument } from "@/features/employees/hooks/use-employee-documents";
 
 type EmployeeDocumentReplaceModalProps = {
     employeeId: number;
@@ -41,36 +38,13 @@ export function EmployeeDocumentReplaceModal({
     open,
     onOpenChange,
 }: EmployeeDocumentReplaceModalProps) {
-    const queryClient = useQueryClient();
     const [file, setFile] = React.useState<File | null>(null);
     const [serverError, setServerError] = React.useState<string | null>(null);
 
-    const replaceMutation = useMutation({
-        mutationFn: (selectedFile: File) => {
-            const formData = new FormData();
-            formData.append("file", selectedFile);
-            return replaceEmployeeDocument(employeeId, doc!.usage_id, formData);
-        },
-        onSuccess: () => {
-            queryClient.invalidateQueries({
-                queryKey: documentKeys.entityDocuments(
-                    "employees",
-                    String(employeeId),
-                ),
-            });
-            queryClient.invalidateQueries({
-                queryKey: documentKeys.trashed("employees", String(employeeId)),
-            });
-            toast.success(t("employees.docs.replaced"));
-            setFile(null);
-            setServerError(null);
-            onOpenChange(false);
-        },
-        onError: (error: unknown) => {
-            setServerError(getApiError(error) ?? t("employees.docs.replaceError"));
-            toast.error(getApiError(error) ?? t("employees.docs.replaceError"));
-        },
-    });
+    const replaceMutation = useReplaceEmployeeDocument(
+        employeeId,
+        doc?.usage_id,
+    );
 
     function handleClose(nextOpen: boolean) {
         if (!nextOpen) {
@@ -85,7 +59,18 @@ export function EmployeeDocumentReplaceModal({
     function handleSubmit() {
         if (!file) return;
         setServerError(null);
-        replaceMutation.mutate(file);
+        replaceMutation.mutate(file, {
+                onSuccess: () => {
+                    setFile(null);
+                    setServerError(null);
+                    onOpenChange(false);
+                },
+                onError: (error: unknown) => {
+                    setServerError(
+                        getApiError(error) ?? t("employees.docs.replaceError"),
+                    );
+                },
+            });
     }
 
     return (

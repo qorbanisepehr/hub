@@ -1,12 +1,10 @@
 import { useState } from "react";
-import { useInfiniteQuery } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
-import { fetchEmployees } from "@/features/employees/api";
 import { SearchSelectModal } from "@/components/shared/search-select-modal";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
+import { useEmployeeSearchSelect } from "@/features/employees/hooks/use-employees";
 import { t } from "@/lib/i18n";
-import { employeeKeys } from "@/lib/query-keys";
-import { PAGINATION, DEBOUNCE } from "@/lib/constants";
+import { DEBOUNCE } from "@/lib/constants";
 import type { Employee } from "@/features/employees/types";
 
 type EmployeeSearchSelectProps = {
@@ -33,23 +31,7 @@ export function EmployeeSearchSelect({
     const debouncedSearch = useDebouncedValue(search, DEBOUNCE.SEARCH);
 
     const { data, isLoading, fetchNextPage, hasNextPage, isFetchingNextPage } =
-        useInfiniteQuery({
-            queryKey: employeeKeys.select(debouncedSearch),
-            queryFn: async ({ pageParam = 1 }) => {
-                const { data: response } = await fetchEmployees({
-                    filter: debouncedSearch || undefined,
-                    per_page: PAGINATION.SEARCH_PAGE_SIZE,
-                    page: pageParam,
-                });
-                return response;
-            },
-            getNextPageParam: (lastPage) =>
-                lastPage.meta.current_page < lastPage.meta.last_page
-                    ? lastPage.meta.current_page + 1
-                    : undefined,
-            initialPageParam: 1,
-            staleTime: 5 * 60 * 1000,
-        });
+        useEmployeeSearchSelect(debouncedSearch);
 
     const allItems = data?.pages.flatMap((p) => p.data) ?? [];
     const filteredItems = allItems.filter((e) => !excludeIds.includes(e.id));

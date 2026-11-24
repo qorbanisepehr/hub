@@ -1,14 +1,12 @@
 import { useParams } from "@tanstack/react-router";
-import { useQuery } from "@tanstack/react-query";
 
-import { fetchEmployee } from "@/features/employees/api";
 import { t } from "@/lib/i18n";
+import { useEmployee } from "@/features/employees/hooks/use-employees";
 import { EmployeeProfileForm } from "@/features/employees/components/employee-profile-form";
 import { PageLayout } from "@/components/layout";
 import { ErrorPage } from "@/components/layout";
 import { PageHeader } from "@/components/layout";
 import { PageSkeleton } from "@/components/layout";
-import { employeeKeys } from "@/lib/query-keys";
 
 export function EmployeeEditPage() {
     const { id } = useParams({ from: "/protected/employees/$id/edit" });
@@ -17,13 +15,7 @@ export function EmployeeEditPage() {
         data: employee,
         isLoading,
         isError,
-    } = useQuery({
-        queryKey: employeeKeys.detail(Number(id)),
-        queryFn: async () => {
-            const { data } = await fetchEmployee(Number(id));
-            return data.data;
-        },
-    });
+    } = useEmployee(Number(id));
 
     if (isLoading) {
         return <PageSkeleton />;

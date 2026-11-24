@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, getRouteApi } from "@tanstack/react-router";
 import {
     IconBriefcase,
@@ -13,13 +12,13 @@ import {
 } from "@tabler/icons-react";
 
 import { Button } from "@/components/ui/button";
+import { useQueryClient } from "@tanstack/react-query";
 import { ExportDialog, type ExportFormat } from "@/components/shared";
 import {
     exportEmployees,
-    fetchEmployeeExportFields,
     fetchEmployeeExportTemplate,
-    fetchEmployees,
 } from "@/features/employees/api";
+import type { EmployeeListParams } from "@/features/employees/api";
 import { employeeColumns } from "@/features/employees/columns";
 import {
     employmentLabels,
@@ -43,6 +42,10 @@ import { PERMISSIONS } from "@/lib/permissions";
 import { toPersianDate } from "@/lib/date-format";
 import { t } from "@/lib/i18n";
 import { employeeKeys } from "@/lib/query-keys";
+import {
+    useEmployeeExportFields,
+    useEmployeesList,
+} from "@/features/employees/hooks/use-employees";
 import {
     saveBlobResponse,
     exportDateStamp,
@@ -140,15 +143,8 @@ export function EmployeesPage() {
         label: option.label,
     }));
 
-    const { data: exportFields, isLoading: exportFieldsLoading } = useQuery({
-        queryKey: ["employee-export-fields"],
-        queryFn: async () => {
-            const { data } = await fetchEmployeeExportFields();
-            return data.data;
-        },
-        enabled: isExportOpen,
-        staleTime: 5 * 60 * 1000,
-    });
+        const { data: exportFields, isLoading: exportFieldsLoading } =
+        useEmployeeExportFields(isExportOpen);
 
     const activeStatusLabel =
         statusFilterOptions.find((o) => o.value === activeStatus)?.label;
@@ -161,37 +157,21 @@ export function EmployeesPage() {
         activeStatusNotLabel ? t("employees.list.filterStatusNot", { value: activeStatusNotLabel }) : null,
     ].filter((f): f is string => f !== null);
 
-    const { data, isLoading, isError, isFetching } = useQuery({
-        queryKey: employeeKeys.list({
-            page: url.pagination.pageIndex + 1,
-            per_page: url.pagination.pageSize,
-            sort: url.activeSort?.id,
-            order: url.activeSort?.desc ? "desc" : "asc",
-            filter: url.globalFilter,
-            status: activeStatus,
-            status_not: activeStatusNot,
-            employment_type: activeEmploymentType,
-            gender: activeGender,
-            hire_date_from: activeHireDateFrom,
-            hire_date_to: activeHireDateTo,
-        }),
-        queryFn: async () => {
-            const { data: response } = await fetchEmployees({
-                page: url.pagination.pageIndex + 1,
-                per_page: url.pagination.pageSize,
-                sort: url.activeSort?.id,
-                order: url.activeSort?.desc ? "desc" : "asc",
-                filter: url.globalFilter || undefined,
-                status: activeStatus || undefined,
-                status_not: activeStatusNot || undefined,
-                employment_type: activeEmploymentType || undefined,
-                gender: activeGender || undefined,
-                hire_date_from: activeHireDateFrom || undefined,
-                hire_date_to: activeHireDateTo || undefined,
-            });
-            return response;
-        },
-    });
+        const listParams: EmployeeListParams = {
+        page: url.pagination.pageIndex + 1,
+        per_page: url.pagination.pageSize,
+        sort: url.activeSort?.id,
+        order: url.activeSort?.desc ? "desc" : "asc",
+        filter: url.globalFilter || undefined,
+        status: activeStatus || undefined,
+        status_not: activeStatusNot || undefined,
+        employment_type: activeEmploymentType || undefined,
+        gender: activeGender || undefined,
+        hire_date_from: activeHireDateFrom || undefined,
+        hire_date_to: activeHireDateTo || undefined,
+    };
+
+    const { data, isLoading, isError, isFetching } = useEmployeesList(listParams);
 
     const tableData = data?.data ?? [];
     const meta = data?.meta;
