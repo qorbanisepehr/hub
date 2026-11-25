@@ -1,36 +1,13 @@
 import { useCallback, useMemo } from "react";
-import {
-    IconLoader2,
-    IconChecks,
-    IconArrowRight,
-    IconArrowLeft,
-    IconSend,
-    IconClipboardCheck,
-} from "@tabler/icons-react";
 
-import { Button } from "@/components/ui/button";
-import { ErrorBanner } from "@/components/layout";
-import { UnsavedChangesDialog } from "@/components/layout";
-import {
-    Stepper,
-    StepperNav,
-    StepperItem,
-    StepperTrigger,
-    StepperIndicator,
-    StepperTitle,
-    StepperDescription,
-    StepperPanel,
-    StepperContent,
-} from "@/components/reui/stepper";
+import { StepperContent } from "@/components/reui/stepper";
 import {
     useWizardState,
     useWizardSubmit,
-    SubmitErrors,
-    StepperNavResponsive,
+    SectionedProfileWizard,
 } from "@/components/wizards";
 import { saveCvSection, submitCv } from "@/features/cv/api";
 import { t } from "@/lib/i18n";
-import { getApiError } from "@/lib/error-utils";
 import { cleanServerSection } from "@/lib/form-utils";
 import {
     CV_WIZARD_STEPS,
@@ -309,214 +286,100 @@ export function CvWizard({ cv }: CvWizardProps) {
     };
 
     return (
-        <div className="space-y-6" dir="rtl">
-            <UnsavedChangesDialog
-                isDirty={isDirty}
-                isSubmitting={
-                    saveMutation.isPending || submitMutation.isPending
-                }
-            />
-
-            <Stepper value={currentStep} onValueChange={goToStep}>
-                <StepperNavResponsive
-                    steps={CV_WIZARD_STEPS}
-                    value={currentStep}
-                    onValueChange={goToStep}
-                >
-                    <StepperNav className="mb-4 gap-5">
-                    {CV_WIZARD_STEPS.map((step, index) => (
-                        <StepperItem
-                            key={step.id}
-                            index={index}
-                            className="relative flex-1 items-start"
-                        >
-                            <StepperTrigger className="flex w-full grow flex-col items-start justify-center gap-3.5 cursor-pointer">
-                                <StepperIndicator className="bg-border data-[state=active]:bg-primary data-[state=completed]:bg-primary h-1 w-full rounded-full" />
-                                <div className="flex flex-col items-start text-start">
-                                    <StepperTitle className="group-data-[state=inactive]/step:text-muted-foreground text-start font-semibold">
-                                        {step.label}
-                                    </StepperTitle>
-                                    <StepperDescription className="text-start">
-                                        {step.description}
-                                    </StepperDescription>
-                                </div>
-                            </StepperTrigger>
-                        </StepperItem>
-                    ))}
-                </StepperNav>
-                </StepperNavResponsive>
-
-                <StepperPanel>
-                    <StepperContent index={0}>
-                        <PersonalInfoSection
-                            form={form as unknown as CvFormApi}
-                            cv={cv}
-                            uuid={cv.uuid}
-                            onDefaultsSynced={syncDefaults}
-                        />
-                    </StepperContent>
-
-                    <StepperContent index={1}>
-                        <ContactInfoSection form={form as unknown as CvFormApi} cv={cv} />
-                    </StepperContent>
-
-                    <StepperContent index={2}>
-                        <EducationSection
-                            form={form as unknown as CvFormApi}
-                            uuid={cv.uuid}
-                            onPersist={handlePersist}
-                        />
-                    </StepperContent>
-
-                    <StepperContent index={3}>
-                        <WorkExperienceSection
-                            form={form as unknown as CvFormApi}
-                            uuid={cv.uuid}
-                            onPersist={handlePersist}
-                        />
-                    </StepperContent>
-
-                    <StepperContent index={4}>
-                        <SkillsSection
-                            form={form as unknown as CvFormApi}
-                            uuid={cv.uuid}
-                            onPersist={handlePersist}
-                        />
-                    </StepperContent>
-
-                    <StepperContent index={5}>
-                        <TrainingSection
-                            form={form as unknown as CvFormApi}
-                            uuid={cv.uuid}
-                            onPersist={handlePersist}
-                        />
-                    </StepperContent>
-
-                    <StepperContent index={6}>
-                        <AdditionalInfoSection
-                            form={form as unknown as CvFormApi}
-                            onPersist={handlePersist}
-                        />
-                    </StepperContent>
-
-                    <StepperContent index={7}>
-                        <DocumentsSection uuid={cv.uuid} />
-                    </StepperContent>
-
-                    <StepperContent index={8}>
-                        <ReviewSection
-                            form={form as unknown as CvFormApi}
-                            cv={cv}
-                            onNavigateToStep={goToStep}
-                        />
-                    </StepperContent>
-                </StepperPanel>
-            </Stepper>
-
-            {saveMutation.error && (
-                <ErrorBanner
-                    message={getApiError(saveMutation.error) ?? t("errors.unknownTitle")}
+        <SectionedProfileWizard
+            steps={CV_WIZARD_STEPS}
+            currentStep={currentStep}
+            onStepChange={goToStep}
+            isDirty={isDirty}
+            savePending={saveMutation.isPending}
+            saveError={saveMutation.error}
+            submitPending={submitMutation.isPending}
+            submitErrors={submitErrors}
+            onPersist={handlePersist}
+            onValidate={handleValidateClick}
+            onSubmit={handleSubmit}
+            canSubmit={canSubmit}
+            labels={{
+                prevStep: t("cv.wizard.prevStep"),
+                nextStep: t("cv.wizard.nextStep"),
+                finalSubmit: t("cv.wizard.finalSubmit"),
+            }}
+            submitNote={
+                <p className="text-xs text-muted-foreground">
+                    {!cv.mobile_verified &&
+                        t("cv.wizard.mobileUnverifiedNote")}
+                    {cv.email &&
+                        !cv.email_verified &&
+                        form.state.values.email !== "" &&
+                        t("cv.wizard.emailUnverifiedNote")}
+                    {!validation.success &&
+                        t("cv.wizard.requiredIncomplete")}
+                </p>
+            }
+        >
+            <StepperContent index={0}>
+                <PersonalInfoSection
+                    form={form as unknown as CvFormApi}
+                    cv={cv}
+                    uuid={cv.uuid}
+                    onDefaultsSynced={syncDefaults}
                 />
-            )}
-            <SubmitErrors errors={submitErrors} />
+            </StepperContent>
 
-            {/* Navigation */}
-            <div className="flex items-center justify-between">
-                <div>
-                    {currentStep > 0 && (
-                        <Button
-                            type="button"
-                            variant="outline"
-                            onClick={() => goToStep(currentStep - 1)}
-                            disabled={
-                                saveMutation.isPending ||
-                                submitMutation.isPending
-                            }
-                        >
-                            <IconArrowRight className="size-4 ms-1 ltr:-scale-x-100" />
-                            {t("cv.wizard.prevStep")}
-                        </Button>
-                    )}
-                </div>
+            <StepperContent index={1}>
+                <ContactInfoSection form={form as unknown as CvFormApi} cv={cv} />
+            </StepperContent>
 
-                <div className="flex gap-2">
-                    {currentStep < CV_WIZARD_STEPS.length - 1 && (
-                        <Button
-                            type="button"
-                            variant="outline"
-                            onClick={handlePersist}
-                            disabled={
-                                saveMutation.isPending ||
-                                submitMutation.isPending ||
-                                !isDirty
-                            }
-                        >
-                            {saveMutation.isPending ? (
-                                <IconLoader2 className="size-4 animate-spin" />
-                            ) : (
-                                <IconChecks className="size-4" />
-                            )}
-                            {t("common.save")}
-                        </Button>
-                    )}
+            <StepperContent index={2}>
+                <EducationSection
+                    form={form as unknown as CvFormApi}
+                    uuid={cv.uuid}
+                    onPersist={handlePersist}
+                />
+            </StepperContent>
 
-                    {currentStep < CV_WIZARD_STEPS.length - 1 && (
-                        <Button
-                            type="button"
-                            variant="outline"
-                            onClick={handleValidateClick}
-                        >
-                            <IconClipboardCheck className="size-4" />
-                            {t("forms.validationTitle")}
-                        </Button>
-                    )}
+            <StepperContent index={3}>
+                <WorkExperienceSection
+                    form={form as unknown as CvFormApi}
+                    uuid={cv.uuid}
+                    onPersist={handlePersist}
+                />
+            </StepperContent>
 
-                    {currentStep < CV_WIZARD_STEPS.length - 1 && (
-                        <Button
-                            type="button"
-                            onClick={() => goToStep(currentStep + 1)}
-                            disabled={
-                                saveMutation.isPending ||
-                                submitMutation.isPending
-                            }
-                        >
-                            {t("cv.wizard.nextStep")}
-                            <IconArrowLeft className="size-4 me-1 ltr:-scale-x-100" />
-                        </Button>
-                    )}
+            <StepperContent index={4}>
+                <SkillsSection
+                    form={form as unknown as CvFormApi}
+                    uuid={cv.uuid}
+                    onPersist={handlePersist}
+                />
+            </StepperContent>
 
-                    {currentStep === CV_WIZARD_STEPS.length - 1 && (
-                        <div className="flex flex-col items-end gap-1">
-                            <Button
-                                type="button"
-                                onClick={handleSubmit}
-                                disabled={
-                                    submitMutation.isPending || !canSubmit
-                                }
-                            >
-                                {submitMutation.isPending ? (
-                                    <IconLoader2 className="size-4 animate-spin" />
-                                ) : (
-                                    <IconSend className="size-4" />
-                                )}
-                                {t("cv.wizard.finalSubmit")}
-                            </Button>
-                            {!canSubmit && (
-                                <p className="text-xs text-muted-foreground">
-                                    {!cv.mobile_verified &&
-                                        t("cv.wizard.mobileUnverifiedNote")}
-                                    {cv.email &&
-                                        !cv.email_verified &&
-                                        form.state.values.email !== "" &&
-                                        t("cv.wizard.emailUnverifiedNote")}
-                                    {!validation.success &&
-                                        t("cv.wizard.requiredIncomplete")}
-                                </p>
-                            )}
-                        </div>
-                    )}
-                </div>
-            </div>
-        </div>
+            <StepperContent index={5}>
+                <TrainingSection
+                    form={form as unknown as CvFormApi}
+                    uuid={cv.uuid}
+                    onPersist={handlePersist}
+                />
+            </StepperContent>
+
+            <StepperContent index={6}>
+                <AdditionalInfoSection
+                    form={form as unknown as CvFormApi}
+                    onPersist={handlePersist}
+                />
+            </StepperContent>
+
+            <StepperContent index={7}>
+                <DocumentsSection uuid={cv.uuid} />
+            </StepperContent>
+
+            <StepperContent index={8}>
+                <ReviewSection
+                    form={form as unknown as CvFormApi}
+                    cv={cv}
+                    onNavigateToStep={goToStep}
+                />
+            </StepperContent>
+        </SectionedProfileWizard>
     );
 }

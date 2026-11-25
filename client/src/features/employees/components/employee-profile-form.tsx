@@ -4,7 +4,6 @@ import {
     IconClipboardCheck,
     IconExclamationCircle,
     IconLoader2,
-    IconSend,
 } from "@tabler/icons-react";
 
 import { Button } from "@/components/ui/button";
@@ -14,6 +13,7 @@ import {
     useWizardState,
     useWizardSubmit,
     SubmitErrors,
+    WizardSubmitButton,
 } from "@/components/wizards";
 import { SectionTabNav } from "@/components/wizards/section-tab-nav";
 import { t } from "@/lib/i18n";
@@ -498,18 +498,12 @@ export function EmployeeProfileForm({ employee, header }: EmployeeProfileFormPro
                     <IconExclamationCircle className="size-4" />
                 </Button>
             )}
-            <Button
-                type="button"
+            <WizardSubmitButton
+                pending={submitMutation.isPending}
+                disabled={!canSubmit}
                 onClick={handleSubmit}
-                disabled={submitMutation.isPending || !canSubmit}
-            >
-                {submitMutation.isPending ? (
-                    <IconLoader2 className="size-4 animate-spin" />
-                ) : (
-                    <IconSend className="size-4" />
-                )}
-                {t("employees.profile.finalSubmit")}
-            </Button>
+                label={t("employees.profile.finalSubmit")}
+            />
         </>
     );
 
