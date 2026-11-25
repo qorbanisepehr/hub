@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { getRouteApi } from "@tanstack/react-router";
 import {
@@ -49,9 +49,9 @@ function localIso(date: Date): string {
     return `${year}-${month}-${day}`;
 }
 
-/** Default window: the last 7 days (the API caps the range at 92 days). */
-export function defaultFrom(): string {
-    const date = new Date();
+/** Default window start: the last 7 days before `todayIso` (pure). */
+export function defaultFrom(todayIso: string): string {
+    const date = new Date(`${todayIso}T00:00:00`);
     date.setDate(date.getDate() - 6);
     return localIso(date);
 }
@@ -86,11 +86,16 @@ export function AttendanceReportPage() {
 
     const { ensurePageInRange } = url;
 
+    // "Today" is read once per mount: reading the clock during render is
+    // impure (results would drift between renders), and the default window
+    // is only a fallback until the URL carries one.
+    const [todayIso] = useState(() => localIso(new Date()));
+
     // The window is required (historical report): when the URL carries no
     // window yet, default to the last 7 days. The FilterBar's Jalali
     // date pickers write straight into the URL state.
-    const dateFrom = url.activeValue("date_from") ?? defaultFrom();
-    const dateTo = url.activeValue("date_to") ?? localIso(new Date());
+    const dateFrom = url.activeValue("date_from") ?? defaultFrom(todayIso);
+    const dateTo = url.activeValue("date_to") ?? todayIso;
 
     const params: AttendanceListParams = {
         date_from: dateFrom,

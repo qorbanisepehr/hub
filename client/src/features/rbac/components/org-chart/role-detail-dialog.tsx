@@ -243,14 +243,40 @@ export function RoleDetailDialog({
     open: boolean;
     onOpenChange: (open: boolean) => void;
 }) {
-    const [tab, setTab] = useState("info");
-    const [selectedUserId, setSelectedUserId] = useState<number | null>(null);
-
-    const assignUserMutation = useAssignChartMember(role!.id);
-
+    // Guard BEFORE anything touches the role: the chart renders this dialog
+    // with a null role while a close is in flight, and the body below calls
+    // useAssignChartMember(role.id) — evaluating that on null used to crash
+    // the whole chart tree into the CatchBoundary. All hooks live in the
+    // inner component, which only mounts with a role in hand.
     if (!role) {
         return null;
     }
+
+    return (
+        <RoleDetailDialogBody
+            role={role}
+            roles={roles}
+            open={open}
+            onOpenChange={onOpenChange}
+        />
+    );
+}
+
+function RoleDetailDialogBody({
+    role,
+    roles,
+    open,
+    onOpenChange,
+}: {
+    role: RoleChartRole;
+    roles: RoleChartRole[];
+    open: boolean;
+    onOpenChange: (open: boolean) => void;
+}) {
+    const [tab, setTab] = useState("info");
+    const [selectedUserId, setSelectedUserId] = useState<number | null>(null);
+
+    const assignUserMutation = useAssignChartMember(role.id);
 
     const parent =
         role.parent_id != null

@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { AnyFieldApi } from "@tanstack/react-form";
 import {
     IconLoader2,
@@ -60,16 +60,19 @@ export function OtpVerifiedInput({
 
     const sourceValue = (sourceField.state.value as string) ?? "";
 
+    // "Was verified when the effect last ran": lets the effect below list
+    // sourceValue as a full dependency while still capturing the value only
+    // on the false→true transition — re-runs on keystrokes are a no-op.
+    const wasVerifiedRef = useRef(isVerified);
+
     useEffect(() => {
-        if (isVerified) {
+        if (isVerified && !wasVerifiedRef.current) {
             setInitialVerifiedValue(sourceValue);
             setIsEditing(false);
             setOtpSent(false);
         }
-        // Only reacts to verification transitions; re-running on every keystroke
-        // in sourceValue would fight the user while they edit the field.
-        // oxlint-disable-next-line react-hooks/exhaustive-deps -- transition-only effect
-    }, [isVerified]);
+        wasVerifiedRef.current = isVerified;
+    }, [isVerified, sourceValue]);
 
     const {
         otp,

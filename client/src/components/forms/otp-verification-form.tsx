@@ -62,12 +62,13 @@ export function OtpVerificationForm({
     const autoSendStarted = useRef(false);
 
     useEffect(() => {
+        // Auto-send at most once: the ref guard keeps this from re-firing on
+        // later identity churn of the deps (handleSend, a late autoSend).
         if (autoSend && !autoSendStarted.current) {
             autoSendStarted.current = true;
             void handleSend();
         }
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, []);
+    }, [autoSend, handleSend]);
 
     return (
         <div className={className}>

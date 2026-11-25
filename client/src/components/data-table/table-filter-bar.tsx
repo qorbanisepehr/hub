@@ -94,8 +94,9 @@ export function TableFilterBar({
 
     useEffect(() => {
         if (columnFiltersEqual(columnFilters, lastWrittenRef.current)) return;
-        setQuery(columnFiltersToQuery(columnFilters, fields, query));
-        // eslint-disable-next-line react-hooks/exhaustive-deps
+        // Functional update keeps `query` out of the closure (and the dep
+        // list) while still merging with the freshest query at commit time.
+        setQuery((prev) => columnFiltersToQuery(columnFilters, fields, prev));
     }, [columnFilters, fields]);
 
     return (

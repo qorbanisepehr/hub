@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { getRouteApi } from "@tanstack/react-router";
 import type {
     ColumnDef,
@@ -115,11 +115,17 @@ export function TagsSection() {
         url.activeSort?.desc ? "desc" : "asc",
     ].join("|");
 
+    // The ticked ids belonged to one result set; carrying them into
+    // another would make the bulk count a claim about rows nobody sees.
+    // Reading the scope through the ref comparison names it as a real
+    // dependency of the effect, so the reset stays tied to the scope
+    // actually changing (nothing is ticked before mount).
+    const lastSelectionScopeRef = useRef(selectionScope);
+
     useEffect(() => {
-        // The ticked ids belonged to one result set; carrying them into
-        // another would make the bulk count a claim about rows nobody sees.
+        if (lastSelectionScopeRef.current === selectionScope) return;
+        lastSelectionScopeRef.current = selectionScope;
         setRowSelection({});
-        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [selectionScope]);
 
     const smart = useSmartTagMerge(tags);

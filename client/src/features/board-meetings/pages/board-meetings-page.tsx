@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { getRouteApi } from "@tanstack/react-router";
 import { usePermission } from "@/features/auth/hooks/use-permission";
@@ -269,13 +269,20 @@ export function BoardMeetingsPage() {
         url.activeSort?.desc ? "desc" : "asc",
     ].join("|");
 
+    // Clear the selection when filters or sorting change: the ticked ids
+    // were chosen from one result set, and carrying them into another would
+    // make the bar's count a claim about rows nobody can see. Pagination is
+    // deliberately not in the signature — paging WITHIN the same filters is
+    // the same result set, only seen through a window. The ref comparison
+    // names the scope string as a read dependency (not a magic trigger), so
+    // the reset fires exactly when the result set changes; nothing can be
+    // ticked before mount, so skipping the initial run is safe.
+    const lastSelectionScopeRef = useRef(selectionScope);
+
     useEffect(() => {
-        // The effect's job is "selection outlived its result set" — the
-        // string above IS the condition, not a captured value the linter
-        // wants enumerated. Cleared unconditionally on first mount too,
-        // which is correct: nothing can be ticked before mount.
+        if (lastSelectionScopeRef.current === selectionScope) return;
+        lastSelectionScopeRef.current = selectionScope;
         setRowSelection({});
-        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [selectionScope]);
 
     const selectedIds = Object.keys(rowSelection)
