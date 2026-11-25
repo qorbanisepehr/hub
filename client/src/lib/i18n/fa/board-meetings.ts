@@ -218,6 +218,7 @@ export const boardMeetings = {
             "{count} جلسهٔ انتخاب‌شده در یک بسته قرار می‌گیرد.",
         build: "ساخت بسته",
         formatsLegend: "قالب‌های فایل",
+        noneSelected: "حداقل یک قالب را انتخاب کنید.",
         includeDocuments: "افزودن اسناد و پیوست‌ها",
         includeDocumentsHint: "برای افزودن اسناد، اجازهٔ دانلود اسناد لازم است.",
     },

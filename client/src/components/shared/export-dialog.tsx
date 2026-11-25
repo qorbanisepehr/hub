@@ -1,4 +1,9 @@
-import { useState } from "react";
+import {
+    type ComponentType,
+    type ReactNode,
+    useEffect,
+    useState,
+} from "react";
 import { toast } from "sonner";
 import {
     IconCheckbox,
@@ -20,8 +25,8 @@ export type ExportFormat = "xlsx" | "csv" | "pdf" | "docx";
 /** Formats rendered as one printed document (capped rows, forced human form). */
 export const DOCUMENT_FORMATS: ExportFormat[] = ["pdf", "docx"];
 
-export function isDocumentFormat(format: ExportFormat): boolean {
-    return DOCUMENT_FORMATS.includes(format);
+export function isDocumentFormat(format: string): boolean {
+    return (DOCUMENT_FORMATS as string[]).includes(format);
 }
 
 export type ExportPresentation = {
@@ -40,16 +45,45 @@ export type ExportFieldOption = {
     label: string;
 };
 
-type ExportDialogProps = {
+/**
+ * Throw from `onExport` to stop the export with your own sentence as the error
+ * toast — for validation the shell cannot know about: a scope that still needs
+ * a root, a selection that must not be empty. An empty message stops silently,
+ * for a caller that has already said its piece (with a richer toast of its own).
+ * Any other thrown value keeps the usual treatment: the server's sentence, or
+ * the generic failure.
+ */
+export class ExportRejected extends Error {}
+
+type FormatOption<F extends string> = { value: F; label: string };
+
+type ExportDialogProps<F extends string> = {
     open: boolean;
     onOpenChange: (open: boolean) => void;
     title: string;
     description?: string;
-    /** Field catalog from the backend fields endpoint. */
+    /** Field catalog from the backend fields endpoint (columns or sections). */
     fields: ExportFieldOption[];
     fieldsLoading?: boolean;
-    /** Formats offered, in display order. Defaults to xlsx + csv. */
-    formats?: { value: ExportFormat; label: string }[];
+    /** Legend over the picker — "columns" for tabular exports, "sections" for sheets. */
+    fieldsLabel?: string;
+    /** Note under the legend, when the domain has something to say about it. */
+    fieldsNote?: string;
+    /**
+     * Formats offered, in display order. Defaults to xlsx + csv. Empty hides
+     * the format section entirely, for an export whose format list is itself
+     * the picker (the bundle's renderings).
+     */
+    formats?: FormatOption<F>[];
+    /** Note under the format choice, when the format needs one. */
+    formatNote?: string;
+    /**
+     * Controlled format — for a caller whose template library or layout depends
+     * on it. When given, the shell displays and reports this value and the
+     * caller owns resetting it; when omitted, the shell owns the choice.
+     */
+    format?: F;
+    onFormatChange?: (format: F) => void;
     /** Human-readable summary of the filters the export will honor. */
     activeFilters?: string[];
     /**
@@ -64,59 +98,150 @@ type ExportDialogProps = {
      * other formats silently ignore it.
      */
     showDetailSheets?: boolean;
+    /**
+     * What an untouched picker means. "none" (default): nothing checked, and
+     * an untouched or fully-unchecked picker exports every column — the
+     * tabular convention. "all": everything checked in catalog order, where
+     * removing the last check means "print none of them" — the sheet
+     * convention, and a valid submit. A list: exactly those keys start
+     * checked, and arriving at zero picked blocks the submit — a seeded
+     * selection that lost everything has nothing left to build.
+     */
+    initialSelection?: "none" | "all" | string[];
+    /**
+     * Amber sentence shown when nothing is picked in a non-"none" dialog, so
+     * an explicit empty is said out loud instead of looking like "everything".
+     */
+    emptySelectionWarning?: string;
+    /**
+     * Domain controls the shell knows nothing about — a scope picker, a
+     * template list, an include toggle — rendered between the format choice
+     * and the picker. The caller owns the state; `onExport` closes over it.
+     */
+    extensions?: ReactNode;
+    /** Blocks the submit button while the inputs are still arriving. */
+    disabled?: boolean;
     /** Runs the export request; throw to surface the error toast. */
     onExport: (options: {
         fields: string[];
-        format: ExportFormat;
+        format: F;
         presentation: ExportPresentation;
     }) => Promise<void>;
     /** Optional fill-and-import template download. */
-    onTemplate?: (format: ExportFormat) => Promise<void>;
-    successMessage?: string;
+    onTemplate?: (format: F) => Promise<void>;
+    /** Toast after a successful export; `null` when the file itself is the feedback. */
+    successMessage?: string | null;
+    /** Submit button wording, when "download" is the wrong verb (a queued build). */
+    submitLabel?: string;
+    /** Submit button icon; defaults to the download arrow. */
+    submitIcon?: ComponentType<{ className?: string }>;
 };
 
-const DEFAULT_FORMATS: { value: ExportFormat; label: string }[] = [
+const DEFAULT_FORMATS: FormatOption<string>[] = [
     { value: "xlsx", label: t("export.formatXlsx") },
     { value: "csv", label: t("export.formatCsv") },
 ];
 
+const DEFAULT_PRESENTATION: ExportPresentation = {
+    headers: "label",
+    calendar: "persian",
+    digits: "latin",
+    detailSheets: false,
+};
+
 const NO_FILTERS: string[] = [];
 
 /**
- * Shared export dialog: format choice, field picker (empty = all columns),
- * the active-filter summary, and an optional template download. The caller
- * owns the request itself — the dialog owns the choices and the feedback.
+ * Shared export dialog: format choice, field picker, the active-filter summary,
+ * an extension slot for domain controls, and an optional template download.
+ * The caller owns the request itself — the dialog owns the choices and the
+ * feedback.
+ *
+ * THE CHOICES ARE FOR ONE EXPORT. Every open starts from the defaults again —
+ * the difference between "print this one differently" and "from now on" — so a
+ * reopened dialog never inherits the last answer.
+ *
+ * THE PICKER SPEAKS IN CATALOG ORDER. The emitted field list is the catalog's
+ * order, not the order the boxes were ticked, because the server prints what
+ * it is given in the order it is given it, and re-checking a box must not move
+ * that section to the end.
  */
-export function ExportDialog({
+export function ExportDialog<F extends string = ExportFormat>({
     open,
     onOpenChange,
     title,
     description,
     fields,
     fieldsLoading = false,
-    formats = DEFAULT_FORMATS,
+    fieldsLabel = t("export.columns"),
+    fieldsNote,
+    formats = DEFAULT_FORMATS as FormatOption<F>[],
+    formatNote,
+    format: formatProp,
+    onFormatChange,
     activeFilters = NO_FILTERS,
     showPresentation = false,
     showDetailSheets = false,
+    initialSelection = "none",
+    emptySelectionWarning,
+    extensions,
+    disabled = false,
     onExport,
     onTemplate,
     successMessage = t("export.success"),
-}: ExportDialogProps) {
-    const [format, setFormat] = useState<ExportFormat>(
-        formats[0]?.value ?? "xlsx",
+    submitLabel = t("export.download"),
+    submitIcon: SubmitIcon = IconDownload,
+}: ExportDialogProps<F>) {
+    const [internalFormat, setInternalFormat] = useState<F>(
+        formatProp ?? formats[0]?.value ?? ("xlsx" as F),
     );
-    const [presentation, setPresentation] = useState<ExportPresentation>({
-        headers: "label",
-        calendar: "persian",
-        digits: "latin",
-        detailSheets: false,
-    });
-    const [selectedFields, setSelectedFields] = useState<string[]>([]);
+    const format = formatProp ?? internalFormat;
+    const [presentation, setPresentation] = useState<ExportPresentation>(
+        DEFAULT_PRESENTATION,
+    );
+    // null is "untouched": every key in the "all" convention, nothing picked
+    // in the "none" one. An array — including an empty one — is an explicit
+    // choice, which is what lets "just this once, without that section" and
+    // "print none of them" both be sayable.
+    const [picked, setPicked] = useState<string[] | null>(
+        Array.isArray(initialSelection) ? initialSelection : null,
+    );
     const [isExporting, setIsExporting] = useState(false);
     const [isTemplateDownloading, setIsTemplateDownloading] = useState(false);
 
+    // A fresh open starts from the defaults. Done during render (the
+    // React-endorsed way to adjust state on a prop change) so the reset uses
+    // this render's props without listing them as effect dependencies.
+    const [lastOpen, setLastOpen] = useState(open);
+    if (open !== lastOpen) {
+        setLastOpen(open);
+        if (open) {
+            setInternalFormat(
+                formatProp ?? formats[0]?.value ?? ("xlsx" as F),
+            );
+            setPresentation(DEFAULT_PRESENTATION);
+            setPicked(Array.isArray(initialSelection) ? initialSelection : null);
+        }
+    }
+
+    const allKeys = fields.map((field) => field.key);
+    const chosen =
+        picked ?? (initialSelection === "all" ? allKeys : []);
+
+    // A seeded selection that lost every pick has nothing left to build, so
+    // the button refuses here rather than the server. The "all" convention
+    // stays submittable at zero — an explicit "print none of them" is a real
+    // answer there, not a dead one.
+    const emptyIsDeadEnd =
+        Array.isArray(initialSelection) && chosen.length === 0;
+
+    const isChecked = (key: string) =>
+        initialSelection === "all"
+            ? picked === null || picked.includes(key)
+            : picked !== null && picked.includes(key);
+
     const allSelected =
-        fields.length > 0 && selectedFields.length === fields.length;
+        fields.length > 0 && allKeys.every((key) => isChecked(key));
 
     // PDF/Word route through the kernel's document bridge, which forces the
     // human presentation (label headers, Jalali dates, Persian digits) and
@@ -124,25 +249,52 @@ export function ExportDialog({
     const isDocument = isDocumentFormat(format);
 
     const toggleField = (key: string) => {
-        setSelectedFields((prev) =>
-            prev.includes(key)
-                ? prev.filter((k) => k !== key)
-                : [...prev, key],
-        );
+        setPicked((prev) => {
+            const base = prev ?? (initialSelection === "all" ? allKeys : []);
+            return base.includes(key)
+                ? base.filter((k) => k !== key)
+                : [...base, key];
+        });
     };
 
     const toggleAll = () => {
-        setSelectedFields(allSelected ? [] : fields.map((f) => f.key));
+        setPicked(allSelected ? [] : allKeys);
     };
+
+    // Keys the catalog no longer offers are dropped when it (re)arrives, so a
+    // remembered selection cannot submit a format or section the server
+    // refuses. An untouched picker stays untouched.
+    useEffect(() => {
+        if (fields.length === 0) return;
+        const keys = new Set(fields.map((field) => field.key));
+        setPicked((prev) =>
+            prev === null || prev.every((key) => keys.has(key))
+                ? prev
+                : prev.filter((key) => keys.has(key)),
+        );
+    }, [fields]);
 
     const handleExport = async () => {
         setIsExporting(true);
         try {
-            await onExport({ fields: selectedFields, format, presentation });
-            toast.success(successMessage);
+            // Catalog order, not tick order: the server prints what it is
+            // given in the order it is given it.
+            const ordered = allKeys.filter((key) => chosen.includes(key));
+            await onExport({
+                fields: ordered,
+                format,
+                presentation,
+            });
+            if (successMessage !== null) {
+                toast.success(successMessage);
+            }
             onOpenChange(false);
         } catch (err) {
-            toast.error(getApiError(err) ?? t("export.failed"));
+            if (err instanceof ExportRejected) {
+                if (err.message) toast.error(err.message);
+            } else {
+                toast.error(getApiError(err) ?? t("export.failed"));
+            }
         } finally {
             setIsExporting(false);
         }
@@ -155,10 +307,19 @@ export function ExportDialog({
             await onTemplate(format);
             toast.success(t("export.templateSuccess"));
         } catch (err) {
-            toast.error(getApiError(err) ?? t("export.templateFailed"));
+            if (err instanceof ExportRejected) {
+                if (err.message) toast.error(err.message);
+            } else {
+                toast.error(getApiError(err) ?? t("export.templateFailed"));
+            }
         } finally {
             setIsTemplateDownloading(false);
         }
+    };
+
+    const chooseFormat = (next: F) => {
+        setInternalFormat(next);
+        onFormatChange?.(next);
     };
 
     return (
@@ -188,13 +349,16 @@ export function ExportDialog({
                             {t("export.template")}
                         </Button>
                     )}
-                    <Button onClick={handleExport} disabled={isExporting}>
+                    <Button
+                        onClick={handleExport}
+                        disabled={isExporting || disabled || emptyIsDeadEnd}
+                    >
                         {isExporting ? (
                             <IconLoader2 className="size-4 animate-spin" />
                         ) : (
-                            <IconDownload className="size-4" />
+                            <SubmitIcon className="size-4" />
                         )}
-                        {t("export.download")}
+                        {submitLabel}
                     </Button>
                 </>
             }
@@ -343,43 +507,51 @@ export function ExportDialog({
                     </div>
                 )}
 
-                <div className="space-y-2">
-                    <Label>{t("export.fileFormat")}</Label>
-                    <RadioGroup
-                        value={format}
-                        onValueChange={(value) =>
-                            setFormat(value as ExportFormat)
-                        }
-                        className="flex flex-wrap gap-4"
-                    >
-                        {formats.map((option) => (
-                            <div
-                                key={option.value}
-                                className="flex items-center gap-2"
-                            >
-                                <RadioGroupItem
-                                    value={option.value}
-                                    id={`export-format-${option.value}`}
-                                />
-                                <Label
-                                    htmlFor={`export-format-${option.value}`}
-                                    className="font-normal cursor-pointer"
+                {formats.length > 0 && (
+                    <div className="space-y-2">
+                        <Label>{t("export.fileFormat")}</Label>
+                        <RadioGroup
+                            value={format}
+                            onValueChange={(value) => chooseFormat(value as F)}
+                            className="flex flex-wrap gap-4"
+                        >
+                            {formats.map((option) => (
+                                <div
+                                    key={option.value}
+                                    className="flex items-center gap-2"
                                 >
-                                    {option.label}
-                                </Label>
-                            </div>
-                        ))}
-                    </RadioGroup>
-                    {isDocument && (
-                        <p className="text-xs text-muted-foreground">
-                            {t("export.documentFormatHint")}
-                        </p>
-                    )}
-                </div>
+                                    <RadioGroupItem
+                                        value={option.value}
+                                        id={`export-format-${option.value}`}
+                                    />
+                                    <Label
+                                        htmlFor={`export-format-${option.value}`}
+                                        className="font-normal cursor-pointer"
+                                    >
+                                        {option.label}
+                                    </Label>
+                                </div>
+                            ))}
+                        </RadioGroup>
+                        {isDocument ? (
+                            <p className="text-xs text-muted-foreground">
+                                {t("export.documentFormatHint")}
+                            </p>
+                        ) : (
+                            formatNote && (
+                                <p className="text-xs text-muted-foreground">
+                                    {formatNote}
+                                </p>
+                            )
+                        )}
+                    </div>
+                )}
+
+                {extensions}
 
                 <div className="space-y-2">
                     <div className="flex items-center justify-between">
-                        <Label>{t("export.columns")}</Label>
+                        <Label>{fieldsLabel}</Label>
                         <Button
                             variant="ghost"
                             size="sm"
@@ -397,11 +569,23 @@ export function ExportDialog({
                                 : t("export.selectAll")}
                         </Button>
                     </div>
-                    {selectedFields.length === 0 && (
+                    {fieldsNote && (
                         <p className="text-xs text-muted-foreground">
-                            {t("export.noSelectionHint")}
+                            {fieldsNote}
                         </p>
                     )}
+                    {chosen.length === 0 &&
+                        (initialSelection === "none" ? (
+                            <p className="text-xs text-muted-foreground">
+                                {t("export.noSelectionHint")}
+                            </p>
+                        ) : (
+                            emptySelectionWarning && (
+                                <p className="text-xs text-amber-700">
+                                    {emptySelectionWarning}
+                                </p>
+                            )
+                        ))}
                     {fieldsLoading ? (
                         <div className="text-muted-foreground flex items-center gap-2 py-4 text-sm">
                             <IconLoader2 className="size-4 animate-spin" />
@@ -416,9 +600,7 @@ export function ExportDialog({
                                 >
                                     <Checkbox
                                         id={`export-field-${field.key}`}
-                                        checked={selectedFields.includes(
-                                            field.key,
-                                        )}
+                                        checked={isChecked(field.key)}
                                         onCheckedChange={() =>
                                             toggleField(field.key)
                                         }

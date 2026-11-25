@@ -19,6 +19,8 @@ import {
     dismissMeetingSummary,
     fetchBoardMeeting,
     fetchBoardMeetings,
+    fetchBundleFormats,
+    fetchBoardMeetingExportFields,
     fetchLiveSummaryBatches,
     fetchMeetingDocuments,
     fetchSummaryCandidates,
@@ -541,5 +543,42 @@ export function useDeleteMeetingDocument(meetingId: number | string) {
                 queryKey: boardMeetingKeys.detail(meetingId),
             });
         },
+    });
+}
+
+/**
+ * The registry export's column catalogue. Fetched only while the export
+ * dialog is open, and cached in the query-keys factory so the list page no
+ * longer owns a raw cache key.
+ */
+export function useBoardMeetingExportFields(enabled: boolean) {
+    return useQuery({
+        queryKey: boardMeetingKeys.exportFields(),
+        queryFn: async () => {
+            const { data } = await fetchBoardMeetingExportFields();
+            return data.data;
+        },
+        enabled,
+        staleTime: 5 * 60 * 1000,
+    });
+}
+
+/**
+ * The formats a bundle can be rendered in, with the server's labels.
+ *
+ * Read through the query-keys factory like every other cache entry, with no
+ * staleTime: the old dialog refetched on every open, and a list written in
+ * this file would go stale silently — the dialog would stop offering a format
+ * the server is happy to produce, and the only symptom would be a user asking
+ * why there is no such button.
+ */
+export function useBundleFormats(enabled: boolean) {
+    return useQuery({
+        queryKey: boardMeetingKeys.bundleFormats(),
+        queryFn: async () => {
+            const { data } = await fetchBundleFormats();
+            return data.data;
+        },
+        enabled,
     });
 }

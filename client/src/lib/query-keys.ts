@@ -145,6 +145,12 @@ export const boardMeetingKeys = {
     /** The bulk runs still producing, so the table page can offer to stop them. */
     liveSummaryBatches: () =>
         [...boardMeetingKeys.all, "summary-batches"] as const,
+    /** The registry export's column catalogue. */
+    exportFields: () =>
+        [...boardMeetingKeys.all, "export-fields"] as const,
+    /** The bundle's renderable formats, straight from the writer registry. */
+    bundleFormats: () =>
+        [...boardMeetingKeys.all, "bundle-formats"] as const,
 };
 
 export const tagKeys = {

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQueryClient } from "@tanstack/react-query";
 import { getRouteApi } from "@tanstack/react-router";
 import { usePermission } from "@/features/auth/hooks/use-permission";
 import {
@@ -42,7 +42,7 @@ import {
     todayJalaliMonth,
     type JalaliMonth,
 } from "@/lib/jalali";
-import { exportBoardMeetings, fetchBoardMeetingExportFields } from "../api";
+import { exportBoardMeetings } from "../api";
 import type { RowSelectionState } from "@tanstack/react-table";
 
 import { boardMeetingColumns } from "../columns";
@@ -56,7 +56,7 @@ import {
     type CalendarSpan,
 } from "../components/meeting-calendar";
 import { MeetingCard } from "../components/meeting-card";
-import { useBoardMeetings, useSyncBoardMeetings } from "../hooks";
+import { useBoardMeetings, useBoardMeetingExportFields, useSyncBoardMeetings } from "../hooks";
 import type { BoardMeetingDto, BoardMeetingListParams } from "../types";
 
 /** A month calendar fetches the month at once, not one page of it. */
@@ -244,15 +244,8 @@ export function BoardMeetingsPage() {
 
     const { data: tagOptions } = useTagOptions(undefined);
 
-    const { data: exportFields, isLoading: exportFieldsLoading } = useQuery({
-        queryKey: ["board-meeting-export-fields"],
-        queryFn: async () => {
-            const { data: fields } = await fetchBoardMeetingExportFields();
-            return fields.data;
-        },
-        enabled: isExportOpen,
-        staleTime: 5 * 60 * 1000,
-    });
+    const { data: exportFields, isLoading: exportFieldsLoading } =
+        useBoardMeetingExportFields(isExportOpen);
 
     const refresh = () =>
         queryClient.invalidateQueries({ queryKey: boardMeetingKeys.all });

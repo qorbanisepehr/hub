@@ -10,7 +10,7 @@ export type {
     ExportPresentation,
     ExportFieldOption,
 } from './export-dialog';
-export { isDocumentFormat, DOCUMENT_FORMATS } from './export-dialog';
+export { isDocumentFormat, DOCUMENT_FORMATS, ExportRejected } from './export-dialog';
 export { ImageUpload } from './image-upload';
 export { QrCode } from './qr-code';
 export { RepeaterEmptyState } from './repeater-empty-state';
