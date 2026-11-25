@@ -38,7 +38,7 @@ import type {
     RunProgress,
     RunState,
     RunStep,
-} from "@/features/realtime/types";
+} from "@/lib/realtime/types";
 import { RunStatus } from "./run-status";
 import {
     SUMMARY_FIELDS,

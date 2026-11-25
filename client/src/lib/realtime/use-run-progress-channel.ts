@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 
 import { useAuth } from "@/features/auth/hooks/use-auth";
-import { getEcho } from "@/lib/echo";
+import { getEcho } from "./echo";
 
 import {
     RUN_PROGRESS_EVENT,

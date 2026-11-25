@@ -17,7 +17,7 @@ import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import { usePermissionsSearch } from "@/features/rbac/hooks/use-permissions";
 import { PAGINATION, DEBOUNCE } from "@/lib/constants";
 
-interface PermissionAddModalProps {
+interface PermissionAddDialogProps {
     open: boolean;
     onOpenChange: (open: boolean) => void;
     selectedPermissionIds: number[];
@@ -303,13 +303,13 @@ function PermissionsTab({
     );
 }
 
-export function PermissionAddModal({
+export function PermissionAddDialog({
     open,
     onOpenChange,
     selectedPermissionIds,
     onGroupToggle,
     onPermissionToggle,
-}: PermissionAddModalProps) {
+}: PermissionAddDialogProps) {
     const [tab, setTab] = useState("groups");
 
     return (

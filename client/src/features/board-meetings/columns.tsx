@@ -4,7 +4,7 @@ import { Badge } from "@/components/ui/badge";
 import { toPersianDate } from "@/lib/date-format";
 import { t } from "@/lib/i18n";
 import { toPersianDigits } from "@/lib/jalali";
-import { activityOfSubject, useAgentActivity } from "@/lib/run-activity";
+import { activityOfSubject, useAgentActivity } from "@/lib/realtime/run-activity";
 import { IconEye, IconMessage2Ai } from "@tabler/icons-react";
 import { Link } from "@tanstack/react-router";
 import { type ColumnDef, type StockFeatures } from "@tanstack/react-table";

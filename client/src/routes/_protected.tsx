@@ -12,7 +12,7 @@ import { requireAuth } from "@/features/auth/guards";
 import { NotificationListener } from "@/features/notifications/components/notification-listener";
 import { ensureFormOptions } from "@/features/form-options/hooks/use-form-options";
 import { queryClient } from "@/lib/query-client";
-import { RunActivityListener } from "@/lib/run-activity";
+import { RunActivityListener } from "@/lib/realtime/run-activity";
 import { ErrorPage } from "@/components/layout";
 import { PageTransition } from "@/components/motion";
 import { CommandPaletteProvider } from "@/components/command-palette";

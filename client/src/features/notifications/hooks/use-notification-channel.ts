@@ -3,7 +3,7 @@ import { useQueryClient } from "@tanstack/react-query";
 
 import { useAuth } from "@/features/auth/hooks/use-auth";
 import type { AppNotification } from "@/features/notifications/types";
-import { getEcho } from "@/lib/echo";
+import { getEcho } from "@/lib/realtime/echo";
 import { notificationKeys } from "@/lib/query-keys";
 
 import { useRealtimeNotificationToast } from "./use-realtime-notification-toast";

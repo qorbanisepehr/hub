@@ -6,8 +6,8 @@ import {
     RUN_PROGRESS_EVENT,
     runStepOf,
     type RunProgress,
-} from "@/features/realtime/types";
-import { getEcho } from "@/lib/echo";
+} from "./types";
+import { getEcho } from "./echo";
 import { aiKeys } from "@/lib/query-keys";
 
 /**

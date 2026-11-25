@@ -73,9 +73,9 @@ import {
     type AiProviderDto,
 } from "@/features/ai/types";
 import { usePermission } from "@/features/auth/components/permission-guard";
-import { useRunProgressChannel } from "@/features/realtime/use-run-progress-channel";
+import { useRunProgressChannel } from "@/lib/realtime/use-run-progress-channel";
 import { t } from "@/lib/i18n";
-import { agentActivityRollup, useAgentActivity } from "@/lib/run-activity";
+import { agentActivityRollup, useAgentActivity } from "@/lib/realtime/run-activity";
 import { getApiError } from "@/lib/error-utils";
 import { PERMISSIONS } from "@/lib/permissions";
 

@@ -1,7 +1,7 @@
 import { IconCheck, IconClock, IconLoader2 } from "@tabler/icons-react";
 
 import { Badge } from "@/components/ui/badge";
-import type { AgentActivity } from "@/lib/run-activity";
+import type { AgentActivity } from "@/lib/realtime/run-activity";
 import { t } from "@/lib/i18n";
 
 /**

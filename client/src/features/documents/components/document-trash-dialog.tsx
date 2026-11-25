@@ -17,19 +17,19 @@ import {
 import type { Document } from "@/features/documents/types";
 import { DocumentTrashTable } from "./document-trash-table";
 
-type DocumentTrashModalProps = {
+type DocumentTrashDialogProps = {
     open: boolean;
     onOpenChange: (open: boolean) => void;
     documentableType?: string;
     documentableId?: number;
 };
 
-export function DocumentTrashModal({
+export function DocumentTrashDialog({
     open,
     onOpenChange,
     documentableType,
     documentableId,
-}: DocumentTrashModalProps) {
+}: DocumentTrashDialogProps) {
     const queryClient = useQueryClient();
     const [restoringIds, setRestoringIds] = React.useState<Set<number>>(
         new Set(),

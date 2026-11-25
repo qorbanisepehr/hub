@@ -11,9 +11,9 @@ import { PERMISSIONS } from "@/lib/permissions";
 import { usePermission } from "@/features/auth/components/permission-guard";
 import type { DocumentCapabilities } from "@/hooks/use-entity-documents";
 import { DocumentList } from "./document-list";
-import { DocumentUploadModal } from "./document-upload-modal";
-import { DocumentTrashModal } from "./document-trash-modal";
-import { DocumentLibraryModal } from "./document-library-modal";
+import { DocumentUploadDialog } from "./document-upload-dialog";
+import { DocumentTrashDialog } from "./document-trash-dialog";
+import { DocumentLibraryDialog } from "./document-library-dialog";
 
 type DocumentSectionProps = {
     documentableType: string;
@@ -106,20 +106,20 @@ export function DocumentSection({
 
             {showActions && (
                 <>
-                    <DocumentUploadModal
+                    <DocumentUploadDialog
                         documentableType={documentableType}
                         documentableId={documentableId}
                         open={uploadOpen}
                         onOpenChange={setUploadOpen}
                     />
-                    <DocumentTrashModal
+                    <DocumentTrashDialog
                         open={trashOpen}
                         onOpenChange={setTrashOpen}
                         documentableType={documentableType}
                         documentableId={documentableId}
                     />
                     {canSelectFromLibrary && (
-                        <DocumentLibraryModal
+                        <DocumentLibraryDialog
                             open={libraryOpen}
                             onOpenChange={setLibraryOpen}
                             employeeId={documentableId}

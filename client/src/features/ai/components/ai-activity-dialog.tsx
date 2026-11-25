@@ -17,7 +17,7 @@ import {
 } from "@/components/ui/dialog";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { t } from "@/lib/i18n";
-import type { AgentActivity } from "@/lib/run-activity";
+import type { AgentActivity } from "@/lib/realtime/run-activity";
 import { toPersianRelative } from "@/lib/date-format";
 import type { AiAgentDto } from "../types";
 import { AgentRunBadge } from "./agent-run-badge";

@@ -45,7 +45,7 @@ import {
     type DocumentBundlePlanRow,
     type DocumentBundleRejected,
     type ImportEntity,
-} from "./api";
+} from "../api";
 
 type Phase = "upload" | "preview" | "report";
 

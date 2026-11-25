@@ -5,19 +5,19 @@ import { Button } from "@/components/ui/button";
 import { t } from "@/lib/i18n";
 import { DocumentUploadForm } from "./document-upload-form";
 
-type DocumentUploadModalProps = {
+type DocumentUploadDialogProps = {
     documentableType: string;
     documentableId: number;
     open: boolean;
     onOpenChange: (open: boolean) => void;
 };
 
-export function DocumentUploadModal({
+export function DocumentUploadDialog({
     documentableType,
     documentableId,
     open,
     onOpenChange,
-}: DocumentUploadModalProps) {
+}: DocumentUploadDialogProps) {
     const [isDirty, setIsDirty] = useState(false);
     const [confirmClose, setConfirmClose] = useState(false);
 

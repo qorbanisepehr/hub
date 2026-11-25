@@ -14,7 +14,7 @@ import { EmptyState } from "@/components/layout/empty-state";
 import { ResponsiveDialog } from "@/components/ui/responsive-dialog";
 import { useInfiniteScroll } from "@/hooks/use-infinite-scroll";
 
-type SearchSelectModalProps<T> = {
+type SearchSelectDialogProps<T> = {
     items: T[];
     isLoading?: boolean;
     isFetchingNextPage?: boolean;
@@ -105,11 +105,11 @@ const SkeletonList = memo(function SkeletonList() {
     );
 });
 
-const ModalEmptyState = memo(function ModalEmptyState({ text }: { text: string }) {
+const DialogEmptyState = memo(function DialogEmptyState({ text }: { text: string }) {
     return <EmptyState icon={IconSearch} message={text} variant="compact" />;
 });
 
-export function SearchSelectModal<T>({
+export function SearchSelectDialog<T>({
     items,
     isLoading = false,
     isFetchingNextPage = false,
@@ -132,7 +132,7 @@ export function SearchSelectModal<T>({
     getItemSubLabel,
     getItemDisabled,
     className,
-}: SearchSelectModalProps<T>) {
+}: SearchSelectDialogProps<T>) {
     const [open, setOpen] = useState(false);
 
     const { scrollRef } = useInfiniteScroll({
@@ -236,7 +236,7 @@ export function SearchSelectModal<T>({
                     {isLoading ? (
                         <SkeletonList />
                     ) : items.length === 0 ? (
-                        <ModalEmptyState
+                        <DialogEmptyState
                             text={
                                 searchQuery ? t("common.noResults") : emptyText
                             }

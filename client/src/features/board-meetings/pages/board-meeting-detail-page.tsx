@@ -41,7 +41,7 @@ import { MeetingStats } from "../components/meeting-stats";
 import {
     useRunProgressChannel,
     useRunStates,
-} from "@/features/realtime/use-run-progress-channel";
+} from "@/lib/realtime/use-run-progress-channel";
 
 import { MeetingSummarySection } from "../components/meeting-summary-section";
 import { MeetingTagChips } from "../components/meeting-tag-chips";

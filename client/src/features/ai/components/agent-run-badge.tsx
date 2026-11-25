@@ -3,7 +3,7 @@ import { IconClock, IconLoader2 } from "@tabler/icons-react";
 
 import { Badge } from "@/components/ui/badge";
 import { t } from "@/lib/i18n";
-import type { AgentActivity } from "@/lib/run-activity";
+import type { AgentActivity } from "@/lib/realtime/run-activity";
 
 /**
  * «در حال اجرا» beside an agent that is running, with how long it has been.

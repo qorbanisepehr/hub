@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { t } from "@/lib/i18n";
-import { SearchSelectModal } from "@/components/shared/search-select-modal";
+import { SearchSelectDialog } from "@/components/shared/search-select-dialog";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import { useUserSearchSelect } from "@/features/rbac/hooks/use-users";
 import { DEBOUNCE } from "@/lib/constants";
@@ -40,7 +40,7 @@ export function UserSearchSelect({
     const filteredItems = allItems.filter((u) => !excludeIds.includes(u.id));
 
     return (
-        <SearchSelectModal
+        <SearchSelectDialog
             items={filteredItems}
             isLoading={isLoading}
             isFetchingNextPage={isFetchingNextPage}

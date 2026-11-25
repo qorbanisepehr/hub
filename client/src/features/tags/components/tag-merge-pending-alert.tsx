@@ -7,7 +7,7 @@ import {
     AlertTitle,
 } from "@/components/ui/alert";
 import { Spinner } from "@/components/ui/spinner";
-import type { RunProgressDetail } from "@/features/realtime/types";
+import type { RunProgressDetail } from "@/lib/realtime/types";
 import type { TagMergeFocus } from "../types";
 import { t } from "@/lib/i18n";
 

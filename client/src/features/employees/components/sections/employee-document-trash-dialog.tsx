@@ -14,17 +14,17 @@ import {
     useRestoreEmployeeDocument,
 } from "@/features/employees/hooks/use-employee-documents";
 
-type EmployeeDocumentTrashModalProps = {
+type EmployeeDocumentTrashDialogProps = {
     open: boolean;
     onOpenChange: (open: boolean) => void;
     employeeId: number;
 };
 
-export function EmployeeDocumentTrashModal({
+export function EmployeeDocumentTrashDialog({
     open,
     onOpenChange,
     employeeId,
-}: EmployeeDocumentTrashModalProps) {
+}: EmployeeDocumentTrashDialogProps) {
     const [restoringIds, setRestoringIds] = React.useState<Set<number>>(
         new Set(),
     );

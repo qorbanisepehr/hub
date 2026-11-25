@@ -25,7 +25,7 @@ import {
 } from "@/features/documents/api";
 import type { Document } from "@/features/documents/types";
 
-type DocumentLibraryModalProps = {
+type DocumentLibraryDialogProps = {
     employeeId: number;
     open: boolean;
     onOpenChange: (open: boolean) => void;
@@ -36,11 +36,11 @@ type DocumentLibraryModalProps = {
  * a fresh Document + usage on the same employee (the source stays untouched —
  * the backend never shares identities).
  */
-export function DocumentLibraryModal({
+export function DocumentLibraryDialog({
     employeeId,
     open,
     onOpenChange,
-}: DocumentLibraryModalProps) {
+}: DocumentLibraryDialogProps) {
     const queryClient = useQueryClient();
     const [selectingId, setSelectingId] = React.useState<number | null>(null);
 

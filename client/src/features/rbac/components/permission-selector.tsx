@@ -11,7 +11,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { RepeaterEmptyState } from "@/components/shared";
 import { t } from "@/lib/i18n";
 import { usePermissions } from "@/features/rbac/hooks/use-permissions";
-import { PermissionAddModal } from "@/features/rbac/components/permission-add-modal";
+import { PermissionAddDialog } from "@/features/rbac/components/permission-add-dialog";
 
 interface PermissionSelectorProps {
     selectedPermissionIds: number[];
@@ -319,7 +319,7 @@ export function PermissionSelector({
                 </div>
             )}
 
-            <PermissionAddModal
+            <PermissionAddDialog
                 open={modalOpen}
                 onOpenChange={setModalOpen}
                 selectedPermissionIds={selectedPermissionIds}

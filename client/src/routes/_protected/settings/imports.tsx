@@ -6,11 +6,11 @@ import { requirePermission } from "@/features/auth/guards";
 import { PERMISSIONS } from "@/lib/permissions";
 
 const ImportSection = lazy(() =>
-    import("@/features/imports/import-section").then((m) => ({ default: m.ImportSection }))
+    import("@/features/imports/components/import-section").then((m) => ({ default: m.ImportSection }))
 );
 
 const DocumentBundleImport = lazy(() =>
-    import("@/features/imports/document-bundle-import").then((m) => ({
+    import("@/features/imports/components/document-bundle-import").then((m) => ({
         default: m.DocumentBundleImport,
     }))
 );

@@ -35,7 +35,7 @@ import {
     type ImportEntity,
     type ImportPlan,
     type ImportRejectedRow,
-} from "./api";
+} from "../api";
 
 type Phase = "upload" | "preview" | "report";
 

@@ -7,7 +7,7 @@ import { toPersianDate } from "@/lib/date-format";
 import { t } from "@/lib/i18n";
 import { toPersianDigits } from "@/lib/jalali";
 
-import type { AgentActivity } from "@/lib/run-activity";
+import type { AgentActivity } from "@/lib/realtime/run-activity";
 import type { BoardMeetingDto } from "../types";
 import { MeetingRunState } from "./meeting-run-state";
 

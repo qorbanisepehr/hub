@@ -13,8 +13,8 @@ import {
 } from "@/components/documents/entity-documents-section";
 import { useEmployeeDocuments } from "@/features/employees/hooks/use-employee-documents";
 import type { EmployeeDocument } from "@/features/employees/hooks/use-employee-documents";
-import { EmployeeDocumentTrashModal } from "./employee-document-trash-modal";
-import { EmployeeDocumentReplaceModal } from "./employee-document-replace-modal";
+import { EmployeeDocumentTrashDialog } from "./employee-document-trash-dialog";
+import { EmployeeDocumentReplaceDialog } from "./employee-document-replace-dialog";
 import { t } from "@/lib/i18n";
 
 type SectionProps = {
@@ -130,14 +130,14 @@ export function DocumentsSection({ employeeId, gender }: SectionProps) {
             }
             modals={
                 <>
-                    <EmployeeDocumentTrashModal
+                    <EmployeeDocumentTrashDialog
                         open={state.trashOpen}
                         onOpenChange={(open) =>
                             dispatch({ type: "SET_TRASH_OPEN", open })
                         }
                         employeeId={employeeId}
                     />
-                    <EmployeeDocumentReplaceModal
+                    <EmployeeDocumentReplaceDialog
                         open={state.replaceTarget !== null}
                         onOpenChange={(next) => {
                             if (!next)

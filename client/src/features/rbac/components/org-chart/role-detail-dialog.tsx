@@ -232,7 +232,7 @@ function MemberCard({ user }: { user: RoleChartUser }) {
     );
 }
 
-export function RoleDetailModal({
+export function RoleDetailDialog({
     role,
     roles,
     open,

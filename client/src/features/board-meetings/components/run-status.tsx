@@ -12,7 +12,7 @@ import { Badge } from "@/components/ui/badge";
 import { t } from "@/lib/i18n";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
-import type { RunProgress, RunState, RunStep } from "@/features/realtime/types";
+import type { RunProgress, RunState, RunStep } from "@/lib/realtime/types";
 
 import { summaryStepDoneLabel, summaryStepHint, summaryStepLabel } from "../steps";
 import { fieldLabel } from "../summary-copy";

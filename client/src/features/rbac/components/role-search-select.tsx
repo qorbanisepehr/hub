@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { t } from "@/lib/i18n";
-import { SearchSelectModal } from "@/components/shared/search-select-modal";
+import { SearchSelectDialog } from "@/components/shared/search-select-dialog";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import { useRoleSearchSelect } from "@/features/rbac/hooks/use-roles";
 import { DEBOUNCE } from "@/lib/constants";
@@ -37,7 +37,7 @@ export function RoleSearchSelect({
     const filteredItems = allItems.filter((r) => !excludeIds.includes(r.id));
 
     return (
-        <SearchSelectModal
+        <SearchSelectDialog
             items={filteredItems}
             isLoading={isLoading}
             isFetchingNextPage={isFetchingNextPage}

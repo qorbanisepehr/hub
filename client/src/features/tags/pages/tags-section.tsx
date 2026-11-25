@@ -42,11 +42,11 @@ import {
     useDataTableUrlState,
 } from "@/hooks/use-data-table-page";
 import { usePermission } from "@/features/auth/components/permission-guard";
-import { useRunProgressChannel } from "@/features/realtime/use-run-progress-channel";
+import { useRunProgressChannel } from "@/lib/realtime/use-run-progress-channel";
 import {
     runProgressDetailOf,
     type RunProgressDetail,
-} from "@/features/realtime/types";
+} from "@/lib/realtime/types";
 import {
     useAcceptTagMerges,
     useCreateTag,
@@ -57,9 +57,9 @@ import {
     useTags,
     useUpdateTag,
 } from "../hooks";
-import { TagMergeDialog } from "./tag-merge-dialog";
-import { TagMergeAskDialog } from "./tag-merge-ask-dialog";
-import { ManualTagMergeDialog } from "./manual-tag-merge-dialog";
+import { TagMergeDialog } from "../components/tag-merge-dialog";
+import { TagMergeAskDialog } from "../components/tag-merge-ask-dialog";
+import { ManualTagMergeDialog } from "../components/manual-tag-merge-dialog";
 import { TagMergePendingAlert } from "../components/tag-merge-pending-alert";
 
 import {

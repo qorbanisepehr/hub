@@ -10,7 +10,7 @@ import { FileUpload } from "@/components/ui/file-upload";
 import type { EmployeeDocument } from "@/features/employees/hooks/use-employee-documents";
 import { useReplaceEmployeeDocument } from "@/features/employees/hooks/use-employee-documents";
 
-type EmployeeDocumentReplaceModalProps = {
+type EmployeeDocumentReplaceDialogProps = {
     employeeId: number;
     doc: EmployeeDocument | null;
     open: boolean;
@@ -32,12 +32,12 @@ function validateReplaceFile(file: File): string | null {
  * Replace the current employee document. The backend keeps the old document as
  * soft-deleted history and creates a fresh Document for the new file.
  */
-export function EmployeeDocumentReplaceModal({
+export function EmployeeDocumentReplaceDialog({
     employeeId,
     doc,
     open,
     onOpenChange,
-}: EmployeeDocumentReplaceModalProps) {
+}: EmployeeDocumentReplaceDialogProps) {
     const [file, setFile] = React.useState<File | null>(null);
     const [serverError, setServerError] = React.useState<string | null>(null);
 

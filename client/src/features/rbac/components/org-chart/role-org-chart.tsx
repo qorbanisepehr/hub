@@ -25,7 +25,7 @@ import {
 } from "@tabler/icons-react";
 import CustomNode from "./custom-node";
 import PersonNode from "./person-node";
-import { RoleDetailModal } from "./role-detail-modal";
+import { RoleDetailDialog } from "./role-detail-dialog";
 import {
     buildNodesAndEdges,
     getAncestorCollapsedSet,
@@ -472,7 +472,7 @@ function RoleOrgChartInner({
                 </div>
             </ReactFlow>
 
-            <RoleDetailModal
+            <RoleDetailDialog
                 role={selectedRole}
                 roles={roles}
                 open={uiState.modalOpen}
