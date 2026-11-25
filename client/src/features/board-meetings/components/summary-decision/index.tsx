@@ -3,7 +3,6 @@ import {
     IconAlertCircle,
     IconCheck,
     IconHash,
-    IconPointFilled,
 } from "@tabler/icons-react";
 
 import {
@@ -12,42 +11,28 @@ import {
     AlertDescription,
     AlertTitle,
 } from "@/components/ui/alert";
-import { Badge } from "@/components/ui/badge";
-import { t } from "@/lib/i18n";
 import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
-import {
-    Field,
-    FieldContent,
-    FieldDescription,
-    FieldLabel,
-    FieldLegend,
-    FieldSet,
-    FieldTitle,
-} from "@/components/ui/field";
+import { FieldSet } from "@/components/ui/field";
 import { Separator } from "@/components/ui/separator";
-import { useTagOptions } from "@/features/tags/hooks";
+import { t } from "@/lib/i18n";
 import { usePermission } from "@/features/auth/components/permission-guard";
 import { PERMISSIONS } from "@/lib/permissions";
-import { cn } from "@/lib/utils";
-import {
-    SUMMARY_FIELDS,
-    reasonText,
-    type SummaryFieldConfig,
-} from "../summary-copy";
+import { SUMMARY_FIELDS, reasonText } from "../../summary-copy";
 import {
     isEmptyValue,
     proposedTagNames,
     proposedTagSlugs,
     readField,
-    tagSlugsOf,
-    type SummaryValue,
-} from "../summary-read";
+} from "../../summary-read";
 import type {
-    MeetingSuggestionTag,
     MeetingSummaryArtifact,
     MeetingSummaryFieldName,
-} from "../types";
+} from "../../types";
+import { FieldDecisionRow } from "./field-decision-row";
+import { LegendRow } from "./legend-row";
+import { TagDecision } from "./tag-decision";
+
+export { SummaryValueText } from "./summary-value-text";
 
 /**
  * The compare-and-decide panel: a run proposed something, and this is where a
@@ -369,247 +354,5 @@ export function SummaryDecision({
                 </div>
             </div>
         </Alert>
-    );
-}
-
-/** A legend with its two bulk actions on the same line. */
-function LegendRow({
-    legend,
-    children,
-}: {
-    legend: string;
-    children: React.ReactNode;
-}) {
-    return (
-        <div className="flex items-center justify-between gap-2">
-            <FieldLegend variant="legend">{legend}</FieldLegend>
-            <div className="flex items-center gap-1">{children}</div>
-        </div>
-    );
-}
-
-/**
- * One field's claim, shown against what the record already says.
- *
- * The stored value is printed rather than hidden behind a toggle, because the
- * decision *is* a comparison and a comparison needs both sides. It is dimmed to
- * make the direction unambiguous: the proposal is what is being read, the
- * stored value is what it would replace.
- */
-function FieldDecisionRow({
-    config,
-    proposed,
-    stored,
-    hasStored,
-    checked,
-    onToggle,
-    disabled,
-}: {
-    config: SummaryFieldConfig;
-    proposed: SummaryValue;
-    stored: SummaryValue;
-    hasStored: boolean;
-    checked: boolean;
-    onToggle: (on: boolean) => void;
-    disabled: boolean;
-}) {
-    const Icon = config.icon;
-
-    return (
-        <Field orientation="horizontal" data-disabled={disabled || undefined}>
-            <Checkbox
-                checked={checked}
-                onCheckedChange={(value) => onToggle(value === true)}
-                disabled={disabled}
-                aria-label={t("boardMeetings.decision.acceptField", {
-                    label: config.label,
-                })}
-            />
-            <FieldContent>
-                <FieldLabel>
-                    <FieldTitle>
-                        <span className="flex items-center gap-1.5">
-                            <Icon />
-                            {config.label}
-                        </span>
-                    </FieldTitle>
-                </FieldLabel>
-                <SummaryValueText value={proposed} isList={config.isList} />
-                {hasStored && (
-                    <FieldDescription>
-                        <span className="font-medium">{t("boardMeetings.decision.currentValue")}</span>
-                        <SummaryValueText
-                            value={stored}
-                            isList={config.isList}
-                            muted
-                        />
-                    </FieldDescription>
-                )}
-            </FieldContent>
-        </Field>
-    );
-}
-
-/**
- * The tag set, as a full replacement rather than a diff.
- *
- * Pre-ticked with what the run proposed, because that is exactly the list the
- * request sends. The additions and removals against the meeting's current tags
- * are counted above the button, so somebody can see what a click will change
- * before clicking it — a full-sync list has no other way to make "untick one
- * tag" comprehensible.
- */
-function TagDecision({
-    tags,
-    currentTags,
-    proposedNames,
-    onToggle,
-    onAll,
-    onNone,
-    disabled,
-}: {
-    tags: string[];
-    currentTags: string[];
-    proposedNames: Map<string, string>;
-    onToggle: (slug: string, on: boolean) => void;
-    onAll: () => void;
-    onNone: () => void;
-    disabled: boolean;
-}) {
-    const { data: options = [] } = useTagOptions(undefined);
-
-    // The registry's names win for a tag the hub already has — it is canonical
-    // and the run's spelling is not — and the run's own name covers a tag it is
-    // introducing, which the registry cannot name because it does not exist yet.
-    const nameBySlug = new Map<string, string>([
-        ...proposedNames,
-        ...options.map((tag) => [tag.slug, tag.name] as const),
-    ]);
-
-    /**
-     * Only the tags this decision is actually about: what the run proposed,
-     * and what the meeting already carries. Not the whole tag registry — the
-     * request sends the meeting's tag set *in full*, so an unticked box means
-     * "this meeting is not tagged that", and offering every tag in the hub made
-     * that a statement about several hundred tags nobody was deciding anything
-     * about. It also buried the only two lists that matter: the additions and
-     * the removals. Adding a tag the run never suggested is a different job and
-     * has its own place — the tags tab, which edits the meeting's tagging
-     * directly.
-     *
-     * A slug the registry does not have yet still appears under its own name,
-     * because the run's own suggestions have to be decidable and the accept
-     * endpoint creates them.
-     */
-    const slugs = [...new Set([...tagSlugsOf(tags), ...currentTags])];
-
-    return (
-        <FieldSet>
-            <LegendRow legend={t("boardMeetings.decision.meetingTagsLegend")}>
-                <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={onAll}
-                    disabled={disabled}
-                >
-                    {t("boardMeetings.decision.selectAll")}
-                </Button>
-                <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={onNone}
-                    disabled={disabled}
-                >
-                    {t("boardMeetings.decision.selectNone")}
-                </Button>
-            </LegendRow>
-
-            {slugs.length === 0 ? (
-                <FieldDescription>
-                    {t("boardMeetings.decision.noTagProposal")}
-                </FieldDescription>
-            ) : (
-                <div className="flex flex-wrap items-center gap-2">
-                    {slugs.map((slug) => (
-                        <Field
-                            key={slug}
-                            orientation="horizontal"
-                            className="w-auto"
-                            data-disabled={disabled || undefined}
-                        >
-                            <Checkbox
-                                checked={tags.includes(slug)}
-                                onCheckedChange={(value) =>
-                                    onToggle(slug, value === true)
-                                }
-                                disabled={disabled}
-                            />
-                            <FieldLabel className="font-normal">
-                                <Badge variant="outline">
-                                    {nameBySlug.get(slug) ?? slug}
-                                </Badge>
-                                {!currentTags.includes(slug) && (
-                                    <Badge variant="success">{t("boardMeetings.decision.newBadge")}</Badge>
-                                )}
-                            </FieldLabel>
-                        </Field>
-                    ))}
-                </div>
-            )}
-        </FieldSet>
-    );
-}
-
-/** One field's value: a paragraph or a bullet list, and never a blank. */
-export function SummaryValueText({
-    value,
-    isList,
-    muted = false,
-}: {
-    value: SummaryValue;
-    isList: boolean;
-    muted?: boolean;
-}) {
-    if (isEmptyValue(value)) {
-        return (
-            <span className="text-muted-foreground text-xs">
-                {t("boardMeetings.decision.nothingRecorded")}
-            </span>
-        );
-    }
-
-    if (isList) {
-        return (
-            <ul className="flex flex-col gap-1">
-                {(value as (string | MeetingSuggestionTag)[]).map(
-                    (item, index) => (
-                        <li
-                            // oxlint-disable-next-line react/no-array-index-key -- list items are model prose with no stable identity
-                            key={index}
-                            className={cn(
-                                "flex items-start gap-1.5 text-sm leading-6",
-                                muted && "text-muted-foreground",
-                            )}
-                        >
-                            <IconPointFilled className="text-muted-foreground mt-1 shrink-0" />
-                            <span>
-                                {typeof item === "string" ? item : item.name}
-                            </span>
-                        </li>
-                    ),
-                )}
-            </ul>
-        );
-    }
-
-    return (
-        <p
-            className={cn(
-                "text-sm leading-7",
-                muted && "text-muted-foreground",
-            )}
-        >
-            {value as string}
-        </p>
     );
 }

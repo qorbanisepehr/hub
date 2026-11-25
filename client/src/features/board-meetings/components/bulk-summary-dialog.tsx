@@ -8,23 +8,13 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Field, FieldLabel, FieldSet } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { ResponsiveDialog } from "@/components/ui/responsive-dialog";
-import {
-    Select,
-    SelectContent,
-    SelectGroup,
-    SelectItem,
-    SelectTrigger,
-    SelectValue,
-} from "@/components/ui/select";
 import { Separator } from "@/components/ui/separator";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Spinner } from "@/components/ui/spinner";
-import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { EmptyState } from "@/components/layout";
-import { usePermission } from "@/features/auth/components/permission-guard";
-import { PERMISSIONS } from "@/lib/permissions";
-import { useAiModels } from "@/features/ai/hooks";
 import { toPersianDate } from "@/lib/date-format";
+import { AGENT_DEFAULT, ModelPicker, modelChoice } from "../lib/model-picker";
+import { ModeToggle } from "./run-controls";
 import { useBulkGenerateMeetingSummary, useSummaryCandidates } from "../hooks";
 import type {
     BoardMeetingListParams,
@@ -50,43 +40,6 @@ const ACTION_BADGES: Partial<
     regenerate: { label: t("boardMeetings.bulkSummary.hasSummaryBadge"), variant: "secondary" },
     blocked: { label: t("boardMeetings.bulkSummary.blockedBadge"), variant: "warning" },
 };
-
-/**
- * The picker's value for "whatever the agent is bound to".
- *
- * Starts with a `|`, which no provider or model name can contain, so it cannot
- * collide with a real `provider|model` pair however the registry is filled.
- */
-const AGENT_DEFAULT = "|inherit";
-
-/**
- * The picker's value for one model: `provider|model`.
- *
- * Both halves, because a model name is unique only within a provider — two
- * gateways offering the same name under one value would be indistinguishable.
- */
-function modelValue(model: {
-    provider_name?: string | null;
-    model_name: string;
-}): string {
-    return `${model.provider_name ?? ""}|${model.model_name}`;
-}
-
-const MODE_LABELS: Record<SummaryWriteMode, string> = {
-    review: t("boardMeetings.summary.modes.review"),
-    apply: t("boardMeetings.summary.modes.apply"),
-};
-
-const MODEL_DEFAULT_LABEL = t("boardMeetings.summary.modelDefault");
-
-function modelLabel(model: {
-    provider_name?: string | null;
-    display_label: string;
-}): string {
-    return model.provider_name
-        ? `${model.provider_name}/${model.display_label}`
-        : model.display_label;
-}
 
 /**
  * The bulk picker: choose which meetings to run the model over.
@@ -154,9 +107,6 @@ export function BulkSummaryDialog({
      *  the caller clears its row selection here. */
     onQueued?: () => void;
 }) {
-    const canPickModel = usePermission([PERMISSIONS.AI_PROVIDER_VIEW]);
-    const { data: models } = useAiModels(canPickModel);
-
     const isPreset = presetMeetingIds !== undefined;
 
     const [picked, setPicked] = useState<Set<number>>(new Set());
@@ -274,20 +224,6 @@ export function BulkSummaryDialog({
     ).length;
     const blockedRows = rows.filter((row) => row.action === "blocked").length;
 
-    // On the Select root, not on `SelectValue`: this is what tells Base UI to
-    // print the item's label rather than its raw value. Without it a closed
-    // trigger shows the stored string, because the popup's items are not
-    // registered until the menu opens.
-    const modelLabels: Record<string, string> = {
-        [AGENT_DEFAULT]: MODEL_DEFAULT_LABEL,
-        ...Object.fromEntries(
-            (models?.data ?? []).map((model) => [
-                modelValue(model),
-                modelLabel(model),
-            ]),
-        ),
-    };
-
     /**
      * "Select all" adds the visible rows to what is already chosen rather than
      * replacing it. Replacing looked equivalent while the list was one page, and
@@ -359,17 +295,7 @@ export function BulkSummaryDialog({
                         generateIds={generateIds}
                         regenerateIds={regenerateIds}
                         mode={(mode[0] ?? "review") as SummaryWriteMode}
-                        {...(modelId === AGENT_DEFAULT
-                            ? { provider: null, model: null }
-                            : {
-                                  provider: modelId.slice(
-                                      0,
-                                      modelId.indexOf("|"),
-                                  ),
-                                  model: modelId.slice(
-                                      modelId.indexOf("|") + 1,
-                                  ),
-                              })}
+                        {...modelChoice(modelId)}
                         onDone={() => onOpenChange(false)}
                         {...(onQueued ? { onQueued } : {})}
                     />
@@ -386,59 +312,12 @@ export function BulkSummaryDialog({
                             className="h-9 min-w-48 flex-1"
                         />
                     )}
-                    <ToggleGroup
-                        variant="outline"
-                        size="sm"
-                        value={mode}
-                        onValueChange={(value) => {
-                            // Deselecting the only selected item would leave no
-                            // mode at all and the request requires one, so the
-                            // last choice stands.
-                            if (value.length > 0) {
-                                setMode(value as SummaryWriteMode[]);
-                            }
-                        }}
-                    >
-                        {(["review", "apply"] as const).map((value) => (
-                            <ToggleGroupItem
-                                key={value}
-                                value={value}
-                                aria-label={MODE_LABELS[value]}
-                            >
-                                {MODE_LABELS[value]}
-                            </ToggleGroupItem>
-                        ))}
-                    </ToggleGroup>
-                    {canPickModel && (
-                        <Select
-                            value={modelId}
-                            items={modelLabels}
-                            onValueChange={(value) => {
-                                if (value !== null) {
-                                    setModelId(value);
-                                }
-                            }}
-                        >
-                            <SelectTrigger size="sm" className="w-56">
-                                <SelectValue />
-                            </SelectTrigger>
-                            <SelectContent>
-                                <SelectGroup>
-                                    <SelectItem value={AGENT_DEFAULT}>
-                                        {MODEL_DEFAULT_LABEL}
-                                    </SelectItem>
-                                    {(models?.data ?? []).map((model) => (
-                                        <SelectItem
-                                            key={modelValue(model)}
-                                            value={modelValue(model)}
-                                        >
-                                            {modelLabel(model)}
-                                        </SelectItem>
-                                    ))}
-                                </SelectGroup>
-                            </SelectContent>
-                        </Select>
-                    )}
+                    <ModeToggle value={mode} onValueChange={setMode} />
+                    <ModelPicker
+                        value={modelId}
+                        onValueChange={setModelId}
+                        className="w-56"
+                    />
                 </div>
 
                 <Separator />
@@ -588,7 +467,6 @@ export function BulkSummaryDialog({
         </ResponsiveDialog>
     );
 }
-
 /** The confirm button, split out so the mutation and the dialog stay separate. */
 function BulkSubmit({
     generateIds,
