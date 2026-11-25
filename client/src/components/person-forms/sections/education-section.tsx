@@ -24,22 +24,24 @@ import { useRowDocsFeedback } from "@/features/documents/hooks/use-row-docs-feed
 import {
     YES_NO_OPTIONS,
     parseBoolean,
-} from "@/features/questionnaire/constants";
-import { DOC_CATEGORY_SLUGS } from "@/features/questionnaire/constants";
+} from "@/components/person-forms/constants";
+import {
+    DOC_CATEGORY_SLUGS,
+} from "@/components/documents/constants";
 import {
     educationRowLabel,
     EDUCATION_ROW_DOC_CATEGORIES,
-} from "@/features/questionnaire/education-docs";
+} from "@/components/person-forms/education-docs";
 import { optionEnum } from "@/features/form-options/schema";
 import { useFormOptionsByGroup } from "@/features/form-options/hooks/use-form-options";
 import { useEntityDocuments } from "@/hooks/use-entity-documents";
 import { zodFieldValidators } from "@/lib/validation-helpers";
-import { fieldSchemas } from "@/features/questionnaire/schemas/education.schema";
-import type { QuestionnaireFormApi } from "@/features/questionnaire/types";
+import { fieldSchemas } from "@/components/person-forms/schemas/education.schema";
+import type { SectionFormApi } from "@/types/form-types";
 import { t } from "@/lib/i18n";
 
 type SectionProps = {
-    form: QuestionnaireFormApi;
+    form: SectionFormApi;
     uuid?: string;
     onPersist?: () => void;
     /** Grant entity the section's documents belong to. Defaults to "questionnaire". */

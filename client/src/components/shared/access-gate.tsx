@@ -10,7 +10,11 @@ import { onGrantUnauthorized } from "@/lib/public-api";
 import { t } from "@/lib/i18n";
 import { hasGrant, setGrantToken } from "@/lib/grant";
 import type { GrantPurpose } from "@/lib/grant";
-import { checkAccess, requestAccess, verifyAccessOtp } from "@/features/questionnaire/api";
+import {
+    checkAccess,
+    requestAccess,
+    verifyAccessOtp,
+} from "@/components/person-forms/access-api";
 import type { OtpVerifyPayload } from "@/hooks/use-otp-verification";
 
 type AccessGateProps = {

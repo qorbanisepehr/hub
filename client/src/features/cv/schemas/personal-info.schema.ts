@@ -13,7 +13,7 @@ import {
 } from "@/features/form-options/schema";
 import { t } from "@/lib/i18n";
 import { requiredText, text } from "@/lib/zod-primitives";
-import { GENDER_MALE } from "@/features/questionnaire/schemas/personal-info.schema";
+import { GENDER_MALE } from "@/components/person-forms/schemas/personal-info.schema";
 
 export type PersonalInfoOptions = {
     gender: OptionSource[];

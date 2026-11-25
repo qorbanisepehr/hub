@@ -1,4 +1,4 @@
-import { SkillsSection as QuestionnaireSkillsSection } from "@/features/questionnaire/components/sections/skills-section";
+import { SkillsSection as QuestionnaireSkillsSection } from "@/components/person-forms/sections/skills-section";
 import type { CvFormApi } from "@/features/cv/types";
 
 type SectionProps = {

@@ -13,26 +13,24 @@ import {
 } from "@/components/forms";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useFormOptionsByGroup } from "@/features/form-options/hooks/use-form-options";
-import { DOC_CATEGORY_SLUGS } from "@/features/questionnaire/constants";
+import {
+    DOC_CATEGORY_SLUGS,
+} from "@/components/documents/constants";
 import {
     buildPersonalInfoSchemas,
     GENDER_FEMALE,
     GENDER_MALE,
     MARITAL_SINGLE,
     SPOUSE_EMPLOYED,
-} from "@/features/questionnaire/schemas/personal-info.schema";
-import type {
-    Questionnaire,
-    QuestionnaireFormApi,
-} from "@/features/questionnaire/types";
+} from "@/components/person-forms/schemas/personal-info.schema";
+import type { SectionFormApi } from "@/types/form-types";
 import { useSyncFormDefaults } from "@/hooks";
 import { zodFieldValidators } from "@/lib/validation-helpers";
 import { MilitaryServiceFields } from "./military-service-fields";
 import { t } from "@/lib/i18n";
 
 type SectionProps = {
-    form: QuestionnaireFormApi;
-    questionnaire?: Questionnaire | null;
+    form: SectionFormApi;
     uuid?: string;
     /** Grant entity the section's documents belong to. Defaults to "questionnaire". */
     entity?: string;

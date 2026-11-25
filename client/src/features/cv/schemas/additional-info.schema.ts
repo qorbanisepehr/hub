@@ -6,7 +6,9 @@ import {
     optionEnumOptional,
     type OptionSource,
 } from "@/features/form-options/schema";
-import { DISABLED_PHYSICAL_CONDITIONS } from "@/features/questionnaire/constants";
+import {
+    DISABLED_PHYSICAL_CONDITIONS,
+} from "@/components/person-forms/constants";
 
 export const referenceSchema = z.object({
     full_name: requiredText(t("cv.validation.fullNameRequired"), 100),

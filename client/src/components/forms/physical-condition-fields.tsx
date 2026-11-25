@@ -4,7 +4,9 @@ import { useStore } from "@tanstack/react-form";
 import { FormOptionSelectField } from "./form-option-fields";
 import { useFormOptionsByGroup } from "@/features/form-options/hooks/use-form-options";
 import { optionEnumOptional } from "@/features/form-options/schema";
-import { DISABLED_PHYSICAL_CONDITIONS } from "@/features/questionnaire/constants";
+import {
+    DISABLED_PHYSICAL_CONDITIONS,
+} from "@/components/person-forms/constants";
 import { getFormValuePath } from "@/lib/form-utils";
 import { t } from "@/lib/i18n";
 import { zodFieldValidators } from "@/lib/validation-helpers";

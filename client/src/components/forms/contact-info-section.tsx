@@ -16,7 +16,7 @@ import type {
 } from "@/hooks/use-otp-verification";
 import { t } from "@/lib/i18n";
 import { zodFieldValidators } from "@/lib/validation-helpers";
-import { fieldSchemas } from "@/features/questionnaire/schemas/contact-info.schema";
+import { fieldSchemas } from "@/components/person-forms/schemas/contact-info.schema";
 
 /**
  * OTP verification wiring injected by features that gate email/mobile behind

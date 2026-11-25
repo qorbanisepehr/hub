@@ -24,10 +24,12 @@ import {
     EMPLOYMENT_TYPE_OPTIONS,
     GENDER_OPTIONS,
     MARITAL_STATUS_OPTIONS,
+    YES_NO_OPTIONS,
+} from "@/components/person-forms/constants";
+import {
     QUESTIONNAIRE_STATUS_BADGE_VARIANTS,
     QUESTIONNAIRE_STATUS_LABELS,
     QUESTIONNAIRE_STATUS_OPTIONS,
-    YES_NO_OPTIONS,
 } from "@/features/questionnaire/constants";
 import {
     useDataTable,

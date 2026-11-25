@@ -14,11 +14,11 @@ export {
     requestAccess,
     checkAccess,
     verifyAccessOtp,
-} from "@/features/questionnaire/api";
+} from "@/components/person-forms/access-api";
 export type {
     RequestAccessResponse,
     VerifyAccessResponse,
-} from "@/features/questionnaire/types";
+} from "@/components/person-forms/access-api";
 
 export function initCv(data: {
     first_name: string;

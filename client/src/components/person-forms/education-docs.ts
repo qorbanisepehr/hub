@@ -1,6 +1,6 @@
 import type { RowDocCategory } from "@/features/documents/docs-feedback";
 
-import { DOC_CATEGORY_SLUGS } from "./constants";
+import { DOC_CATEGORY_SLUGS } from "@/components/documents/constants";
 import { t } from "@/lib/i18n";
 
 /** Categories each education row requires, with display labels. */

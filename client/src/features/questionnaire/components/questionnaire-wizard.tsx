@@ -22,30 +22,33 @@ import { useQuestionnaireSubmitOptions } from "@/features/questionnaire/hooks/us
 import { buildSubmitValidator } from "@/features/questionnaire/validation";
 import { useSectionForm } from "@/hooks/use-section-form";
 import { validateDocumentRequirements } from "@/lib/validation-helpers";
-import type { Questionnaire, QuestionnaireFormApi } from "@/features/questionnaire/types";
+import type {
+    Questionnaire,
+    QuestionnaireFormApi,
+} from "@/features/questionnaire/types";
 import { t } from "@/lib/i18n";
 import {
     defaultPersonalInfo,
     toPersonalInfoPayload,
-} from "@/features/questionnaire/schemas/personal-info.schema";
+} from "@/components/person-forms/schemas/personal-info.schema";
 import {
     defaultContactInfo,
     toContactInfoPayload,
-} from "@/features/questionnaire/schemas/contact-info.schema";
-import { defaultEducation } from "@/features/questionnaire/schemas/education.schema";
-import { defaultWorkExperience } from "@/features/questionnaire/schemas/work-experience.schema";
-import { defaultSkills } from "@/features/questionnaire/schemas/skills.schema";
-import { defaultTraining } from "@/features/questionnaire/schemas/training.schema";
-import { defaultAdditionalInfo } from "@/features/questionnaire/schemas/additional-info.schema";
+} from "@/components/person-forms/schemas/contact-info.schema";
+import { defaultEducation } from "@/components/person-forms/schemas/education.schema";
+import { defaultWorkExperience } from "@/components/person-forms/schemas/work-experience.schema";
+import { defaultSkills } from "@/components/person-forms/schemas/skills.schema";
+import { defaultTraining } from "@/components/person-forms/schemas/training.schema";
+import { defaultAdditionalInfo } from "@/components/person-forms/schemas/additional-info.schema";
 import { defaultJobRequest } from "@/features/questionnaire/schemas/job-request.schema";
 
-import { PersonalInfoSection } from "./sections/personal-info-section";
+import { PersonalInfoSection } from "@/components/person-forms/sections/personal-info-section";
 import { ContactInfoSection } from "./sections/contact-info-section";
-import { EducationSection } from "./sections/education-section";
-import { WorkExperienceSection } from "./sections/work-experience-section";
-import { SkillsSection } from "./sections/skills-section";
-import { TrainingSection } from "./sections/training-section";
-import { AdditionalInfoSection } from "./sections/additional-info-section";
+import { EducationSection } from "@/components/person-forms/sections/education-section";
+import { WorkExperienceSection } from "@/components/person-forms/sections/work-experience-section";
+import { SkillsSection } from "@/components/person-forms/sections/skills-section";
+import { TrainingSection } from "@/components/person-forms/sections/training-section";
+import { AdditionalInfoSection } from "@/components/person-forms/sections/additional-info-section";
 import { JobRequestSection } from "./sections/job-request-section";
 import { DocumentsSection } from "./sections/documents-section";
 import { ReviewSection } from "./sections/review-section";
@@ -249,7 +252,6 @@ export function QuestionnaireWizard({
             <StepperContent index={0}>
                 <PersonalInfoSection
                     form={form as unknown as QuestionnaireFormApi}
-                    questionnaire={questionnaire}
                     uuid={questionnaire.uuid}
                     onDefaultsSynced={syncDefaults}
                 />

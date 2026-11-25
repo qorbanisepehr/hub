@@ -11,13 +11,13 @@ import { buildPersonalInfoSchemas } from "@/features/cv/schemas/personal-info.sc
 import {
     GENDER_MALE,
     GENDER_FEMALE,
-} from "@/features/questionnaire/schemas/personal-info.schema";
+} from "@/components/person-forms/schemas/personal-info.schema";
 import { CV_DOC_CATEGORY_SLUGS } from "@/features/cv/constants";
 import { t } from "@/lib/i18n";
 import { zodFieldValidators } from "@/lib/validation-helpers";
 import { useSyncFormDefaults } from "@/hooks";
 import type { Cv, CvFormApi } from "@/features/cv/types";
-import { MilitaryServiceFields } from "@/features/questionnaire/components/sections/military-service-fields";
+import { MilitaryServiceFields } from "@/components/person-forms/sections/military-service-fields";
 
 type SectionProps = {
     form: CvFormApi;

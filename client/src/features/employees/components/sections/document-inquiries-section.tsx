@@ -6,7 +6,9 @@ import { Textarea } from "@/components/ui/textarea";
 import { FormOptionSelectField } from "@/components/forms";
 import { FileUploadField } from "@/components/documents";
 import { useFormOptionsByGroup } from "@/features/form-options/hooks/use-form-options";
-import { DOC_CATEGORY_SLUGS } from "@/features/questionnaire/constants";
+import {
+    DOC_CATEGORY_SLUGS,
+} from "@/components/documents/constants";
 import type { EmployeeFormApi } from "@/features/employees/types";
 import { t } from "@/lib/i18n";
 

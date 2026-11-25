@@ -9,9 +9,11 @@ import { toPersianDate } from "@/lib/date-format";
 import { t } from "@/lib/i18n";
 import type { Employee } from "@/features/employees/types";
 import {
-    DOC_CATEGORY_SLUGS,
     JALALI_MONTH_OPTIONS,
-} from "@/features/questionnaire/constants";
+} from "@/components/person-forms/constants";
+import {
+    DOC_CATEGORY_SLUGS,
+} from "@/components/documents/constants";
 
 type SocialInsuranceHistory = {
     workshop_name?: string;

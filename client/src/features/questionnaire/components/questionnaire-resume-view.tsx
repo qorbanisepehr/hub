@@ -9,7 +9,9 @@ import { SkillsView } from "@/components/section-views/skills-view";
 import { TrainingView } from "@/components/section-views/training-view";
 import { AdditionalInfoView } from "@/components/section-views/additional-info-view";
 import { useOptionLabel, useOptionLabels } from "@/components/section-views/use-option-label";
-import type { Questionnaire } from "@/features/questionnaire/types";
+import type {
+    Questionnaire,
+} from "@/features/questionnaire/types";
 import { toPersianDate } from "@/lib/date-format";
 import { t } from "@/lib/i18n";
 

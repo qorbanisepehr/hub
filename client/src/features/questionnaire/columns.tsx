@@ -7,7 +7,9 @@ import { IconEye } from "@tabler/icons-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { DataTableColumnHeader } from "@/components/data-table";
-import type { Questionnaire } from "@/features/questionnaire/types";
+import type {
+    Questionnaire,
+} from "@/features/questionnaire/types";
 import {
     QUESTIONNAIRE_STATUS_BADGE_VARIANTS,
     QUESTIONNAIRE_STATUS_LABELS,

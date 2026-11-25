@@ -3,9 +3,14 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { SectionRow } from "@/components/shared/section-row";
 import { useQuestionnaireDocuments } from "@/features/questionnaire/hooks/use-questionnaire-documents";
 import type { QuestionnaireDocument } from "@/features/questionnaire/hooks/use-questionnaire-documents";
-import type { Questionnaire, QuestionnaireFormApi } from "@/features/questionnaire/types";
+import type {
+    Questionnaire,
+    QuestionnaireFormApi,
+} from "@/features/questionnaire/types";
 import {
     DOC_CATEGORY_SLUGS,
+} from "@/components/documents/constants";
+import {
     QUESTIONNAIRE_VALIDATION_SECTIONS,
     QUESTIONNAIRE_DOC_REQUIREMENTS,
     WIZARD_STEPS,

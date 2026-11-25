@@ -1,4 +1,6 @@
-import { DOC_CATEGORY_SLUGS } from "@/features/questionnaire/constants";
+import {
+    DOC_CATEGORY_SLUGS,
+} from "@/components/documents/constants";
 import { t } from "@/lib/i18n";
 import type {
     DocumentRequirementSpec,

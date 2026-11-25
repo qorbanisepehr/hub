@@ -1,38 +1,26 @@
 import { api } from "@/lib/api";
 import { publicApi } from "@/lib/public-api";
 import type { PaginatedResponse, PaginatedListParams } from "@/lib/types";
-import type { GrantPurpose } from "@/lib/grant";
 import type {
     Questionnaire,
     InitQuestionnaireResponse,
     SaveQuestionnaireResponse,
-    RequestAccessResponse,
-    VerifyAccessResponse,
 } from "./types";
 
+// The grant/OTP access trio shared with the CV bank lives in the shared
+// person-forms module; re-exported here so questionnaire pages keep one api
+// entry point.
+export {
+    requestAccess,
+    checkAccess,
+    verifyAccessOtp,
+} from "@/components/person-forms/access-api";
+export type {
+    RequestAccessResponse,
+    VerifyAccessResponse,
+} from "@/components/person-forms/access-api";
+
 const QUESTIONNAIRE_ENTITY = "questionnaire";
-
-export function requestAccess(entity: string, uuid: string) {
-    return publicApi.post<RequestAccessResponse>(
-        `/${entity}/${uuid}/request-access`,
-    );
-}
-
-export function checkAccess(entity: string, uuid: string) {
-    return publicApi.get(`/${entity}/${uuid}/exists`);
-}
-
-export function verifyAccessOtp(
-    entity: string,
-    uuid: string,
-    otp: string,
-    purpose: GrantPurpose = "view",
-) {
-    return publicApi.post<VerifyAccessResponse>(
-        `/${entity}/${uuid}/verify-access-otp`,
-        { otp, purpose },
-    );
-}
 
 export function initQuestionnaire(data: {
     first_name: string;

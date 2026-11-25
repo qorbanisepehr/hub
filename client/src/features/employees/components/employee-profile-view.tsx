@@ -20,7 +20,7 @@ import { useRowDocsFeedback } from "@/features/documents/hooks/use-row-docs-feed
 import {
     educationRowLabel,
     EDUCATION_ROW_DOC_CATEGORIES,
-} from "@/features/questionnaire/education-docs";
+} from "@/components/person-forms/education-docs";
 import { QuestionnaireDocumentPreview } from "@/components/documents";
 import { PersonalInfoView } from "@/components/section-views/personal-info-view";
 import { ContactInfoView } from "@/components/section-views/contact-info-view";
@@ -36,7 +36,9 @@ import { SocialInsuranceView } from "./views/social-insurance-view";
 import { ContractsView } from "./views/contracts-view";
 import { FinancialView } from "./views/financial-view";
 import { SupplementaryInsuranceView } from "./views/supplementary-insurance-view";
-import { DOC_CATEGORY_SLUGS } from "@/features/questionnaire/constants";
+import {
+    DOC_CATEGORY_SLUGS,
+} from "@/components/documents/constants";
 import { FileThumbnail } from "@/components/ui/file-thumbnail";
 import { useDocumentPreview } from "@/hooks/use-document-preview";
 

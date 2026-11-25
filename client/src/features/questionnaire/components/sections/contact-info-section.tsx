@@ -7,7 +7,7 @@ import {
 } from "@/features/questionnaire/api";
 import { questionnaireKeys } from "@/lib/query-keys";
 import { zodFieldValidators } from "@/lib/validation-helpers";
-import { fieldSchemas } from "@/features/questionnaire/schemas/contact-info.schema";
+import { fieldSchemas } from "@/components/person-forms/schemas/contact-info.schema";
 import type {
     Questionnaire,
     QuestionnaireFormApi,

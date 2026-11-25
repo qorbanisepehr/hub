@@ -30,7 +30,9 @@ import {
     getDocOriginalName,
     getDocServeUrl,
 } from "@/features/documents/types";
-import { getFieldKeyLabel } from "@/features/questionnaire/constants";
+import {
+    getFieldKeyLabel,
+} from "@/components/documents/constants";
 
 import {
     Carousel,

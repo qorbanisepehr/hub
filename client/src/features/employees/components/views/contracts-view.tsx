@@ -6,7 +6,9 @@ import { toPersianDayCount } from "@/lib/date-format";
 import { RepeaterAttachmentCell } from "@/components/forms";
 import type { Employee } from "@/features/employees/types";
 import { useEmployeeDocuments } from "@/features/employees/hooks/use-employee-documents";
-import { DOC_CATEGORY_SLUGS } from "@/features/questionnaire/constants";
+import {
+    DOC_CATEGORY_SLUGS,
+} from "@/components/documents/constants";
 import { t } from "@/lib/i18n";
 
 type ContractRow = {

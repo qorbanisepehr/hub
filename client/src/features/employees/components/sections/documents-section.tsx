@@ -6,7 +6,7 @@ import { FileUploadField } from "@/components/documents";
 import {
     DOC_CATEGORY_SLUGS,
     getFieldKeyLabel,
-} from "@/features/questionnaire/constants";
+} from "@/components/documents/constants";
 import {
     EntityDocumentsSection,
     PERSONNEL_EXTRA_DOC_SLUGS,

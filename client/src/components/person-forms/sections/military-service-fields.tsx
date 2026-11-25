@@ -7,15 +7,15 @@ import { useFormOptionsByGroup } from "@/features/form-options/hooks/use-form-op
 import {
     MILITARY_STATUS_OTHER,
     MILITARY_STATUS_REQUIRES_START_DATE,
-} from "@/features/questionnaire/constants";
+} from "@/components/person-forms/constants";
 import { zodFieldValidators } from "@/lib/validation-helpers";
 import { requiredText, text } from "@/lib/zod-primitives";
 import { getFormValuePath } from "@/lib/form-utils";
 import { t } from "@/lib/i18n";
-import type { QuestionnaireFormApi } from "@/features/questionnaire/types";
+import type { SectionFormApi } from "@/types/form-types";
 
 type MilitaryServiceFieldsProps = {
-    form: QuestionnaireFormApi;
+    form: SectionFormApi;
     /** Dot-notation field path prefix; defaults to the questionnaire personal-info path */
     basePath?: string;
     /**

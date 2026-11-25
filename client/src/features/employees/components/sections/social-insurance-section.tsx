@@ -17,7 +17,7 @@ import {
     JALALI_MONTH_OPTIONS,
     YES_NO_OPTIONS,
     parseBoolean,
-} from "@/features/questionnaire/constants";
+} from "@/components/person-forms/constants";
 import { zodFieldValidators } from "@/lib/validation-helpers";
 import { t } from "@/lib/i18n";
 import { socialInsuranceFieldSchema } from "@/features/employees/schemas/social-insurance.schema";

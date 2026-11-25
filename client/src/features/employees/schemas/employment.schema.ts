@@ -1,4 +1,4 @@
-import { defaultEmployment } from "@/features/questionnaire/schemas/employment.schema";
+import { defaultEmployment } from "@/components/person-forms/schemas/employment.schema";
 
 /**
  * Default (draft) values for the employee's employment section. The personnel

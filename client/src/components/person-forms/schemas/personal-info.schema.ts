@@ -17,7 +17,7 @@ import { t } from "@/lib/i18n";
 import {
     MILITARY_STATUS_OTHER,
     MILITARY_STATUS_REQUIRES_START_DATE,
-} from "@/features/questionnaire/constants";
+} from "@/components/person-forms/constants";
 
 // Special values with structural meaning in the form logic (e.g. "when married
 // the spouse employment field becomes required"). Form sections persist the

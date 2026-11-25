@@ -8,10 +8,10 @@ import { FileThumbnail } from "@/components/ui/file-thumbnail";
 import { getFileIcon } from "@/lib/file-utils";
 import { getFileColorClasses } from "@/lib/file-utils";
 import { useDocumentPreview } from "@/hooks/use-document-preview";
-import type { QuestionnaireDocument } from "@/features/questionnaire/hooks/use-questionnaire-documents";
+import type { EntityDocument } from "@/hooks/use-entity-documents";
 
 type RepeaterAttachmentCellProps = {
-    docs: QuestionnaireDocument[];
+    docs: EntityDocument[];
     className?: string;
     /**
      * Clicking a thumbnail/file icon opens the full document preview
@@ -24,7 +24,7 @@ function AttachmentThumbnail({
     doc,
     onOpen,
 }: {
-    doc: QuestionnaireDocument;
+    doc: EntityDocument;
     onOpen?: () => void;
 }) {
     if (doc.mime_type.startsWith("image/")) {
@@ -97,7 +97,7 @@ type RepeaterAttachmentColumnOptions = {
     categorySlug: string;
     /** field-key prefix, e.g. "edu-", "lang-", "train-" */
     fieldKeyPrefix: string;
-    getDocumentsBySlug: (slug: string, fieldKey?: string) => QuestionnaireDocument[];
+    getDocumentsBySlug: (slug: string, fieldKey?: string) => EntityDocument[];
     /** Opens the full preview lightbox on thumbnail/icon click. */
     enablePreview?: boolean;
 };

@@ -4,7 +4,7 @@ import { FormPostalCodeField, FormTextField, FormTextarea } from "@/components/f
 import { PlaceCascader } from "@/components/forms";
 import { t } from "@/lib/i18n";
 import { zodFieldValidators } from "@/lib/validation-helpers";
-import { fieldSchemas } from "@/features/questionnaire/schemas/contact-info.schema";
+import { fieldSchemas } from "@/components/person-forms/schemas/contact-info.schema";
 
 type AddressFormProps = {
     form: SectionFormApi;

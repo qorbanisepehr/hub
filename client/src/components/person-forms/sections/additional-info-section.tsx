@@ -10,14 +10,14 @@ import { useFormOptionsByGroup } from "@/features/form-options/hooks/use-form-op
 import {
     buildAdditionalInfoSchemas,
     fieldSchemas,
-} from "@/features/questionnaire/schemas/additional-info.schema";
-import type { QuestionnaireFormApi } from "@/features/questionnaire/types";
+} from "@/components/person-forms/schemas/additional-info.schema";
+import type { SectionFormApi } from "@/types/form-types";
 
 import { YesNoWithDescription } from "./yes-no-with-description";
 import { t } from "@/lib/i18n";
 
 type SectionProps = {
-    form: QuestionnaireFormApi;
+    form: SectionFormApi;
     onPersist?: () => void;
 };
 

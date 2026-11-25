@@ -5,7 +5,9 @@ import { FileUploadField } from "@/components/documents";
 import { repeaterAttachmentColumn } from "@/components/forms";
 import { useEntityDocuments } from "@/hooks/use-entity-documents";
 import { toPersianDateRange, toPersianDayCount } from "@/lib/date-format";
-import { DOC_CATEGORY_SLUGS } from "@/features/questionnaire/constants";
+import {
+    DOC_CATEGORY_SLUGS,
+} from "@/components/documents/constants";
 import { t } from "@/lib/i18n";
 import type { EmployeeFormApi } from "@/features/employees/types";
 

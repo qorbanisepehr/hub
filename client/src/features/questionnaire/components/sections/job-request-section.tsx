@@ -18,11 +18,13 @@ import {
     YES_NO_OPTIONS,
     CURRENTLY_EMPLOYED_OPTIONS,
     parseBoolean,
-} from "@/features/questionnaire/constants";
+} from "@/components/person-forms/constants";
 import { useFormOptionsByGroup } from "@/features/form-options/hooks/use-form-options";
 import { buildJobRequestSchemas } from "@/features/questionnaire/schemas/job-request.schema";
 import { zodFieldValidators } from "@/lib/validation-helpers";
-import type { QuestionnaireFormApi } from "@/features/questionnaire/types";
+import type {
+    QuestionnaireFormApi,
+} from "@/features/questionnaire/types";
 import { t } from "@/lib/i18n";
 
 type SectionProps = {

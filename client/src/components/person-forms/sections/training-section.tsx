@@ -8,15 +8,17 @@ import { FileUploadField } from "@/components/documents";
 import { repeaterAttachmentColumn } from "@/components/forms";
 import { FormRepeater } from "@/components/forms";
 import type { TableColumn } from "@/components/forms";
-import { DOC_CATEGORY_SLUGS } from "@/features/questionnaire/constants";
+import {
+    DOC_CATEGORY_SLUGS,
+} from "@/components/documents/constants";
 import { useEntityDocuments } from "@/hooks/use-entity-documents";
 import { zodFieldValidators } from "@/lib/validation-helpers";
-import { fieldSchemas } from "@/features/questionnaire/schemas/training.schema";
-import type { QuestionnaireFormApi } from "@/features/questionnaire/types";
+import { fieldSchemas } from "@/components/person-forms/schemas/training.schema";
+import type { SectionFormApi } from "@/types/form-types";
 import { t } from "@/lib/i18n";
 
 type SectionProps = {
-    form: QuestionnaireFormApi;
+    form: SectionFormApi;
     uuid?: string;
     onPersist?: () => void;
     /** Grant entity the section's documents belong to. Defaults to "questionnaire". */

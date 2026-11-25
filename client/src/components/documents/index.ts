@@ -9,3 +9,4 @@ export { DocumentThumbnail } from './document-thumbnail';
 export { QuestionnaireDocumentPreview } from './questionnaire-document-preview';
 export { DocumentPreviewTrigger } from './document-preview-trigger';
 export { MissingDocsBadge, RowDocsPanel } from './row-docs';
+export { DOC_CATEGORY_SLUGS, FIELD_KEY_LABELS, getFieldKeyLabel } from './constants';

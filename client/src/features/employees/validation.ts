@@ -3,14 +3,14 @@ import { z } from "zod";
 import {
     buildPersonalInfoSchemas,
     type PersonalInfoOptions,
-} from "@/features/questionnaire/schemas/personal-info.schema";
-import { contactInfoFieldSchema } from "@/features/questionnaire/schemas/contact-info.schema";
-import { employmentFieldSchema } from "@/features/questionnaire/schemas/employment.schema";
-import { educationFieldSchema } from "@/features/questionnaire/schemas/education.schema";
-import { workExperienceFieldSchema } from "@/features/questionnaire/schemas/work-experience.schema";
-import { skillsFieldSchema } from "@/features/questionnaire/schemas/skills.schema";
-import { trainingFieldSchema } from "@/features/questionnaire/schemas/training.schema";
-import { additionalInfoFieldSchema } from "@/features/questionnaire/schemas/additional-info.schema";
+} from "@/components/person-forms/schemas/personal-info.schema";
+import { contactInfoFieldSchema } from "@/components/person-forms/schemas/contact-info.schema";
+import { employmentFieldSchema } from "@/components/person-forms/schemas/employment.schema";
+import { educationFieldSchema } from "@/components/person-forms/schemas/education.schema";
+import { workExperienceFieldSchema } from "@/components/person-forms/schemas/work-experience.schema";
+import { skillsFieldSchema } from "@/components/person-forms/schemas/skills.schema";
+import { trainingFieldSchema } from "@/components/person-forms/schemas/training.schema";
+import { additionalInfoFieldSchema } from "@/components/person-forms/schemas/additional-info.schema";
 import { email, mobile } from "@/lib/field-rules";
 import {
     buildValidateSubmitData,

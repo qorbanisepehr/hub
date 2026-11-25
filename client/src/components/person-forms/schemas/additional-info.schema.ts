@@ -5,7 +5,9 @@ import {
     optionEnumOptional,
     type OptionSource,
 } from "@/features/form-options/schema";
-import { DISABLED_PHYSICAL_CONDITIONS } from "@/features/questionnaire/constants";
+import {
+    DISABLED_PHYSICAL_CONDITIONS,
+} from "@/components/person-forms/constants";
 import { t } from "@/lib/i18n";
 
 export const referenceSchema = z.object({

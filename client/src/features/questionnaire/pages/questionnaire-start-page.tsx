@@ -16,7 +16,9 @@ import {
     verifyInitOtp,
     resendInitOtp,
 } from "@/features/questionnaire/api";
-import type { InitQuestionnaireResponse } from "@/features/questionnaire/types";
+import type {
+    InitQuestionnaireResponse,
+} from "@/features/questionnaire/types";
 import { getApiError } from "@/lib/error-utils";
 import { setGrantToken } from "@/lib/grant";
 import { MOBILE_ACCEPTED_REGEX } from "@/lib/field-rules";

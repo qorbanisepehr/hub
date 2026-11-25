@@ -13,17 +13,19 @@ import type { TableColumn } from "@/components/forms";
 import {
     LANGUAGE_LEVEL_OPTIONS,
     SOFTWARE_LEVEL_OPTIONS,
+} from "@/components/person-forms/constants";
+import {
     DOC_CATEGORY_SLUGS,
-} from "@/features/questionnaire/constants";
+} from "@/components/documents/constants";
 import { useFormOptionsByGroup } from "@/features/form-options/hooks/use-form-options";
 import { useEntityDocuments } from "@/hooks/use-entity-documents";
 import { zodFieldValidators } from "@/lib/validation-helpers";
-import { fieldSchemas } from "@/features/questionnaire/schemas/skills.schema";
-import type { QuestionnaireFormApi } from "@/features/questionnaire/types";
+import { fieldSchemas } from "@/components/person-forms/schemas/skills.schema";
+import type { SectionFormApi } from "@/types/form-types";
 import { t } from "@/lib/i18n";
 
 type SectionProps = {
-    form: QuestionnaireFormApi;
+    form: SectionFormApi;
     uuid?: string;
     onPersist?: () => void;
     /** Grant entity the section's documents belong to. Defaults to "questionnaire". */
@@ -65,7 +67,7 @@ function SoftwareItem({
     index,
     prefix,
 }: {
-    form: QuestionnaireFormApi;
+    form: SectionFormApi;
     index: number;
     prefix: string;
 }) {

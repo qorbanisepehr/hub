@@ -1,7 +1,7 @@
 import { ContactInfoSection as SharedContactInfoSection } from "@/components/forms";
 import { zodFieldValidators } from "@/lib/validation-helpers";
 import { optionalEmail } from "@/lib/field-rules";
-import { fieldSchemas } from "@/features/questionnaire/schemas/contact-info.schema";
+import { fieldSchemas } from "@/components/person-forms/schemas/contact-info.schema";
 import type { EmployeeFormApi } from "@/features/employees/types";
 
 type SectionProps = {

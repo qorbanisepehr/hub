@@ -21,7 +21,7 @@ import { DocumentFileItem } from "./document-file-item";
 import {
     getFieldKeyLabel,
     DOC_CATEGORY_SLUGS,
-} from "@/features/questionnaire/constants";
+} from "@/components/documents/constants";
 import { fetchDocumentCategories } from "@/features/documents/api";
 import type { DocumentCategory } from "@/features/documents/types";
 import { documentKeys } from "@/lib/query-keys";

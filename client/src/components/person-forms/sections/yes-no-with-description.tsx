@@ -6,8 +6,8 @@ import { FormRadioGroup, FormTextarea } from "@/components/forms";
 import {
     YES_NO_OPTIONS,
     parseBoolean,
-} from "@/features/questionnaire/constants";
-import type { QuestionnaireFormApi } from "@/features/questionnaire/types";
+} from "@/components/person-forms/constants";
+import type { SectionFormApi } from "@/types/form-types";
 import { getFormValuePath } from "@/lib/form-utils";
 import { zodFieldValidators } from "@/lib/validation-helpers";
 import { t } from "@/lib/i18n";
@@ -15,7 +15,7 @@ import { t } from "@/lib/i18n";
 const requiredDescription = z.string().min(1, t("questionnaire.validation.required")).max(500);
 
 type YesNoWithDescriptionProps = {
-    form: QuestionnaireFormApi;
+    form: SectionFormApi;
     booleanField: string;
     descriptionField: string;
     booleanLabel: string;

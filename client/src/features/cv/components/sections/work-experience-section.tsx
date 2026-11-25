@@ -1,4 +1,4 @@
-import { WorkExperienceSection as QuestionnaireWorkExperienceSection } from "@/features/questionnaire/components/sections/work-experience-section";
+import { WorkExperienceSection as QuestionnaireWorkExperienceSection } from "@/components/person-forms/sections/work-experience-section";
 import type { CvFormApi } from "@/features/cv/types";
 
 type SectionProps = {

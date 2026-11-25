@@ -6,14 +6,14 @@ import { t } from "@/lib/i18n";
 
 import type { CvStatus } from "./types";
 
-// Shared option lists are reused cross-domain from the questionnaire feature to
-// avoid duplicating the same Persian option labels in two places.
+// Person-domain option lists shared with the questionnaire/employee forms,
+// owned by the person-forms module.
 export {
     LANGUAGE_LEVEL_OPTIONS,
     SOFTWARE_LEVEL_OPTIONS,
     YES_NO_OPTIONS,
     parseBoolean,
-} from "@/features/questionnaire/constants";
+} from "@/components/person-forms/constants";
 
 export const CV_ENTITY = "cv";
 

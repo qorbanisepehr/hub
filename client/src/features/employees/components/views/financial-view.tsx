@@ -4,7 +4,9 @@ import { SectionCard } from "@/components/section-views/section-card";
 import type { Employee } from "@/features/employees/types";
 import { useEmployeeDocuments } from "@/features/employees/hooks/use-employee-documents";
 import { DocumentFileItem } from "@/components/documents";
-import { DOC_CATEGORY_SLUGS } from "@/features/questionnaire/constants";
+import {
+    DOC_CATEGORY_SLUGS,
+} from "@/components/documents/constants";
 import { formatCardNumber, formatIban } from "@/lib/formatters";
 import { t } from "@/lib/i18n";
 

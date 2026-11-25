@@ -8,9 +8,11 @@ import type {
     Training,
     Address,
     Reference,
+} from "@/components/person-forms/types";
+import type {
     RequestAccessResponse,
     VerifyAccessResponse,
-} from "@/features/questionnaire/types";
+} from "@/components/person-forms/access-api";
 
 export type { RequestAccessResponse, VerifyAccessResponse };
 
