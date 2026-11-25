@@ -1,0 +1,197 @@
+import { useEffect, useState } from "react";
+import { IconGitMerge } from "@tabler/icons-react";
+import { toast } from "sonner";
+
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { ResponsiveDialog } from "@/components/ui/responsive-dialog";
+import { getApiError, getApiErrorStatus } from "@/lib/error-utils";
+import { t } from "@/lib/i18n";
+import { useCreateTag, useUpdateTag } from "../hooks";
+import type { TagDto } from "../types";
+
+/** The slug rule the backend enforces — mirrored client-side for UX. */
+// Built from a string: TS's regex type-checker does not know Script property
+// names (\p{Arabic}/\p{Latin}) even though the runtime accepts them.
+const SLUG_PATTERN = new RegExp("^[\\p{Script=Arabic}\\p{Script=Latin}\\p{Number}_-]+$", "u");
+
+interface TagEditorDialogProps {
+    open: boolean;
+    onOpenChange: (open: boolean) => void;
+
+    /** The tag being renamed, or null when creating. */
+    editing: TagDto | null;
+
+    /**
+     * The whole vocabulary (uncapped), so a name collision can be recognized
+     * and answered with an offer to merge instead of a dead end.
+     */
+    allTagOptions: readonly TagDto[];
+
+    /**
+     * Hand the tag to the manual merge flow: `sourceSlug` disappears into
+     * `canonicalSlug` (null = let the person pick the target).
+     */
+    onMergeInto: (sourceSlug: string, canonicalSlug: string | null) => void;
+}
+
+/**
+ * Create / rename a tag. The name and slug state lives here: it is the
+ * dialog's own scratch space, reset from `editing` each time it opens.
+ */
+export function TagEditorDialog({
+    open,
+    onOpenChange,
+    editing,
+    allTagOptions,
+    onMergeInto,
+}: TagEditorDialogProps) {
+    const [name, setName] = useState("");
+    const [slug, setSlug] = useState("");
+
+    const create = useCreateTag();
+    const update = useUpdateTag();
+
+    useEffect(() => {
+        if (open) {
+            setName(editing?.name ?? "");
+            setSlug(editing?.slug ?? "");
+        }
+    }, [open, editing]);
+
+    const slugValid = SLUG_PATTERN.test(slug);
+    const saveDisabled =
+        name.trim() === "" ||
+        slug === "" ||
+        !slugValid ||
+        create.isPending ||
+        update.isPending;
+
+    const handleSave = () => {
+        if (editing) {
+            update.mutate(
+                { id: editing.id, name: name.trim(), slug },
+                {
+                    onSuccess: () => onOpenChange(false),
+                    // A name collision is a signal, not a dead end: the hub
+                    // already carries that label, so the person most likely
+                    // wants the two tags to become one. Send them straight to
+                    // the merge dialog with the colliding tag pre-picked.
+                    onError: (error) => {
+                        const existing = allTagOptions.find(
+                            (tag) =>
+                                tag.name === name.trim() &&
+                                tag.slug !== editing.slug,
+                        );
+
+                        if (getApiErrorStatus(error) === 422 && existing) {
+                            toast.info(
+                                t("tags.collisionPicked", {
+                                    name: existing.name,
+                                }),
+                            );
+                            onOpenChange(false);
+                            onMergeInto(editing.slug, existing.slug);
+                            return;
+                        }
+
+                        toast.error(
+                            getApiError(error) ?? t("tags.saveError"),
+                        );
+                    },
+                },
+            );
+        } else {
+            create.mutate(
+                { name: name.trim(), slug },
+                {
+                    onSuccess: () => onOpenChange(false),
+                    onError: (error) =>
+                        toast.error(
+                            getApiError(error) ?? t("tags.createError"),
+                        ),
+                },
+            );
+        }
+    };
+
+    return (
+        <ResponsiveDialog
+            open={open} onOpenChange={onOpenChange}
+            size="md"
+            title={
+                editing
+                    ? t("tags.editor.editTitle")
+                    : t("tags.editor.createTitle")
+            }
+            description={
+                editing
+                    ? t("tags.editor.editDescription")
+                    : t("tags.editor.createDescription")
+            }
+            footer={
+                <>
+                    {editing && (
+                        <Button
+                            type="button"
+                            variant="ghost"
+                            onClick={() => {
+                                onOpenChange(false);
+                                onMergeInto(editing.slug, null);
+                            }}
+                        >
+                            <IconGitMerge className="size-4" />
+                            {t("tags.editor.mergeInto")}
+                        </Button>
+                    )}
+                    <Button
+                        type="button"
+                        variant="outline"
+                        onClick={() => onOpenChange(false)}
+                    >
+                        {t("common.cancel")}
+                    </Button>
+                    <Button
+                        type="button"
+                        onClick={handleSave}
+                        disabled={saveDisabled}
+                    >
+                        {t("common.save")}
+                    </Button>
+                </>
+            }
+        >
+            <div className="grid gap-4 py-2">
+                <div className="grid gap-2">
+                    <Label htmlFor="tag-name">
+                        {t("tags.columns.name")}
+                    </Label>
+                    <Input
+                        id="tag-name"
+                        value={name}
+                        onChange={(e) => setName(e.target.value)}
+                        placeholder={t("tags.editor.namePlaceholder")}
+                    />
+                </div>
+                <div className="grid gap-2">
+                    <Label htmlFor="tag-slug">
+                        {t("tags.columns.slug")}
+                    </Label>
+                    <Input
+                        id="tag-slug"
+                        dir="ltr"
+                        value={slug}
+                        onChange={(e) => setSlug(e.target.value)}
+                        placeholder="project-soongon"
+                    />
+                    {slug !== "" && !slugValid && (
+                        <p className="text-destructive text-xs">
+                            {t("tags.editor.slugInvalid")}
+                        </p>
+                    )}
+                </div>
+            </div>
+        </ResponsiveDialog>
+    );
+}

@@ -9,3 +9,5 @@ export {
     useFetchTagMergeProposal,
     useAcceptTagMerges,
 } from "./use-tags";
+export { useManualTagMerge } from "./use-manual-tag-merge";
+export { useSmartTagMerge } from "./use-smart-tag-merge";

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { getRouteApi } from "@tanstack/react-router";
 import type {
     ColumnDef,
@@ -14,7 +14,6 @@ import {
     IconRefresh,
     IconTag,
 } from "@tabler/icons-react";
-import { toast } from "sonner";
 
 import {
     DataTablePage,
@@ -34,55 +33,41 @@ import {
 } from "@/components/ui/card";
 import { Spinner } from "@/components/ui/spinner";
 import { ConfirmDeleteButton } from "@/components/ui/confirm-delete-button";
-import { ResponsiveDialog } from "@/components/ui/responsive-dialog";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import {
     useDataTable,
     useDataTableUrlState,
 } from "@/hooks/use-data-table-page";
 import { usePermission } from "@/features/auth/components/permission-guard";
-import { useRunProgressChannel } from "@/lib/realtime/use-run-progress-channel";
-import {
-    runProgressDetailOf,
-    type RunProgressDetail,
-} from "@/lib/realtime/types";
-import {
-    useAcceptTagMerges,
-    useCreateTag,
-    useDeleteTag,
-    useFetchTagMergeProposal,
-    useProposeTagMerges,
-    useTagOptions,
-    useTags,
-    useUpdateTag,
-} from "../hooks";
 import { TagMergeDialog } from "../components/tag-merge-dialog";
 import { TagMergeAskDialog } from "../components/tag-merge-ask-dialog";
 import { ManualTagMergeDialog } from "../components/manual-tag-merge-dialog";
 import { TagMergePendingAlert } from "../components/tag-merge-pending-alert";
-
+import { TagEditorDialog } from "../components/tag-editor-dialog";
+import { useManualTagMerge } from "../hooks/use-manual-tag-merge";
+import { useSmartTagMerge } from "../hooks/use-smart-tag-merge";
 import {
-    isRunState,
-    type TagDto,
-    type TagMergeFocus,
-    type TagMergeProposalDto,
-} from "../types";
-import { getApiError, getApiErrorStatus } from "@/lib/error-utils";
+    useDeleteTag,
+    useTagOptions,
+    useTags,
+} from "../hooks";
+import type { TagDto } from "../types";
 import { PERMISSIONS } from "@/lib/permissions";
 import { t } from "@/lib/i18n";
 
 const tagsRoute = getRouteApi("/protected/settings/tags");
 
-/** The slug rule the backend enforces — mirrored client-side for UX. */
-// Built from a string: TS's regex type-checker does not know Script property
-// names (\p{Arabic}/\p{Latin}) even though the runtime accepts them.
-const SLUG_PATTERN = new RegExp("^[\\p{Script=Arabic}\\p{Script=Latin}\\p{Number}_-]+$", "u");
+/** Stable empty list: `data?.data ?? []` would build a new array each render. */
+const NO_TAGS: TagDto[] = [];
 
 /**
  * Tag management (Phase 4, K3 = general service): a Settings tab on the
  * shared DataTablePage. Tags are create/renamed/deleted here; attaching
  * happens on the taggable entities themselves (meeting detail).
+ *
+ * Three flows meet on this screen and each owns its machinery elsewhere:
+ * the CRUD editor (tag-editor-dialog), the smart merge with its run/proposal
+ * state machine (use-smart-tag-merge) and the manual merge with its modes
+ * (use-manual-tag-merge). What stays here is the table and the wiring.
  */
 export function TagsSection() {
     const canManage = usePermission([PERMISSIONS.TAG_MANAGE]);
@@ -109,6 +94,9 @@ export function TagsSection() {
         order: url.activeSort?.desc ? "desc" : "asc",
         filter: url.globalFilter || undefined,
     });
+
+    const tags = data?.data ?? NO_TAGS;
+
     // The merge picker needs the whole vocabulary; the default options cap is
     // 100 and the hub already carries more tags than that.
     const { data: allTagOptions } = useTagOptions(undefined, 500);
@@ -117,10 +105,8 @@ export function TagsSection() {
 
     const selectedTags = useMemo(
         () =>
-            (data?.data ?? []).filter(
-                (tag) => Boolean(rowSelection[String(tag.id)]),
-            ),
-        [data?.data, rowSelection],
+            tags.filter((tag) => Boolean(rowSelection[String(tag.id)])),
+        [tags, rowSelection],
     );
 
     const selectionScope = [
@@ -136,229 +122,24 @@ export function TagsSection() {
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [selectionScope]);
 
-    const [dialogOpen, setDialogOpen] = useState(false);
+    const smart = useSmartTagMerge(tags);
+
+    // A successful bulk merge removes rows the ticks still point at.
+    const manual = useManualTagMerge(() => setRowSelection({}));
+
+    const remove = useDeleteTag();
+
+    const [editorOpen, setEditorOpen] = useState(false);
     const [editing, setEditing] = useState<TagDto | null>(null);
-    const [name, setName] = useState("");
-    const [slug, setSlug] = useState("");
-
-    // Consolidation lives beside the CRUD, not inside it: the proposal is an
-    // answer the server computes on demand and the client holds until the
-    // person decides, so there is nothing here to load on mount.
-    const [mergeOpen, setMergeOpen] = useState(false);
-    const [proposal, setProposal] = useState<TagMergeProposalDto | null>(null);
-    const [manualMergeOpen, setManualMergeOpen] = useState(false);
-    const [manualCanonicalSlug, setManualCanonicalSlug] = useState<string | null>(null);
-    const [manualDuplicateSlugs, setManualDuplicateSlugs] = useState<string[]>([]);
-    const [manualSingleSourceSlug, setManualSingleSourceSlug] = useState<string | null>(null);
-    const [manualMode, setManualMode] = useState<"bulk" | "manual" | "single">("manual");
-    const [manualTags, setManualTags] = useState<TagDto[] | null>(null);
-
-    const propose = useProposeTagMerges();
-    const fetchProposal = useFetchTagMergeProposal();
-
-    // The question the current run was asked, held beside the proposal so the
-    // dialog can say what it covers.
-    const [mergeFocus, setMergeFocus] = useState<TagMergeFocus | null>(null);
-    const [askOpen, setAskOpen] = useState(false);
-
-    // The run whose proposal we are waiting for. Held so the button keeps its
-    // spinner until the answer exists, and cleared the moment it does.
-    const [pendingMergeRun, setPendingMergeRun] = useState<string | null>(null);
-
-    // The step the worker last reported for that run: "segment 2 of 4" while a
-    // large vocabulary is read in pieces. Purely presentational — the durable
-    // answer is always the run's cache, read below.
-    const [mergeStep, setMergeStep] = useState<RunProgressDetail | null>(null);
-
-    const openMerge = () => setAskOpen(true);
-
-    const startMerge = (focus: TagMergeFocus) => {
-        setMergeFocus(focus);
-        setMergeStep(null);
-        setAskOpen(false);
-        propose.mutate(focus, {
-            onSuccess: (runId) => setPendingMergeRun(runId),
-        });
-    };
-
-    // The proposal is computed on a worker, so `POST` only starts it. The run
-    // events say when to read the answer — and a run that failed says why,
-    // which is the one thing a spinner alone could never tell. The read itself
-    // is a cache lookup keyed by the run id, never a second model call.
-    const loadProposal = useCallback(
-        (runId: string) => {
-            fetchProposal.mutate(runId, {
-                onSuccess: (result) => {
-                    if (isRunState(result)) {
-                        // The worker says finished but the answer is not
-                        // readable yet (a cache write racing the event): stay
-                        // in "waiting" rather than showing an empty proposal.
-                        if (result.state === "failed") {
-                            setPendingMergeRun(null);
-                            toast.error(
-                                result.message ??
-                                    t("tags.proposeFailed"),
-                            );
-                        }
-                        return;
-                    }
-
-                    setPendingMergeRun(null);
-                    setMergeStep(null);
-                    setProposal(result);
-                    setMergeOpen(true);
-                },
-            });
-        },
-        [fetchProposal],
-    );
-
-    useRunProgressChannel((progress) => {
-        if (
-            progress.channel !== "tags" ||
-            progress.run_id !== pendingMergeRun
-        ) {
-            return;
-        }
-
-        if (progress.state === "finished") {
-            setPendingMergeRun(null);
-            setMergeStep(null);
-            loadProposal(progress.run_id);
-        } else if (progress.state === "failed") {
-            setPendingMergeRun(null);
-            setMergeStep(null);
-
-            const context = progress.context;
-            const reason = context["reason"];
-
-            toast.error(
-                reason === "not_configured"
-                    ? t("tags.aiNotConfigured")
-                    : reason === "timed_out" && typeof context["message"] === "string"
-                      ? context["message"]
-                      : typeof reason === "string" && reason !== ""
-                        ? reason
-                        : t("tags.proposeFailed"),
-            );
-        } else {
-            // A step event: "segment 2 of 4" or the reconcile pass. Kept as
-            // the whole context, not the bare step key, because a segmented
-            // run's movement is in the counts.
-            setMergeStep(runProgressDetailOf(progress));
-        }
-    }, "tags");
 
     const openCreate = () => {
         setEditing(null);
-        setName("");
-        setSlug("");
-        setDialogOpen(true);
+        setEditorOpen(true);
     };
 
     const openEdit = (tag: TagDto) => {
         setEditing(tag);
-        setName(tag.name);
-        setSlug(tag.slug);
-        setDialogOpen(true);
-    };
-
-    const create = useCreateTag();
-    const update = useUpdateTag();
-    const remove = useDeleteTag();
-    const accept = useAcceptTagMerges();
-    const proposing = propose.isPending || pendingMergeRun !== null;
-
-    const rerunMerge = () => {
-        if (mergeFocus !== null) {
-            startMerge(mergeFocus);
-        }
-    };
-
-    // A proposal names slugs and counts read at a moment; the footer promises
-    // how many tags disappear. The server stamps it with the vocabulary's
-    // newest write time, so a merge or rename in another tab while this one is
-    // reading turns "a group silently vanished" into a warning - checked
-    // against the live list, which the accept itself will also re-check.
-    const isProposalStale = useMemo(() => {
-        const stamp = proposal?.stamp;
-
-        if (stamp === undefined || stamp === 0) {
-            return false;
-        }
-
-        const newest = Math.max(
-            0,
-            ...(data?.data ?? []).map((tag) => {
-                const updatedAt = (tag as { updated_at?: unknown }).updated_at;
-
-                return typeof updatedAt === "string"
-                    ? Date.parse(updatedAt) / 1000
-                    : 0;
-            }),
-        );
-
-        return newest > stamp;
-    }, [proposal, data]);
-
-    const slugValid = SLUG_PATTERN.test(slug);
-    const saveDisabled =
-        name.trim() === "" ||
-        slug === "" ||
-        !slugValid ||
-        create.isPending ||
-        update.isPending;
-
-    const handleSave = () => {
-        if (editing) {
-            update.mutate(
-                { id: editing.id, name: name.trim(), slug },
-                {
-                    onSuccess: () => setDialogOpen(false),
-                    // A name collision is a signal, not a dead end: the hub
-                    // already carries that label, so the person most likely
-                    // wants the two tags to become one. Send them straight to
-                    // the merge dialog with the colliding tag pre-picked.
-                    onError: (error) => {
-                        const existing = (allTagOptions ?? []).find(
-                            (tag) =>
-                                tag.name === name.trim() &&
-                                tag.slug !== editing.slug,
-                        );
-
-                        if (getApiErrorStatus(error) === 422 && existing) {
-                            toast.info(
-                                t("tags.collisionPicked", {
-                                    name: existing.name,
-                                }),
-                            );
-                            setDialogOpen(false);
-                            setManualMode("single");
-                            setManualDuplicateSlugs([]);
-                            setManualSingleSourceSlug(editing.slug);
-                            setManualCanonicalSlug(existing.slug);
-                            setManualMergeOpen(true);
-                            return;
-                        }
-
-                        toast.error(
-                            getApiError(error) ?? t("tags.saveError"),
-                        );
-                    },
-                },
-            );
-        } else {
-            create.mutate(
-                { name: name.trim(), slug },
-                {
-                    onSuccess: () => setDialogOpen(false),
-                    onError: (error) =>
-                        toast.error(
-                            getApiError(error) ?? t("tags.createError"),
-                        ),
-                },
-            );
-        }
+        setEditorOpen(true);
     };
 
     const columns: ColumnDef<StockFeatures, TagDto>[] = [
@@ -432,7 +213,7 @@ export function TagsSection() {
 
     const table = useDataTable({
         columns,
-        data: data?.data ?? [],
+        data: tags,
         meta: data?.meta,
         url,
         enableRowSelection: canManage,
@@ -456,16 +237,16 @@ export function TagsSection() {
                 <div className="flex flex-wrap items-center justify-end gap-3 px-4 pt-4">
                     {canManage && (
                         <>
-                            {pendingMergeRun !== null && (
-                                <TagMergePendingAlert focus={mergeFocus} step={mergeStep} />
+                            {smart.pendingMergeRun !== null && (
+                                <TagMergePendingAlert focus={smart.mergeFocus} step={smart.mergeStep} />
                             )}
                             <Button
                                 type="button"
                                 variant="outline"
-                                onClick={openMerge}
-                                disabled={proposing}
+                                onClick={() => smart.setAskOpen(true)}
+                                disabled={smart.proposing}
                             >
-                                {proposing ? (
+                                {smart.proposing ? (
                                     <Spinner />
                                 ) : (
                                     <IconGitMerge className="size-4" />
@@ -509,7 +290,7 @@ export function TagsSection() {
                     renderView={(mode) =>
                         mode === "card" ? (
                             <RecordCardGrid>
-                                {(data?.data ?? []).map((tag) => (
+                                {tags.map((tag) => (
                                     <RecordCard
                                         key={tag.id}
                                         title={tag.name}
@@ -564,14 +345,7 @@ export function TagsSection() {
                                       id: "merge-selected",
                                       label: t("tags.manual.bulkTitle"),
                                       icon: IconGitMerge,
-                                      onClick: () => {
-                                          setManualMode("bulk");
-                                          setManualTags(selectedTags);
-                                          setManualSingleSourceSlug(null);
-                                          setManualCanonicalSlug(null);
-                                          setManualDuplicateSlugs([]);
-                                          setManualMergeOpen(true);
-                                      },
+                                      onClick: () => manual.openBulk(selectedTags),
                                       disabled: selectedTags.length < 2,
                                   },
                               ]
@@ -580,139 +354,44 @@ export function TagsSection() {
                 />
             </CardContent>
 
-            <ResponsiveDialog
-                open={dialogOpen} onOpenChange={setDialogOpen}
-                size="md"
-                title={
-                    editing
-                        ? t("tags.editor.editTitle")
-                        : t("tags.editor.createTitle")
+            <TagEditorDialog
+                open={editorOpen}
+                onOpenChange={setEditorOpen}
+                editing={editing}
+                allTagOptions={allTagOptions ?? tags}
+                onMergeInto={(sourceSlug, canonicalSlug) =>
+                    manual.openSingle(sourceSlug, canonicalSlug)
                 }
-                description={
-                    editing
-                    ? t("tags.editor.editDescription")
-                    : t("tags.editor.createDescription")
-                }
-                footer={
-                    <>
-                        {editing && (
-                            <Button
-                                type="button"
-                                variant="ghost"
-                                onClick={() => {
-                                    setDialogOpen(false);
-                                    setManualMode("single");
-                                    setManualDuplicateSlugs([]);
-                                    setManualSingleSourceSlug(editing.slug);
-                                    setManualCanonicalSlug(null);
-                                    setManualMergeOpen(true);
-                                }}
-                            >
-                                <IconGitMerge className="size-4" />
-                                {t("tags.editor.mergeInto")}
-                            </Button>
-                        )}
-                        <Button
-                            type="button"
-                            variant="outline"
-                            onClick={() => setDialogOpen(false)}
-                        >
-                            {t("common.cancel")}
-                        </Button>
-                        <Button
-                            type="button"
-                            onClick={handleSave}
-                            disabled={saveDisabled}
-                        >
-                            {t("common.save")}
-                        </Button>
-                    </>
-                }
-            >
-                <div className="grid gap-4 py-2">
-                    <div className="grid gap-2">
-                        <Label htmlFor="tag-name">
-                            {t("tags.columns.name")}
-                        </Label>
-                        <Input
-                            id="tag-name"
-                            value={name}
-                            onChange={(e) => setName(e.target.value)}
-                            placeholder={t("tags.editor.namePlaceholder")}
-                        />
-                    </div>
-                    <div className="grid gap-2">
-                        <Label htmlFor="tag-slug">
-                            {t("tags.columns.slug")}
-                        </Label>
-                        <Input
-                            id="tag-slug"
-                            dir="ltr"
-                            value={slug}
-                            onChange={(e) => setSlug(e.target.value)}
-                            placeholder="project-soongon"
-                        />
-                        {slug !== "" && !slugValid && (
-                            <p className="text-destructive text-xs">
-                                {t("tags.editor.slugInvalid")}
-                            </p>
-                        )}
-                    </div>
-                </div>
-            </ResponsiveDialog>
+            />
 
             <TagMergeAskDialog
-                open={askOpen}
-                onOpenChange={setAskOpen}
-                isProposing={propose.isPending}
-                onSubmit={startMerge}
+                open={smart.askOpen}
+                onOpenChange={smart.setAskOpen}
+                isProposing={smart.isProposing}
+                onSubmit={smart.startMerge}
             />
             <TagMergeDialog
-                open={mergeOpen}
-                onOpenChange={setMergeOpen}
-                proposal={proposal}
-                isAccepting={accept.isPending}
-                isStale={isProposalStale}
-                onRerun={mergeFocus !== null ? rerunMerge : undefined}
-                onAccept={(groups) =>
-                    accept.mutate(
-                        { groups },
-                        { onSuccess: () => setMergeOpen(false) },
-                    )
-                }
+                open={smart.mergeOpen}
+                onOpenChange={smart.setMergeOpen}
+                proposal={smart.proposal}
+                isAccepting={smart.isAccepting}
+                isStale={smart.isProposalStale}
+                onRerun={smart.mergeFocus !== null ? smart.rerunMerge : undefined}
+                onAccept={smart.applyGroups}
             />
             <ManualTagMergeDialog
-                open={manualMergeOpen}
-                onOpenChange={(open) => {
-                    setManualMergeOpen(open);
-                    if (!open) {
-                        setManualSingleSourceSlug(null);
-                        setManualCanonicalSlug(null);
-                        setManualDuplicateSlugs([]);
-                    }
-                }}
-                mode={manualMode}
+                open={manual.open}
+                onOpenChange={manual.handleOpenChange}
+                mode={manual.mode}
                 tags={
-                    manualMode === "bulk"
-                        ? manualTags ?? []
-                        : allTagOptions ?? data?.data ?? []
+                    manual.mode === "bulk"
+                        ? manual.bulkTags ?? []
+                        : allTagOptions ?? tags
                 }
-                isAccepting={accept.isPending}
-                defaultCanonicalSlug={manualCanonicalSlug}
-                defaultDuplicateSlugs={manualDuplicateSlugs}
-                singleSourceSlug={manualSingleSourceSlug}
-                onAccept={(groups) =>
-                    accept.mutate(
-                        { groups },
-                        { onSuccess: () => {
-                            setManualMergeOpen(false);
-                            setManualCanonicalSlug(null);
-                            setManualDuplicateSlugs([]);
-                            setManualSingleSourceSlug(null);
-                            setRowSelection({});
-                        } },
-                    )
-                }
+                isAccepting={manual.isAccepting}
+                defaultCanonicalSlug={manual.canonicalSlug}
+                singleSourceSlug={manual.singleSourceSlug}
+                onAccept={manual.applyGroups}
             />
         </Card>
     );
