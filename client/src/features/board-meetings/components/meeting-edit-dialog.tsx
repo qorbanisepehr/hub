@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { IconHash, IconTag } from "@tabler/icons-react";
+import { toast } from "sonner";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -28,7 +29,11 @@ import { PERMISSIONS } from "@/lib/permissions";
 import { t } from "@/lib/i18n";
 import { useAttachTags, useTagOptions } from "@/features/tags/hooks";
 import { useUpdateBoardMeeting } from "../hooks";
-import type { BoardMeetingTagDto } from "../types";
+import {
+    MeetingAttendeesEditor,
+    attendeesEqual,
+} from "./meeting-attendees-editor";
+import type { BoardMeetingAttendeeDto, BoardMeetingTagDto } from "../types";
 
 /**
  * Editing a meeting's human-owned fields.
@@ -45,10 +50,11 @@ import type { BoardMeetingTagDto } from "../types";
  * a tab and a dialog made a person hunt for the control. The registry columns
  * are not here, and neither is the summary — the AI writes that.
  *
- * Attendees are the one human-owned column this does not edit yet. The endpoint
- * accepts them and the cast already converts them; the editor is a repeater
- * with a role and a presence flag, and that belongs with the rest of the CRUD
- * surface rather than half-built here.
+ * Attendees close the set of human-owned columns: the editor is a
+ * positional repeater (name, role, presence) saved as one payload — the
+ * request has validated that shape since the beginning (ADR-011 D7), and
+ * the write freezes the row against the next sync like every other human
+ * edit.
  */
 export function MeetingEditDialog({
     open,
@@ -56,6 +62,7 @@ export function MeetingEditDialog({
     meetingId,
     title,
     minutes,
+    attendees,
     tags,
 }: {
     open: boolean;
@@ -63,6 +70,7 @@ export function MeetingEditDialog({
     meetingId: string;
     title: string | null;
     minutes: string | null;
+    attendees: BoardMeetingAttendeeDto[];
     tags: BoardMeetingTagDto[];
 }) {
     const canUpdate = usePermission([PERMISSIONS.BOARD_MEETING_UPDATE]);
@@ -78,6 +86,9 @@ export function MeetingEditDialog({
 
     const [draftTitle, setDraftTitle] = useState(title ?? "");
     const [draftMinutes, setDraftMinutes] = useState(minutes ?? "");
+    const [draftAttendees, setDraftAttendees] = useState<
+        BoardMeetingAttendeeDto[]
+    >(attendees);
     const [draftTags, setDraftTags] = useState<string[]>(
         tags.map((tag) => tag.slug),
     );
@@ -88,9 +99,10 @@ export function MeetingEditDialog({
         if (open) {
             setDraftTitle(title ?? "");
             setDraftMinutes(minutes ?? "");
+            setDraftAttendees(attendees.map((row) => ({ ...row })));
             setDraftTags(tags.map((tag) => tag.slug));
         }
-    }, [open, title, minutes, tags]);
+    }, [open, title, minutes, attendees, tags]);
 
     const nameBySlug = new Map(options.map((tag) => [tag.slug, tag.name]));
     for (const tag of tags) {
@@ -106,13 +118,39 @@ export function MeetingEditDialog({
     // tags — keeps a failure from leaving the person unsure which half saved,
     // and the tag write only runs when the tagging actually changed.
     function save() {
+        // A row with no name is a typo, not a policy question: refuse it
+        // here, with the row named, instead of letting the request answer
+        // with a 422 that does not say which row.
+        const emptyRow = draftAttendees.findIndex(
+            (row) => row.name.trim() === "",
+        );
+        if (emptyRow !== -1) {
+            toast.error(
+                t("boardMeetings.edit.attendeeNameMissing", {
+                    n: (emptyRow + 1).toLocaleString("fa-IR"),
+                }),
+            );
+            return;
+        }
+
+        const attendeesChanged = !attendeesEqual(draftAttendees, attendees);
         const contentChanged =
-            draftTitle !== (title ?? "") || draftMinutes !== (minutes ?? "");
+            draftTitle !== (title ?? "") ||
+            draftMinutes !== (minutes ?? "") ||
+            attendeesChanged;
 
         const next = contentChanged
             ? update.mutateAsync({
                   title: draftTitle.trim() === "" ? null : draftTitle.trim(),
                   minutes: draftMinutes.trim() === "" ? null : draftMinutes,
+                  ...(attendeesChanged
+                      ? {
+                            attendees: draftAttendees.map((row) => ({
+                                ...row,
+                                name: row.name.trim(),
+                            })),
+                        }
+                      : {}),
               })
             : Promise.resolve();
 
@@ -131,7 +169,11 @@ export function MeetingEditDialog({
                           slugs: draftTags,
                       });
             })
-            .then(() => onOpenChange(false));
+            .then(() => onOpenChange(false))
+            .catch(() => {
+                // The mutations' own handlers already said what failed; the
+                // dialog stays open so the person's draft survives a retry.
+            });
     }
 
     return (
@@ -188,6 +230,17 @@ export function MeetingEditDialog({
                         {t("boardMeetings.edit.charCount", {
                             n: draftMinutes.length.toLocaleString("fa-IR"),
                         })}
+                    </FieldDescription>
+                </Field>
+
+                <Field>
+                    <FieldLabel>{t("boardMeetings.edit.attendeesLabel")}</FieldLabel>
+                    <MeetingAttendeesEditor
+                        value={draftAttendees}
+                        onChange={setDraftAttendees}
+                    />
+                    <FieldDescription>
+                        {t("boardMeetings.edit.attendeesHint")}
                     </FieldDescription>
                 </Field>
 

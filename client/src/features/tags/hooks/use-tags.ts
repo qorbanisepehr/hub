@@ -102,6 +102,7 @@ export function useAttachTags() {
             // New slugs may have been created on first use.
             void queryClient.invalidateQueries({ queryKey: tagKeys.all });
         },
+        onError: (error) => toast.error(getApiError(error)),
     });
 }
 

@@ -106,6 +106,7 @@ export function useUpdateBoardMeeting(meetingId: number | string) {
                 queryKey: boardMeetingKeys.lists(),
             });
         },
+        onError: (error) => toast.error(getApiError(error)),
     });
 }
 

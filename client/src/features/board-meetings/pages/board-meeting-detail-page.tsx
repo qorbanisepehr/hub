@@ -490,6 +490,7 @@ export function BoardMeetingDetailPage() {
                 meetingId={String(meetingId)}
                 title={meeting.title}
                 minutes={meeting.minutes}
+                attendees={meeting.attendees}
                 tags={meeting.tags}
             />
         </PageLayout>

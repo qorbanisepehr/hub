@@ -142,6 +142,25 @@ export const boardMeetings = {
         titleLabel: "عنوان",
         titlePlaceholder: "عنوان جلسه",
         charCount: "{n} کاراکتر",
+        attendeesLabel: "حاضران",
+        attendeesHint:
+            "ویرایش این فهرست، جلسه را در برابر بازنویسی همگام‌سازی بعدی قفل می‌کند.",
+        attendeesEmpty: "هنوز حاضری ثبت نشده است.",
+        addAttendee: "افزودن حاضر",
+        removeAttendeeRow: "حذف این ردیف",
+        attendeeNameLabel: "نام حاضر {n}",
+        attendeeNamePlaceholder: "نام و نام خانوادگی",
+        attendeeRoleLabel: "نقش حاضر {n}",
+        attendeePresent: "حاضر",
+        attendeePresentAria: "وضعیت حضور ردیف {n}",
+        attendeeNameMissing: "نام حاضر ردیف {n} خالی است.",
+        roles: {
+            chair: "رئیس",
+            member: "عضو",
+            secretary: "دبیر",
+            observer: "ناظر",
+            guest: "مهمان",
+        },
     },
     /** The documents tab and its upload dialogs. */
     documents: {
