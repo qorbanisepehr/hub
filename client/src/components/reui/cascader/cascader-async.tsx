@@ -1,3 +1,16 @@
+/**
+ * Vendored from ReUI (reui.io) — copied into this tree, never installed
+ * from npm. It will never update itself: upstream fixes are hand-ported,
+ * and each port gets a note appended to this block.
+ *
+ * In-tree since: b4c8117c (2026-09-22; pre-squash vendor 368fbbf4, 2026-09-12).
+ * Upstream version at copy time: not recorded — treat as an untagged
+ * snapshot and diff against a fresh ReUI export before porting.
+ * Known local touches: none recorded on this path; never exhaustively
+ * diffed against upstream.
+ * Fate: kept (review decision D8, option A); its sole consumer is the place hierarchy field (option-hierarchy-field/place-cascader) — swapping it for a lightweight picker is option B, deferred to a later phase.
+ */
+
 import * as React from "react"
 import { useCascaderState } from "@/components/reui/cascader/cascader-context"
 import {

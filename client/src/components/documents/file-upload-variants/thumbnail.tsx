@@ -1,5 +1,3 @@
-"use client";
-
 import * as React from "react";
 import { IconEye, IconLoader2, IconUpload } from "@tabler/icons-react";
 

@@ -1,5 +1,3 @@
-"use client";
-
 import * as React from "react";
 import { format, parse } from "date-fns";
 import { getDateLib } from "@daypicker/persian";

@@ -1,5 +1,3 @@
-"use client";
-
 import { useMemo, useState } from "react";
 import { IconPlus } from "@tabler/icons-react";
 import { useQuery } from "@tanstack/react-query";

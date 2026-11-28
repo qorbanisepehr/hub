@@ -1,5 +1,3 @@
-"use client";
-
 import * as React from "react";
 import { IconFile, IconX } from "@tabler/icons-react";
 

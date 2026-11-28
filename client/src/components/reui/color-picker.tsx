@@ -1,4 +1,15 @@
-"use client"
+/**
+ * Vendored from ReUI (reui.io) — copied into this tree, never installed
+ * from npm. It will never update itself: upstream fixes are hand-ported,
+ * and each port gets a note appended to this block.
+ *
+ * In-tree since: 0526003a (2026-10-28, external-systems UI).
+ * Upstream version at copy time: not recorded — treat as an untagged
+ * snapshot and diff against a fresh ReUI export before porting.
+ * Known local touches: RTL handling + Persian color-name helpers (8b7fb59e); never exhaustively
+ * diffed against upstream.
+ * Fate: stays in-tree — feeds the two branding color inputs (form-fields).
+ */
 
 // Title: Color Picker
 // Description: Shadcn color picker with a saturation area, hue, alpha and channel sliders, a hue wheel, HEX, RGB, HSL, HSB and OKLCH fields, swatches and an eye dropper.

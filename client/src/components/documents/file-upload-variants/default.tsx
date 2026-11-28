@@ -1,5 +1,3 @@
-"use client";
-
 import { IconLoader2, IconUpload } from "@tabler/icons-react";
 
 import { BaseDropzone } from "@/components/shared/base-dropzone";

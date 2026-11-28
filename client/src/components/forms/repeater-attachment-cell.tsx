@@ -1,5 +1,3 @@
-"use client";
-
 import { IconPaperclip } from "@tabler/icons-react";
 
 import { t } from "@/lib/i18n";
