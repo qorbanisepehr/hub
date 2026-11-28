@@ -4,6 +4,7 @@ import { getRouteApi } from "@tanstack/react-router";
 import { usePermission } from "@/features/auth/hooks/use-permission";
 import {
     IconCalendarMonth,
+    IconCalendarPlus,
     IconCalendarStats,
     IconDownload,
     IconFileZip,
@@ -45,9 +46,11 @@ import {
 import { exportBoardMeetings } from "../api";
 import type { RowSelectionState } from "@tanstack/react-table";
 
+import { Button } from "@/components/ui/button";
 import { boardMeetingColumns } from "../columns";
 import { BundleDialog } from "../components/bundle-dialog";
 import { BulkSummaryDialog } from "../components/bulk-summary-dialog";
+import { MeetingCreateDialog } from "../components/meeting-create-dialog";
 import { SummaryBatchBanner } from "../components/summary-batch-banner";
 import { activityOfSubject, useAgentActivity } from "@/lib/realtime/run-activity";
 import { t } from "@/lib/i18n";
@@ -97,6 +100,7 @@ export function BoardMeetingsPage() {
     const [isExportOpen, setIsExportOpen] = useState(false);
     const [isBundleOpen, setIsBundleOpen] = useState(false);
     const [isBulkOpen, setIsBulkOpen] = useState(false);
+    const [isCreateOpen, setIsCreateOpen] = useState(false);
 
     // Whether the bundle may include the meetings' own files. The dialog uses it
     // to disable that checkbox rather than offering it and letting the server
@@ -105,6 +109,12 @@ export function BoardMeetingsPage() {
     const canDownloadDocuments = usePermission(
         PERMISSIONS.BOARD_MEETING_DOCUMENTS_DOWNLOAD,
     );
+
+    // Filing a meeting by hand is the update capability wearing its other
+    // hat: the row is born human-owned, so who may start one is who may
+    // curate one. Asked once here for the empty state; the toolbar's
+    // action descriptor gates itself with the same permission.
+    const canCreate = usePermission(PERMISSIONS.BOARD_MEETING_UPDATE);
 
     /**
      * Row selection for the table's checkboxes (§15 steps 4–7). Id-keyed
@@ -377,6 +387,23 @@ export function BoardMeetingsPage() {
                 searchPlaceholder={t("boardMeetings.list.searchPlaceholder")}
                 globalFilter={url.globalFilter}
                 onGlobalFilterChange={url.onGlobalFilterChange}
+                // The empty state also renders when a filter emptied the
+                // list, not only when the registry itself is empty — so the
+                // offer stays neutral (file a meeting by hand) rather than
+                // claiming to be «the first» one. Same action as the
+                // toolbar's, in the place a person with no rows is
+                // actually looking.
+                emptyAction={
+                    canCreate ? (
+                        <Button
+                            variant="link"
+                            className="mt-2"
+                            onClick={() => setIsCreateOpen(true)}
+                        >
+                            {t("boardMeetings.create.emptyAction")}
+                        </Button>
+                    ) : null
+                }
                 columnFilters={url.columnFilters}
                 onColumnFiltersChange={url.onColumnFiltersChange}
                 filterFields={[
@@ -401,6 +428,19 @@ export function BoardMeetingsPage() {
                     },
                 ]}
                 actions={[
+                    {
+                        // Filing a meeting by hand (table 7.2) — a first-class
+                        // toolbar action, not a settings-gear entry: it is the
+                        // everyday answer to "the source never had this
+                        // meeting", and on the update permission because a
+                        // manual row is born human-owned — the same
+                        // capability that curates one starts one.
+                        id: "create",
+                        label: t("boardMeetings.list.actions.create"),
+                        icon: IconCalendarPlus,
+                        onClick: () => setIsCreateOpen(true),
+                        permission: PERMISSIONS.BOARD_MEETING_UPDATE,
+                    },
                     {
                         id: "export",
                         label: t("boardMeetings.list.actions.export"),
@@ -563,6 +603,11 @@ export function BoardMeetingsPage() {
 
                     return null;
                 }}
+            />
+
+            <MeetingCreateDialog
+                open={isCreateOpen}
+                onOpenChange={setIsCreateOpen}
             />
 
             <BulkSummaryDialog

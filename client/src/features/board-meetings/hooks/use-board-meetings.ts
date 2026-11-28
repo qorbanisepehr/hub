@@ -15,6 +15,7 @@ import {
     bulkGenerateMeetingSummary,
     cancelMeetingSummary,
     cancelSummaryBatch,
+    createBoardMeeting,
     deleteMeetingDocument,
     dismissMeetingSummary,
     fetchBoardMeeting,
@@ -33,6 +34,7 @@ import {
 import type {
     AcceptSummaryPayload,
     BoardMeetingListParams,
+    CreateBoardMeetingPayload,
     GenerateSummaryPayload,
     SummaryBulkPayload,
     SummaryBulkResult,
@@ -104,6 +106,38 @@ export function useUpdateBoardMeeting(meetingId: number | string) {
             });
             void queryClient.invalidateQueries({
                 queryKey: boardMeetingKeys.lists(),
+            });
+        },
+        onError: (error) => toast.error(getApiError(error)),
+    });
+}
+
+/**
+ * File a meeting by hand (table 7.2). The row is born human-owned, so the
+ * write is the same shape as an edit one step earlier; the whole registry
+ * cache drops rather than a single detail, because the new row can belong
+ * to any month, year, and page the lists already fetched.
+ *
+ * Success is said out loud with the registry label — the identity the
+ * person just chose — while a 422 (duplicate key, unreal day) is the
+ * mutation's own error toast and the dialog stays open with the draft.
+ */
+export function useCreateBoardMeeting() {
+    const queryClient = useQueryClient();
+
+    return useMutation({
+        mutationFn: async (payload: CreateBoardMeetingPayload) => {
+            // Standard envelope: the meeting object rides `data`.
+            const { data: body } = await createBoardMeeting(payload);
+            return body.data;
+        },
+        onSuccess: (meeting) => {
+            toast.success(t("boardMeetings.toasts.created"), {
+                description: meeting.registry_label,
+            });
+
+            void queryClient.invalidateQueries({
+                queryKey: boardMeetingKeys.all,
             });
         },
         onError: (error) => toast.error(getApiError(error)),

@@ -516,7 +516,9 @@ function MeetingProvenance({
                     <div>
                         <p>{t("boardMeetings.detail.import.source")}</p>
                         <p className="text-foreground" dir="ltr">
-                            {meeting.origin}
+                            {meeting.origin === "manual"
+                                ? t("boardMeetings.detail.import.sourceManual")
+                                : meeting.origin}
                         </p>
                     </div>
                     <div>
@@ -555,7 +557,15 @@ function MeetingIdentity({ meeting }: { meeting: BoardMeetingDetailResponse }) {
         <div className="flex flex-wrap items-center gap-2 rounded-lg px-4 py-3 text-sm">
             <div className="flex w-full flex-wrap items-center justify-end gap-1">
                 <div className="flex gap-1 items-center">
-                    {meeting.source_locked ? (
+                    {meeting.origin === "manual" ? (
+                        // Born human-owned, never synced: this is not a row a
+                        // person edited — it is a row a person made. Saying
+                        // «ویرایش‌شده» here would blame an edit that never
+                        // happened.
+                        <Badge variant="outline">
+                            {t("boardMeetings.detail.badges.manual")}
+                        </Badge>
+                    ) : meeting.source_locked ? (
                         <Badge variant="outline">{t("boardMeetings.detail.badges.userEdited")}</Badge>
                     ) : (
                         <Badge variant="secondary">{t("boardMeetings.detail.badges.synced")}</Badge>

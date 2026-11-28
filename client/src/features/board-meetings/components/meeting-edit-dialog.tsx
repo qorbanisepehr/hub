@@ -1,38 +1,15 @@
 import { useEffect, useState } from "react";
-import { IconHash, IconTag } from "@tabler/icons-react";
 import { toast } from "sonner";
 
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import {
-    Combobox,
-    ComboboxContent,
-    ComboboxEmpty,
-    ComboboxInput,
-    ComboboxInputGroup,
-    ComboboxItem,
-    ComboboxItemIndicator,
-    ComboboxList,
-} from "@/components/ui/combobox";
-import {
-    Field,
-    FieldDescription,
-    FieldGroup,
-    FieldLabel,
-} from "@/components/ui/field";
-import { Input } from "@/components/ui/input";
 import { ResponsiveDialog } from "@/components/ui/responsive-dialog";
-import { Skeleton } from "@/components/ui/skeleton";
-import { Textarea } from "@/components/ui/textarea";
 import { usePermission } from "@/features/auth/components/permission-guard";
 import { PERMISSIONS } from "@/lib/permissions";
 import { t } from "@/lib/i18n";
-import { useAttachTags, useTagOptions } from "@/features/tags/hooks";
+import { useAttachTags } from "@/features/tags/hooks";
 import { useUpdateBoardMeeting } from "../hooks";
-import {
-    MeetingAttendeesEditor,
-    attendeesEqual,
-} from "./meeting-attendees-editor";
+import { MeetingFormFields } from "./meeting-form-fields";
+import { attendeesEqual } from "./meeting-attendees-editor";
 import type { BoardMeetingAttendeeDto, BoardMeetingTagDto } from "../types";
 
 /**
@@ -55,6 +32,9 @@ import type { BoardMeetingAttendeeDto, BoardMeetingTagDto } from "../types";
  * request has validated that shape since the beginning (ADR-011 D7), and
  * the write freezes the row against the next sync like every other human
  * edit.
+ *
+ * The field group itself lives in {@see MeetingFormFields}, shared with
+ * the manual-create dialog — one contract, one form.
  */
 export function MeetingEditDialog({
     open,
@@ -75,14 +55,14 @@ export function MeetingEditDialog({
 }) {
     const canUpdate = usePermission([PERMISSIONS.BOARD_MEETING_UPDATE]);
     // Tagging is its own permission, separate from editing the meeting: the
-    // taxonomy is shared across every domain, so who may extend it is not the
-    // same question as who may fix a typo in a title.
+    // taxonomy is shared across every domain, so who may extend it is not
+    // the same question as who may fix a typo in a title. The picker inside
+    // the shared field group hides without it; the save still needs the
+    // answer here, to know whether there is a tag write to make at all.
     const canManageTags = usePermission([PERMISSIONS.TAG_MANAGE]);
 
     const update = useUpdateBoardMeeting(meetingId);
     const attach = useAttachTags();
-    const { data: options = [], isLoading: optionsLoading } =
-        useTagOptions(undefined);
 
     const [draftTitle, setDraftTitle] = useState(title ?? "");
     const [draftMinutes, setDraftMinutes] = useState(minutes ?? "");
@@ -103,13 +83,6 @@ export function MeetingEditDialog({
             setDraftTags(tags.map((tag) => tag.slug));
         }
     }, [open, title, minutes, attendees, tags]);
-
-    const nameBySlug = new Map(options.map((tag) => [tag.slug, tag.name]));
-    for (const tag of tags) {
-        if (!nameBySlug.has(tag.slug)) {
-            nameBySlug.set(tag.slug, tag.name);
-        }
-    }
 
     const isPending = update.isPending || attach.isPending;
 
@@ -204,122 +177,17 @@ export function MeetingEditDialog({
                 </>
             }
         >
-            <FieldGroup>
-                <Field>
-                    <FieldLabel htmlFor="meeting-title">{t("boardMeetings.edit.titleLabel")}</FieldLabel>
-                    <Input
-                        id="meeting-title"
-                        value={draftTitle}
-                        onChange={(event) => setDraftTitle(event.target.value)}
-                        placeholder={t("boardMeetings.edit.titlePlaceholder")}
-                    />
-                </Field>
-
-                <Field>
-                    <FieldLabel htmlFor="meeting-minutes">{t("boardMeetings.sections.minutes")}</FieldLabel>
-                    <Textarea
-                        id="meeting-minutes"
-                        value={draftMinutes}
-                        onChange={(event) =>
-                            setDraftMinutes(event.target.value)
-                        }
-                        rows={12}
-                        className="font-normal"
-                    />
-                    <FieldDescription>
-                        {t("boardMeetings.edit.charCount", {
-                            n: draftMinutes.length.toLocaleString("fa-IR"),
-                        })}
-                    </FieldDescription>
-                </Field>
-
-                <Field>
-                    <FieldLabel>{t("boardMeetings.edit.attendeesLabel")}</FieldLabel>
-                    <MeetingAttendeesEditor
-                        value={draftAttendees}
-                        onChange={setDraftAttendees}
-                    />
-                    <FieldDescription>
-                        {t("boardMeetings.edit.attendeesHint")}
-                    </FieldDescription>
-                </Field>
-
-                {canManageTags && (
-                    <Field>
-                        <FieldLabel>
-                            <span className="flex items-center gap-1.5">
-                                <IconTag />
-                                {t("boardMeetings.tags.label")}
-                            </span>
-                        </FieldLabel>
-                        <Combobox
-                            multiple
-                            value={draftTags}
-                            onValueChange={setDraftTags}
-                        >
-                            <ComboboxInputGroup>
-                                <ComboboxInput placeholder={t("boardMeetings.tags.addPlaceholder")} />
-                            </ComboboxInputGroup>
-                            <ComboboxContent>
-                                <ComboboxList>
-                                    {optionsLoading ? (
-                                        <div className="flex flex-col gap-1 p-1">
-                                            <Skeleton className="h-6 w-full" />
-                                            <Skeleton className="h-6 w-2/3" />
-                                        </div>
-                                    ) : (
-                                        options.map((tag) => (
-                                            <ComboboxItem
-                                                key={tag.slug}
-                                                value={tag.slug}
-                                                onSelect={(event) => {
-                                                    event.preventDefault();
-                                                    setDraftTags((prev) =>
-                                                        prev.includes(tag.slug)
-                                                            ? prev.filter(
-                                                                  (s) =>
-                                                                      s !==
-                                                                      tag.slug,
-                                                              )
-                                                            : [
-                                                                  ...prev,
-                                                                  tag.slug,
-                                                              ],
-                                                    );
-                                                }}
-                                            >
-                                                {tag.name}
-                                                <ComboboxItemIndicator />
-                                            </ComboboxItem>
-                                        ))
-                                    )}
-                                    <ComboboxEmpty>
-                                        {t("boardMeetings.tags.noneFound")}
-                                    </ComboboxEmpty>
-                                </ComboboxList>
-                            </ComboboxContent>
-                        </Combobox>
-
-                        <div className="mt-2 flex flex-wrap items-center gap-1.5">
-                            {draftTags.length > 0 ? (
-                                draftTags.map((slug) => (
-                                    <Badge key={slug} variant="outline">
-                                        <IconHash data-icon="inline-start" />
-                                        {nameBySlug.get(slug) ?? slug}
-                                    </Badge>
-                                ))
-                            ) : (
-                                <span className="text-muted-foreground text-sm">
-                                    {t("boardMeetings.tags.noneSelected")}
-                                </span>
-                            )}
-                        </div>
-                        <FieldDescription>
-                            {t("boardMeetings.tags.editHint")}
-                        </FieldDescription>
-                    </Field>
-                )}
-            </FieldGroup>
+            <MeetingFormFields
+                title={draftTitle}
+                onTitleChange={setDraftTitle}
+                minutes={draftMinutes}
+                onMinutesChange={setDraftMinutes}
+                attendees={draftAttendees}
+                onAttendeesChange={setDraftAttendees}
+                tags={draftTags}
+                onTagsChange={setDraftTags}
+                knownTags={tags}
+            />
         </ResponsiveDialog>
     );
 }

@@ -5,12 +5,14 @@ import type { ExportPresentation } from "@/components/shared";
 import type {
     AcceptSummaryPayload,
     BoardMeetingDetailResponse,
+    BoardMeetingDto,
     BoardMeetingListParams,
     BoardMeetingListResponse,
     BoardMeetingSyncResult,
     BundleFormat,
     BulkDocumentUploadReport,
     CancelSummaryBatchResponse,
+    CreateBoardMeetingPayload,
     GenerateSummaryPayload,
     LiveSummaryBatch,
     MeetingDocumentsResponse,
@@ -223,6 +225,16 @@ export function updateBoardMeeting(
         `/board-meetings/${id}`,
         payload,
     );
+}
+
+/**
+ * File a meeting by hand (table 7.2) — the one row that enters the
+ * registry without a source behind it, born locked against the next
+ * sync. The response carries the list-shape DTO; the caller refreshes
+ * the lists rather than seeding a detail page from it.
+ */
+export function createBoardMeeting(payload: CreateBoardMeetingPayload) {
+    return api.post<{ data: BoardMeetingDto }>("/board-meetings", payload);
 }
 
 /**

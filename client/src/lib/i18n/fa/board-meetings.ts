@@ -49,6 +49,7 @@ export const boardMeetings = {
         },
         viewModes: { table: "جدول", card: "کارتی", calendar: "تقویم" },
         actions: {
+            create: "جلسهٔ جدید",
             export: "خروجی",
             bundle: "بستهٔ جلسات",
             refresh: "تازه‌سازی",
@@ -84,6 +85,7 @@ export const boardMeetings = {
             summary: "خلاصهٔ صورتجلسه",
         },
         badges: {
+            manual: "جلسهٔ دستی",
             userEdited: "ویرایش‌شده توسط کاربر",
             synced: "همگام با منبع",
             summarizing: "در حال تولید خلاصه",
@@ -92,6 +94,7 @@ export const boardMeetings = {
         import: {
             title: "منبع و جزئیات ایمپورت",
             source: "منبع",
+            sourceManual: "ثبت دستی",
             importedAt: "زمان ایمپورت",
             dataSource: "منبعِ داده",
         },
@@ -161,6 +164,23 @@ export const boardMeetings = {
             observer: "ناظر",
             guest: "مهمان",
         },
+    },
+    /** The manual-create dialog (table 7.2) — the registry key plus the
+     * same human fields the edit dialog owns. */
+    create: {
+        title: "ثبت جلسهٔ دستی",
+        description:
+            "جلسه‌ای که از منبعی نرسیده است. تاریخ و توالی، کلید رجیستری را می‌سازند و بعد از ثبت دیگر تغییر نمی‌کنند؛ همین فیلدها از ابتدا در اختیار شماست و همگام‌سازی بعدی چیزی از آن‌ها بازنمی‌گرداند.",
+        save: "ثبت جلسه",
+        saving: "در حال ثبت…",
+        dateLabel: "تاریخ جلسه",
+        dateHint: "روزی که آرشیو جلسه را زیر آن ثبت می‌کند.",
+        dateMissing: "تاریخ جلسه را انتخاب کنید.",
+        sequenceLabel: "توالی",
+        sequenceHint: "جلسهٔ چندمِ همان روز؛ ۱ یعنی جلسهٔ اول یا تنها جلسهٔ آن روز.",
+        sequenceInvalid: "توالی باید عددی صحیح و دست‌کم ۱ باشد.",
+        titleMissing: "عنوان جلسه الزامی است.",
+        emptyAction: "ثبت جلسهٔ دستی",
     },
     /** The documents tab and its upload dialogs. */
     documents: {
@@ -537,6 +557,7 @@ export const boardMeetings = {
         syncDescription:
             "{created} جلسهٔ جدید، {refreshed} به‌روزرسانی، {locked} مورد قفل‌شده دست‌نخورده",
         syncFailed: "همگام‌سازی ناموفق بود",
+        created: "جلسه ثبت شد",
         bulkUploadDone: "بارگذاری گروهی انجام شد",
         bulkUploadImported: "{count} مصوبه بارگذاری شد",
         bulkUploadSkipped: "{count} تکراری رد شد",

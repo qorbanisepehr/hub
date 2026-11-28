@@ -8,6 +8,7 @@ export {
     useBundleFormats,
     useCancelMeetingSummary,
     useCancelSummaryBatch,
+    useCreateBoardMeeting,
     useDismissMeetingSummary,
     useGenerateMeetingSummary,
     useLiveSummaryBatches,
