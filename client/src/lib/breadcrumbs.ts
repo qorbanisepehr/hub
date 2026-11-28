@@ -38,6 +38,11 @@ const PAGE_CRUMBS: Record<string, string> = {
 
     "/notifications": t("notifications.title"),
 
+    // Attendance is a presentation mockup parked off the sidebar (the fake
+    // gateway feeds it). The crumb entry keeps its breadcrumb and browser
+    // tab title working when the page is opened by URL for a demo.
+    "/reports/attendance": t("dashboard.nav.attendance"),
+
     "/audit/retention": t("breadcrumbs.auditRetention"),
     "/audit/:logId": t("breadcrumbs.auditDetail"),
 };

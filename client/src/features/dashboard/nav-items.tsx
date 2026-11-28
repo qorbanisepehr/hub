@@ -16,7 +16,6 @@ import {
     IconShield,
     IconTag,
     IconUsers,
-    IconCalendarStats,
     IconGavel,
     IconRobot,
 } from "@tabler/icons-react";
@@ -155,12 +154,12 @@ export const NAV_ITEMS: NavItem[] = [
         icon: <IconClipboardList />,
         permission: PERMISSIONS.AUDIT_VIEW,
     },
-    {
-        title: t("dashboard.nav.attendance"),
-        url: "/reports/attendance",
-        icon: <IconCalendarStats />,
-        permission: PERMISSIONS.REPORT_ATTENDANCE_VIEW,
-    },
+    // The attendance report stays out of the menu on purpose: it renders
+    // the fake Rahkaran gateway (a presentation mockup), so pointing daily
+    // users at it would advertise a feature that does not exist yet. The
+    // route, its permission and its breadcrumb remain — the page stays
+    // reachable by URL for demos, and it rejoins this list once a real
+    // attendance integration is chosen.
     {
         title: t("dashboard.nav.cartable"),
         url: "/reports/unified-inbox",
