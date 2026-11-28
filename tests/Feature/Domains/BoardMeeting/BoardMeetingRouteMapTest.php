@@ -46,8 +46,11 @@ describe('board meeting route map', function () {
         expect($route->middleware())->toContain("permission:{$permission}");
         expect($route->middleware())->toContain('auth:sanctum');
     })->with([
-        // The registry surface: read and curate.
+        // The registry surface: read and curate. `store` is the manual
+        // meeting (table 7.2) — a single human row, so it sits on the
+        // curation permission rather than the sync one.
         'index' => ['board-meetings.index', 'api/board-meetings', ['GET'], BoardMeetingController::class.'@index', 'board-meeting.view'],
+        'store' => ['board-meetings.store', 'api/board-meetings', ['POST'], BoardMeetingController::class.'@store', 'board-meeting.update'],
         'sync' => ['board-meetings.sync', 'api/board-meetings/sync', ['POST'], BoardMeetingController::class.'@sync', 'board-meeting.sync'],
         'show' => ['board-meetings.show', 'api/board-meetings/{meeting}', ['GET'], BoardMeetingController::class.'@show', 'board-meeting.view'],
         'update' => ['board-meetings.update', 'api/board-meetings/{meeting}', ['PUT'], BoardMeetingController::class.'@update', 'board-meeting.update'],

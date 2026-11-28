@@ -15,6 +15,16 @@ Route::middleware('auth:sanctum')->group(function () {
         ->name('board-meetings.index')
         ->middleware('permission:board-meeting.view');
 
+    // Filing a meeting by hand (table 7.2). On `board-meeting.update` rather
+    // than a permission of its own: a manual row is born human-owned, so
+    // creating one is the same capability as curating one — a person allowed
+    // to write the human columns of a meeting is allowed to start a meeting
+    // that has them. The sync permission stays the registry's bulk writer,
+    // and this stays a single row.
+    Route::post('board-meetings', [BoardMeetingController::class, 'store'])
+        ->name('board-meetings.store')
+        ->middleware('permission:board-meeting.update');
+
     // The source behind the sync is the integration's business, so the
     // route is declared before `{meeting}` and needs no source knowledge.
     Route::post('board-meetings/sync', [BoardMeetingController::class, 'sync'])

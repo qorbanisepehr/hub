@@ -164,6 +164,11 @@ return [
         // Board meetings
         'boardmeeting.updated' => ['category' => 'boardmeeting', 'sensitivity' => 'high'],
         'boardmeeting.synced' => ['category' => 'boardmeeting', 'sensitivity' => 'low'],
+        // A manual meeting is born human-owned, but nothing existed to be
+        // rewritten: the row enters the registry rather than changing it,
+        // so it sits a step below `updated` and a step above a vocabulary
+        // label — it carries real board content from its first save.
+        'boardmeeting.created' => ['category' => 'boardmeeting', 'sensitivity' => 'medium'],
         // A run is the model's act and may have changed nothing; a decision
         // about one is a person changing a board record, like `updated`.
         'boardmeeting.summary_generated' => ['category' => 'boardmeeting', 'sensitivity' => 'medium'],

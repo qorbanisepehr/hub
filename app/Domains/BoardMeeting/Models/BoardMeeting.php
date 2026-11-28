@@ -52,6 +52,14 @@ final class BoardMeeting extends Model implements Documentable
      */
     public const HUMAN_COLUMNS = ['title', 'minutes', 'attendees'];
 
+    /**
+     * The origin the hub itself writes: a meeting a person filed by hand
+     * (table 7.2). Every other origin value belongs to whichever source
+     * produced the row — `farzin` names itself — so this is the one
+     * constant rather than an enum of them.
+     */
+    public const ORIGIN_MANUAL = 'manual';
+
     protected $fillable = [
         'held_on',
         'held_on_jalali',

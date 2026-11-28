@@ -3,9 +3,11 @@
 namespace App\Domains\BoardMeeting\Controllers;
 
 use App\Contracts\BoardMeeting\RegistrySync;
+use App\Domains\BoardMeeting\Events\BoardMeetingCreated;
 use App\Domains\BoardMeeting\Events\BoardMeetingUpdated;
 use App\Domains\BoardMeeting\Models\BoardMeeting;
 use App\Domains\BoardMeeting\Requests\BoardMeetingListRequest;
+use App\Domains\BoardMeeting\Requests\StoreBoardMeetingRequest;
 use App\Domains\BoardMeeting\Requests\UpdateBoardMeetingRequest;
 use App\Domains\BoardMeeting\Resources\BoardMeetingResource;
 use App\Domains\BoardMeeting\Services\BoardMeetingListQuery;
@@ -18,11 +20,13 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
 /**
- * Board meeting list/detail/update. The registry is a read-and-
+ * Board meeting list/create/detail/update. The registry is a read-and-
  * curate surface: the bound source owns the registry columns and a person
  * owns the rest, so this controller reads the former and writes the
  * latter. When a person writes, the audit trail records the exact leaf
- * changes (ADR-008) — the trace that row passed to a human.
+ * changes (ADR-008) — the trace that row passed to a human. `store()` is
+ * the same curation one step earlier: the one row that enters the
+ * registry without a source behind it, born locked (table 7.2).
  *
  * The export actions this controller used to carry live in their own
  * controllers since the B2 split — {@see BoardMeetingExportController} for
@@ -52,6 +56,37 @@ class BoardMeetingController
         return BoardMeetingResource::collection(
             $query->paginate(ListQuery::perPage($request, 20, 200)),
         );
+    }
+
+    /**
+     * File a meeting by hand (table 7.2): the one row that enters the
+     * registry with no source behind it.
+     *
+     * The row is born locked — `source_locked_at` from the first save — so
+     * the columnar ownership rule needs no new branch: a later sync that
+     * happens to carry the same registry key converges onto this row
+     * exactly the way it converges onto any row a person has edited,
+     * refreshing the registry columns and leaving the human columns alone.
+     * The model's saving hook cannot set the stamp here (it only fires on
+     * existing rows), so the stamp is this endpoint's own one deliberate
+     * write, and `boardmeeting.created` is the audit trace of it.
+     *
+     * The Gregorian `held_on` is derived from the typed key by the request,
+     * never accepted from the payload — the pair is one fact, and it has
+     * one source.
+     */
+    public function store(StoreBoardMeetingRequest $request): BoardMeetingResource
+    {
+        $meeting = BoardMeeting::create([
+            ...$request->validated(),
+            'held_on' => $request->heldOn(),
+            'origin' => BoardMeeting::ORIGIN_MANUAL,
+            'source_locked_at' => now(),
+        ]);
+
+        event(new BoardMeetingCreated($meeting));
+
+        return new BoardMeetingResource($meeting->load('tags'));
     }
 
     /**

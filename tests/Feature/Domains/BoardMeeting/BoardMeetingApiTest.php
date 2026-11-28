@@ -2,10 +2,13 @@
 
 use App\Contracts\BoardMeeting\RegistrySync;
 use App\Domains\BoardMeeting\Enums\AttendeeRole;
+use App\Domains\BoardMeeting\Events\BoardMeetingCreated;
 use App\Domains\BoardMeeting\Events\BoardMeetingUpdated;
 use App\Domains\BoardMeeting\Models\BoardMeeting;
+use App\Domains\BoardMeeting\Services\BoardMeetingRegistry;
 use App\Domains\BoardMeeting\Value\AgendaItem;
 use App\Domains\BoardMeeting\Value\Attendee;
+use App\Domains\BoardMeeting\Value\IncomingMeeting;
 use App\Domains\BoardMeeting\Value\MeetingSummary;
 use App\Domains\Tagging\Services\TagService;
 use App\Models\User;
@@ -230,6 +233,162 @@ describe('GET /api/board-meetings/{meeting}', function () {
             ->and($response->json('data.summary.error'))->toBe(MeetingSummary::REASON_ABANDONED)
             ->and($response->json('data.summary.pending'))->toBeNull()
             ->and($meeting->fresh()->summary['pending'])->toBeNull();
+    });
+});
+
+describe('POST /api/board-meetings', function () {
+    it('creates a manual meeting, born locked, with the key as typed', function () {
+        $user = createUserWithPermissions(['board-meeting.update']);
+
+        $response = actingAs($user)
+            ->postJson('/api/board-meetings', [
+                'held_on_jalali' => '1404-06-15',
+                'sequence' => 2,
+                'title' => 'جلسهٔ فوق‌العادهٔ بودجه',
+                'minutes' => 'متن صورتجلسهٔ دستی',
+                'attendees' => [
+                    ['name' => 'رئیس جلسه', 'role' => 'chair', 'is_present' => true],
+                    ['name' => 'دبیر', 'role' => 'secretary'],
+                ],
+            ])
+            ->assertCreated()
+            ->assertJsonStructure([
+                'data' => [
+                    'id', 'held_on', 'held_on_jalali', 'registry_label', 'sequence',
+                    'title', 'attendee_count', 'origin', 'source_locked', 'source_locked_at',
+                ],
+            ]);
+
+        // The Gregorian date is derived from the typed key, never trusted
+        // from the payload: 1404/06/15 is 2025-09-06, the same pair the
+        // Farzin extractor would file.
+        $meeting = BoardMeeting::query()->find($response->json('data.id'));
+
+        expect($response->json('data.origin'))->toBe('manual')
+            ->and($response->json('data.source_locked'))->toBeTrue()
+            ->and($response->json('data.attendee_count'))->toBe(2)
+            ->and($response->json('data.registry_label'))->toBe('1404/06/15 — جلسه 2')
+            ->and($meeting->held_on->toDateString())->toBe('2025-09-06')
+            ->and($meeting->source_locked_at)->not->toBeNull()
+            ->and($meeting->imported_at)->toBeNull()
+            // An attendee row submitted without is_present records
+            // presence — the same contract the PUT twin below has
+            // asserted for the identical omission since the export
+            // lifecycle: both endpoints convert through one
+            // Attendee::fromArray, and the client always sends the flag.
+            ->and($meeting->attendees[1]->isPresent)->toBeTrue();
+    });
+
+    it('leaves the manual row standing when a sync converges onto its key', function () {
+        $manual = BoardMeeting::create([
+            'held_on' => '2025-09-06',
+            'held_on_jalali' => '1404-06-15',
+            'sequence' => 1,
+            'title' => 'جلسهٔ دستی',
+            'minutes' => 'متن دستی',
+            'origin' => 'manual',
+            'source_locked_at' => now(),
+        ]);
+
+        // The registry import the sync runs: same key, source columns.
+        app(BoardMeetingRegistry::class)->import([
+            new IncomingMeeting(
+                heldOnJalali: '1404-06-15',
+                heldOn: '2025-09-06',
+                sequence: 1,
+                origin: 'farzin',
+                minutes: 'متن فرزین',
+            ),
+        ]);
+
+        // The human half is what the lock protects, and it held; the
+        // registry half converges to the source, exactly as it does for
+        // any row a person edited before the sync arrived.
+        expect($manual->refresh()->title)->toBe('جلسهٔ دستی')
+            ->and($manual->minutes)->toBe('متن دستی');
+    });
+
+    it('rejects a registry key another meeting already holds', function () {
+        BoardMeeting::factory()->heldOn(CarbonImmutable::parse('2025-09-06'))->create();
+        $user = createUserWithPermissions(['board-meeting.update']);
+
+        actingAs($user)
+            ->postJson('/api/board-meetings', [
+                'held_on_jalali' => '1404-06-15',
+                'sequence' => 1,
+                'title' => 'جلسهٔ تکراری',
+            ])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['held_on_jalali']);
+    });
+
+    it('rejects a day the Jalali calendar does not have', function () {
+        $user = createUserWithPermissions(['board-meeting.update']);
+
+        // 1402 is not a leap year, so its twelfth month has twenty-nine
+        // days: 1402-12-30 parses by rolling over, and the round trip is
+        // what catches it.
+        actingAs($user)
+            ->postJson('/api/board-meetings', [
+                'held_on_jalali' => '1402-12-30',
+                'sequence' => 1,
+                'title' => 'جلسهٔ روز ناموجود',
+            ])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['held_on_jalali']);
+    });
+
+    it('refuses a row without a title and rejects source-owned extras', function () {
+        $user = createUserWithPermissions(['board-meeting.update']);
+
+        actingAs($user)
+            ->postJson('/api/board-meetings', [
+                'held_on_jalali' => '1404-06-15',
+                'sequence' => 1,
+                'title' => '',
+                'origin' => 'farzin',
+            ])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['title']);
+    });
+
+    it('forbids a user without board-meeting.update', function () {
+        $user = createUserWithPermissions(['board-meeting.view']);
+
+        actingAs($user)
+            ->postJson('/api/board-meetings', [
+                'held_on_jalali' => '1404-06-15',
+                'sequence' => 1,
+                'title' => 'جلسهٔ ممنوع',
+            ])
+            ->assertForbidden();
+    });
+
+    it('records the birth as boardmeeting.created with the chosen key', function () {
+        $user = createUserWithPermissions(['board-meeting.update']);
+
+        Event::fake([BoardMeetingCreated::class]);
+
+        actingAs($user)
+            ->postJson('/api/board-meetings', [
+                'held_on_jalali' => '1404-06-15',
+                'sequence' => 1,
+                'title' => 'جلسهٔ دستی',
+            ])
+            ->assertCreated();
+
+        Event::assertDispatched(BoardMeetingCreated::class, function (BoardMeetingCreated $event) {
+            return $event->changes() === [
+                'old' => [],
+                'new' => [
+                    'held_on_jalali' => '1404-06-15',
+                    'sequence' => 1,
+                    'title' => 'جلسهٔ دستی',
+                    'minutes' => null,
+                    'attendees' => [],
+                ],
+            ];
+        });
     });
 });
 
