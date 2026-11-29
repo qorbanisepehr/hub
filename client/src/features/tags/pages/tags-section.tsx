@@ -164,7 +164,9 @@ export function TagsSection() {
                             className="size-3 shrink-0 rounded-full border"
                             style={{ backgroundColor: row.original.color }}
                         />
-                    ) : null}
+                    ) : (
+                        <IconHash className="size-3.5 shrink-0 text-muted-foreground" />
+                    )}
                     {row.original.name}
                 </span>
             ),
@@ -314,7 +316,23 @@ export function TagsSection() {
                                 {tags.map((tag) => (
                                     <RecordCard
                                         key={tag.id}
-                                        title={tag.name}
+                                        title={
+                                            <span className="flex items-center gap-2 font-medium">
+                                                {tag.color ? (
+                                                    <span
+                                                        aria-hidden
+                                                        className="size-3 shrink-0 rounded-full border"
+                                                        style={{
+                                                            backgroundColor:
+                                                                tag.color,
+                                                        }}
+                                                    />
+                                                ) : (
+                                                    <IconHash className="size-3.5 shrink-0 text-muted-foreground" />
+                                                )}
+                                                {tag.name}
+                                            </span>
+                                        }
                                         subtitle={
                                             <span dir="ltr">{tag.slug}</span>
                                         }

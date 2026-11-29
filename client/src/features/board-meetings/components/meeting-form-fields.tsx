@@ -1,8 +1,7 @@
 import { useState } from "react";
-import { IconHash, IconPlus, IconTag } from "@tabler/icons-react";
+import { IconPlus, IconTag } from "@tabler/icons-react";
 import { toast } from "sonner";
 
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
     Combobox,
@@ -28,6 +27,7 @@ import { PERMISSIONS } from "@/lib/permissions";
 import { t } from "@/lib/i18n";
 import { getApiError } from "@/lib/error-utils";
 import { useCreateTag, useTagOptions } from "@/features/tags/hooks";
+import { TagBadge } from "@/features/tags/components/tag-badge";
 import {
     MeetingAttendeesEditor,
 } from "./meeting-attendees-editor";
@@ -264,22 +264,26 @@ export function MeetingFormFields({
                                     knownTags?.find((k) => k.slug === slug)
                                         ?.color ??
                                     null;
+                                const chipName =
+                                    nameBySlug.get(slug) ?? slug;
 
                                 return (
-                                    <Badge key={slug} variant="outline" className="gap-1">
-                                        {chipColor ? (
-                                            <span
-                                                aria-hidden
-                                                className="size-2 rounded-full"
-                                                style={{
-                                                    backgroundColor: chipColor,
-                                                }}
-                                            />
-                                        ) : (
-                                            <IconHash data-icon="inline-start" />
+                                    <TagBadge
+                                        key={slug}
+                                        name={chipName}
+                                        color={chipColor}
+                                        onRemove={() =>
+                                            onTagsChange(
+                                                tags.filter(
+                                                    (s) => s !== slug,
+                                                ),
+                                            )
+                                        }
+                                        removeLabel={t(
+                                            "boardMeetings.tags.removeOne",
+                                            { name: chipName },
                                         )}
-                                        {nameBySlug.get(slug) ?? slug}
-                                    </Badge>
+                                    />
                                 );
                             })
                         ) : (

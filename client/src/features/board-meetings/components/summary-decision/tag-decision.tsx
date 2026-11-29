@@ -9,6 +9,7 @@ import {
 } from "@/components/ui/field";
 import { t } from "@/lib/i18n";
 import { useTagOptions } from "@/features/tags/hooks";
+import { TagBadge } from "@/features/tags/components/tag-badge";
 import { tagSlugsOf } from "../../summary-read";
 import { LegendRow } from "./legend-row";
 
@@ -47,6 +48,12 @@ export function TagDecision({
         ...proposedNames,
         ...options.map((tag) => [tag.slug, tag.name] as const),
     ]);
+
+    // The registry's color for the same slug — a chip the registry already
+    // colored renders with it here too, one look everywhere (F10 follow-up).
+    const colorBySlug = new Map(
+        options.map((tag) => [tag.slug, tag.color] as const),
+    );
 
     /**
      * Only the tags this decision is actually about: what the run proposed,
@@ -107,9 +114,10 @@ export function TagDecision({
                                 disabled={disabled}
                             />
                             <FieldLabel className="font-normal">
-                                <Badge variant="outline">
-                                    {nameBySlug.get(slug) ?? slug}
-                                </Badge>
+                                <TagBadge
+                                    name={nameBySlug.get(slug) ?? slug}
+                                    color={colorBySlug.get(slug) ?? null}
+                                />
                                 {!currentTags.includes(slug) && (
                                     <Badge variant="success">{t("boardMeetings.decision.newBadge")}</Badge>
                                 )}

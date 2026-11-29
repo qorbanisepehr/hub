@@ -8,6 +8,7 @@ import { t } from "@/lib/i18n";
 import { toPersianDigits } from "@/lib/jalali";
 
 import type { AgentActivity } from "@/lib/realtime/run-activity";
+import { TagBadge } from "@/features/tags/components/tag-badge";
 import type { BoardMeetingDto } from "../types";
 import { MeetingRunState } from "./meeting-run-state";
 
@@ -70,9 +71,11 @@ export function MeetingCard({
                             {meeting.attendee_count.toLocaleString("fa-IR")} {t("boardMeetings.card.attendeesShort")}
                         </span>
                         {visibleTags.map((tag) => (
-                            <Badge key={tag.slug} variant="outline">
-                                {tag.name}
-                            </Badge>
+                            <TagBadge
+                                key={tag.slug}
+                                name={tag.name}
+                                color={tag.color}
+                            />
                         ))}
                         {hiddenTagCount > 0 && (
                             <Badge variant="secondary">

@@ -320,6 +320,16 @@ export function ManualTagMergeDialog({
                                                         htmlFor={`single-tag-${tag.slug}`}
                                                         className="flex flex-1 cursor-pointer items-center gap-3"
                                                     >
+                                                        {tag.color ? (
+                                                            <span
+                                                                aria-hidden
+                                                                className="size-2 shrink-0 rounded-full"
+                                                                style={{
+                                                                    backgroundColor:
+                                                                        tag.color,
+                                                                }}
+                                                            />
+                                                        ) : null}
                                                         <span className="truncate font-medium">
                                                             {tag.name}
                                                         </span>
@@ -356,7 +366,19 @@ export function ManualTagMergeDialog({
                                     {tags.map((tag) => (
                                         <SelectItem key={tag.slug} value={tag.slug}>
                                             <div className="flex flex-col">
-                                                <span>{tag.name}</span>
+                                                <span className="flex items-center gap-2">
+                                                    {tag.color ? (
+                                                        <span
+                                                            aria-hidden
+                                                            className="size-2 shrink-0 rounded-full"
+                                                            style={{
+                                                                backgroundColor:
+                                                                    tag.color,
+                                                            }}
+                                                        />
+                                                    ) : null}
+                                                    {tag.name}
+                                                </span>
                                                 <span className="text-xs text-muted-foreground" dir="ltr">
                                                     {tag.slug}
                                                 </span>
@@ -407,6 +429,16 @@ export function ManualTagMergeDialog({
                                                             />
                                                         ) : null}
                                                         <div className="flex min-w-0 flex-1 items-baseline gap-2">
+                                                            {tag.color ? (
+                                                                <span
+                                                                    aria-hidden
+                                                                    className="size-2 shrink-0 self-center rounded-full"
+                                                                    style={{
+                                                                        backgroundColor:
+                                                                            tag.color,
+                                                                    }}
+                                                                />
+                                                            ) : null}
                                                             <span className="truncate font-medium">
                                                                 {tag.name}
                                                             </span>

@@ -5,6 +5,7 @@ import { toPersianDate } from "@/lib/date-format";
 import { t } from "@/lib/i18n";
 import { toPersianDigits } from "@/lib/jalali";
 import { activityOfSubject, useAgentActivity } from "@/lib/realtime/run-activity";
+import { TagBadge } from "@/features/tags/components/tag-badge";
 import { IconEye, IconMessage2Ai } from "@tabler/icons-react";
 import { Link } from "@tanstack/react-router";
 import { type ColumnDef, type StockFeatures } from "@tanstack/react-table";
@@ -86,9 +87,11 @@ export const boardMeetingColumns: ColumnDef<StockFeatures, BoardMeetingDto>[] =
                 return (
                     <div className="mt-auto flex flex-wrap items-center gap-2">
                         {visibleTags.map((tag) => (
-                            <Badge key={tag.slug} variant="outline">
-                                {tag.name}
-                            </Badge>
+                            <TagBadge
+                                key={tag.slug}
+                                name={tag.name}
+                                color={tag.color}
+                            />
                         ))}
                         {hiddenTagCount > 0 && (
                             <Badge variant="secondary">

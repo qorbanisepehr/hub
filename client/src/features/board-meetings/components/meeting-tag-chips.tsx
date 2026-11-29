@@ -1,9 +1,8 @@
-import { IconHash } from "@tabler/icons-react";
 import { useNavigate } from "@tanstack/react-router";
 
-import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import { t } from "@/lib/i18n";
+import { TagBadge } from "@/features/tags/components/tag-badge";
 import type { BoardMeetingTagDto } from "../types";
 
 /**
@@ -19,6 +18,10 @@ import type { BoardMeetingTagDto } from "../types";
  * where the change is submitted deliberately; a chip that silently rewrote the
  * record on click would make a navigation into an edit, and there is no undo
  * on a tag list.
+ *
+ * The chip itself is the shared TagBadge (F10 follow-up): the same
+ * dot-or-glyph rendering the table, the cards and the form's selected
+ * chips use, instead of this page's own tab-styled badge.
  */
 export function MeetingTagChips({
     tags,
@@ -58,23 +61,7 @@ export function MeetingTagChips({
                     title={t("boardMeetings.tags.showOthers", { name: tag.name })}
                     className="cursor-pointer"
                 >
-                    <Badge
-                        variant="outline"
-                        className="rounded px-0! py-0! h-6 relative [&>svg]:size-6! pe-2! overflow-clip border-b-2 gap-0"
-                    >
-                        {tag.color ? (
-                            // F10 / د2-A: the tag's own color replaces the
-                            // generic hash icon when one was chosen.
-                            <span
-                                aria-hidden
-                                className="m-2 size-2 shrink-0 rounded-full"
-                                style={{ backgroundColor: tag.color }}
-                            />
-                        ) : (
-                            <IconHash className="p-1.5 text-primary/50" />
-                        )}
-                        {tag.name}
-                    </Badge>
+                    <TagBadge name={tag.name} color={tag.color} />
                 </button>
             ))}
         </div>

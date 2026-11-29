@@ -13,6 +13,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { ResponsiveDialog } from "@/components/ui/responsive-dialog";
+import { TagBadge } from "@/features/tags/components/tag-badge";
 import {
     Select,
     SelectContent,
@@ -321,7 +322,7 @@ function GroupBody({
     return (
         <div className="grid min-w-0 flex-1 gap-2">
             <div className="flex flex-wrap items-center gap-2">
-                <Badge>{keeper.name}</Badge>
+                <TagBadge name={keeper.name} color={keeper.color} variant="default" />
                 <span className="text-muted-foreground text-xs">
                     {t("tags.usageCount", {
                         n: (keeper.usage_count ?? 0).toLocaleString("fa-IR"),
@@ -329,13 +330,13 @@ function GroupBody({
                 </span>
                 <IconArrowRight className="text-muted-foreground size-3.5" />
                 {removed.map((tag) => (
-                    <Badge
+                    <TagBadge
                         key={tag.slug}
+                        name={tag.name}
+                        color={tag.color}
                         variant="secondary"
                         className="line-through"
-                    >
-                        {tag.name}
-                    </Badge>
+                    />
                 ))}
                 {removed.length > 1 && (
                     <span className="text-muted-foreground text-xs">
@@ -386,7 +387,18 @@ function GroupBody({
                         <SelectContent>
                             {members.map((tag) => (
                                 <SelectItem key={tag.slug} value={tag.slug}>
-                                    {tag.name}
+                                    <span className="flex items-center gap-2">
+                                        {tag.color ? (
+                                            <span
+                                                aria-hidden
+                                                className="size-2 shrink-0 rounded-full"
+                                                style={{
+                                                    backgroundColor: tag.color,
+                                                }}
+                                            />
+                                        ) : null}
+                                        {tag.name}
+                                    </span>
                                 </SelectItem>
                             ))}
                         </SelectContent>

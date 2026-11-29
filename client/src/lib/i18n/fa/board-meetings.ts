@@ -31,6 +31,7 @@ export const boardMeetings = {
         inlineCreatePlaceholder: "ایجاد تگ جدید بدون خروج از جلسه…",
         inlineCreateAction: "افزودن تگ",
         inlineCreatedToast: "تگ «{name}» ساخته شد",
+        removeOne: "حذف {name}",
         editHint:
             "فهرست کامل برچسب‌های جلسه ذخیره می‌شود؛ آنچه تیک بخورد همان برچسب‌های نهایی است.",
     },
