@@ -16,6 +16,7 @@ export {
     useSummaryCandidates,
     useSyncBoardMeetings,
     useUpdateBoardMeeting,
+    useUpdateMeetingDocument,
     useUploadMeetingDocument,
     useDeleteMeetingDocument,
 } from "./use-board-meetings";

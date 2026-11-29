@@ -7,28 +7,26 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { EmptyState } from "@/components/layout";
-import { DocumentFileItem } from "@/components/documents/document-file-item";
 import { useMeetingDocuments, useUploadMeetingDocument } from "../hooks";
-import { formatBytes } from "@/lib/file-utils";
 import { MeetingBulkUploadDialog } from "./meeting-bulk-upload-dialog";
 import { MeetingUploadDialog } from "./meeting-upload-dialog";
+import { MeetingResolutionEditDialog } from "./meeting-resolution-edit-dialog";
+import { MeetingResolutionRow } from "./meeting-resolution-row";
+import type { MeetingDocumentDto } from "../types";
 
 /**
- * The meeting's documents — the one place its registry numbers live now.
+ * The meeting's resolutions (review table 7.3) — the one place its registry
+ * numbers live. A مصوبه's number no longer sits on the meeting row (vault
+ * idea 567, ADR-011 decision 9): it is written onto the scan's usage
+ * `metadata` when the document is uploaded, so each row below is the
+ * number, the title and the file all at once — read off the same usage the
+ * upload wrote, with no second list to hold against it.
  *
- * A مصوبه's number no longer sits on the meeting row (vault idea 567): it is
- * written onto the scan's usage `metadata` when the document is uploaded, so
- * the row below is the number, the category and the file all at once, and
- * there is no second list to hold against it.
- *
- * The rows and the delete action come from the shared document components, so
- * this tab gets the same thumbnail, the same click-to-preview overlay and the
- * same deletion as an employee's documents for free — the registry is one more
- * place documents live, not a second implementation of them. Upload stays
- * local: that endpoint takes no document category, because a board meeting's
- * attachment is a meeting record rather than a section placement, so it does
- * not fit the shared uploader's contract and forcing it to would invent a
- * category the server never asked for.
+ * Adding stays the two upload paths (single and bulk — the only ways a new
+ * مصوبه enters the hub); the structured rows add the quick edit the review
+ * asked for: the pencil re-states the filing's number and title in place,
+ * without re-uploading the file. Preview and deletion remain the shared
+ * document flows.
  */
 export function MeetingDocumentsTab({ meetingId }: { meetingId: string }) {
     const { data, isLoading } = useMeetingDocuments(meetingId);
@@ -39,6 +37,8 @@ export function MeetingDocumentsTab({ meetingId }: { meetingId: string }) {
 
     const [uploadOpen, setUploadOpen] = useState(false);
     const [bulkUploadOpen, setBulkUploadOpen] = useState(false);
+    const [editOpen, setEditOpen] = useState(false);
+    const [editing, setEditing] = useState<MeetingDocumentDto | null>(null);
 
     return (
         <Card>
@@ -89,29 +89,16 @@ export function MeetingDocumentsTab({ meetingId }: { meetingId: string }) {
                 ) : (
                     <ul className="divide-y">
                         {documents.map((doc) => (
-                            <li key={doc.usage_id} className="py-2.5">
-                                <DocumentFileItem
-                                    uuid={meetingId}
-                                    entity="board-meetings"
+                            <li key={doc.usage_id}>
+                                <MeetingResolutionRow
+                                    meetingId={meetingId}
                                     doc={doc}
-                                    subtitle={[
-                                        typeof doc.metadata?.registry_number ===
-                                        "string"
-                                            ? doc.metadata.registry_number
-                                            : null,
-                                        doc.category?.name,
-                                        doc.size > 0
-                                            ? formatBytes(doc.size)
-                                            : null,
-                                    ]
-                                        .filter(Boolean)
-                                        .join(" — ")}
-                                    // The backend advertises what may be
-                                    // done; the component only renders
-                                    // the delete affordance when it may.
-                                    actionsEnabled={
-                                        capabilities?.delete ?? false
-                                    }
+                                    canEdit={capabilities?.upload ?? false}
+                                    canDelete={capabilities?.delete ?? false}
+                                    onEdit={(target) => {
+                                        setEditing(target);
+                                        setEditOpen(true);
+                                    }}
                                 />
                             </li>
                         ))}
@@ -130,6 +117,13 @@ export function MeetingDocumentsTab({ meetingId }: { meetingId: string }) {
                 meetingId={meetingId}
                 open={bulkUploadOpen}
                 onOpenChange={setBulkUploadOpen}
+            />
+
+            <MeetingResolutionEditDialog
+                meetingId={meetingId}
+                doc={editing}
+                open={editOpen}
+                onOpenChange={setEditOpen}
             />
         </Card>
     );

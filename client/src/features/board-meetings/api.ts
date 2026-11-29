@@ -15,6 +15,7 @@ import type {
     CreateBoardMeetingPayload,
     GenerateSummaryPayload,
     LiveSummaryBatch,
+    MeetingDocumentDto,
     MeetingDocumentsResponse,
     SummaryBulkPayload,
     SummaryBulkResponse,
@@ -380,4 +381,21 @@ export function deleteMeetingDocument(
     return api.delete<{ message: string }>(
         `/board-meetings/${meetingId}/documents/${usageId}`,
     );
+}
+
+/**
+ * Quick-edit one resolution's filing (review table 7.3): re-state the
+ * registry number and title a usage was filed under. The file, the
+ * category and the placement are not the request's to touch; a title sent
+ * as null removes the key rather than writing a literal null.
+ */
+export function updateMeetingDocument(
+    meetingId: number | string,
+    usageId: number,
+    payload: { registry_number: string; title?: string },
+) {
+    return api.patch<{
+        data: MeetingDocumentDto;
+        message: string;
+    }>(`/board-meetings/${meetingId}/documents/${usageId}`, payload);
 }

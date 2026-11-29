@@ -28,6 +28,7 @@ import {
     generateMeetingSummary,
     syncBoardMeetings,
     updateBoardMeeting,
+    updateMeetingDocument,
     uploadMeetingDocument,
     uploadMeetingDocumentsBulk,
 } from "../api";
@@ -576,6 +577,57 @@ export function useDeleteMeetingDocument(meetingId: number | string) {
             });
             void queryClient.invalidateQueries({
                 queryKey: boardMeetingKeys.detail(meetingId),
+            });
+        },
+    });
+}
+
+/**
+ * Quick-edit one resolution's filing (table 7.3): the number and the title
+ * of an already-uploaded scan, re-stated in place. Success is said out
+ * loud with the new number — the identity the person just re-stated — and
+ * both the documents list and the detail tile re-read, because the number
+ * rides the usage, not the meeting row. An empty title is sent as nothing,
+ * which the server reads as removing the title: the same contract the
+ * upload's optional title has.
+ */
+export function useUpdateMeetingDocument(meetingId: number | string) {
+    const queryClient = useQueryClient();
+
+    return useMutation({
+        mutationFn: ({
+            usageId,
+            registryNumber,
+            title,
+        }: {
+            usageId: number;
+            registryNumber: string;
+            title: string | null;
+        }) =>
+            updateMeetingDocument(meetingId, usageId, {
+                registry_number: registryNumber,
+                ...(title !== null ? { title } : {}),
+            }),
+        onSuccess: (result) => {
+            const dto = result.data.data;
+
+            toast.success(t("boardMeetings.toasts.resolutionUpdated"), {
+                description:
+                    typeof dto.metadata?.registry_number === "string"
+                        ? dto.metadata.registry_number
+                        : undefined,
+            });
+
+            void queryClient.invalidateQueries({
+                queryKey: boardMeetingKeys.documents(meetingId),
+            });
+            void queryClient.invalidateQueries({
+                queryKey: boardMeetingKeys.detail(meetingId),
+            });
+        },
+        onError: (error) => {
+            toast.error(t("boardMeetings.toasts.resolutionUpdateFailed"), {
+                description: getApiError(error) ?? t("errors.unknownTitle"),
             });
         },
     });

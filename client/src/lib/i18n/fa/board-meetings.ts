@@ -216,6 +216,12 @@ export const boardMeetings = {
         reportItemLabel: "سند {n}",
         reportDuplicate: "تکراری",
         reportNothing: "چیزی بارگذاری نشد.",
+        noTitle: "بدون عنوان",
+        noNumber: "بدون شمارهٔ ثبت",
+        editAction: "ویرایش مصوبه",
+        editTitle: "ویرایش مصوبه",
+        editDescription:
+            "شمارهٔ ثبت و عنوان این مصوبه را اصلاح کنید؛ فایل و دستهٔ آن بدون تغییر می‌ماند. عنوان خالی یعنی حذف عنوان فعلی.",
     },
     /** The detail page's export dialog. */
     exportDialog: {
@@ -575,5 +581,7 @@ export const boardMeetings = {
         inspectionDetail: "فقط نام‌های داخل آن پر می‌شوند و سندی ساخته نمی‌شود.",
         buildFailed: "ساخت فایل انجام نشد.",
         buildFailedDescription: "لطفاً دوباره تلاش کنید.",
+        resolutionUpdated: "مصوبه به‌روزرسانی شد",
+        resolutionUpdateFailed: "ویرایش مصوبه ناموفق بود",
     },
 } as const;
