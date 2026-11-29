@@ -260,6 +260,16 @@ class DocumentService
     }
 
     /**
+     * @see DocumentUsageLifecycle::updateUsageMetadata()
+     *
+     * @param  array<string, mixed>  $metadata
+     */
+    public function updateUsageMetadata(DocumentUsage $usage, array $metadata): DocumentUsage
+    {
+        return $this->usageLifecycle->updateUsageMetadata($usage, $metadata);
+    }
+
+    /**
      * @see DocumentRequirementValidator::validateRequirements()
      *
      * @param  array<string, array<string, mixed>>  $requirements

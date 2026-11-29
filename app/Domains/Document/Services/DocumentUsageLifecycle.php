@@ -11,9 +11,10 @@ use App\Domains\Document\Repositories\DocumentRepositoryInterface;
 use Illuminate\Support\Facades\DB;
 
 /**
- * The removal side of the document domain (review B11 — this seam used to
- * live inside the 780-line DocumentService): the four verbs that take a
- * placement away from an entity.
+ * The usage-row write side of the document domain (review B11 — this seam
+ * used to live inside the 780-line DocumentService): the four verbs that
+ * take a placement away from an entity, and the one that re-states a
+ * usage's human metadata without touching the file or its placement.
  *
  * Two of them are terminal and decide, inside one transaction on a locked
  * document row, whether the file and its document record may go too: a
@@ -152,6 +153,37 @@ class DocumentUsageLifecycle
 
             return true;
         });
+    }
+
+    /**
+     * Re-state the human keys of a usage's metadata (board-meeting
+     * resolutions, review table 7.3). The caller names the keys it owns;
+     * this method merges them into whatever the usage already carries — a
+     * null value removes its key rather than writing a literal null — so
+     * the write is a re-statement, not a replacement, and keys another
+     * writer left (notes, form data) survive. The file, the category and
+     * the placement are not metadata's to touch.
+     *
+     * @param  array<string, mixed>  $metadata
+     */
+    public function updateUsageMetadata(DocumentUsage $usage, array $metadata): DocumentUsage
+    {
+        $merged = $usage->metadata ?? [];
+
+        foreach ($metadata as $key => $value) {
+            if ($value === null) {
+                unset($merged[$key]);
+
+                continue;
+            }
+
+            $merged[$key] = $value;
+        }
+
+        $usage->metadata = $merged;
+        $usage->save();
+
+        return $usage;
     }
 
     /**

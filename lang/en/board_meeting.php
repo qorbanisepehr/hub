@@ -28,6 +28,15 @@ return [
     ],
 
     /*
+     * The resolution experience's own answer (review table 7.3): a quick edit
+     * of a filing's registry number and title, on the same usage the scan
+     * already lives on.
+     */
+    'resolution' => [
+        'updated' => 'The resolution was updated.',
+    ],
+
+    /*
      * The placeholders every template may use, whatever domain it belongs to. Their
      * own group rather than entries in `print.fields`, because they are not about a
      * board meeting: a template that says `{{domain_label}}` is asking what kind of

@@ -197,6 +197,15 @@ Route::middleware('auth:sanctum')->group(function () {
         ->name('board-meetings.documents.bulk')
         ->middleware('permission:board-meeting.documents.upload');
 
+    // The quick edit of a filing (review table 7.3): the registry number and
+    // title a resolution was filed under, re-stated on the same usage. On the
+    // upload permission rather than a new one — correcting a filing is the
+    // filing capability one step later, and a permission nothing has been
+    // granted yet would hide the edit from every role that can file.
+    Route::patch('board-meetings/{meeting}/documents/{usage}', [BoardMeetingDocumentController::class, 'update'])
+        ->name('board-meetings.documents.update')
+        ->middleware('permission:board-meeting.documents.upload');
+
     Route::delete('board-meetings/{meeting}/documents/{usage}', [BoardMeetingDocumentController::class, 'destroy'])
         ->name('board-meetings.documents.destroy')
         ->middleware('permission:board-meeting.documents.delete');

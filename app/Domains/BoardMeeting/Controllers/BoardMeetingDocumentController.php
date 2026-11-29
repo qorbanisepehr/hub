@@ -7,6 +7,7 @@ use App\Contracts\DocumentAuthorization;
 use App\Domains\BoardMeeting\Models\BoardMeeting;
 use App\Domains\BoardMeeting\Requests\StoreBoardMeetingDocumentRequest;
 use App\Domains\BoardMeeting\Requests\StoreBoardMeetingDocumentsBulkRequest;
+use App\Domains\BoardMeeting\Requests\UpdateBoardMeetingDocumentRequest;
 use App\Domains\Document\Auth\DocumentAuthorizationContext;
 use App\Domains\Document\Controllers\Concerns\AuthorizesDocumentRequests;
 use App\Domains\Document\Controllers\Concerns\StoresEntityDocuments;
@@ -152,6 +153,48 @@ class BoardMeetingDocumentController extends Controller
         return response()->json([
             'data' => $report,
             'message' => __('document.bulk_uploaded', ['count' => count($report['imported'])]),
+        ]);
+    }
+
+    /**
+     * Quick-edit one resolution's filing (review table 7.3): re-state the
+     * registry number and title a usage was filed under. The binding is
+     * global — any usage id arrives here — so ownership is checked rather
+     * than trusted: a usage that belongs to another meeting answers 404,
+     * the same answer destroy gives the same URL shape.
+     */
+    public function update(UpdateBoardMeetingDocumentRequest $request, BoardMeeting $meeting, DocumentUsage $usage): JsonResponse
+    {
+        if ($usage->entity_type !== BoardMeeting::class
+            || (int) $usage->entity_id !== (int) $meeting->getKey()
+        ) {
+            abort(404);
+        }
+
+        // The same row-level family the upload answers to. The route already
+        // proved the filing capability; the policy is asked again, with the
+        // upload action, against the usage's own context — correcting a
+        // filing is the filing capability one step later, and a future rule
+        // that restricts what this meeting's documents accept has to be able
+        // to restrict the correction of one too.
+        $this->authorizeDocumentRequest(
+            $request,
+            DocumentAction::Upload,
+            DocumentAuthorizationContext::forUsage($usage),
+        );
+
+        $usage = $this->documentService->updateUsageMetadata($usage, [
+            'registry_number' => $request->input('registry_number'),
+            'title' => $request->input('title'),
+        ]);
+
+        $usage->loadMissing('document');
+
+        abort_if($usage->document === null, 404);
+
+        return response()->json([
+            'data' => new DocumentUsageResource($usage, $usage->document, 'board-meeting.documents.serve'),
+            'message' => __('board_meeting.resolution.updated'),
         ]);
     }
 

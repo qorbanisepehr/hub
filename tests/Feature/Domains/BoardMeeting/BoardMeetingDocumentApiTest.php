@@ -7,6 +7,7 @@ use App\Domains\Authorization\Models\Role;
 use App\Domains\BoardMeeting\Models\BoardMeeting;
 use App\Domains\Document\Models\Document;
 use App\Domains\Document\Models\DocumentCategory;
+use App\Domains\Document\Models\DocumentUsage;
 use App\Domains\Document\Services\DocumentService;
 use App\Domains\Employee\Models\Employee;
 use App\Models\User;
@@ -376,5 +377,146 @@ describe('GET /api/board-meetings/documents/{uuid}/serve row-level policy', func
                 ->where('subject_id', $document->id)
                 ->exists(),
         )->toBeTrue();
+    });
+});
+
+describe('PATCH /api/board-meetings/{meeting}/documents/{usage}', function () {
+    it('forbids a user without board-meeting.documents.upload', function () {
+        Storage::fake('local');
+        $meeting = BoardMeeting::factory()->create();
+        $uploader = createUserWithPermissions(['board-meeting.documents.upload']);
+        $category = meetingDocumentCategory();
+
+        $document = app(DocumentService::class)->upload(
+            $meeting,
+            UploadedFile::fake()->createWithContent('approval.pdf', 'pdf-content'),
+            $category,
+            null,
+            null,
+            ['registry_number' => '1001/ص/1404'],
+        );
+
+        $usageId = DocumentUsage::query()
+            ->where('document_id', $document->id)
+            ->where('entity_type', BoardMeeting::class)
+            ->value('id');
+
+        $viewer = createUserWithPermissions(['board-meeting.documents.view']);
+
+        actingAs($viewer)
+            ->patchJson("/api/board-meetings/{$meeting->id}/documents/{$usageId}", [
+                'registry_number' => '1002/ص/1404',
+            ])
+            ->assertForbidden();
+    });
+
+    it('updates the registry number and title while other metadata keys survive', function () {
+        Storage::fake('local');
+        $meeting = BoardMeeting::factory()->create();
+        $user = createUserWithPermissions(['board-meeting.documents.upload']);
+        $category = meetingDocumentCategory();
+
+        $document = app(DocumentService::class)->upload(
+            $meeting,
+            UploadedFile::fake()->createWithContent('approval.pdf', 'pdf-content'),
+            $category,
+            null,
+            null,
+            ['registry_number' => '1001/ص/1404', 'title' => 'مصوبهٔ بودجه', 'notes' => 'صورتجلسه امضاشده'],
+        );
+
+        $usage = DocumentUsage::query()->where('document_id', $document->id)->firstOrFail();
+
+        $response = actingAs($user)
+            ->patchJson("/api/board-meetings/{$meeting->id}/documents/{$usage->id}", [
+                'registry_number' => '1002/ص/1404',
+                'title' => 'مصوبهٔ بودجهٔ تکمیلی',
+            ])
+            ->assertOk();
+
+        expect($response->json('data.metadata.registry_number'))->toBe('1002/ص/1404')
+            ->and($response->json('data.metadata.title'))->toBe('مصوبهٔ بودجهٔ تکمیلی')
+            ->and($response->json('data.metadata.notes'))->toBe('صورتجلسه امضاشده');
+
+        // The sheet export and the archive import read the same keys off the
+        // same row — the re-statement has to reach the database, not just the
+        // response.
+        expect($usage->refresh()->metadata['registry_number'])->toBe('1002/ص/1404');
+    });
+
+    it('clears the title when the edit omits it', function () {
+        Storage::fake('local');
+        $meeting = BoardMeeting::factory()->create();
+        $user = createUserWithPermissions(['board-meeting.documents.upload']);
+        $category = meetingDocumentCategory();
+
+        $document = app(DocumentService::class)->upload(
+            $meeting,
+            UploadedFile::fake()->createWithContent('approval.pdf', 'pdf-content'),
+            $category,
+            null,
+            null,
+            ['registry_number' => '1001/ص/1404', 'title' => 'مصوبهٔ بودجه'],
+        );
+
+        $usage = DocumentUsage::query()->where('document_id', $document->id)->firstOrFail();
+
+        actingAs($user)
+            ->patchJson("/api/board-meetings/{$meeting->id}/documents/{$usage->id}", [
+                'registry_number' => '1002/ص/1404',
+            ])
+            ->assertOk();
+
+        expect($usage->refresh()->metadata)->not->toHaveKey('title');
+    });
+
+    it('requires the registry number', function () {
+        Storage::fake('local');
+        $meeting = BoardMeeting::factory()->create();
+        $user = createUserWithPermissions(['board-meeting.documents.upload']);
+        $category = meetingDocumentCategory();
+
+        $document = app(DocumentService::class)->upload(
+            $meeting,
+            UploadedFile::fake()->createWithContent('approval.pdf', 'pdf-content'),
+            $category,
+            null,
+            null,
+            ['registry_number' => '1001/ص/1404'],
+        );
+
+        $usage = DocumentUsage::query()->where('document_id', $document->id)->firstOrFail();
+
+        actingAs($user)
+            ->patchJson("/api/board-meetings/{$meeting->id}/documents/{$usage->id}", [
+                'title' => 'بدون شماره',
+            ])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['registry_number']);
+    });
+
+    it('answers 404 when the usage belongs to another meeting', function () {
+        Storage::fake('local');
+        $meeting = BoardMeeting::factory()->create();
+        $other = BoardMeeting::factory()->create();
+        $user = createUserWithPermissions(['board-meeting.documents.upload']);
+        $category = meetingDocumentCategory();
+
+        $document = app(DocumentService::class)->upload(
+            $other,
+            UploadedFile::fake()->createWithContent('approval.pdf', 'pdf-content'),
+            $category,
+            null,
+            null,
+            ['registry_number' => '1001/ص/1404'],
+        );
+
+        $usage = DocumentUsage::query()->where('document_id', $document->id)->firstOrFail();
+
+        actingAs($user)
+            ->patchJson("/api/board-meetings/{$meeting->id}/documents/{$usage->id}", [
+                'registry_number' => '1002/ص/1404',
+            ])
+            ->assertNotFound();
     });
 });

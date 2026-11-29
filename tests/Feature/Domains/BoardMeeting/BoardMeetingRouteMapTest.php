@@ -2,6 +2,7 @@
 
 use App\Domains\BoardMeeting\Controllers\BoardMeetingBundleController;
 use App\Domains\BoardMeeting\Controllers\BoardMeetingController;
+use App\Domains\BoardMeeting\Controllers\BoardMeetingDocumentController;
 use App\Domains\BoardMeeting\Controllers\BoardMeetingExportController;
 use App\Domains\BoardMeeting\Controllers\BoardMeetingSheetController;
 use Illuminate\Support\Facades\Route;
@@ -54,6 +55,11 @@ describe('board meeting route map', function () {
         'sync' => ['board-meetings.sync', 'api/board-meetings/sync', ['POST'], BoardMeetingController::class.'@sync', 'board-meeting.sync'],
         'show' => ['board-meetings.show', 'api/board-meetings/{meeting}', ['GET'], BoardMeetingController::class.'@show', 'board-meeting.view'],
         'update' => ['board-meetings.update', 'api/board-meetings/{meeting}', ['PUT'], BoardMeetingController::class.'@update', 'board-meeting.update'],
+
+        // The resolution experience's one new write (table 7.3): a quick
+        // edit of a filing's registry number and title, on the upload
+        // permission because correcting a filing is the filing capability.
+        'documents update' => ['board-meetings.documents.update', 'api/board-meetings/{meeting}/documents/{usage}', ['PATCH'], BoardMeetingDocumentController::class.'@update', 'board-meeting.documents.upload'],
 
         // The registry-wide table export: catalog and file.
         'export fields' => ['board-meetings.export-fields', 'api/board-meetings/export/fields', ['GET'], BoardMeetingExportController::class.'@exportFields', 'board-meeting.export'],

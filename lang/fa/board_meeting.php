@@ -28,6 +28,14 @@ return [
     ],
 
     /*
+     * پاسخ‌های خودِ تجربهٔ مصوبات (جدول ۷.۳): ویرایش سریعِ شمارهٔ ثبت و عنوان
+     * روی همان usage فعلی — بدون جدول جدید و بدون جابه‌جایی فایل.
+     */
+    'resolution' => [
+        'updated' => 'مصوبه به‌روزرسانی شد.',
+    ],
+
+    /*
      * The printed sheet's own vocabulary.
      *
      * Not a second translation of the contract above: those keys are what the
