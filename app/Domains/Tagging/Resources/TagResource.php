@@ -23,6 +23,10 @@ class TagResource extends JsonResource
             'id' => $this->resource->id,
             'name' => $this->resource->name,
             'slug' => $this->resource->slug,
+            // The tag's presentation layer (F10 / د2-A): null until chosen,
+            // so consumers fall back to their default chip rendering.
+            'color' => $this->resource->color,
+            'description' => $this->resource->description,
             'usage_count' => $this->whenCounted('taggables') ?? 0,
         ];
     }

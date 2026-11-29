@@ -236,3 +236,104 @@ describe('POST /api/tags/attach', function () {
             ->assertUnprocessable();
     });
 });
+
+describe('tag enrichment (color + description, review د2-A)', function () {
+    it('stores and returns color and description on create', function () {
+        $user = createUserWithPermissions(['tag.manage']);
+
+        $response = actingAs($user)
+            ->postJson('/api/tags', [
+                'name' => 'فوری',
+                'slug' => 'urgent',
+                'color' => '#dc2626',
+                'description' => 'موردی که نباید از قلم بیفتد',
+            ])
+            ->assertCreated();
+
+        expect($response->json('data.color'))->toBe('#dc2626')
+            ->and($response->json('data.description'))->toBe('موردی که نباید از قلم بیفتد');
+
+        $tag = Tag::where('slug', 'urgent')->firstOrFail();
+
+        expect($tag->color)->toBe('#dc2626')
+            ->and($tag->description)->toBe('موردی که نباید از قلم بیفتد');
+    });
+
+    it('accepts uppercase hex and rejects a color that is not strict #RRGGBB', function () {
+        $user = createUserWithPermissions(['tag.manage']);
+
+        actingAs($user)
+            ->postJson('/api/tags', ['name' => 'آ', 'slug' => 'a', 'color' => '#FFAA00'])
+            ->assertCreated();
+
+        actingAs($user)
+            ->postJson('/api/tags', ['name' => 'ب', 'slug' => 'b', 'color' => 'red'])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('color');
+
+        actingAs($user)
+            ->postJson('/api/tags', ['name' => 'ج', 'slug' => 'c', 'color' => '#AA00'])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('color');
+    });
+
+    it('updates color and description, and clears them when the PUT omits them', function () {
+        $tag = Tag::create([
+            'name' => 'فوری',
+            'slug' => 'urgent',
+            'color' => '#dc2626',
+            'description' => 'توضیح قدیمی',
+        ]);
+        $user = createUserWithPermissions(['tag.manage']);
+
+        $response = actingAs($user)
+            ->putJson("/api/tags/{$tag->id}", [
+                'name' => 'فوری',
+                'slug' => 'urgent',
+                'color' => '#2563eb',
+                'description' => 'اولویت بالا',
+            ])
+            ->assertOk();
+
+        expect($response->json('data.color'))->toBe('#2563eb')
+            ->and($response->json('data.description'))->toBe('اولویت بالا');
+
+        // The PUT is a full re-statement: omitting the presentation keys
+        // clears them, the same replace semantics `name` already has.
+        actingAs($user)
+            ->putJson("/api/tags/{$tag->id}", ['name' => 'فوری', 'slug' => 'urgent'])
+            ->assertOk();
+
+        expect($tag->refresh()->color)->toBeNull()
+            ->and($tag->description)->toBeNull();
+    });
+
+    it('carries the color through the list, the options and a meeting payload', function () {
+        $service = app(TagService::class);
+        $meeting = BoardMeeting::factory()->create();
+
+        $service->syncTags($meeting, ['فوری']);
+        Tag::where('slug', 'فوری')->update(['color' => '#dc2626', 'description' => 'توضیح']);
+
+        $viewer = createUserWithPermissions(['tag.view']);
+        $manager = createUserWithPermissions(['tag.manage', 'board-meeting.view', 'board-meeting.update']);
+
+        $list = actingAs($viewer)->getJson('/api/tags')->assertOk();
+        $options = actingAs($viewer)->getJson('/api/tags/options')->assertOk();
+
+        $listTag = collect($list->json('data'))->firstWhere('slug', 'فوری');
+        $optionsTag = collect($options->json('data'))->firstWhere('slug', 'فوری');
+
+        expect($listTag['color'])->toBe('#dc2626')
+            ->and($optionsTag['color'])->toBe('#dc2626')
+            ->and($optionsTag['description'])->toBe('توضیح');
+
+        $meetingPayload = actingAs($manager)
+            ->getJson("/api/board-meetings/{$meeting->id}")
+            ->assertOk();
+
+        $meetingTag = collect($meetingPayload->json('data.tags'))->firstWhere('slug', 'فوری');
+
+        expect($meetingTag['color'])->toBe('#dc2626');
+    });
+});

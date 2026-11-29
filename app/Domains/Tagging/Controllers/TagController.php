@@ -62,6 +62,8 @@ class TagController
         $tag = Tag::create([
             'name' => $request->string('name')->toString(),
             'slug' => $request->string('slug')->toString(),
+            'color' => $request->filled('color') ? $request->string('color')->toString() : null,
+            'description' => $request->filled('description') ? $request->string('description')->toString() : null,
         ]);
 
         event(new TagCreated($tag));
@@ -78,6 +80,14 @@ class TagController
         if ($request->filled('slug')) {
             $attributes['slug'] = $request->string('slug')->toString();
         }
+
+        // Presentation keys (F10 / د2-A): the PUT is a full re-statement, so
+        // an omitted color or description clears it — the replace semantics
+        // `name` already has. They ride the same TagUpdated event without
+        // joining its vocabulary payload: they change how a tag looks, not
+        // what the vocabulary means.
+        $attributes['color'] = $request->filled('color') ? $request->string('color')->toString() : null;
+        $attributes['description'] = $request->filled('description') ? $request->string('description')->toString() : null;
 
         $tag->update($attributes);
 
@@ -127,7 +137,7 @@ class TagController
         app(TagService::class)->syncTags($model, $validated['slugs']);
 
         return response()->json([
-            'tags' => $model->tags->map(fn (Tag $t) => ['slug' => $t->slug, 'name' => $t->name])->all(),
+            'tags' => $model->tags->map(fn (Tag $t) => ['slug' => $t->slug, 'name' => $t->name, 'color' => $t->color])->all(),
         ]);
     }
 

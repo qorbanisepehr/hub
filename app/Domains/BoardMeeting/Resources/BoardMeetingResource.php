@@ -43,6 +43,7 @@ class BoardMeetingResource extends JsonResource
             'tags' => $this->resource->tags->map(fn ($tag) => [
                 'slug' => $tag->slug,
                 'name' => $tag->name,
+                'color' => $tag->color,
             ])->all(),
             'origin' => $this->resource->origin,
             'imported_at' => $this->resource->imported_at?->toIso8601String(),
