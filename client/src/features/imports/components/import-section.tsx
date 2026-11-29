@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
     IconCircleCheck,
@@ -6,6 +6,7 @@ import {
     IconFileSpreadsheet,
     IconLoader2,
     IconUpload,
+    IconX,
 } from "@tabler/icons-react";
 
 import { Badge } from "@/components/ui/badge";
@@ -24,6 +25,8 @@ import {
 } from "@/components/ui/radio-group";
 import { ErrorBanner, ErrorSection } from "@/components/layout";
 import { EmptyState } from "@/components/layout";
+import { BaseDropzone } from "@/components/shared/base-dropzone";
+import { DropzoneSurface } from "@/components/shared/dropzone-surface";
 import { getApiError } from "@/lib/error-utils";
 import { saveBlobResponse } from "@/lib/download";
 import { t } from "@/lib/i18n";
@@ -61,7 +64,6 @@ function formatLabel(format: string): string {
  */
 export function ImportSection() {
     const queryClient = useQueryClient();
-    const fileInput = useRef<HTMLInputElement>(null);
 
     const [entityName, setEntityName] = useState<string>("");
     const [format, setFormat] = useState<Format>("xlsx");
@@ -128,10 +130,6 @@ export function ImportSection() {
         setPlan(null);
         setOutcome(null);
         setPhase("upload");
-
-        if (fileInput.current) {
-            fileInput.current.value = "";
-        }
     };
 
     const busy = dryRun.isPending || confirm.isPending;
@@ -247,43 +245,64 @@ export function ImportSection() {
                             </RadioGroup>
                         </div>
 
-                        <div className="flex flex-wrap items-center gap-2">
-                            <Button
-                                variant="outline"
-                                disabled={!entityName}
-                                onClick={() => void downloadTemplate()}
-                            >
-                                <IconDownload className="size-4" />
-                                {t("imports.downloadTemplate")}
-                            </Button>
-
-                            <Button
-                                variant="outline"
-                                disabled={!entityName}
-                                onClick={() => fileInput.current?.click()}
-                            >
-                                <IconUpload className="size-4" />
-                                {t("imports.chooseFile")}
-                            </Button>
-                            <input
-                                ref={fileInput}
-                                type="file"
+                        {/*
+                            The shared drop target (review F9): drag-and-drop
+                            or click on the same surface the meetings use —
+                            the raw `<input type="file">` behind a button is
+                            gone. Picking a file resets the plan, exactly as
+                            the old input did.
+                        */}
+                        <div className="grid gap-2">
+                            <div className="flex flex-wrap items-center justify-between gap-2">
+                                <Label>{t("imports.chooseFile")}</Label>
+                                <Button
+                                    variant="outline"
+                                    size="sm"
+                                    disabled={!entityName}
+                                    onClick={() => void downloadTemplate()}
+                                >
+                                    <IconDownload className="size-4" />
+                                    {t("imports.downloadTemplate")}
+                                </Button>
+                            </div>
+                            <BaseDropzone
                                 accept=".xlsx,.csv"
-                                className="hidden"
-                                onChange={(event) => {
-                                    const selected = event.target.files?.[0];
-                                    setFile(selected ?? null);
+                                disabled={!entityName}
+                                onFilesSelected={(incoming) => {
+                                    setFile(incoming[0] ?? null);
                                     setPlan(null);
                                     setPhase("upload");
                                 }}
-                            />
-
-                            {file && (
-                                <span className="flex items-center gap-1.5 text-sm text-muted-foreground">
-                                    <IconFileSpreadsheet className="size-4" />
-                                    {file.name}
-                                </span>
-                            )}
+                            >
+                                {file ? (
+                                    <div className="flex items-center justify-between gap-3 rounded-lg border bg-background px-3 py-2.5">
+                                        <div className="flex min-w-0 items-center gap-2">
+                                            <IconFileSpreadsheet className="size-4 shrink-0 text-muted-foreground" />
+                                            <span className="truncate text-sm" dir="ltr">
+                                                {file.name}
+                                            </span>
+                                        </div>
+                                        <button
+                                            type="button"
+                                            onClick={(event) => {
+                                                event.stopPropagation();
+                                                setFile(null);
+                                                setPlan(null);
+                                            }}
+                                            className="rounded-full p-1 text-muted-foreground hover:bg-muted hover:text-foreground"
+                                            aria-label={t("uploads.removeFile")}
+                                        >
+                                            <IconX className="size-4" />
+                                        </button>
+                                    </div>
+                                ) : (
+                                    <DropzoneSurface
+                                        icon={IconFileSpreadsheet}
+                                        title={t("imports.chooseFile")}
+                                        description={t("imports.acceptHint")}
+                                    />
+                                )}
+                            </BaseDropzone>
                         </div>
 
                         {dryRun.isError && (

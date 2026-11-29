@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
     IconCircleCheck,
@@ -6,6 +6,7 @@ import {
     IconLoader2,
     IconRefresh,
     IconUpload,
+    IconX,
 } from "@tabler/icons-react";
 
 import { Badge } from "@/components/ui/badge";
@@ -32,6 +33,8 @@ import {
 } from "@/components/ui/table";
 import { Textarea } from "@/components/ui/textarea";
 import { ErrorBanner } from "@/components/layout";
+import { BaseDropzone } from "@/components/shared/base-dropzone";
+import { DropzoneSurface } from "@/components/shared/dropzone-surface";
 import { getApiError } from "@/lib/error-utils";
 import { t } from "@/lib/i18n";
 import {
@@ -66,7 +69,6 @@ const STATUS_LABEL: Record<DocumentBundlePlanRow["status"], string> = {
  */
 export function DocumentBundleImport() {
     const queryClient = useQueryClient();
-    const fileInput = useRef<HTMLInputElement>(null);
 
     const [entityName, setEntityName] = useState<string>("");
     const [files, setFiles] = useState<File[]>([]);
@@ -118,10 +120,6 @@ export function DocumentBundleImport() {
         setOutcome(null);
         setCapNotice(null);
         setPhase("upload");
-
-        if (fileInput.current) {
-            fileInput.current.value = "";
-        }
     };
 
     const busy = dryRun.isPending || confirm.isPending;
@@ -194,24 +192,27 @@ export function DocumentBundleImport() {
                             </p>
                         </div>
 
-                        <div className="flex flex-wrap items-center gap-2">
-                            <Button
-                                variant="outline"
-                                disabled={!entityName}
-                                onClick={() => fileInput.current?.click()}
-                            >
-                                <IconFiles className="size-4" />
-                                {t("imports.bundle.chooseFiles")}
-                            </Button>
-                            <input
-                                ref={fileInput}
-                                type="file"
+                        {/*
+                            The shared drop target (review F9): drag-and-drop
+                            or click on the same surface the meetings use —
+                            the raw `<input type="file">` behind a button is
+                            gone. The cap notice and the file list keep their
+                            old behavior.
+                        */}
+                        <div className="grid gap-2">
+                            <div className="flex flex-wrap items-center justify-between gap-2">
+                                <Label>{t("imports.bundle.chooseFiles")}</Label>
+                                <span className="text-xs text-muted-foreground">
+                                    {t("imports.bundle.maxPerRun", {
+                                        max: maxFiles,
+                                    })}
+                                </span>
+                            </div>
+                            <BaseDropzone
                                 multiple
                                 accept={FILE_TYPES_ACCEPTED}
-                                className="hidden"
-                                onChange={(event) => {
-                                    const picked = Array.from(event.target.files ?? []);
-
+                                disabled={!entityName}
+                                onFilesSelected={(picked) => {
                                     setFiles(picked.slice(0, maxFiles));
                                     setPlan(null);
                                     setPhase("upload");
@@ -219,28 +220,44 @@ export function DocumentBundleImport() {
                                         picked.length > maxFiles
                                             ? t("imports.bundle.capNotice", {
                                                   max: maxFiles,
-                                                  ignored:
-                                                      picked.length - maxFiles,
+                                                  ignored: picked.length - maxFiles,
                                               })
                                             : null,
                                     );
                                 }}
-                            />
-
-                            {files.length > 0 && (
-                                <span className="flex items-center gap-1.5 text-sm text-muted-foreground">
-                                    <IconFiles className="size-4" />
-                                    {t("imports.bundle.filesSelected", {
-                                        n: files.length,
-                                    })}
-                                </span>
-                            )}
-
-                            <span className="text-xs text-muted-foreground">
-                                {t("imports.bundle.maxPerRun", {
-                                    max: maxFiles,
-                                })}
-                            </span>
+                            >
+                                {files.length > 0 ? (
+                                    <div className="flex items-center justify-between gap-3 rounded-lg border bg-background px-3 py-2.5">
+                                        <div className="flex min-w-0 items-center gap-2">
+                                            <IconFiles className="size-4 shrink-0 text-muted-foreground" />
+                                            <span className="truncate text-sm">
+                                                {t("imports.bundle.filesSelected", {
+                                                    n: files.length,
+                                                })}
+                                            </span>
+                                        </div>
+                                        <button
+                                            type="button"
+                                            onClick={(event) => {
+                                                event.stopPropagation();
+                                                setFiles([]);
+                                                setPlan(null);
+                                                setCapNotice(null);
+                                            }}
+                                            className="rounded-full p-1 text-muted-foreground hover:bg-muted hover:text-foreground"
+                                            aria-label={t("uploads.removeFile")}
+                                        >
+                                            <IconX className="size-4" />
+                                        </button>
+                                    </div>
+                                ) : (
+                                    <DropzoneSurface
+                                        icon={IconFiles}
+                                        title={t("imports.bundle.chooseFiles")}
+                                        description={t("imports.bundle.acceptHint")}
+                                    />
+                                )}
+                            </BaseDropzone>
                         </div>
 
                         {capNotice && (

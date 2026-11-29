@@ -218,6 +218,8 @@ export const boardMeetings = {
         reportNothing: "چیزی بارگذاری نشد.",
         noTitle: "بدون عنوان",
         noNumber: "بدون شمارهٔ ثبت",
+        acceptHint: "PDF، JPG، PNG یا WebP",
+        retryFailed: "تلاش مجدد فایل‌های ناموفق",
         editAction: "ویرایش مصوبه",
         editTitle: "ویرایش مصوبه",
         editDescription:

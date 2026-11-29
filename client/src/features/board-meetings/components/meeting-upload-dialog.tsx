@@ -1,14 +1,17 @@
-import { useRef, useState } from "react";
-import { IconFileUpload } from "@tabler/icons-react";
+import { useState } from "react";
+import { IconFileUpload, IconX } from "@tabler/icons-react";
 
 import { Button } from "@/components/ui/button";
 import { ResponsiveDialog } from "@/components/ui/responsive-dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { BaseDropzone } from "@/components/shared/base-dropzone";
+import { DropzoneSurface } from "@/components/shared/dropzone-surface";
 import { t } from "@/lib/i18n";
 import { useUploadMeetingDocument } from "../hooks";
 import { getApiError } from "@/lib/error-utils";
+import { formatBytes } from "@/lib/file-utils";
 
 /** Upload dialog: file + required registry number (category is fixed server-side). */
 export function MeetingUploadDialog({
@@ -22,7 +25,6 @@ export function MeetingUploadDialog({
     onOpenChange: (open: boolean) => void;
     isPending: boolean;
 }) {
-    const fileInputRef = useRef<HTMLInputElement>(null);
     const [file, setFile] = useState<File | null>(null);
     const [registryNumber, setRegistryNumber] = useState("");
     const [title, setTitle] = useState("");
@@ -37,9 +39,6 @@ export function MeetingUploadDialog({
         setTitle("");
         setNotes("");
         setError(null);
-        if (fileInputRef.current) {
-            fileInputRef.current.value = "";
-        }
     }
 
     function handleSubmit() {
@@ -109,14 +108,47 @@ export function MeetingUploadDialog({
             <div className="grid gap-4 py-2">
                 <div className="grid gap-2">
                     <Label>{t("boardMeetings.documents.fileLabel")}</Label>
-                    <Input
-                        ref={fileInputRef}
-                        type="file"
+                    {/* The shared drop target (review F9): drag-and-drop or
+                        click, the same surface the imports use — no raw
+                        `<input type="file">` here anymore. */}
+                    <BaseDropzone
                         accept=".pdf,.jpg,.jpeg,.png,.webp"
-                        onChange={(e) =>
-                            setFile(e.target.files?.[0] ?? null)
-                        }
-                    />
+                        onFilesSelected={(incoming) => {
+                            setFile(incoming[0] ?? null);
+                            setError(null);
+                        }}
+                    >
+                        {file ? (
+                            <div className="flex items-center justify-between gap-3 rounded-lg border bg-background px-3 py-2.5">
+                                <div className="flex min-w-0 items-center gap-2">
+                                    <IconFileUpload className="size-4 shrink-0 text-muted-foreground" />
+                                    <span className="truncate text-sm" dir="ltr">
+                                        {file.name}
+                                    </span>
+                                    <span className="shrink-0 text-xs text-muted-foreground">
+                                        {formatBytes(file.size)}
+                                    </span>
+                                </div>
+                                <button
+                                    type="button"
+                                    onClick={(event) => {
+                                        event.stopPropagation();
+                                        setFile(null);
+                                    }}
+                                    className="rounded-full p-1 text-muted-foreground hover:bg-muted hover:text-foreground"
+                                    aria-label={t("uploads.removeFile")}
+                                >
+                                    <IconX className="size-4" />
+                                </button>
+                            </div>
+                        ) : (
+                            <DropzoneSurface
+                                description={t(
+                                    "boardMeetings.documents.acceptHint",
+                                )}
+                            />
+                        )}
+                    </BaseDropzone>
                 </div>
 
                 <div className="grid gap-2">

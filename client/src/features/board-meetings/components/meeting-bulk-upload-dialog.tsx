@@ -5,6 +5,7 @@ import {
     IconCircleX,
     IconFileUpload,
     IconLoader2,
+    IconRefresh,
     IconX,
 } from "@tabler/icons-react";
 
@@ -12,6 +13,8 @@ import { Button } from "@/components/ui/button";
 import { ResponsiveDialog } from "@/components/ui/responsive-dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { BaseDropzone } from "@/components/shared/base-dropzone";
+import { DropzoneSurface } from "@/components/shared/dropzone-surface";
 import { t } from "@/lib/i18n";
 import { useBulkUploadMeetingDocuments } from "../hooks";
 import { getApiError } from "@/lib/error-utils";
@@ -56,7 +59,6 @@ export function MeetingBulkUploadDialog({
     open: boolean;
     onOpenChange: (open: boolean) => void;
 }) {
-    const fileInputRef = useRef<HTMLInputElement>(null);
     const nextKey = useRef(0);
     const [rows, setRows] = useState<BulkRow[]>([]);
     const [error, setError] = useState<string | null>(null);
@@ -68,17 +70,12 @@ export function MeetingBulkUploadDialog({
         setRows([]);
         setReport(null);
         setError(null);
-        if (fileInputRef.current) {
-            fileInputRef.current.value = "";
-        }
     }
 
-    function addFiles(files: FileList | null) {
-        if (!files || files.length === 0) {
+    function addFiles(incoming: File[]) {
+        if (incoming.length === 0) {
             return;
         }
-
-        const incoming = Array.from(files);
 
         if (rows.length + incoming.length > BULK_MAX_FILES) {
             setError(
@@ -144,6 +141,24 @@ export function MeetingBulkUploadDialog({
         });
     }
 
+    /**
+     * Retry only what failed (review F9): the rows are still held, so the
+     * failed files — with their numbers — go back to the entry view and
+     * the report is dropped. What landed stays landed; retrying everything
+     * would re-import the successes as duplicates.
+     */
+    function retryFailed() {
+        const failedNames = new Set(
+            (report?.failed ?? []).map((row) => row.file),
+        );
+
+        setRows((previous) =>
+            previous.filter((row) => failedNames.has(row.file.name)),
+        );
+        setReport(null);
+        setError(null);
+    }
+
     return (
         report === null ? (
             <ResponsiveDialog
@@ -189,13 +204,20 @@ export function MeetingBulkUploadDialog({
                 <div className="grid gap-4 py-2">
                     <div className="grid gap-2">
                         <Label>{t("boardMeetings.documents.filesLabel")}</Label>
-                        <Input
-                            ref={fileInputRef}
-                            type="file"
+                        {/* The shared drop target (review F9): drag-and-drop or
+                            click — the same surface the imports use, instead
+                            of a raw `<input type="file">`. */}
+                        <BaseDropzone
                             multiple
                             accept=".pdf,.jpg,.jpeg,.png,.webp"
-                            onChange={(event) => addFiles(event.target.files)}
-                        />
+                            onFilesSelected={(incoming) => addFiles(incoming)}
+                        >
+                            <DropzoneSurface
+                                description={t(
+                                    "boardMeetings.documents.acceptHint",
+                                )}
+                            />
+                        </BaseDropzone>
                         <p className="text-xs text-muted-foreground">
                             {t("boardMeetings.documents.bulkHint")}
                         </p>
@@ -303,10 +325,17 @@ export function MeetingBulkUploadDialog({
                 }
                 footer={
                     <>
-                        <Button
-                            type="button"
-                            onClick={() => onOpenChange(false)}
-                        >
+                        {report.failed.length > 0 && (
+                            <Button
+                                type="button"
+                                variant="outline"
+                                onClick={retryFailed}
+                            >
+                                <IconRefresh data-icon="inline-start" />
+                                {t("boardMeetings.documents.retryFailed")}
+                            </Button>
+                        )}
+                        <Button type="button" onClick={() => onOpenChange(false)}>
                             {t("boardMeetings.documents.reportDone")}
                         </Button>
                     </>

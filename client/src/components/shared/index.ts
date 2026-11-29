@@ -4,6 +4,7 @@ export { AvatarUpload } from './avatar-upload';
 export { BaseDropzone } from './base-dropzone';
 export { ConfirmDialog } from './confirm-dialog';
 export { DocumentPrintMenu } from './document-print-menu';
+export { DropzoneSurface } from './dropzone-surface';
 export { ExportDialog } from './export-dialog';
 export type {
     ExportFormat,

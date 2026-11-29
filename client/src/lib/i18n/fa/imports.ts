@@ -15,6 +15,7 @@ export const imports = {
     formatCsv: "CSV (سازگار با Excel)",
     downloadTemplate: "دانلود قالب خالی",
     chooseFile: "انتخاب فایل",
+    acceptHint: "فایل XLSX یا CSV",
     dryRunError: "خطا در بررسی فایل.",
     reviewFile: "بررسی فایل",
     ready: "آماده ورود",
@@ -44,6 +45,7 @@ export const imports = {
         patternHelp:
             "گروه‌های نامدار: number (شماره)، date (تاریخ شمسی yyyy-MM-dd)، ordinal (اختیاری، پسوند -N). مثال آرشیو: 1002-2(1401-10-12).pdf",
         chooseFiles: "انتخاب فایل‌ها",
+        acceptHint: "PDF، JPG، PNG یا WebP",
         capNotice:
             "حداکثر {max} فایل در هر اجرا مجاز است؛ {ignored} فایل نادیده گرفته شد.",
         filesSelected: "{n} فایل انتخاب شد",
