@@ -1,6 +1,9 @@
-import { IconHash, IconTag } from "@tabler/icons-react";
+import { useState } from "react";
+import { IconHash, IconPlus, IconTag } from "@tabler/icons-react";
+import { toast } from "sonner";
 
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import {
     Combobox,
     ComboboxContent,
@@ -23,11 +26,28 @@ import { Textarea } from "@/components/ui/textarea";
 import { usePermission } from "@/features/auth/components/permission-guard";
 import { PERMISSIONS } from "@/lib/permissions";
 import { t } from "@/lib/i18n";
-import { useTagOptions } from "@/features/tags/hooks";
+import { getApiError } from "@/lib/error-utils";
+import { useCreateTag, useTagOptions } from "@/features/tags/hooks";
 import {
     MeetingAttendeesEditor,
 } from "./meeting-attendees-editor";
 import type { BoardMeetingAttendeeDto, BoardMeetingTagDto } from "../types";
+
+/**
+ * Mirror of the backend's TagService::slugify, so an inline-created tag
+ * (F10 / table 7.5) lands under the key the vocabulary would have derived
+ * anyway: lowercase, separators collapsed to a single dash, anything the
+ * slug rule does not allow becomes a dash, edges trimmed.
+ */
+function slugifyTag(value: string): string {
+    return value
+        .trim()
+        .toLowerCase()
+        .replace(/[\s\-_]+/gu, "-")
+        .replace(/[^\p{Script=Arabic}\p{Script=Latin}\p{Number}_-]+/gu, "-")
+        .replace(/-+/g, "-")
+        .replace(/^-+|-+$/g, "");
+}
 
 /**
  * The human-owned half of a meeting, as one controlled field group —
@@ -84,6 +104,42 @@ export function MeetingFormFields({
         if (!nameBySlug.has(tag.slug)) {
             nameBySlug.set(tag.slug, tag.name);
         }
+    }
+    const colorBySlug = new Map(options.map((tag) => [tag.slug, tag.color]));
+
+    /*
+     * F10 / table 7.5 — create a tag without leaving the meeting dialog,
+     * the review's biggest tagging friction. The derived slug mirrors the
+     * backend's TagService::slugify so the tag lands under the key the
+     * vocabulary would have chosen anyway.
+     */
+    const [newTagName, setNewTagName] = useState("");
+    const createTag = useCreateTag();
+
+    function addNewTag() {
+        const name = newTagName.trim();
+        const slug = slugifyTag(name);
+
+        if (name === "" || slug === "") {
+            return;
+        }
+
+        createTag.mutate(
+            { name, slug },
+            {
+                onSuccess: () => {
+                    onTagsChange([...tags, slug]);
+                    setNewTagName("");
+                    toast.success(
+                        t("boardMeetings.tags.inlineCreatedToast", { name }),
+                    );
+                },
+                onError: (error) =>
+                    toast.error(
+                        getApiError(error) ?? t("tags.createError"),
+                    ),
+            },
+        );
     }
 
     return (
@@ -176,7 +232,19 @@ export function MeetingFormFields({
                                                 );
                                             }}
                                         >
-                                            {tag.name}
+                                            <span className="flex items-center gap-2">
+                                                {tag.color ? (
+                                                    <span
+                                                        aria-hidden
+                                                        className="size-2 shrink-0 rounded-full"
+                                                        style={{
+                                                            backgroundColor:
+                                                                tag.color,
+                                                        }}
+                                                    />
+                                                ) : null}
+                                                {tag.name}
+                                            </span>
                                             <ComboboxItemIndicator />
                                         </ComboboxItem>
                                     ))
@@ -190,17 +258,66 @@ export function MeetingFormFields({
 
                     <div className="mt-2 flex flex-wrap items-center gap-1.5">
                         {tags.length > 0 ? (
-                            tags.map((slug) => (
-                                <Badge key={slug} variant="outline">
-                                    <IconHash data-icon="inline-start" />
-                                    {nameBySlug.get(slug) ?? slug}
-                                </Badge>
-                            ))
+                            tags.map((slug) => {
+                                const chipColor =
+                                    colorBySlug.get(slug) ??
+                                    knownTags?.find((k) => k.slug === slug)
+                                        ?.color ??
+                                    null;
+
+                                return (
+                                    <Badge key={slug} variant="outline" className="gap-1">
+                                        {chipColor ? (
+                                            <span
+                                                aria-hidden
+                                                className="size-2 rounded-full"
+                                                style={{
+                                                    backgroundColor: chipColor,
+                                                }}
+                                            />
+                                        ) : (
+                                            <IconHash data-icon="inline-start" />
+                                        )}
+                                        {nameBySlug.get(slug) ?? slug}
+                                    </Badge>
+                                );
+                            })
                         ) : (
                             <span className="text-muted-foreground text-sm">
                                 {t("boardMeetings.tags.noneSelected")}
                             </span>
                         )}
+                    </div>
+
+                    <div className="mt-2 flex items-center gap-2">
+                        <Input
+                            value={newTagName}
+                            onChange={(event) =>
+                                setNewTagName(event.target.value)
+                            }
+                            onKeyDown={(event) => {
+                                if (event.key === "Enter") {
+                                    event.preventDefault();
+                                    addNewTag();
+                                }
+                            }}
+                            placeholder={t(
+                                "boardMeetings.tags.inlineCreatePlaceholder",
+                            )}
+                            className="h-8 flex-1"
+                        />
+                        <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            onClick={addNewTag}
+                            disabled={
+                                createTag.isPending || newTagName.trim() === ""
+                            }
+                        >
+                            <IconPlus data-icon="inline-start" />
+                            {t("boardMeetings.tags.inlineCreateAction")}
+                        </Button>
                     </div>
                     <FieldDescription>
                         {t("boardMeetings.tags.editHint")}

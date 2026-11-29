@@ -11,6 +11,9 @@ export interface TagDto {
     id: number;
     name: string;
     slug: string;
+    /** Presentation layer (F10 / د2-A): null until chosen. */
+    color: string | null;
+    description: string | null;
     usage_count?: number;
 }
 

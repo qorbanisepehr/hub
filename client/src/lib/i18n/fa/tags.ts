@@ -24,6 +24,8 @@ export const tags = {
         usageCount: "تعداد استفاده",
     },
     deleteMessage: "آیا از حذف برچسب «{name}» اطمینان دارید؟",
+    deleteMessageWithUsage:
+        "آیا از حذف برچسب «{name}» اطمینان دارید؟ این برچسب روی {count} مورد استفاده شده و با حذف، از همهٔ آن‌ها برداشته می‌شود.",
     saveError: "خطا در ذخیره برچسب",
     createError: "خطا در ساخت برچسب",
     collisionPicked:
@@ -42,6 +44,10 @@ export const tags = {
         namePlaceholder: "مثلاً پروژه سونگون",
         slugInvalid:
             "فقط حروف فارسی/انگلیسی، عدد، خط تیره و زیرخط مجاز است",
+        colorLabel: "رنگ (اختیاری)",
+        colorClear: "حذف رنگ",
+        descriptionLabel: "توضیح (اختیاری)",
+        descriptionPlaceholder: "این برچسب چه معنایی دارد؟",
         mergeInto: "ادغام در...",
     },
     ask: {

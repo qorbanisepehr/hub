@@ -62,7 +62,17 @@ export function MeetingTagChips({
                         variant="outline"
                         className="rounded px-0! py-0! h-6 relative [&>svg]:size-6! pe-2! overflow-clip border-b-2 gap-0"
                     >
-                        <IconHash className="p-1.5 text-primary/50" />
+                        {tag.color ? (
+                            // F10 / د2-A: the tag's own color replaces the
+                            // generic hash icon when one was chosen.
+                            <span
+                                aria-hidden
+                                className="m-2 size-2 shrink-0 rounded-full"
+                                style={{ backgroundColor: tag.color }}
+                            />
+                        ) : (
+                            <IconHash className="p-1.5 text-primary/50" />
+                        )}
                         {tag.name}
                     </Badge>
                 </button>

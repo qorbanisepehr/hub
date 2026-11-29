@@ -24,12 +24,26 @@ export function fetchTagOptions(search?: string, perPage?: number) {
     return api.get<{ data: TagDto[] }>("/tags/options", { params });
 }
 
-export function createTag(payload: { name: string; slug: string }) {
+export function createTag(payload: {
+    name: string;
+    slug: string;
+    color?: string | null;
+    description?: string | null;
+}) {
     return api.post<{ data: TagDto }>("/tags", payload);
 }
 
-/** Rename / re-slug — both halves are editable on update. */
-export function updateTag(id: number, payload: { name: string; slug: string }) {
+/** Rename / re-slug — both halves are editable on update. Color and
+ * description are replace semantics: omitted means cleared. */
+export function updateTag(
+    id: number,
+    payload: {
+        name: string;
+        slug: string;
+        color?: string | null;
+        description?: string | null;
+    },
+) {
     return api.put<{ data: TagDto }>(`/tags/${id}`, payload);
 }
 

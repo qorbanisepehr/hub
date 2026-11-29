@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
 import { ResponsiveDialog } from "@/components/ui/responsive-dialog";
 import { getApiError, getApiErrorStatus } from "@/lib/error-utils";
 import { t } from "@/lib/i18n";
@@ -49,6 +50,10 @@ export function TagEditorDialog({
 }: TagEditorDialogProps) {
     const [name, setName] = useState("");
     const [slug, setSlug] = useState("");
+    // The presentation layer (F10 / د2-A): null = no color chosen, the
+    // swatch then shows a neutral placeholder until one is.
+    const [color, setColor] = useState<string | null>(null);
+    const [description, setDescription] = useState("");
 
     const create = useCreateTag();
     const update = useUpdateTag();
@@ -57,6 +62,8 @@ export function TagEditorDialog({
         if (open) {
             setName(editing?.name ?? "");
             setSlug(editing?.slug ?? "");
+            setColor(editing?.color ?? null);
+            setDescription(editing?.description ?? "");
         }
     }, [open, editing]);
 
@@ -69,9 +76,12 @@ export function TagEditorDialog({
         update.isPending;
 
     const handleSave = () => {
+        const trimmedDescription =
+            description.trim() === "" ? null : description.trim();
+
         if (editing) {
             update.mutate(
-                { id: editing.id, name: name.trim(), slug },
+                { id: editing.id, name: name.trim(), slug, color, description: trimmedDescription },
                 {
                     onSuccess: () => onOpenChange(false),
                     // A name collision is a signal, not a dead end: the hub
@@ -104,7 +114,7 @@ export function TagEditorDialog({
             );
         } else {
             create.mutate(
-                { name: name.trim(), slug },
+                { name: name.trim(), slug, color, description: trimmedDescription },
                 {
                     onSuccess: () => onOpenChange(false),
                     onError: (error) =>
@@ -190,6 +200,46 @@ export function TagEditorDialog({
                             {t("tags.editor.slugInvalid")}
                         </p>
                     )}
+                </div>
+                <div className="grid gap-2">
+                    <Label htmlFor="tag-color">
+                        {t("tags.editor.colorLabel")}
+                    </Label>
+                    <div className="flex items-center gap-2">
+                        {/* The native picker speaks the backend's exact
+                            #RRGGBB contract; clear returns to "no color",
+                            which the chips render as their default. */}
+                        <Input
+                            id="tag-color"
+                            type="color"
+                            dir="ltr"
+                            className="h-9 w-14 cursor-pointer p-1"
+                            value={color ?? "#71717a"}
+                            onChange={(e) => setColor(e.target.value)}
+                        />
+                        {color && (
+                            <Button
+                                type="button"
+                                variant="ghost"
+                                size="sm"
+                                onClick={() => setColor(null)}
+                            >
+                                {t("tags.editor.colorClear")}
+                            </Button>
+                        )}
+                    </div>
+                </div>
+                <div className="grid gap-2">
+                    <Label htmlFor="tag-description">
+                        {t("tags.editor.descriptionLabel")}
+                    </Label>
+                    <Textarea
+                        id="tag-description"
+                        rows={2}
+                        value={description}
+                        onChange={(e) => setDescription(e.target.value)}
+                        placeholder={t("tags.editor.descriptionPlaceholder")}
+                    />
                 </div>
             </div>
         </ResponsiveDialog>

@@ -12,6 +12,8 @@ import type { PaginatedResponse } from "@/lib/types";
 export interface BoardMeetingTagDto {
     slug: string;
     name: string;
+    /** The tag's presentation color (F10 / د2-A); null = default chip. */
+    color: string | null;
 }
 
 export interface BoardMeetingAgendaItemDto {

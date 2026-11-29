@@ -28,6 +28,9 @@ export const boardMeetings = {
         addPlaceholder: "افزودن برچسب…",
         noneFound: "برچسبی یافت نشد",
         noneSelected: "برچسبی انتخاب نشده است",
+        inlineCreatePlaceholder: "ایجاد تگ جدید بدون خروج از جلسه…",
+        inlineCreateAction: "افزودن تگ",
+        inlineCreatedToast: "تگ «{name}» ساخته شد",
         editHint:
             "فهرست کامل برچسب‌های جلسه ذخیره می‌شود؛ آنچه تیک بخورد همان برچسب‌های نهایی است.",
     },

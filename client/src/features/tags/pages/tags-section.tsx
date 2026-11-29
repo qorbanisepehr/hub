@@ -157,7 +157,16 @@ export function TagsSection() {
             header: t("tags.columns.name"),
             enableSorting: true,
             cell: ({ row }: { row: Row<StockFeatures, TagDto> }) => (
-                <span className="font-medium">{row.original.name}</span>
+                <span className="flex items-center gap-2 font-medium">
+                    {row.original.color ? (
+                        <span
+                            aria-hidden
+                            className="size-3 shrink-0 rounded-full border"
+                            style={{ backgroundColor: row.original.color }}
+                        />
+                    ) : null}
+                    {row.original.name}
+                </span>
             ),
         },
         {
@@ -209,6 +218,12 @@ export function TagsSection() {
                                       remove.mutate(row.original.id)
                                   }
                                   isPending={remove.isPending}
+                                  message={t("tags.deleteMessageWithUsage", {
+                                      name: row.original.name,
+                                      count: (
+                                          row.original.usage_count ?? 0
+                                      ).toLocaleString("fa-IR"),
+                                  })}
                               />
                           </div>
                       ),
@@ -328,8 +343,13 @@ export function TagsSection() {
                                                 type: "confirm-delete",
                                                 label: t("common.delete"),
                                                 message: t(
-                                                    "tags.deleteMessage",
-                                                    { name: tag.name },
+                                                    "tags.deleteMessageWithUsage",
+                                                    {
+                                                        name: tag.name,
+                                                        count: (
+                                                            tag.usage_count ?? 0
+                                                        ).toLocaleString("fa-IR"),
+                                                    },
                                                 ),
                                                 onConfirm: () =>
                                                     remove.mutate(tag.id),

@@ -63,8 +63,19 @@ export function useUpdateTag() {
     const queryClient = useQueryClient();
 
     return useMutation({
-        mutationFn: ({ id, name, slug }: { id: number; name: string; slug: string }) =>
-            updateTag(id, { name, slug }),
+        mutationFn: ({
+            id,
+            name,
+            slug,
+            color,
+            description,
+        }: {
+            id: number;
+            name: string;
+            slug: string;
+            color?: string | null;
+            description?: string | null;
+        }) => updateTag(id, { name, slug, color, description }),
         onSuccess: () => {
             void queryClient.invalidateQueries({ queryKey: tagKeys.all });
             // Meetings embed tag names; a rename must refresh them.
