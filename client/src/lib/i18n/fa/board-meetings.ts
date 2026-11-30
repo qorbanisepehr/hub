@@ -338,6 +338,8 @@ export const boardMeetings = {
             unknown: "دلیل نامشخصی ثبت شده است.",
         },
         fieldStatuses: { ok: "تولید شد", failed: "تولید نشد" },
+        liveWriting: "در حال نوشتن…",
+        liveReady: "آماده شد",
         stale: "از اجرای بعدی به‌روز نشده",
         regenerateField: "بازتولید {label}",
         fieldNotGenerated: "هنوز تولید نشده است.",

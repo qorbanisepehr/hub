@@ -26,6 +26,11 @@ import {
 import { hasContent, isRunInFlight, readFields, runStartedAt } from "../summary-read";
 import { SummaryDecision, SummaryValueText } from "./summary-decision";
 import { RunControls, type SummaryRunPayload } from "./run-controls";
+import {
+    LiveFieldSkeleton,
+    LiveFieldState,
+    SummaryLiveFields,
+} from "./summary-live-fields";
 import type {
     MeetingSummaryArtifact,
     MeetingSummaryFieldName,
@@ -135,6 +140,32 @@ export function MeetingSummarySection({
         reasonText(candidate?.error ?? null) ??
         reasonText(summary?.error ?? null);
 
+    /**
+     * The live half of the tab, read only from the run's own events.
+     *
+     * Which fields a run is writing comes from the events' context (`fields`
+     * travels with every step), and which of them the answer carried comes
+     * from the storing step's `filled_fields`. Both are scratch state by
+     * design: the terminal event invalidates the row's query and the real
+     * values replace whatever the placeholders were saying.
+     */
+    const liveRequested = isInFlight ? runFieldsOf(run) : null;
+    const liveFilled = new Set(isInFlight ? runFilledFieldsOf(run) : []);
+
+    /**
+     * Whether one field is being written by the run under way.
+     *
+     * Null or empty from the events means "everything" — a full run names no
+     * fields, and a page loaded mid-run has heard no events yet, which on
+     * that screen is the same honest answer. A named subset narrows the
+     * placeholders to what was actually asked for, which is D26's whole
+     * point made visible.
+     */
+    const isBeingWritten = (name: MeetingSummaryFieldName): boolean =>
+        liveRequested === null ||
+        liveRequested.length === 0 ||
+        liveRequested.includes(name);
+
     return (
         <div className="flex flex-col gap-4">
             <div className="flex flex-wrap items-start justify-between gap-2">
@@ -188,6 +219,19 @@ export function MeetingSummarySection({
                     />
                 )}
 
+            {/* The live half for a record that holds nothing yet: while the
+                first run is under way, the fields it is writing take the place
+                of the reading sections, one placeholder per requested field.
+                A record that already has values keeps them below and swaps the
+                rewritten fields in place instead, so a regenerate of one field
+                never blanks the other four. */}
+            {isInFlight && !hasSummary && (
+                <SummaryLiveFields
+                    requested={runFieldsOf(run)}
+                    filled={runFilledFieldsOf(run)}
+                />
+            )}
+
             {hasSummary && (
                 <div className="flex flex-col gap-5">
                     {readFields(summary)
@@ -210,12 +254,22 @@ export function MeetingSummarySection({
                                 return null;
                             }
 
+                            // A field this run is rewriting is shown as being
+                            // written — placeholder and settle state — rather
+                            // than as its soon-to-be-replaced stored value.
+                            const writing =
+                                isInFlight && isBeingWritten(reading.name);
+
                             const Icon = config.icon;
                             // A field whose state says `ok` but whose timestamp
                             // is null is a value a later run could not replace,
                             // so what is on screen is older than the run that
-                            // last reported. Worth saying rather than hiding.
+                            // last reported. Worth saying rather than hiding —
+                            // unless the field is being rewritten right now, when
+                            // the "older" value is a third answer nobody needs
+                            // next to the placeholder replacing it.
                             const isStale =
+                                !writing &&
                                 reading.state?.status === "ok" &&
                                 reading.state.generated_at === null;
 
@@ -230,12 +284,18 @@ export function MeetingSummarySection({
                                             {config.label}
                                         </h4>
 
-                                        {reading.state?.status === "failed" && (
+                                        {reading.state?.status === "failed" && !writing && (
                                             <Badge variant="outline">
                                                 {reasonText(
                                                     reading.state.error,
                                                 ) ?? t("boardMeetings.summary.fieldStatuses.failed")}
                                             </Badge>
+                                        )}
+
+                                        {writing && (
+                                            <LiveFieldState
+                                                ready={liveFilled.has(reading.name)}
+                                            />
                                         )}
 
                                         {isStale && (
@@ -271,7 +331,9 @@ export function MeetingSummarySection({
                                     </div>
 
                                     <div className="ps-6">
-                                        {reading.isFilled ? (
+                                        {writing ? (
+                                            <LiveFieldSkeleton isList={config.isList} />
+                                        ) : reading.isFilled ? (
                                             <SummaryValueText
                                                 value={reading.value}
                                                 isList={config.isList}
@@ -305,4 +367,34 @@ export function MeetingSummarySection({
             )}
         </div>
     );
+}
+
+/**
+ * The fields this run was asked for, from the live event's own context.
+ *
+ * Null rather than "all five" when the event named none, because a full run
+ * and a not-yet-heard-from run look different in the payload and the
+ * placeholder block should not have to guess which case an absent key means.
+ */
+function runFieldsOf(run: RunProgress | null): readonly string[] | null {
+    const fields = run?.context?.["fields"];
+
+    if (run === null || !Array.isArray(fields)) {
+        return null;
+    }
+
+    return fields.map(String);
+}
+
+/**
+ * The fields the storing step said the answer carried, if it has said yet.
+ *
+ * Read off the *latest* event rather than the trail: `filled_fields` travels
+ * with the storing step only, and any later event is the terminal one whose
+ * refetch replaces the placeholders anyway.
+ */
+function runFilledFieldsOf(run: RunProgress | null): readonly string[] {
+    const filled = run?.context?.["filled_fields"];
+
+    return Array.isArray(filled) ? filled.map(String) : [];
 }
