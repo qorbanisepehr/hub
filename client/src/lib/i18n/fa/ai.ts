@@ -76,6 +76,7 @@ export const ai = {
         empty: "در این لحظه اجرایی در جریان نیست.",
         since: "از",
         goToMeetingAnalysis: "رفتن به تحلیل جلسه",
+        goToMeeting: "دیدن جلسه",
         goToTags: "رفتن به برچسب‌ها",
     },
     agentDialog: {

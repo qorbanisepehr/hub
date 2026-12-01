@@ -1,12 +1,14 @@
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
+import { IconSparkles } from "@tabler/icons-react";
 
 import { Button } from "@/components/ui/button";
 import { ResponsiveDialog } from "@/components/ui/responsive-dialog";
+import { Spinner } from "@/components/ui/spinner";
 import { usePermission } from "@/features/auth/components/permission-guard";
 import { PERMISSIONS } from "@/lib/permissions";
 import { t } from "@/lib/i18n";
-import { useAttachTags } from "@/features/tags/hooks";
+import { useAttachTags, useMeetingTagSuggestion } from "@/features/tags/hooks";
 import { useUpdateBoardMeeting } from "../hooks";
 import { MeetingFormFields } from "./meeting-form-fields";
 import { attendeesEqual } from "./meeting-attendees-editor";
@@ -72,6 +74,31 @@ export function MeetingEditDialog({
     const [draftTags, setDraftTags] = useState<string[]>(
         tags.map((tag) => tag.slug),
     );
+
+    /*
+     * The suggestion run (T10 / دور ۳): the model reads the meeting against
+     * the vocabulary on a worker; what comes back is pre-ticked beside
+     * what the meeting already carries, and the chips' × is the opt-out.
+     * The run writes nothing — the save below is the only write, which is
+     * why the toast says «بازبینی کنید» rather than «ذخیره شد».
+     */
+    const suggestion = useMeetingTagSuggestion(meetingId, (suggested) => {
+        const next = [...draftTags];
+
+        for (const tag of suggested) {
+            if (!next.includes(tag.slug)) {
+                next.push(tag.slug);
+            }
+        }
+
+        setDraftTags(next);
+
+        toast.info(
+            t("boardMeetings.tags.suggestionToast", {
+                n: suggested.length.toLocaleString("fa-IR"),
+            }),
+        );
+    });
 
     // Re-seed whenever the dialog opens, so a cancel really discards and a
     // second open does not show the previous attempt.
@@ -187,6 +214,39 @@ export function MeetingEditDialog({
                 tags={draftTags}
                 onTagsChange={setDraftTags}
                 knownTags={tags}
+                tagExtras={
+                    <div className="mt-2 flex flex-col items-start gap-1">
+                        <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            onClick={suggestion.start}
+                            disabled={suggestion.suggesting}
+                        >
+                            {suggestion.suggesting ? (
+                                <Spinner />
+                            ) : (
+                                <IconSparkles data-icon="inline-start" />
+                            )}
+                            {suggestion.suggesting
+                                ? t("boardMeetings.tags.suggesting")
+                                : t("boardMeetings.tags.suggestAction")}
+                        </Button>
+                        {suggestion.step !== null &&
+                            suggestion.step.total > 1 && (
+                                <p className="text-muted-foreground text-xs">
+                                    {t("boardMeetings.tags.suggestStep", {
+                                        index: suggestion.step.index.toLocaleString(
+                                            "fa-IR",
+                                        ),
+                                        total: suggestion.step.total.toLocaleString(
+                                            "fa-IR",
+                                        ),
+                                    })}
+                                </p>
+                            )}
+                    </div>
+                }
             />
         </ResponsiveDialog>
     );

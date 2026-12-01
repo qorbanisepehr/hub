@@ -32,6 +32,12 @@ export const boardMeetings = {
         inlineCreateAction: "افزودن تگ",
         inlineCreatedToast: "تگ «{name}» ساخته شد",
         removeOne: "حذف {name}",
+        suggestAction: "پیشنهاد هوشمند برچسب‌ها",
+        suggesting: "در حال پیشنهاد…",
+        suggestStep: "در حال خواندن واژگان برچسب‌ها (بخش {index} از {total})…",
+        suggestFailed: "خطا در پیشنهاد برچسب‌ها",
+        suggestionToast:
+            "{n} برچسب پیشنهادی به فهرست اضافه شد — پیش از ذخیره بازبینی کنید",
         editHint:
             "فهرست کامل برچسب‌های جلسه ذخیره می‌شود؛ آنچه تیک بخورد همان برچسب‌های نهایی است.",
     },

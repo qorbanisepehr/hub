@@ -179,5 +179,25 @@ function ActivityLink({
         );
     }
 
+    if (agent === "tagging.suggest" && run.subject !== null) {
+        const meetingId = Number(run.subject.id);
+
+        if (Number.isFinite(meetingId)) {
+            // The run is about one meeting's tags, so the way back to it is
+            // the meeting itself — its edit dialog is where the suggestions
+            // landed, but the page is where the record is read.
+            return (
+                <Link
+                    to="/board-meetings/$meetingId"
+                    params={{ meetingId: String(meetingId) }}
+                    className="text-primary inline-flex w-fit items-center gap-1 text-xs hover:underline"
+                >
+                    {t("ai.activityDialog.goToMeeting")}
+                    <IconArrowUpRight className="size-3.5" />
+                </Link>
+            );
+        }
+    }
+
     return null;
 }

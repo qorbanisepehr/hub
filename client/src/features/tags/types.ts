@@ -19,6 +19,26 @@ export interface TagDto {
 
 export type TagListResponse = PaginatedResponse<TagDto>;
 
+/** One suggested tag: the live pair the run snapped onto the vocabulary. */
+export interface SuggestedTag {
+    name: string;
+    slug: string;
+}
+
+/**
+ * The suggestion run's answer: the 202 shape while the run has not settled
+ * (a state, nothing else), the 200 shape once it has (the tags, and the
+ * attribution the hub records beside every model answer).
+ */
+export type MeetingTagSuggestionResult =
+    | { state: "queued" | "running" | "failed" }
+    | {
+          state: "finished";
+          tags: SuggestedTag[];
+          provider: string;
+          model: string | null;
+      };
+
 /** How near an existing tag sits to a name somebody is about to give a tag. */
 export type NearTagRelation = "same" | "variant" | "similar";
 

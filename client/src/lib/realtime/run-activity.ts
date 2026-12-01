@@ -74,6 +74,7 @@ export type ActivityMap = Readonly<Record<string, AgentActivity>>;
 const CHANNEL_AGENT: Readonly<Record<string, string>> = {
     "board-meetings": "board-meeting.summary",
     tags: "tagging.consolidate",
+    "tag-suggestions": "tagging.suggest",
 };
 
 export function agentKeyOfRun(progress: RunProgress): string | null {

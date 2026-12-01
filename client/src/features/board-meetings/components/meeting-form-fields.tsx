@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { IconPlus, IconTag } from "@tabler/icons-react";
 import { toast } from "sonner";
 
@@ -80,6 +80,7 @@ export function MeetingFormFields({
     tags,
     onTagsChange,
     knownTags,
+    tagExtras,
 }: {
     title: string;
     onTitleChange: (value: string) => void;
@@ -94,6 +95,10 @@ export function MeetingFormFields({
      * options list has not loaded yet, and an edit form never loses the
      * name of a tag that was deleted from the vocabulary meanwhile. */
     knownTags?: BoardMeetingTagDto[];
+    /** An extra control under the tag picker (the edit dialog's suggestion
+     * run). Absent in the create dialog, where no row exists to suggest
+     * for — a control with no referent is not honest UI. */
+    tagExtras?: ReactNode;
 }) {
     // Tagging is its own permission, separate from editing the meeting: the
     // taxonomy is shared across every domain, so who may extend it is not
@@ -372,6 +377,7 @@ export function MeetingFormFields({
                             ))}
                         </div>
                     )}
+                    {tagExtras}
                     <FieldDescription>
                         {t("boardMeetings.tags.editHint")}
                     </FieldDescription>

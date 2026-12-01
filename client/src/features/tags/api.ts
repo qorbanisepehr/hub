@@ -4,6 +4,7 @@ import type {
     AcceptTagMergeResponse,
     AttachTagsPayload,
     AttachTagsResponse,
+    MeetingTagSuggestionResult,
     NearTagDto,
     TagDto,
     TagListParams,
@@ -94,6 +95,25 @@ export function fetchTagMergeProposal(runId: string) {
 /** Apply the chosen groups: attachments move to the canonical tag, duplicates go. */
 export function acceptTagMerges(payload: AcceptTagMergePayload) {
     return api.post<AcceptTagMergeResponse>("/tags/consolidate/accept", payload);
+}
+
+/**
+ * Start a suggestion run for a meeting (202): the model call happens on a
+ * worker, so this only says the run was accepted — the answer is read back
+ * with `fetchMeetingTagSuggestion` when the run's events say it settled.
+ */
+export function suggestMeetingTags(meetingId: number | string) {
+    return api.post<{ data: { run_id: string } }>("/tags/suggest", {
+        taggable_type: "board-meeting",
+        taggable_id: meetingId,
+    });
+}
+
+/** Read a run's suggestion. A cache read on the server, never a second model call. */
+export function fetchMeetingTagSuggestion(runId: string) {
+    return api.get<{ data: MeetingTagSuggestionResult }>("/tags/suggest", {
+        params: { run_id: runId },
+    });
 }
 
 export function uploadMeetingDocument(meetingId: number | string, formData: FormData) {
