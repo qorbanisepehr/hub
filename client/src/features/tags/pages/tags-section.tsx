@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { getRouteApi } from "@tanstack/react-router";
+import { toast } from "sonner";
 import type {
     ColumnDef,
     Row,
@@ -406,6 +407,26 @@ export function TagsSection() {
                 onMergeInto={(sourceSlug, canonicalSlug) =>
                     manual.openSingle(sourceSlug, canonicalSlug)
                 }
+                onUseExisting={(match) => {
+                    // "Use existing" resolves to the full row the parent
+                    // already holds, so the description and usage survive
+                    // the switch; the near row carries only the wire's
+                    // fields. Filling the rest is the person's to see, not
+                    // to retype.
+                    const full =
+                        allTagOptions?.find(
+                            (tag) => tag.slug === match.slug,
+                        ) ??
+                        tags.find((tag) => tag.slug === match.slug) ?? {
+                            ...match,
+                            description: null,
+                        };
+
+                    setEditing(full);
+                    toast.info(
+                        t("tags.near.usedToast", { name: match.name }),
+                    );
+                }}
             />
 
             <TagMergeAskDialog

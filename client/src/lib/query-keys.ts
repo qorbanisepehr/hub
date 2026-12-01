@@ -159,6 +159,8 @@ export const tagKeys = {
     list: (params: Record<string, unknown>) =>
         [...tagKeys.lists(), params] as const,
     options: () => [...tagKeys.all, "options"] as const,
+    /** The near-miss check for a name somebody is about to give a tag. */
+    near: (name: string) => [...tagKeys.all, "near", name] as const,
 };
 
 export const formOptionKeys = {

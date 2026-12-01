@@ -7,10 +7,13 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { ResponsiveDialog } from "@/components/ui/responsive-dialog";
+import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import { getApiError, getApiErrorStatus } from "@/lib/error-utils";
 import { t } from "@/lib/i18n";
-import { useCreateTag, useUpdateTag } from "../hooks";
-import type { TagDto } from "../types";
+import { useCreateTag, useNearTags, useUpdateTag } from "../hooks";
+import type { NearTagDto, TagDto } from "../types";
+import { nearRelationLabel } from "../near-relation";
+import { TagBadge } from "./tag-badge";
 
 /** The slug rule the backend enforces — mirrored client-side for UX. */
 // Built from a string: TS's regex type-checker does not know Script property
@@ -35,6 +38,14 @@ interface TagEditorDialogProps {
      * `canonicalSlug` (null = let the person pick the target).
      */
     onMergeInto: (sourceSlug: string, canonicalSlug: string | null) => void;
+
+    /**
+     * Create mode's answer to "this tag already exists": the dialog switches
+     * to editing the existing tag instead of losing the person's intent in a
+     * 422. Handed the near match, so the parent can resolve the full row it
+     * already holds.
+     */
+    onUseExisting?: (match: NearTagDto) => void;
 }
 
 /**
@@ -47,6 +58,7 @@ export function TagEditorDialog({
     editing,
     allTagOptions,
     onMergeInto,
+    onUseExisting,
 }: TagEditorDialogProps) {
     const [name, setName] = useState("");
     const [slug, setSlug] = useState("");
@@ -57,6 +69,28 @@ export function TagEditorDialog({
 
     const create = useCreateTag();
     const update = useUpdateTag();
+
+    // The near-miss check follows what is being typed, debounced — a
+    // keystroke is not a question yet. The tag being edited is excluded
+    // downstream: a tag always twins with itself.
+    const debouncedName = useDebouncedValue(name, 300);
+    const { data: nearMatches } = useNearTags(debouncedName);
+    const near = (nearMatches ?? []).filter(
+        (match) => match.slug !== editing?.slug,
+    );
+
+    const pickExisting = (match: NearTagDto) => {
+        if (editing) {
+            // Renaming into a tag that already exists is a merge, not an
+            // overwrite: hand it to the flow that moves attachments and
+            // deletes the source honestly.
+            onOpenChange(false);
+            onMergeInto(editing.slug, match.slug);
+            return;
+        }
+
+        onUseExisting?.(match);
+    };
 
     useEffect(() => {
         if (open) {
@@ -183,6 +217,27 @@ export function TagEditorDialog({
                         onChange={(e) => setName(e.target.value)}
                         placeholder={t("tags.editor.namePlaceholder")}
                     />
+                    {near.length > 0 && (
+                        <div className="flex flex-wrap items-center gap-1.5 pt-1">
+                            <span className="text-muted-foreground text-xs">
+                                {t("tags.near.title")}
+                            </span>
+                            {near.map((match) => (
+                                <button
+                                    key={match.slug}
+                                    type="button"
+                                    onClick={() => pickExisting(match)}
+                                    title={nearRelationLabel(match.relation)}
+                                    className="cursor-pointer"
+                                >
+                                    <TagBadge
+                                        name={match.name}
+                                        color={match.color}
+                                    />
+                                </button>
+                            ))}
+                        </div>
+                    )}
                 </div>
                 <div className="grid gap-2">
                     <Label htmlFor="tag-slug">

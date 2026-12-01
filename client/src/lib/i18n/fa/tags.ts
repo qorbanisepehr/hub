@@ -50,6 +50,13 @@ export const tags = {
         descriptionPlaceholder: "این برچسب چه معنایی دارد؟",
         mergeInto: "ادغام در...",
     },
+    near: {
+        title: "شبیه برچسب‌های موجود:",
+        same: "همین برچسب است",
+        variant: "همان موضوع، با قید اضافه یا کمتر",
+        similar: "همان واژه‌ها، با ترتیب دیگر",
+        usedToast: "به‌جای ساخت تازه، از «{name}» استفاده شد",
+    },
     ask: {
         title: "ادغام هوشمند برچسب‌ها",
         description:

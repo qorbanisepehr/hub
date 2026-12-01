@@ -19,6 +19,19 @@ export interface TagDto {
 
 export type TagListResponse = PaginatedResponse<TagDto>;
 
+/** How near an existing tag sits to a name somebody is about to give a tag. */
+export type NearTagRelation = "same" | "variant" | "similar";
+
+/** A tag the near-miss check named, and how it relates to the candidate. */
+export interface NearTagDto {
+    id: number;
+    name: string;
+    slug: string;
+    color: string | null;
+    usage_count: number;
+    relation: NearTagRelation;
+}
+
 /** Standard list params — the shared page/per_page/sort/order/filter contract. */
 export interface TagListParams {
     page?: number;

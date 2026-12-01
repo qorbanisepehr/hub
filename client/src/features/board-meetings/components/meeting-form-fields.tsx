@@ -23,10 +23,17 @@ import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
 import { usePermission } from "@/features/auth/components/permission-guard";
+import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import { PERMISSIONS } from "@/lib/permissions";
 import { t } from "@/lib/i18n";
 import { getApiError } from "@/lib/error-utils";
-import { useCreateTag, useTagOptions } from "@/features/tags/hooks";
+import {
+    useCreateTag,
+    useNearTags,
+    useTagOptions,
+} from "@/features/tags/hooks";
+import { nearRelationLabel } from "@/features/tags/near-relation";
+import type { NearTagDto } from "@/features/tags/types";
 import { TagBadge } from "@/features/tags/components/tag-badge";
 import {
     MeetingAttendeesEditor,
@@ -116,6 +123,15 @@ export function MeetingFormFields({
     const [newTagName, setNewTagName] = useState("");
     const createTag = useCreateTag();
 
+    // The near-miss check follows what is being typed, debounced, and
+    // stays quiet about slugs the meeting already carries — a hint that
+    // offers what is already chosen is not a hint.
+    const debouncedNewName = useDebouncedValue(newTagName, 300);
+    const { data: nearMatches } = useNearTags(debouncedNewName);
+    const nearNewTags = (nearMatches ?? []).filter(
+        (match) => !tags.includes(match.slug),
+    );
+
     function addNewTag() {
         const name = newTagName.trim();
         const slug = slugifyTag(name);
@@ -140,6 +156,18 @@ export function MeetingFormFields({
                     ),
             },
         );
+    }
+
+    /*
+     * T10 / دور ۱ — the inline create field's own answer to "this tag
+     * exists": one click selects the existing tag instead of creating a
+     * twin, and the typed name is cleared. The person still decides —
+     * the hint sits beside the create button, not in front of it.
+     */
+    function useExistingTag(match: NearTagDto) {
+        onTagsChange([...tags, match.slug]);
+        setNewTagName("");
+        toast.info(t("tags.near.usedToast", { name: match.name }));
     }
 
     return (
@@ -323,6 +351,27 @@ export function MeetingFormFields({
                             {t("boardMeetings.tags.inlineCreateAction")}
                         </Button>
                     </div>
+                    {nearNewTags.length > 0 && (
+                        <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
+                            <span className="text-muted-foreground text-xs">
+                                {t("tags.near.title")}
+                            </span>
+                            {nearNewTags.map((match) => (
+                                <button
+                                    key={match.slug}
+                                    type="button"
+                                    onClick={() => useExistingTag(match)}
+                                    title={nearRelationLabel(match.relation)}
+                                    className="cursor-pointer"
+                                >
+                                    <TagBadge
+                                        name={match.name}
+                                        color={match.color}
+                                    />
+                                </button>
+                            ))}
+                        </div>
+                    )}
                     <FieldDescription>
                         {t("boardMeetings.tags.editHint")}
                     </FieldDescription>

@@ -4,6 +4,7 @@ import type {
     AcceptTagMergeResponse,
     AttachTagsPayload,
     AttachTagsResponse,
+    NearTagDto,
     TagDto,
     TagListParams,
     TagListResponse,
@@ -22,6 +23,17 @@ export function fetchTagOptions(search?: string, perPage?: number) {
     if (search) params.filter = search;
     if (perPage) params.per_page = String(perPage);
     return api.get<{ data: TagDto[] }>("/tags/options", { params });
+}
+
+/**
+ * The near-miss check behind an inline create field and the editor dialog:
+ * which existing tags a name would collide with or sit beside, ranked
+ * worst match first. Read-only — the person writing the tag still decides.
+ */
+export function fetchNearTags(name: string, limit = 5) {
+    return api.get<{ data: NearTagDto[] }>("/tags/near", {
+        params: { name, limit },
+    });
 }
 
 export function createTag(payload: {
