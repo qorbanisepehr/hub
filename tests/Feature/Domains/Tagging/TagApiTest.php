@@ -337,3 +337,72 @@ describe('tag enrichment (color + description, review د2-A)', function () {
         expect($meetingTag['color'])->toBe('#dc2626');
     });
 });
+
+describe('GET /api/tags/near (duplicate prevention, T10 round 1)', function () {
+    it('forbids a user without tag.view', function () {
+        $user = User::factory()->create();
+
+        actingAs($user)
+            ->getJson('/api/tags/near?'.http_build_query(['name' => 'بودجه']))
+            ->assertForbidden();
+    });
+
+    it('answers the near-misses of a candidate name, ranked', function () {
+        $a = BoardMeeting::factory()->create();
+        $b = BoardMeeting::factory()->create();
+        $service = app(TagService::class);
+
+        $service->syncTags($a, ['پروژه سونگون']);
+        $service->syncTags($b, ['پروژه سونگون', 'قرارداد']);
+        Tag::create(['name' => 'سونگون', 'slug' => 'سونگون']);
+
+        $user = createUserWithPermissions(['tag.view']);
+
+        // The exact tag first, carrying the usage count that decides
+        // "the tag you mean is this one", and its bare-word variant after.
+        $same = actingAs($user)
+            ->getJson('/api/tags/near?'.http_build_query(['name' => 'پروژه سونگون']))
+            ->assertOk();
+
+        $sameFirst = $same->json('data.0');
+
+        expect($sameFirst['id'])->toBe(Tag::where('slug', 'پروژه سونگون')->value('id'))
+            ->and($sameFirst['slug'])->toBe('پروژه سونگون')
+            ->and($sameFirst['relation'])->toBe('same')
+            ->and($sameFirst['usage_count'])->toBe(2)
+            ->and($same->json('data.1.relation'))->toBe('variant')
+            ->and($same->json('data.1.slug'))->toBe('سونگون');
+
+        // A qualifier the hub never carried: the qualified name still
+        // near-misses its base tag, and the most-used base leads.
+        $variant = actingAs($user)
+            ->getJson('/api/tags/near?'.http_build_query(['name' => 'پروژه سونگون فاز ۲']))
+            ->assertOk();
+
+        expect($variant->json('data.0.relation'))->toBe('variant')
+            ->and($variant->json('data.0.slug'))->toBe('پروژه سونگون');
+    });
+
+    it('stays silent for a name that shares a word but not a subject', function () {
+        $service = app(TagService::class);
+        $meeting = BoardMeeting::factory()->create();
+
+        $service->syncTags($meeting, ['شرکت سونگون']);
+
+        $user = createUserWithPermissions(['tag.view']);
+
+        $response = actingAs($user)
+            ->getJson('/api/tags/near?'.http_build_query(['name' => 'پروژه سونگون']))
+            ->assertOk();
+
+        expect($response->json('data'))->toBe([]);
+    });
+
+    it('requires a name and caps the limit', function () {
+        $user = createUserWithPermissions(['tag.view']);
+
+        actingAs($user)->getJson('/api/tags/near')->assertStatus(422);
+        actingAs($user)->getJson('/api/tags/near?'.http_build_query(['name' => 'x', 'limit' => 11]))->assertStatus(422);
+        actingAs($user)->getJson('/api/tags/near?'.http_build_query(['name' => 'x', 'limit' => 3]))->assertOk();
+    });
+});

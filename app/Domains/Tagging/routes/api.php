@@ -42,6 +42,13 @@ Route::middleware('auth:sanctum')->group(function () {
         ->name('tags.options')
         ->middleware('permission:tag.view');
 
+    // The near-miss check behind an inline create field and the editor
+    // dialog: which existing tags a name would collide with or sit beside.
+    // Read-only, so `tag.view` — the picker's audience, not the manager's.
+    Route::get('tags/near', [TagController::class, 'near'])
+        ->name('tags.near')
+        ->middleware('permission:tag.view');
+
     // Attach a tag set to a taggable entity (meetings today).
     Route::post('tags/attach', [TagController::class, 'attach'])
         ->name('tags.attach')

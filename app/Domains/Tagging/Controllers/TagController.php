@@ -57,6 +57,39 @@ class TagController
         );
     }
 
+    /**
+     * The tags a name somebody is about to give a tag would collide with or
+     * near-miss (T10 / دور ۱ — duplicate prevention at the point of entry).
+     *
+     * Read-only and `tag.view`, like `options`: its audience is the inline
+     * create field and the editor dialog, and a person tagging a meeting
+     * does not hold `tag.manage`. The person writing the tag still decides —
+     * this only says what the hub already carries.
+     */
+    public function near(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'max:100'],
+            'limit' => ['nullable', 'integer', 'min:1', 'max:10'],
+        ]);
+
+        $matches = app(TagService::class)->near(
+            $validated['name'],
+            (int) ($validated['limit'] ?? 5),
+        );
+
+        return response()->json([
+            'data' => array_map(static fn (array $match): array => [
+                'id' => $match['tag']->id,
+                'name' => $match['tag']->name,
+                'slug' => $match['tag']->slug,
+                'color' => $match['tag']->color,
+                'usage_count' => (int) $match['tag']->taggables_count,
+                'relation' => $match['relation'],
+            ], $matches),
+        ]);
+    }
+
     public function store(TagRequest $request): TagResource
     {
         $tag = Tag::create([

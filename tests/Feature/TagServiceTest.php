@@ -148,6 +148,92 @@ test('and filter with empty list returns everything', function () {
     expect($this->service->filterQuery(new TaggableStub, [])->count())->toBe(2);
 });
 
+test('near names the tag a differently-spelled candidate means', function () {
+    // The hub carries Persian letters; the candidate arrives with Arabic
+    // ones (ي for ی), and the other way around the joiner: a space in the
+    // registry, a ZWNJ in what was typed. Same tag, both times. The
+    // variants are written as escapes so the file says exactly which code
+    // point it means, not whatever byte an editor felt like saving.
+    Tag::create(['name' => 'مالی', 'slug' => 'مالی']);
+    Tag::create(['name' => 'تصمیم گیری', 'slug' => 'تصمیم گیری']);
+
+    $arabicYeh = $this->service->near("مال\u{064A}");
+    $joined = $this->service->near("تصمیم\u{200C}گیری");
+
+    expect($arabicYeh)->toHaveCount(1)
+        ->and($arabicYeh[0]['relation'])->toBe('same')
+        ->and($arabicYeh[0]['tag']->slug)->toBe('مالی')
+        ->and($joined)->toHaveCount(1)
+        ->and($joined[0]['relation'])->toBe('same')
+        ->and($joined[0]['tag']->name)->toBe('تصمیم گیری');
+});
+
+test('near calls a qualified name a variant of its shorter tag', function () {
+    Tag::create(['name' => 'سونگون', 'slug' => 'سونگون']);
+
+    $matches = $this->service->near('پروژه سونگون');
+
+    expect($matches)->toHaveCount(1)
+        ->and($matches[0]['relation'])->toBe('variant')
+        ->and($matches[0]['tag']->name)->toBe('سونگون');
+});
+
+test('near calls the same words in a different order similar', function () {
+    Tag::create(['name' => 'پروژه سونگون', 'slug' => 'پروژه سونگون']);
+
+    $matches = $this->service->near('سونگون پروژه');
+
+    expect($matches)->toHaveCount(1)
+        ->and($matches[0]['relation'])->toBe('similar')
+        ->and($matches[0]['tag']->name)->toBe('پروژه سونگون');
+});
+
+test('near stays silent about a name that shares a word but not a subject', function () {
+    Tag::create(['name' => 'شرکت سونگون', 'slug' => 'شرکت سونگون']);
+
+    expect($this->service->near('پروژه سونگون'))->toBe([]);
+});
+
+test('near ranks the exact match first and follows usage within a relation', function () {
+    $meetingA = TaggableStub::create(['name' => 'a']);
+    $meetingB = TaggableStub::create(['name' => 'b']);
+
+    Tag::create(['name' => 'بودجه', 'slug' => 'بودجه']);
+    Tag::create(['name' => 'بودجه سالانه', 'slug' => 'بودجه سالانه']);
+    Tag::create(['name' => 'بودجه فوری', 'slug' => 'بودجه فوری']);
+
+    $this->service->syncTags($meetingA, ['بودجه سالانه']);
+    $this->service->syncTags($meetingB, ['بودجه سالانه', 'بودجه فوری']);
+
+    $matches = $this->service->near('بودجه');
+
+    expect($matches)->toHaveCount(3)
+        ->and($matches[0]['relation'])->toBe('same')
+        ->and($matches[0]['tag']->name)->toBe('بودجه')
+        ->and($matches[1]['relation'])->toBe('variant')
+        ->and($matches[1]['tag']->name)->toBe('بودجه سالانه')
+        ->and($matches[2]['tag']->name)->toBe('بودجه فوری');
+});
+
+test('near answers an empty candidate with nothing', function () {
+    Tag::create(['name' => 'بودجه', 'slug' => 'بودجه']);
+
+    expect($this->service->near(''))->toBe([])
+        ->and($this->service->near('   '))->toBe([]);
+});
+
+test('near honours the limit after ranking', function () {
+    Tag::create(['name' => 'بودجه', 'slug' => 'بودجه']);
+    Tag::create(['name' => 'بودجه سالانه', 'slug' => 'بودجه سالانه']);
+    Tag::create(['name' => 'بودجه فوری', 'slug' => 'بودجه فوری']);
+
+    $matches = $this->service->near('بودجه', 2);
+
+    expect($matches)->toHaveCount(2)
+        ->and($matches[0]['relation'])->toBe('same')
+        ->and($matches[1]['relation'])->toBe('variant');
+});
+
 /** Minimal tagged model for service tests. */
 final class TaggableStub extends Model
 {
