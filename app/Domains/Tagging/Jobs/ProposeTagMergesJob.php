@@ -2,6 +2,7 @@
 
 namespace App\Domains\Tagging\Jobs;
 
+use App\Domains\Ai\Concerns\ExplainsAiFailure;
 use App\Domains\Ai\Exceptions\AiNotConfigured;
 use App\Domains\Tagging\Controllers\TagConsolidationController;
 use App\Domains\Tagging\Services\TagConsolidator;
@@ -35,6 +36,7 @@ class ProposeTagMergesJob implements ShouldBeUnique, ShouldQueue
 {
     use Queueable;
     use ReportsRunProgress;
+    use ExplainsAiFailure;
 
     /**
      * Room for every segment in the plan. A registry that needs N calls needs
@@ -142,37 +144,6 @@ class ProposeTagMergesJob implements ShouldBeUnique, ShouldQueue
             ['state' => $state->value, ...$context],
             TagConsolidationController::PROPOSAL_TTL_SECONDS,
         );
-    }
-
-    /**
-     * What a failure is, in the client's vocabulary: a stable reason where one
-     * exists, the vendor's own words otherwise.
-     *
-     * @return array{state: string, reason: string, message: ?string}
-     */
-    private function failureOf(Throwable $e): array
-    {
-        if ($e instanceof AiNotConfigured) {
-            return ['state' => RunState::Failed->value, 'reason' => 'not_configured', 'message' => __('ai.not_configured')];
-        }
-
-        if ($this->timedOut($e)) {
-            return ['state' => RunState::Failed->value, 'reason' => 'timed_out', 'message' => __('ai.model_timed_out')];
-        }
-
-        return ['state' => RunState::Failed->value, 'reason' => $e->getMessage(), 'message' => null];
-    }
-
-    /**
-     * A cURL timeout is a `ConnectException`, which the runner does not
-     * translate: the client already says "the provider could not be reached",
-     * which is the wrong sentence for "it was reachable and took too long".
-     * Any other failure keeps the vendor's own words, the way the connection
-     * tester does, because they name which of URL, key or model is at fault.
-     */
-    private function timedOut(Throwable $e): bool
-    {
-        return str_contains($e->getMessage(), 'timed out') || $e->getCode() === 28;
     }
 
     /**
