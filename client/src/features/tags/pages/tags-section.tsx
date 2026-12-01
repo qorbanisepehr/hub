@@ -10,6 +10,7 @@ import type {
 import {
     IconGitMerge,
     IconHash,
+    IconHistory,
     IconPencil,
     IconPlus,
     IconRefresh,
@@ -44,6 +45,7 @@ import { TagMergeAskDialog } from "../components/tag-merge-ask-dialog";
 import { ManualTagMergeDialog } from "../components/manual-tag-merge-dialog";
 import { TagMergePendingAlert } from "../components/tag-merge-pending-alert";
 import { TagEditorDialog } from "../components/tag-editor-dialog";
+import { TagMergeHistoryDialog } from "../components/tag-merge-history-dialog";
 import { useManualTagMerge } from "../hooks/use-manual-tag-merge";
 import { useSmartTagMerge } from "../hooks/use-smart-tag-merge";
 import {
@@ -72,6 +74,10 @@ const NO_TAGS: TagDto[] = [];
  */
 export function TagsSection() {
     const canManage = usePermission([PERMISSIONS.TAG_MANAGE]);
+    // The merge history is the audit's own view, so its audience is the
+    // audit's audience — hidden from a tag manager who cannot read it,
+    // the same way the picker is hidden from a person who cannot tag.
+    const canViewHistory = usePermission([PERMISSIONS.AUDIT_VIEW]);
 
     const search = tagsRoute.useSearch();
     const navigate = tagsRoute.useNavigate();
@@ -138,6 +144,7 @@ export function TagsSection() {
 
     const [editorOpen, setEditorOpen] = useState(false);
     const [editing, setEditing] = useState<TagDto | null>(null);
+    const [historyOpen, setHistoryOpen] = useState(false);
 
     const openCreate = () => {
         setEditing(null);
@@ -158,17 +165,24 @@ export function TagsSection() {
             header: t("tags.columns.name"),
             enableSorting: true,
             cell: ({ row }: { row: Row<StockFeatures, TagDto> }) => (
-                <span className="flex items-center gap-2 font-medium">
-                    {row.original.color ? (
-                        <span
-                            aria-hidden
-                            className="size-3 shrink-0 rounded-full border"
-                            style={{ backgroundColor: row.original.color }}
-                        />
-                    ) : (
-                        <IconHash className="size-3.5 shrink-0 text-muted-foreground" />
+                <span className="flex min-w-0 flex-col gap-0.5">
+                    <span className="flex items-center gap-2 font-medium">
+                        {row.original.color ? (
+                            <span
+                                aria-hidden
+                                className="size-3 shrink-0 rounded-full border"
+                                style={{ backgroundColor: row.original.color }}
+                            />
+                        ) : (
+                            <IconHash className="size-3.5 shrink-0 text-muted-foreground" />
+                        )}
+                        {row.original.name}
+                    </span>
+                    {row.original.description && (
+                        <span className="text-muted-foreground line-clamp-1 text-xs">
+                            {row.original.description}
+                        </span>
                     )}
-                    {row.original.name}
                 </span>
             ),
         },
@@ -190,9 +204,23 @@ export function TagsSection() {
             header: t("tags.columns.usageCount"),
             enableSorting: true,
             cell: ({ row }: { row: Row<StockFeatures, TagDto> }) => (
-                <span className="text-muted-foreground">
+                // The count is the question a tag raises — "where was this
+                // used?" — and the answer is the meetings list, filtered to
+                // the slug, one click away. A real link, not an onclick
+                // navigation: the same URL state the chips navigate to.
+                <button
+                    type="button"
+                    onClick={() => {
+                        void navigate({
+                            to: "/board-meetings",
+                            search: { tags: [row.original.slug] },
+                        });
+                    }}
+                    title={t("tags.usageLink")}
+                    className="text-muted-foreground cursor-pointer underline-offset-4 transition-colors hover:text-foreground hover:underline"
+                >
                     {(row.original.usage_count ?? 0).toLocaleString("fa-IR")}
-                </span>
+                </button>
             ),
         },
         ...(canManage
@@ -263,6 +291,16 @@ export function TagsSection() {
                         <>
                             {smart.pendingMergeRun !== null && (
                                 <TagMergePendingAlert focus={smart.mergeFocus} step={smart.mergeStep} />
+                            )}
+                            {canViewHistory && (
+                                <Button
+                                    type="button"
+                                    variant="outline"
+                                    onClick={() => setHistoryOpen(true)}
+                                >
+                                    <IconHistory className="size-4" />
+                                    {t("tags.history.title")}
+                                </Button>
                             )}
                             <Button
                                 type="button"
@@ -429,6 +467,10 @@ export function TagsSection() {
                 }}
             />
 
+            <TagMergeHistoryDialog
+                open={historyOpen}
+                onOpenChange={setHistoryOpen}
+            />
             <TagMergeAskDialog
                 open={smart.askOpen}
                 onOpenChange={smart.setAskOpen}
