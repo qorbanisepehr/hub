@@ -11,7 +11,6 @@ import {
     useReactFlow,
     type NodeMouseHandler,
 } from "@xyflow/react";
-import "@xyflow/react/dist/style.css";
 import {
     IconArrowsHorizontal,
     IconArrowsVertical,
@@ -51,6 +50,10 @@ import { useFullscreen } from "@/hooks/use-full-screen";
 const nodeTypes = { customNode: CustomNode };
 const usersNodeTypes = { personNode: PersonNode };
 
+// React Flow 13 reads padding as px when it is a bare number, so the unit is
+// part of the value: 30% keeps the breathing room the old `0.3` meant.
+const FIT_VIEW_PADDING = "1%" as const;
+
 type ChartUIState = {
     collapsedSet: Set<number>;
     subtreeRootId: number | null;
@@ -70,7 +73,10 @@ type ChartUIAction =
     | { type: "SELECT_ROLE"; roleId: number }
     | { type: "CLOSE_MODAL" };
 
-function chartUIReducer(state: ChartUIState, action: ChartUIAction): ChartUIState {
+function chartUIReducer(
+    state: ChartUIState,
+    action: ChartUIAction,
+): ChartUIState {
     switch (action.type) {
         case "TOGGLE_COLLAPSE": {
             const next = new Set(state.collapsedSet);
@@ -85,13 +91,21 @@ function chartUIReducer(state: ChartUIState, action: ChartUIAction): ChartUIStat
             return { ...state, collapsedSet: next };
         }
         case "SET_FOCUS":
-            return { ...state, collapsedSet: action.collapsedSet, subtreeRootId: null };
+            return {
+                ...state,
+                collapsedSet: action.collapsedSet,
+                subtreeRootId: null,
+            };
         case "SET_SUBTREE":
             return { ...state, subtreeRootId: action.roleId };
         case "EXPAND_ALL":
             return { ...state, collapsedSet: new Set(), subtreeRootId: null };
         case "COLLAPSE_ALL":
-            return { ...state, collapsedSet: action.collapsedSet, subtreeRootId: null };
+            return {
+                ...state,
+                collapsedSet: action.collapsedSet,
+                subtreeRootId: null,
+            };
         case "RESET_VIEW":
             return { ...state, collapsedSet: new Set(), subtreeRootId: null };
         case "SET_LAYOUT":
@@ -135,7 +149,7 @@ function RoleOrgChartInner({
         (active) => {
             // React Flow بعد از تغییر اندازه کانتینر نیاز به یک fitView مجدد دارد
             setTimeout(
-                () => fitView({ padding: 0.3, duration: 300 }),
+                () => fitView({ padding: FIT_VIEW_PADDING, duration: 300 }),
                 active ? 200 : 100,
             );
         },
@@ -164,7 +178,9 @@ function RoleOrgChartInner({
             // The org chart represents the organizational structure; system
             // roles (admin, super admin) are not part of it.
             role.type === "organization";
-        return roles.filter((role) => byUser(role) && byStatus(role) && byType(role));
+        return roles.filter(
+            (role) => byUser(role) && byStatus(role) && byType(role),
+        );
     }, [roles, userFilter, statusFilter]);
 
     const chartRoles = filteredRoles;
@@ -198,7 +214,10 @@ function RoleOrgChartInner({
 
     const onFocus = useCallback(
         (roleId: number) => {
-            dispatch({ type: "SET_FOCUS", collapsedSet: getFocusCollapsedSet(roleId, chartRoles) });
+            dispatch({
+                type: "SET_FOCUS",
+                collapsedSet: getFocusCollapsedSet(roleId, chartRoles),
+            });
         },
         [chartRoles],
     );
@@ -208,7 +227,10 @@ function RoleOrgChartInner({
 
     const onShowAncestors = useCallback(
         (roleId: number) => {
-            dispatch({ type: "SET_FOCUS", collapsedSet: getAncestorCollapsedSet(roleId, chartRoles) });
+            dispatch({
+                type: "SET_FOCUS",
+                collapsedSet: getAncestorCollapsedSet(roleId, chartRoles),
+            });
         },
         [chartRoles],
     );
@@ -228,12 +250,15 @@ function RoleOrgChartInner({
     }, []);
 
     const onCollapseAll = useCallback(() => {
-        dispatch({ type: "COLLAPSE_ALL", collapsedSet: getCollapseAllSet(chartRoles) });
+        dispatch({
+            type: "COLLAPSE_ALL",
+            collapsedSet: getCollapseAllSet(chartRoles),
+        });
     }, [chartRoles]);
 
     const onResetView = useCallback(() => {
         dispatch({ type: "RESET_VIEW" });
-        fitView({ padding: 0.3, duration: 400 });
+        fitView({ padding: FIT_VIEW_PADDING, duration: 400 });
     }, [fitView]);
 
     useEffect(() => {
@@ -247,9 +272,14 @@ function RoleOrgChartInner({
 
     const { nodes: rawNodes, edges: rawEdges } = useMemo(
         () =>
-            buildNodesAndEdges(chartRoles, uiState.collapsedSet, uiState.subtreeRootId, {
-                expandUsers: viewMode === "users",
-            }),
+            buildNodesAndEdges(
+                chartRoles,
+                uiState.collapsedSet,
+                uiState.subtreeRootId,
+                {
+                    expandUsers: viewMode === "users",
+                },
+            ),
         [chartRoles, uiState.collapsedSet, uiState.subtreeRootId, viewMode],
     );
 
@@ -267,7 +297,13 @@ function RoleOrgChartInner({
             })),
         // Ref `.current` values are intentionally read here: they always hold
         // the latest stable callbacks without re-deriving nodes on re-renders.
-        [rawNodes, onToggleRef, onFocusRef, onShowAncestorsRef, onShowSubtreeRef],
+        [
+            rawNodes,
+            onToggleRef,
+            onFocusRef,
+            onShowAncestorsRef,
+            onShowSubtreeRef,
+        ],
     );
 
     const layoutedNodes = useMemo(
@@ -292,7 +328,7 @@ function RoleOrgChartInner({
     useEffect(() => {
         if (nodes.length > 0) {
             const timer = setTimeout(
-                () => fitView({ padding: 0.3, duration: 300 }),
+                () => fitView({ padding: FIT_VIEW_PADDING, duration: 300 }),
                 100,
             );
             return () => clearTimeout(timer);
@@ -302,15 +338,12 @@ function RoleOrgChartInner({
         // oxlint-disable-next-line react/exhaustive-effect-dependencies -- trigger-only filters
     }, [nodes.length, viewMode, fitView]);
 
-    const onNodeClick: NodeMouseHandler = useCallback(
-        (_event, node) => {
-            const role = (node.data as { role?: RoleChartRole }).role;
-            if (role) {
-                dispatch({ type: "SELECT_ROLE", roleId: role.id });
-            }
-        },
-        [],
-    );
+    const onNodeClick: NodeMouseHandler = useCallback((_event, node) => {
+        const role = (node.data as { role?: RoleChartRole }).role;
+        if (role) {
+            dispatch({ type: "SELECT_ROLE", roleId: role.id });
+        }
+    }, []);
 
     if (isLoading) {
         return (
@@ -362,10 +395,11 @@ function RoleOrgChartInner({
                 deleteKeyCode={null}
             >
                 <Background
-                    variant={BackgroundVariant.Dots}
+                    variant={BackgroundVariant.Cross}
                     gap={24}
-                    size={1}
+                    size={4}
                     color="var(--border)"
+                    bgColor="var(--background)"
                 />
                 <div className="absolute bottom-4 left-2 z-10 flex flex-col gap-1.5">
                     <Button
