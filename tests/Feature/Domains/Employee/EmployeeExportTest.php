@@ -493,14 +493,20 @@ describe('employee export endpoints', function () {
 
         file_put_contents($path, $content);
 
-        // Internal hyperlinks are stored as relationships with a '#' target:
-        // the base row of the employee WITH dependents targets dependents!A2.
+        // Internal hyperlinks are not relationships: OpenSpout writes a "#"
+        // target as a `location` on the sheet itself. C is the dependents
+        // count column (A/B are the parent anchors), so row 2 carries the
+        // link to dependents!A2 and row 3 - no dependents - carries none.
         $zip = new ZipArchive;
         $zip->open($path);
-        $rels = (string) $zip->getFromName('xl/worksheets/_rels/sheet1.xml.rels');
+        $sheet = (string) $zip->getFromName('xl/worksheets/sheet1.xml');
         $zip->close();
 
-        $this->assertStringContainsString("Target=\"#'dependents'!A2\"", $rels);
+        $this->assertStringContainsString(
+            '<hyperlink ref="C2" location="\'dependents\'!A2"/>',
+            $sheet,
+        );
+        $this->assertSame(1, substr_count($sheet, '<hyperlink '));
     });
 
     it('exports every repeater shape: flat, nested, scalar and hierarchical with carry fields', function () {
