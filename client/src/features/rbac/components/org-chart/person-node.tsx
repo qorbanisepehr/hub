@@ -3,6 +3,7 @@ import { IconMinus, IconPlus, IconUserOff } from "@tabler/icons-react";
 import { UserAvatar } from "@/components/shared/user-avatar";
 import { cn } from "@/lib/utils";
 import { getUserDisplayName } from "@/lib/user-display";
+import { t } from "@/lib/i18n";
 import type { RoleChartRole } from "@/features/rbac/types";
 import { Button } from "@/components/ui/button";
 import { stopPropagation } from "./utils";
@@ -94,7 +95,7 @@ export default function PersonNode({ data, selected }: NodeProps<PersonNode>) {
                     )}
                     <div className="grid min-w-0 flex-1 text-start leading-tight">
                         <span className="truncate text-sm font-medium text-card-foreground">
-                            {displayName ?? "بدون کاربر"}
+                            {displayName ?? t("rbac.chart.noUser")}
                         </span>
                         <span className="truncate text-xs text-foreground/70">
                             {role.display_name}

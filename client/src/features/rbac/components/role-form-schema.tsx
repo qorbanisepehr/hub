@@ -8,6 +8,7 @@ import { z } from "zod";
 
 import { Field, FieldLabel, FieldError } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { t } from "@/lib/i18n";
 import {
     Select,
     SelectContent,
@@ -57,14 +58,14 @@ export const roleSchema = z.object({
     name: z
         .string()
         .trim()
-        .min(1, "نام سیستمی الزامی است")
-        .max(100, "حداکثر ۱۰۰ کاراکتر"),
+        .min(1, t("rbac.validation.systemNameRequired"))
+        .max(100, t("rbac.validation.maxChars100")),
     display_name: z
         .string()
         .trim()
-        .min(1, "نام نمایشی الزامی است")
-        .max(100, "حداکثر ۱۰۰ کاراکتر"),
-    description: z.string().max(500, "حداکثر ۵۰۰ کاراکتر").or(z.literal("")),
+        .min(1, t("rbac.validation.displayNameRequired"))
+        .max(100, t("rbac.validation.maxChars100")),
+    description: z.string().max(500, t("rbac.validation.maxChars500")).or(z.literal("")),
     parent_id: z.number().nullable(),
     type: z.enum(
         Object.keys(ROLE_TYPES) as [
@@ -86,7 +87,7 @@ export const roleSchema = z.object({
             (items) =>
                 new Set(items.map((item) => item.role_id)).size ===
                 items.length,
-            "هر نقش فقط یک بار می‌تواند مدیر ماتریسی باشد",
+            t("rbac.validation.matrixManagerUnique"),
         ),
     requirements: z.object({
         min_education: z.enum(EDUCATION_LEVELS_KEYS).nullable(),
@@ -169,7 +170,7 @@ export function NullableSelectField({
     field,
     label,
     options,
-    placeholder = "انتخاب کنید",
+    placeholder = t("common.selectPlaceholder"),
 }: {
     field: AnyFieldApi;
     label: string;

@@ -1,5 +1,3 @@
-"use client";
-
 import * as React from "react";
 import {
     IconCamera,
@@ -14,6 +12,7 @@ import { FileThumbnail } from "@/components/ui/file-thumbnail";
 import { toLightboxDocument } from "@/components/documents";
 import { openPreview } from "@/features/documents/preview-store";
 import { cn } from "@/lib/utils";
+import { t } from "@/lib/i18n";
 import type { FileUploadVariantProps } from "../file-upload-field";
 
 export function AvatarVariant({
@@ -101,7 +100,7 @@ export function AvatarVariant({
                                             }
                                         }}
                                         className="p-1.5 text-primary-foreground"
-                                        aria-label="پیش‌نمایش"
+                                        aria-label={t("viewer.preview")}
                                     >
                                         <IconEye className="size-4" />
                                     </Button>
@@ -111,6 +110,9 @@ export function AvatarVariant({
                             )}
                         </>
                     ) : (
+                        /* Deliberately not the shared EmptyState: this slot is
+                         * smaller than the compact density (text-[10px], no
+                         * vertical padding) to fit the avatar-sized box. */
                         <div className="flex flex-col items-center gap-1 text-muted-foreground">
                             {isUploading ? (
                                 <IconLoader2 className="size-6 animate-spin" />
@@ -119,8 +121,8 @@ export function AvatarVariant({
                             )}
                             <span className="text-[10px]">
                                 {isUploading
-                                    ? "در حال آپلود..."
-                                    : "آپلود عکس"}
+                                    ? t("documents.uploading")
+                                    : t("uploads.emptyAvatar")}
                             </span>
                         </div>
                     )}
@@ -144,7 +146,7 @@ export function AvatarVariant({
                             }
                         }}
                         className="p-1"
-                        aria-label="پیش‌نمایش"
+                        aria-label={t("viewer.preview")}
                     >
                         <IconEye className="size-4" />
                     </Button>

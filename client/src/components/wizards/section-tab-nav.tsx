@@ -10,6 +10,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { cn } from "@/lib/utils";
+import { t } from "@/lib/i18n";
 
 export type SectionTabItem = {
     key: string;
@@ -73,7 +74,7 @@ export function SectionTabNav({
 
     return (
         <nav
-            aria-label="ناوبری بخش‌ها"
+            aria-label={t("employees.profileViews.sectionNav")}
             className={cn(
                 // Mobile: block-level, so the dropdown occupies its own row
                 // above the panel. Desktop (lg+): fixed-width rail column.
@@ -127,7 +128,7 @@ export function SectionTabNav({
                         <Button
                             variant="outline"
                             className="h-9 w-full gap-1 lg:hidden"
-                            aria-label="انتخاب بخش"
+                            aria-label={t("employees.profileViews.selectSection")}
                         />
                     }
                 >

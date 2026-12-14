@@ -4,6 +4,7 @@ import { useForm, useStore } from "@tanstack/react-form";
 import { toast } from "sonner";
 
 import { getApiError } from "@/lib/error-utils";
+import { t } from "@/lib/i18n";
 
 type SaveSectionResponse<TEntity> = { data: { data: TEntity } };
 
@@ -79,7 +80,7 @@ export function useSectionForm<TEntity, TFormValues>({
     detailQueryKey,
     sectionTopLevelKeys = {},
     successMessage,
-    errorMessage = "خطا در ذخیره‌سازی",
+    errorMessage = t("employees.profile.sectionSaveError"),
 }: UseSectionFormOptions<TEntity, TFormValues>) {
     const queryClient = useQueryClient();
 

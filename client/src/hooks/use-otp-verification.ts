@@ -1,6 +1,7 @@
 import { useState, useCallback, useEffect, useRef } from "react";
 import { isAxiosError } from "axios";
 import { toast } from "sonner";
+import { t } from "@/lib/i18n";
 
 export type OtpSendPayload = {
     message?: string;
@@ -92,7 +93,7 @@ export function useOtpVerification({
             if (isAxiosError(err) && err.response) {
                 const data = err.response.data as Record<string, unknown>;
                 const message =
-                    (data?.message as string) ?? "کد تأیید نامعتبر است.";
+                    (data?.message as string) ?? t("auth.login.invalidCode");
                 const retryAfter =
                     (data?.retry_after as number | undefined) ??
                     parseRetryAfterHeader(err);
@@ -103,7 +104,7 @@ export function useOtpVerification({
 
                 setError(message);
             } else {
-                setError("کد تأیید نامعتبر است.");
+                setError(t("auth.login.invalidCode"));
             }
         } finally {
             isVerifyingRef.current = false;
@@ -160,7 +161,7 @@ export function useOtpVerification({
                     (data?.retry_after as number | undefined) ??
                     parseRetryAfterHeader(err);
                 const message =
-                    (data?.message as string) ?? "خطا در ارسال کد تأیید.";
+                    (data?.message as string) ?? t("auth.login.sendCodeError");
 
                 if (err.response.status === 429 && retryAfter) {
                     setCountdown(retryAfter);
@@ -168,7 +169,7 @@ export function useOtpVerification({
 
                 setError(message);
             } else {
-                setError("خطا در ارسال کد تأیید.");
+                setError(t("auth.login.sendCodeError"));
             }
 
             return false;

@@ -1,12 +1,6 @@
+import { useMemo, useState } from "react";
 import { Link } from "@tanstack/react-router";
-import {
-    IconCalendar,
-    IconCalendarMonth,
-    IconChevronDown,
-    IconChevronLeft,
-    IconChevronRight,
-} from "@tabler/icons-react";
-import { useMemo, useState, type ReactNode } from "react";
+import { IconCalendar, IconCalendarMonth } from "@tabler/icons-react";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -23,22 +17,38 @@ import {
 import {
     JALALI_MONTHS,
     JALALI_WEEKDAYS,
-    JALALI_WEEKDAYS_SHORT,
     buildJalaliMonthWeeks,
     formatJalaliYear,
-    jalaliMonthLabel,
     shiftJalaliMonth,
     todayIso,
     todayJalaliMonth,
     type JalaliMonth,
-    type JalaliMonthDay,
 } from "@/lib/jalali";
 import { cn } from "@/lib/utils";
+import { t } from "@/lib/i18n";
 
 import type { BoardMeetingDto } from "../types";
+import { toPersianDigits } from "@/lib/jalali";
+import {
+    CalendarNav,
+    YEARS_PER_PAGE,
+    decadeYearsOf,
+    type CalendarPicker,
+    type CalendarSpan,
+} from "./calendar-nav";
+import { YearMonthGrid } from "./year-month-grid";
 
-/** Which rendering the calendar shows: one month's days, or the whole year. */
-export type CalendarSpan = "month" | "year";
+export type { CalendarSpan } from "./calendar-nav";
+
+/** How far back the year dropdown reaches from today, so old registries stay reachable. */
+const YEAR_LOOKBACK = 20;
+/** How far forward the year dropdown reaches from today. */
+const YEAR_LOOKAHEAD = 3;
+
+const SPAN_VIEWS: DataTableViewOption[] = [
+    { mode: "month", label: t("boardMeetings.calendar.monthView"), icon: IconCalendarMonth },
+    { mode: "year", label: t("boardMeetings.calendar.yearView"), icon: IconCalendar },
+];
 
 type MeetingCalendarProps = {
     month: JalaliMonth;
@@ -49,26 +59,6 @@ type MeetingCalendarProps = {
     /** Meetings the page has already scoped to the active span. */
     meetings: BoardMeetingDto[];
 };
-
-/**
- * The drill-down selector the title opens: the months of the shown year, or a
- * page of years. It is a *selector*, not a rendering — opening it never
- * changes `span`, so «ماه | سال» stays exactly where the reader put it.
- */
-type CalendarPicker = "months" | "years";
-
-/** Years per year-picker page — a dozen fills a 3/4-column grid neatly. */
-const YEARS_PER_PAGE = 12;
-/** How far back the year dropdown reaches from today, so old registries stay reachable. */
-const YEAR_LOOKBACK = 20;
-/** How far forward the year dropdown reaches from today. */
-const YEAR_LOOKAHEAD = 3;
-
-const SPAN_VIEWS: DataTableViewOption[] = [
-    { mode: "month", label: "نمای ماه", icon: IconCalendarMonth },
-    { mode: "year", label: "نمای سال", icon: IconCalendar },
-];
-
 /**
  * The «تقویم» view of the board-meeting registry.
  *
@@ -127,31 +117,6 @@ export function MeetingCalendar({
         return byDate;
     }, [meetings]);
 
-    // The twelve months of the year, each laid out once for the year view.
-    const yearMonths = useMemo(() => {
-        if (span !== "year") {
-            return [];
-        }
-
-        return JALALI_MONTHS.map((name, index) => {
-            const monthNumber = index + 1;
-            const monthWeeks = buildJalaliMonthWeeks({
-                year: month.year,
-                month: monthNumber,
-            });
-            const monthCells = monthWeeks.flatMap((week, weekIndex) =>
-                week.map((day, dayIndex) => ({
-                    day,
-                    key: day
-                        ? day.gregorian
-                        : `blank-${monthNumber}-${weekIndex}-${dayIndex}`,
-                })),
-            );
-
-            return { monthNumber, name, cells: monthCells };
-        });
-    }, [span, month.year]);
-
     // The dropdown reaches a window around today, widened so the month in view
     // (however far the user browsed) always has its own year in the list.
     const yearOptions = useMemo(() => {
@@ -164,14 +129,7 @@ export function MeetingCalendar({
         return years;
     }, [month.year, todayMonth.year]);
 
-    const decadeStart = month.year - ((month.year - 1) % YEARS_PER_PAGE);
-    const decadeYears = Array.from(
-        { length: YEARS_PER_PAGE },
-        (_, index) => decadeStart + index,
-    );
-    const decadeLabel = `${formatJalaliYear(decadeStart)} – ${formatJalaliYear(
-        decadeStart + YEARS_PER_PAGE - 1,
-    )}`;
+    const decadeYears = decadeYearsOf(month.year);
 
     /**
      * The one place «قبل»/«بعد» are defined, so an arrow can only ever step the
@@ -227,7 +185,7 @@ export function MeetingCalendar({
                 value ? JALALI_MONTHS[Number(value as string) - 1] : ""
             }
         >
-            <SelectTrigger size="sm" className="w-28" aria-label="ماه">
+            <SelectTrigger size="sm" className="w-28" aria-label={t("boardMeetings.calendar.month")}>
                 <SelectValue placeholder={JALALI_MONTHS[month.month - 1]} />
             </SelectTrigger>
             <SelectContent>
@@ -253,7 +211,7 @@ export function MeetingCalendar({
                 value ? formatJalaliYear(Number(value as string)) : ""
             }
         >
-            <SelectTrigger size="sm" className="w-24" aria-label="سال">
+            <SelectTrigger size="sm" className="w-24" aria-label={t("boardMeetings.calendar.year")}>
                 <SelectValue placeholder={formatJalaliYear(month.year)} />
             </SelectTrigger>
             <SelectContent>
@@ -266,66 +224,16 @@ export function MeetingCalendar({
         </Select>
     );
 
-    // The left half of the header: the chevrons and the title. Its shape — and
-    // therefore what the arrows mean — follows whichever level is on top.
-    const navigation =
-        picker === "years" ? (
-            <>
-                <NavButton label="۱۲ سال قبل" onClick={() => step(-1)}>
-                    <IconChevronRight className="size-4" />
-                </NavButton>
-                <span className="min-w-28 text-center text-sm font-medium">
-                    {decadeLabel}
-                </span>
-                <NavButton label="۱۲ سال بعد" onClick={() => step(1)}>
-                    <IconChevronLeft className="size-4" />
-                </NavButton>
-            </>
-        ) : picker === "months" ? (
-            <>
-                <NavButton label="سال قبل" onClick={() => step(-1)}>
-                    <IconChevronRight className="size-4" />
-                </NavButton>
-                <Button
-                    variant="outline"
-                    size="sm"
-                    className="min-w-28 justify-center gap-1"
-                    onClick={() => setPicker("years")}
-                >
-                    {formatJalaliYear(month.year)}
-                    <IconChevronDown className="size-3.5 text-muted-foreground" />
-                </Button>
-                <NavButton label="سال بعد" onClick={() => step(1)}>
-                    <IconChevronLeft className="size-4" />
-                </NavButton>
-            </>
-        ) : (
-            <>
-                <NavButton
-                    label={span === "month" ? "ماه قبل" : "سال قبل"}
-                    onClick={() => step(-1)}
-                >
-                    <IconChevronRight className="size-4" />
-                </NavButton>
-                <Button
-                    variant="outline"
-                    size="sm"
-                    className="min-w-28 justify-center gap-1"
-                    onClick={openPicker}
-                >
-                    {span === "month"
-                        ? jalaliMonthLabel(month)
-                        : formatJalaliYear(month.year)}
-                    <IconChevronDown className="size-3.5 text-muted-foreground" />
-                </Button>
-                <NavButton
-                    label={span === "month" ? "ماه بعد" : "سال بعد"}
-                    onClick={() => step(1)}
-                >
-                    <IconChevronLeft className="size-4" />
-                </NavButton>
-            </>
-        );
+    const navigation = (
+        <CalendarNav
+            month={month}
+            span={span}
+            picker={picker}
+            onStep={step}
+            onShowYears={() => setPicker("years")}
+            onOpenPicker={openPicker}
+        />
+    );
 
     return (
         <div className="flex flex-col gap-3">
@@ -339,7 +247,7 @@ export function MeetingCalendar({
                             size="sm"
                             onClick={() => setPicker(null)}
                         >
-                            بازگشت
+                            {t("common.back")}
                         </Button>
                     )}
                     {monthSelect}
@@ -361,7 +269,7 @@ export function MeetingCalendar({
                             setPicker(null);
                         }}
                     >
-                        ماه جاری
+                        {t("boardMeetings.calendar.currentMonth")}
                     </Button>
                 </div>
             </div>
@@ -472,12 +380,14 @@ export function MeetingCalendar({
                                                             meeting.id,
                                                         ),
                                                     }}
-                                                    title={
-                                                        meeting.registry_label
-                                                    }
+                                                    title={toPersianDigits(
+                                                        meeting.registry_label,
+                                                    )}
                                                     className="truncate rounded-md bg-primary/10 px-1.5 py-1 text-xs text-primary transition-colors hover:bg-primary/20"
                                                 >
-                                                    {meeting.registry_label}
+                                                    {toPersianDigits(
+                                                        meeting.registry_label,
+                                                    )}
                                                 </Link>
                                             ))}
                                         </div>
@@ -488,160 +398,21 @@ export function MeetingCalendar({
                     </div>
                 </div>
             ) : (
-                <div className="max-h-[70vh] overflow-y-auto rounded-lg border p-3 @container">
-                    <div className="grid grid-cols-1 gap-x-6 gap-y-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-6">
-                        {yearMonths.map(
-                            ({ monthNumber, name, cells: monthCells }) => (
-                                <YearMonth
-                                    key={monthNumber}
-                                    name={name}
-                                    year={month.year}
-                                    monthNumber={monthNumber}
-                                    cells={monthCells}
-                                    meetingsByDate={meetingsByDate}
-                                    today={today}
-                                    onOpenMonth={chooseMonth}
-                                />
-                            ),
-                        )}
-                    </div>
-                </div>
+                <YearMonthGrid
+                    month={month}
+                    meetingsByDate={meetingsByDate}
+                    today={today}
+                    onOpenMonth={chooseMonth}
+                />
             )}
 
             {picker === null && meetings.length === 0 && (
                 <p className="text-center text-xs text-muted-foreground">
                     {span === "month"
-                        ? "در این ماه جلسه‌ای ثبت نشده است."
-                        : "در این سال جلسه‌ای ثبت نشده است."}
+                        ? t("boardMeetings.calendar.emptyMonth")
+                        : t("boardMeetings.calendar.emptyYear")}
                 </p>
             )}
-        </div>
-    );
-}
-
-function NavButton({
-    label,
-    onClick,
-    children,
-}: {
-    label: string;
-    onClick: () => void;
-    children: ReactNode;
-}) {
-    return (
-        <Button
-            variant="outline"
-            size="icon-sm"
-            title={label}
-            aria-label={label}
-            onClick={onClick}
-        >
-            {children}
-        </Button>
-    );
-}
-
-type YearMonthProps = {
-    name: string;
-    year: number;
-    monthNumber: number;
-    cells: { day: JalaliMonthDay | null; key: string }[];
-    meetingsByDate: Map<string, BoardMeetingDto[]>;
-    today: string;
-    onOpenMonth: (month: JalaliMonth) => void;
-};
-
-/**
- * One month of the year view: the TCK layout (centred month banner, single
- * -letter weekdays, meeting days highlighted) in the hub's own tokens. A day
- * with exactly one meeting links straight to it; a day with several opens the
- * month so the chips can be picked apart.
- */
-function YearMonth({
-    name,
-    year,
-    monthNumber,
-    cells,
-    meetingsByDate,
-    today,
-    onOpenMonth,
-}: YearMonthProps) {
-    return (
-        <div>
-            <button
-                type="button"
-                onClick={() => onOpenMonth({ year, month: monthNumber })}
-                className="mb-1 w-full rounded-md bg-primary py-1 text-center text-sm font-bold text-primary-foreground transition-colors hover:bg-accent/70"
-            >
-                {name}
-            </button>
-
-            <div className="grid grid-cols-7">
-                {JALALI_WEEKDAYS_SHORT.map((weekday) => (
-                    <div
-                        key={weekday}
-                        className="pb-1 text-center text-[0.7rem] font-semibold text-muted-foreground"
-                    >
-                        {weekday}
-                    </div>
-                ))}
-
-                {cells.map(({ day, key }) => {
-                    if (!day) {
-                        return <div key={key} className="aspect-square" />;
-                    }
-
-                    const dayMeetings = meetingsByDate.get(day.gregorian) ?? [];
-                    const className = cn(
-                        "flex aspect-square items-center justify-center rounded text-xs m-2 lg:m-1",
-                        day.gregorian === today && "ring-1 ring-primary",
-                        dayMeetings.length > 0
-                            ? "bg-primary/10 font-medium text-primary hover:bg-primary/20"
-                            : "text-muted-foreground/50",
-                    );
-                    const label = day.day.toLocaleString("fa-IR");
-
-                    if (dayMeetings.length === 1) {
-                        const [meeting] = dayMeetings;
-
-                        return (
-                            <Link
-                                key={key}
-                                to="/board-meetings/$meetingId"
-                                params={{ meetingId: String(meeting.id) }}
-                                title={meeting.registry_label}
-                                className={className}
-                            >
-                                {label}
-                            </Link>
-                        );
-                    }
-
-                    if (dayMeetings.length > 1) {
-                        return (
-                            <button
-                                key={key}
-                                type="button"
-                                title={dayMeetings
-                                    .map((meeting) => meeting.registry_label)
-                                    .join("، ")}
-                                onClick={() =>
-                                    onOpenMonth({ year, month: monthNumber })
-                                }
-                                className={className}
-                            >
-                                {label}
-                            </button>
-                        );
-                    }
-
-                    return (
-                        <div key={key} className={className}>
-                            {label}
-                        </div>
-                    );
-                })}
-            </div>
         </div>
     );
 }

@@ -1,8 +1,9 @@
 import type { AnyFieldApi } from "@tanstack/react-form";
 import { NumericFormat, PatternFormat } from "react-number-format";
 
-import { Field, FieldError, FieldLabel } from "@/components/ui/field";
+import { Field, FieldError, FieldLabel, RequiredMark } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { t } from "@/lib/i18n";
 
 /**
  * Formatted numeric fields built on react-number-format.
@@ -17,6 +18,8 @@ type BaseProps = {
     label: string;
     placeholder?: string;
     disabled?: boolean;
+    /** Marks the label with the required asterisk and the input with aria-required. */
+    required?: boolean;
 };
 
 function useInvalid(field: AnyFieldApi) {
@@ -27,14 +30,18 @@ function useInvalid(field: AnyFieldApi) {
 export function FormCardNumberField({
     field,
     label,
-    placeholder = "0000 0000 0000 0000",
+    placeholder = t("forms.masks.cardNumber"),
     disabled,
+    required,
 }: BaseProps) {
     const isInvalid = useInvalid(field);
 
     return (
         <Field data-invalid={isInvalid}>
-            <FieldLabel htmlFor={field.name}>{label}</FieldLabel>
+            <FieldLabel htmlFor={field.name}>
+                {label}
+                {required && <RequiredMark />}
+            </FieldLabel>
             <PatternFormat
                 id={field.name}
                 name={field.name}
@@ -47,6 +54,7 @@ export function FormCardNumberField({
                 disabled={disabled}
                 dir="ltr"
                 format="#### #### #### ####"
+                aria-required={required || undefined}
                 customInput={Input}
             />
             {isInvalid && <FieldError errors={field.state.meta.errors} />}
@@ -60,12 +68,16 @@ export function FormAccountNumberField({
     label,
     placeholder,
     disabled,
+    required,
 }: BaseProps) {
     const isInvalid = useInvalid(field);
 
     return (
         <Field data-invalid={isInvalid}>
-            <FieldLabel htmlFor={field.name}>{label}</FieldLabel>
+            <FieldLabel htmlFor={field.name}>
+                {label}
+                {required && <RequiredMark />}
+            </FieldLabel>
             <NumericFormat
                 id={field.name}
                 name={field.name}
@@ -78,6 +90,7 @@ export function FormAccountNumberField({
                 disabled={disabled}
                 dir="ltr"
                 allowLeadingZeros
+                aria-required={required || undefined}
                 customInput={Input}
             />
             {isInvalid && <FieldError errors={field.state.meta.errors} />}
@@ -94,13 +107,17 @@ export function FormAmountField({
     label,
     placeholder,
     disabled,
-    suffix = "ریال",
+    required,
+    suffix = t("forms.amountSuffix"),
 }: BaseProps & { suffix?: string }) {
     const isInvalid = useInvalid(field);
 
     return (
         <Field data-invalid={isInvalid}>
-            <FieldLabel htmlFor={field.name}>{label}</FieldLabel>
+            <FieldLabel htmlFor={field.name}>
+                {label}
+                {required && <RequiredMark />}
+            </FieldLabel>
             <NumericFormat
                 id={field.name}
                 name={field.name}
@@ -114,6 +131,7 @@ export function FormAmountField({
                 dir="ltr"
                 thousandSeparator
                 suffix={suffix ? ` ${suffix}` : undefined}
+                aria-required={required || undefined}
                 customInput={Input}
             />
             {isInvalid && <FieldError errors={field.state.meta.errors} />}
@@ -128,14 +146,18 @@ export function FormAmountField({
 export function FormPhoneField({
     field,
     label,
-    placeholder = "0xx xxxx xxxx",
+    placeholder = t("forms.masks.phone"),
     disabled,
+    required,
 }: BaseProps) {
     const isInvalid = useInvalid(field);
 
     return (
         <Field data-invalid={isInvalid}>
-            <FieldLabel htmlFor={field.name}>{label}</FieldLabel>
+            <FieldLabel htmlFor={field.name}>
+                {label}
+                {required && <RequiredMark />}
+            </FieldLabel>
             <PatternFormat
                 id={field.name}
                 name={field.name}
@@ -148,6 +170,7 @@ export function FormPhoneField({
                 disabled={disabled}
                 dir="ltr"
                 format="### #### ####"
+                aria-required={required || undefined}
                 customInput={Input}
             />
             {isInvalid && <FieldError errors={field.state.meta.errors} />}
@@ -159,14 +182,18 @@ export function FormPhoneField({
 export function FormPostalCodeField({
     field,
     label,
-    placeholder = "xxxx xxx xxx",
+    placeholder = t("forms.masks.postalCode"),
     disabled,
+    required,
 }: BaseProps) {
     const isInvalid = useInvalid(field);
 
     return (
         <Field data-invalid={isInvalid}>
-            <FieldLabel htmlFor={field.name}>{label}</FieldLabel>
+            <FieldLabel htmlFor={field.name}>
+                {label}
+                {required && <RequiredMark />}
+            </FieldLabel>
             <PatternFormat
                 id={field.name}
                 name={field.name}
@@ -179,6 +206,7 @@ export function FormPostalCodeField({
                 disabled={disabled}
                 dir="ltr"
                 format="#### ### ###"
+                aria-required={required || undefined}
                 customInput={Input}
             />
             {isInvalid && <FieldError errors={field.state.meta.errors} />}
@@ -194,8 +222,9 @@ export function FormPostalCodeField({
 export function FormIbanField({
     field,
     label,
-    placeholder = "IR xxxx xxxx xxxx xxxx xxxx xxxx",
+    placeholder = t("forms.masks.iban"),
     disabled,
+    required,
 }: BaseProps) {
     const isInvalid = useInvalid(field);
     const raw: string = field.state.value ?? "";
@@ -203,7 +232,10 @@ export function FormIbanField({
 
     return (
         <Field data-invalid={isInvalid}>
-            <FieldLabel htmlFor={field.name}>{label}</FieldLabel>
+            <FieldLabel htmlFor={field.name}>
+                {label}
+                {required && <RequiredMark />}
+            </FieldLabel>
             <PatternFormat
                 id={field.name}
                 name={field.name}
@@ -219,6 +251,7 @@ export function FormIbanField({
                 dir="ltr"
                 format="IR #### #### #### #### #### ####"
                 mask="_"
+                aria-required={required || undefined}
                 customInput={Input}
             />
             {isInvalid && <FieldError errors={field.state.meta.errors} />}
@@ -230,14 +263,18 @@ export function FormIbanField({
 export function FormMobileNumberField({
     field,
     label,
-    placeholder = "09xx xxx xxxx",
+    placeholder = t("forms.masks.mobile"),
     disabled,
+    required,
 }: BaseProps) {
     const isInvalid = useInvalid(field);
 
     return (
         <Field data-invalid={isInvalid}>
-            <FieldLabel htmlFor={field.name}>{label}</FieldLabel>
+            <FieldLabel htmlFor={field.name}>
+                {label}
+                {required && <RequiredMark />}
+            </FieldLabel>
             <PatternFormat
                 id={field.name}
                 name={field.name}
@@ -250,6 +287,7 @@ export function FormMobileNumberField({
                 disabled={disabled}
                 dir="ltr"
                 format="#### ### ####"
+                aria-required={required || undefined}
                 customInput={Input}
             />
             {isInvalid && <FieldError errors={field.state.meta.errors} />}

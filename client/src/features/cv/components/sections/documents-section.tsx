@@ -1,6 +1,7 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { FileUploadField } from "@/components/documents";
 import { CV_DOC_CATEGORY_SLUGS } from "@/features/cv/constants";
+import { t } from "@/lib/i18n";
 
 type SectionProps = {
     uuid?: string;
@@ -12,19 +13,18 @@ export function DocumentsSection({ uuid }: SectionProps) {
     return (
         <Card>
             <CardHeader>
-                <CardTitle>بارگذاری مدارک</CardTitle>
+                <CardTitle>{t("cv.steps.documents")}</CardTitle>
             </CardHeader>
             <CardContent className="space-y-6">
                 <p className="text-sm text-muted-foreground">
-                    رزومه الزامی است؛ نامه معرفی و سایر مدارک اختیاری‌اند.
-                    فرمت‌های مجاز: PDF، JPEG، PNG، WebP.
+                    {t("cv.docs.description")}
                 </p>
 
                 <FileUploadField
                     uuid={uuid}
                     entity="cv"
                     categorySlug={CV_DOC_CATEGORY_SLUGS.RESUME}
-                    label="رزومه (الزامی)"
+                    label={t("cv.docs.resumeRequired")}
                     accept=".pdf,image/jpeg,image/png,image/webp"
                     maxFiles={1}
                 />
@@ -33,7 +33,7 @@ export function DocumentsSection({ uuid }: SectionProps) {
                     uuid={uuid}
                     entity="cv"
                     categorySlug={CV_DOC_CATEGORY_SLUGS.COVER_LETTER}
-                    label="نامه معرفی"
+                    label={t("cv.docs.coverLetter")}
                     accept=".pdf,image/jpeg,image/png,image/webp"
                     maxFiles={1}
                 />
@@ -42,7 +42,7 @@ export function DocumentsSection({ uuid }: SectionProps) {
                     uuid={uuid}
                     entity="cv"
                     categorySlug={CV_DOC_CATEGORY_SLUGS.PERSONNEL_PHOTO}
-                    label="عکس پرسنلی (اختیاری)"
+                    label={t("cv.docs.personnelPhotoOptional")}
                     accept="image/jpeg,image/png,image/webp"
                     maxFiles={1}
                 />
@@ -51,7 +51,7 @@ export function DocumentsSection({ uuid }: SectionProps) {
                     uuid={uuid}
                     entity="cv"
                     categorySlug={CV_DOC_CATEGORY_SLUGS.OTHER_DOCUMENTS}
-                    label="سایر مدارک"
+                    label={t("cv.docs.otherDocuments")}
                     accept=".pdf,image/jpeg,image/png,image/webp"
                     multiple
                     maxFiles={3}

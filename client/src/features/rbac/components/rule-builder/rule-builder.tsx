@@ -1,5 +1,4 @@
 import { useMemo, useState } from "react";
-import { useQuery } from "@tanstack/react-query";
 import { IconPlus, IconSearch, IconTrash } from "@tabler/icons-react";
 import { cn } from "@/lib/utils";
 
@@ -16,9 +15,9 @@ import {
     SelectTrigger,
     SelectValue,
 } from "@/components/ui/select";
+import { t } from "@/lib/i18n";
 import { usePermissions } from "@/features/rbac/hooks/use-permissions";
-import { fetchRuleBuilderMeta } from "@/features/rbac/api";
-import { ruleBuilderKeys } from "@/lib/query-keys";
+import { useRuleBuilderMeta } from "@/features/rbac/hooks/use-rule-builder";
 import type {
     AccessRuleInput,
     Permission,
@@ -32,9 +31,9 @@ function flattenPermissions(groups: PermissionGroup[] | undefined): Permission[]
 }
 
 const STATUS_FILTERS = {
-    all: "همه",
-    conditional: "دارای شرط",
-    unconditional: "نامشروط",
+    all: t("rbac.shared.all"),
+    conditional: t("rbac.rules.statusConditional"),
+    unconditional: t("rbac.rules.statusUnconditional"),
 } as const;
 
 type StatusFilter = keyof typeof STATUS_FILTERS;
@@ -50,14 +49,7 @@ interface RuleBuilderProps {
 }
 
 export function RuleBuilder({ value, onChange }: RuleBuilderProps) {
-    const { data: meta } = useQuery({
-        queryKey: ruleBuilderKeys.meta(),
-        queryFn: async () => {
-            const { data } = await fetchRuleBuilderMeta();
-            return data.data;
-        },
-        staleTime: 5 * 60 * 1000,
-    });
+        const { data: meta } = useRuleBuilderMeta();
 
     const { data: groups, isLoading } = usePermissions();
     const permissions = useMemo(() => flattenPermissions(groups), [groups]);
@@ -155,7 +147,7 @@ export function RuleBuilder({ value, onChange }: RuleBuilderProps) {
                         type="search"
                         value={search}
                         onChange={(e) => setSearch(e.target.value)}
-                        placeholder="جستجو در قوانین..."
+                        placeholder={t("rbac.rules.searchPlaceholder")}
                         className="ps-9"
                     />
                 </div>
@@ -167,7 +159,7 @@ export function RuleBuilder({ value, onChange }: RuleBuilderProps) {
                     itemToStringLabel={(val) => STATUS_FILTERS[val]}
                 >
                     <SelectTrigger
-                        aria-label="فیلتر قوانین"
+                        aria-label={t("rbac.rules.filterLabel")}
                         className="w-32 shrink-0 gap-2"
                     >
                         <SelectValue />
@@ -184,7 +176,10 @@ export function RuleBuilder({ value, onChange }: RuleBuilderProps) {
                 </Select>
                 {isFiltering && value.length > 0 && (
                     <Badge variant="secondary" className="shrink-0 text-xs">
-                        {visibleRules.length} از {String(value.length)}
+                        {t("rbac.rules.resultCount", {
+                                        visible: visibleRules.length,
+                                        total: value.length,
+                                    })}
                     </Badge>
                 )}
                 <Button
@@ -195,7 +190,7 @@ export function RuleBuilder({ value, onChange }: RuleBuilderProps) {
                     className="ms-auto shrink-0 gap-1.5"
                 >
                     <IconPlus className="size-4" />
-                    افزودن قانون
+                    {t("rbac.rules.add")}
                 </Button>
             </div>
             {isLoading ? (
@@ -204,9 +199,9 @@ export function RuleBuilder({ value, onChange }: RuleBuilderProps) {
                     <Skeleton className="h-14 w-full rounded-lg" />
                 </div>
             ) : value.length === 0 ? (
-                <RepeaterEmptyState message="قانون شرطی تعریف نشده است. با افزودن قانون، می‌توانید دسترسی‌های شرطی بر اساس ویژگی‌های کاربر یا منبع تعیین کنید." />
+                <RepeaterEmptyState message={t("rbac.rules.emptyHint")} />
             ) : visibleRules.length === 0 ? (
-                <RepeaterEmptyState message="موردی یافت نشد" />
+                <RepeaterEmptyState message={t("common.noItemsFound")} />
             ) : (
                 <div className="max-h-96 space-y-2 overflow-y-auto overscroll-contain pe-1">
                     {visibleRules.map(({ rule, index }) => {
@@ -237,15 +232,17 @@ export function RuleBuilder({ value, onChange }: RuleBuilderProps) {
                                 <div className="min-w-0 flex-1">
                                     <p className="truncate text-sm font-medium">
                                         {permission?.display_name ??
-                                            `مجوز #${String(rule.permission_id)}`}
+                                            t("rbac.rules.permissionFallback", {
+                                                id: rule.permission_id,
+                                            })}
                                     </p>
                                     <p className="truncate text-xs text-muted-foreground">
                                         {conditionCount > 0
-                                            ? `${conditionCount} شرط فعال`
-                                            : "دسترسی نامشروط"}
+                                            ? t("rbac.rules.conditionsCount", { n: conditionCount })
+                                            : t("rbac.rules.unconditional")}
                                         {rule.priority !== null &&
                                         rule.priority !== 0
-                                            ? ` • اولویت ${String(rule.priority)}`
+                                            ? ` • ${t("rbac.rules.prioritySuffix", { n: String(rule.priority) })}`
                                             : ""}
                                     </p>
                                 </div>
@@ -262,7 +259,7 @@ export function RuleBuilder({ value, onChange }: RuleBuilderProps) {
                                     size="sm"
                                     onClick={() => openEditor(index)}
                                 >
-                                    ویرایش
+                                    {t("common.edit")}
                                 </Button>
                                 <Button
                                     type="button"

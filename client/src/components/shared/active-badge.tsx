@@ -1,4 +1,5 @@
 import { Badge } from "@/components/ui/badge";
+import { t } from "@/lib/i18n";
 
 /**
  * The single boolean active/inactive badge (D8): default variant when
@@ -15,7 +16,7 @@ export function ActiveBadge({
     const active = Boolean(isActive);
     return (
         <Badge variant={active ? "default" : "secondary"} className={className}>
-            {active ? "فعال" : "غیرفعال"}
+            {active ? t("common.active") : t("common.inactive")}
         </Badge>
     );
 }

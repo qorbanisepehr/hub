@@ -4,6 +4,7 @@ import { SectionRow } from "@/components/shared/section-row";
 import { SectionCard } from "./section-card";
 import { asRecord } from "./shared";
 import { useOptionLabel } from "./use-option-label";
+import { t } from "@/lib/i18n";
 
 type ContactInfoViewProps = {
     data: Record<string, unknown>;
@@ -14,7 +15,7 @@ type ContactInfoViewProps = {
 
 export function ContactInfoView({
     data,
-    title = "اطلاعات تماس",
+    title = t("employees.sections.contact"),
     action,
     extra,
 }: ContactInfoViewProps) {
@@ -25,38 +26,38 @@ export function ContactInfoView({
     return (
         <SectionCard title={title} action={action}>
             <div className="divide-y">
-                <SectionRow hideEmpty label="ایمیل" value={data.email} />
+                <SectionRow hideEmpty label={t("employees.fields.email")} value={data.email} />
                 <SectionRow
                     hideEmpty
-                    label="شماره موبایل"
+                    label={t("employees.profileViews.contact.mobile")}
                     value={data.mobile}
                 />
-                <SectionRow hideEmpty label="تلفن ثابت" value={data.phone} />
+                <SectionRow hideEmpty label={t("employees.profileViews.contact.landline")} value={data.phone} />
                 <SectionRow
                     hideEmpty
-                    label="تلفن اضطراری"
+                    label={t("employees.profileViews.contact.emergency")}
                     value={data.emergency_phone}
                 />
                 <SectionRow
                     hideEmpty
-                    label="کد پستی"
+                    label={t("employees.profileViews.contact.postalCode")}
                     value={address.postal_code}
                 />
                 <SectionRow
                     hideEmpty
-                    label="استان"
+                    label={t("employees.profileViews.contact.province")}
                     value={provinceLabel}
                 />
-                <SectionRow hideEmpty label="شهر" value={cityLabel} />
+                <SectionRow hideEmpty label={t("employees.profileViews.contact.city")} value={cityLabel} />
                 <SectionRow
                     hideEmpty
-                    label="محله"
+                    label={t("employees.profileViews.contact.neighborhood")}
                     value={address.neighborhood}
                 />
-                <SectionRow hideEmpty label="آدرس" value={address.address} />
-                <SectionRow hideEmpty label="پلاک" value={address.plaque} />
-                <SectionRow hideEmpty label="طبقه" value={address.floor} />
-                <SectionRow hideEmpty label="واحد" value={address.unit} />
+                <SectionRow hideEmpty label={t("employees.profileViews.contact.address")} value={address.address} />
+                <SectionRow hideEmpty label={t("employees.profileViews.contact.plaque")} value={address.plaque} />
+                <SectionRow hideEmpty label={t("employees.profileViews.contact.floor")} value={address.floor} />
+                <SectionRow hideEmpty label={t("employees.profileViews.contact.unit")} value={address.unit} />
             </div>
             {extra}
         </SectionCard>

@@ -1,5 +1,6 @@
 import * as React from "react"
 import { cn } from "@/lib/utils"
+import { t } from "@/lib/i18n"
 import useEmblaCarousel, {
   type UseEmblaCarouselType,
 } from "embla-carousel-react"
@@ -120,7 +121,7 @@ function Carousel({
         onKeyDownCapture={handleKeyDown}
         className={cn("relative", className)}
         role="region"
-        aria-roledescription="carousel"
+        aria-roledescription={t("a11y.carouselRole")}
         data-slot="carousel"
         {...props}
       >
@@ -157,7 +158,7 @@ function CarouselItem({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       role="group"
-      aria-roledescription="slide"
+      aria-roledescription={t("a11y.slideRole")}
       data-slot="carousel-item"
       className={cn(
         "min-w-0 shrink-0 grow-0 basis-full",
@@ -194,7 +195,7 @@ function CarouselPrevious({
       {...props}
     >
       <IconChevronLeft className="rtl:rotate-180" />
-      <span className="sr-only">Previous slide</span>
+      <span className="sr-only">{t("a11y.previousSlide")}</span>
     </Button>
   )
 }
@@ -224,7 +225,7 @@ function CarouselNext({
       {...props}
     >
       <IconChevronRight className="rtl:rotate-180" />
-      <span className="sr-only">Next slide</span>
+      <span className="sr-only">{t("a11y.nextSlide")}</span>
     </Button>
   )
 }

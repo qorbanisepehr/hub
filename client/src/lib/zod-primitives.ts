@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { t } from "@/lib/i18n";
 
 /**
  * Shared zod primitives that normalize `null`/`undefined` before the real
@@ -17,7 +18,10 @@ function toEmptyString(value: unknown): unknown {
  * Optional text. `null`/`undefined` become `""` and validate as empty, so a
  * missing key or an untouched JSONB null never produces a type error.
  */
-export function text(max = 255, maxMessage = `حداکثر ${max} کاراکتر.`) {
+export function text(
+    max = 255,
+    maxMessage = t("common.maxChars", { max }),
+) {
     return z.preprocess(toEmptyString, z.string().max(max, maxMessage));
 }
 
@@ -28,7 +32,9 @@ export function text(max = 255, maxMessage = `حداکثر ${max} کاراکتر
 export function requiredText(message: string, max = 255) {
     return z.preprocess(
         toEmptyString,
-        z.string().min(1, message).max(max, `حداکثر ${max} کاراکتر.`),
+        z.string()
+        .min(1, message)
+        .max(max, t("common.maxChars", { max })),
     );
 }
 
@@ -50,7 +56,7 @@ export function numberField(
 ): z.ZodType<number | null | undefined> {
     let schema = z.number().min(min, message);
     if (max !== undefined) {
-        schema = schema.max(max, `حداکثر ${max}`);
+        schema = schema.max(max, t("common.maxN", { max }));
     }
     return z.preprocess(toNumber, schema.nullable().optional());
 }

@@ -1,5 +1,6 @@
 import { useParams } from "@tanstack/react-router";
 
+import { t } from "@/lib/i18n";
 import { UserRoleManager } from "@/features/rbac/components/user-role-manager";
 import { PageLayout } from "@/components/layout";
 import { PageHeader } from "@/components/layout";
@@ -11,8 +12,8 @@ export function UserRolesPage() {
     return (
         <PageLayout>
             <PageHeader
-                title="مدیریت نقش کاربر"
-                description="تخصیص و مدیریت نقش‌های کاربر"
+                title={t("rbac.users.manageRolesTitle")}
+                description={t("rbac.users.manageRolesPageDescription")}
                 backTo={`/users/${userId}`}
             />
 

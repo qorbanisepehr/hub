@@ -1,4 +1,5 @@
 import { Skeleton } from "@/components/ui/skeleton";
+import { t } from "@/lib/i18n";
 
 /**
  * Loading skeleton for public candidate forms (cv / questionnaire). Mirrors
@@ -7,7 +8,7 @@ import { Skeleton } from "@/components/ui/skeleton";
  */
 export function FormSkeleton() {
     return (
-        <div className="space-y-8" aria-busy="true" aria-label="در حال بارگذاری فرم">
+        <div className="space-y-8" aria-busy="true" aria-label={t("a11y.loadingForm")}>
             {/* Header card */}
             <div className="rounded-xl border bg-card p-4 shadow-sm">
                 <div className="flex items-start justify-between gap-4">

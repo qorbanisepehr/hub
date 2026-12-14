@@ -11,10 +11,52 @@ export interface TagDto {
     id: number;
     name: string;
     slug: string;
+    /** Presentation layer (F10 / د2-A): null until chosen. */
+    color: string | null;
+    description: string | null;
     usage_count?: number;
 }
 
 export type TagListResponse = PaginatedResponse<TagDto>;
+
+/** One suggested tag: the live pair the run snapped onto the vocabulary. */
+export interface SuggestedTag {
+    name: string;
+    slug: string;
+}
+
+/**
+ * The suggestion run's answer: the 202 shape while the run has not settled
+ * (a state, nothing else), the 200 shape once it has (the tags, and the
+ * attribution the hub records beside every model answer).
+ */
+export type MeetingTagSuggestionResult =
+    | {
+          state: "queued" | "running" | "failed";
+          /** Stable server reason; never rendered. */
+          reason?: string | null;
+          /** Already-localized sentence for a person. */
+          message?: string | null;
+      }
+    | {
+          state: "finished";
+          tags: SuggestedTag[];
+          provider: string;
+          model: string | null;
+      };
+
+/** How near an existing tag sits to a name somebody is about to give a tag. */
+export type NearTagRelation = "same" | "variant" | "similar";
+
+/** A tag the near-miss check named, and how it relates to the candidate. */
+export interface NearTagDto {
+    id: number;
+    name: string;
+    slug: string;
+    color: string | null;
+    usage_count: number;
+    relation: NearTagRelation;
+}
 
 /** Standard list params — the shared page/per_page/sort/order/filter contract. */
 export interface TagListParams {

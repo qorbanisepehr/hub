@@ -17,12 +17,13 @@ import {
     ComboboxList,
     ComboboxTrigger,
 } from "@/components/ui/combobox";
-import { Field, FieldError, FieldLabel } from "@/components/ui/field";
+import { Field, FieldError, FieldLabel, RequiredMark } from "@/components/ui/field";
 import {
     useFormOptionsByGroup,
     useResolvedFormOptions,
 } from "@/features/form-options/hooks/use-form-options";
 import type { PublicFormOption } from "@/features/form-options/types";
+import { t } from "@/lib/i18n";
 import {
     FormCheckboxGroup,
     FormRadioGroup,
@@ -51,6 +52,8 @@ type FormOptionFieldProps = {
     filter?: FormOptionFilter;
     placeholder?: string;
     disabled?: boolean;
+    /** Marks the label with the required asterisk and the control with aria-required. */
+    required?: boolean;
 };
 
 type SelectOption = { value: string; label: string };
@@ -125,6 +128,7 @@ export function FormOptionSelectField({
     filter,
     placeholder,
     disabled,
+    required,
 }: FormOptionFieldProps) {
     const { data, isLoading } = useFormOptionsByGroup(group, parentValue);
     const merged = useMergedOptions(group, data, field.state.value);
@@ -138,6 +142,7 @@ export function FormOptionSelectField({
             placeholder={placeholder}
             disabled={disabled}
             loading={isLoading}
+            required={required}
         />
     );
 }
@@ -148,6 +153,7 @@ export function FormOptionRadioGroup({
     group,
     parentValue,
     filter,
+    required,
 }: FormOptionFieldProps) {
     const { data, isLoading } = useFormOptionsByGroup(group, parentValue);
     const merged = useMergedOptions(group, data, field.state.value);
@@ -159,6 +165,7 @@ export function FormOptionRadioGroup({
             label={label}
             options={options ?? []}
             loading={isLoading}
+            required={required}
         />
     );
 }
@@ -169,6 +176,7 @@ export function FormOptionCheckboxGroup({
     group,
     parentValue,
     filter,
+    required,
 }: FormOptionFieldProps) {
     const { data, isLoading } = useFormOptionsByGroup(group, parentValue);
     const merged = useMergedOptions(group, data, field.state.value);
@@ -180,6 +188,7 @@ export function FormOptionCheckboxGroup({
             label={label}
             options={options ?? []}
             loading={isLoading}
+            required={required}
         />
     );
 }
@@ -228,13 +237,14 @@ export function FormOptionComboboxField({
     group,
     parentValue,
     filter,
-    placeholder = "انتخاب کنید",
+    placeholder = t("common.selectPlaceholder"),
     disabled,
     limit = 50,
     serverSearch = false,
     searchDelay = 300,
     deriveDisplayValue,
     formatValue,
+    required,
 }: FormOptionComboboxFieldProps) {
     const [query, setQuery] = useState("");
     const debouncedQuery = useDebouncedValue(query, searchDelay);
@@ -278,7 +288,10 @@ export function FormOptionComboboxField({
 
     return (
         <Field data-invalid={isInvalid}>
-            <FieldLabel htmlFor={field.name}>{label}</FieldLabel>
+            <FieldLabel htmlFor={field.name}>
+                {label}
+                {required && <RequiredMark />}
+            </FieldLabel>
             <Combobox
                 value={selectedItem}
                 onValueChange={(item) =>
@@ -306,16 +319,19 @@ export function FormOptionComboboxField({
                     <ComboboxInput
                         id={field.name}
                         placeholder={
-                            isInitialLoading ? "در حال بارگذاری…" : placeholder
+                            isInitialLoading
+                                ? t("common.loadingEllipsis")
+                                : placeholder
                         }
                         aria-invalid={isInvalid || undefined}
                         aria-busy={isInitialLoading || undefined}
+                        aria-required={required || undefined}
                         onBlur={field.handleBlur}
                     />
                     {field.state.value ? (
-                        <ComboboxClear aria-label="پاک کردن" />
+                        <ComboboxClear aria-label={t("common.clear")} />
                     ) : null}
-                    <ComboboxTrigger aria-label="باز کردن لیست" />
+                    <ComboboxTrigger aria-label={t("common.openList")} />
                 </ComboboxInputGroup>
                 <ComboboxContent>
                     <ComboboxEmpty />
@@ -345,9 +361,10 @@ export function FormOptionMultiComboboxField({
     label,
     group,
     filter,
-    placeholder = "انتخاب کنید",
+    placeholder = t("common.selectPlaceholder"),
     disabled,
     limit = 50,
+    required,
 }: FormOptionFieldProps & {
     disabled?: boolean;
     /** Cap on items rendered in the popup. Defaults to 50. */
@@ -365,7 +382,10 @@ export function FormOptionMultiComboboxField({
 
     return (
         <Field data-invalid={isInvalid}>
-            <FieldLabel htmlFor={field.name}>{label}</FieldLabel>
+            <FieldLabel htmlFor={field.name}>
+                {label}
+                {required && <RequiredMark />}
+            </FieldLabel>
             <Combobox
                 multiple
                 value={selectedItems}
@@ -385,21 +405,24 @@ export function FormOptionMultiComboboxField({
                         {selectedItems.map((item) => (
                             <ComboboxChip key={item.value}>
                                 {item.label}
-                                <ComboboxChipRemove aria-label="حذف" />
+                                <ComboboxChipRemove
+                                    aria-label={t("common.delete")}
+                                />
                             </ComboboxChip>
                         ))}
                         <ComboboxInput
                             id={field.name}
                             placeholder={
                                 isLoading && selected.length === 0
-                                    ? "در حال بارگذاری…"
+                                    ? t("common.loadingEllipsis")
                                     : placeholder
                             }
                             aria-invalid={isInvalid || undefined}
+                            aria-required={required || undefined}
                             onBlur={field.handleBlur}
                         />
                     </ComboboxChips>
-                    <ComboboxTrigger aria-label="باز کردن لیست" />
+                    <ComboboxTrigger aria-label={t("common.openList")} />
                 </ComboboxInputGroup>
                 <ComboboxContent>
                     <ComboboxEmpty />
@@ -435,11 +458,12 @@ export function FormOptionMultiComboboxField({
 export function PlaceFields({
     field,
     mode = "city",
-    label = "محل",
-    provinceLabel = "استان",
-    cityLabel = "شهر",
-    placeholder = "انتخاب استان و شهر",
-    provincePlaceholder = "انتخاب استان",
+    label = t("forms.placeLabel"),
+    provinceLabel = t("forms.province"),
+    cityLabel = t("forms.city"),
+    placeholder = t("forms.selectProvinceCity"),
+    provincePlaceholder = t("forms.selectProvince"),
+    required,
 }: {
     field: AnyFieldApi;
     mode?: "city" | "province";
@@ -448,6 +472,7 @@ export function PlaceFields({
     cityLabel?: string;
     placeholder?: string;
     provincePlaceholder?: string;
+    required?: boolean;
 }) {
     if (mode === "province") {
         return (
@@ -456,6 +481,7 @@ export function PlaceFields({
                 label={provinceLabel}
                 group="province"
                 placeholder={provincePlaceholder}
+                required={required}
             />
         );
     }
@@ -467,6 +493,7 @@ export function PlaceFields({
             provinceLabel={provinceLabel}
             cityLabel={cityLabel}
             placeholder={placeholder}
+            required={required}
         />
     );
 }

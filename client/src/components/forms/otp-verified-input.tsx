@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { AnyFieldApi } from "@tanstack/react-form";
 import {
     IconLoader2,
@@ -13,6 +13,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Field, FieldLabel, FieldError } from "@/components/ui/field";
+import { t } from "@/lib/i18n";
 import {
     InputOTP,
     InputOTPGroup,
@@ -59,16 +60,19 @@ export function OtpVerifiedInput({
 
     const sourceValue = (sourceField.state.value as string) ?? "";
 
+    // "Was verified when the effect last ran": lets the effect below list
+    // sourceValue as a full dependency while still capturing the value only
+    // on the false→true transition — re-runs on keystrokes are a no-op.
+    const wasVerifiedRef = useRef(isVerified);
+
     useEffect(() => {
-        if (isVerified) {
+        if (isVerified && !wasVerifiedRef.current) {
             setInitialVerifiedValue(sourceValue);
             setIsEditing(false);
             setOtpSent(false);
         }
-        // Only reacts to verification transitions; re-running on every keystroke
-        // in sourceValue would fight the user while they edit the field.
-        // oxlint-disable-next-line react-hooks/exhaustive-deps -- transition-only effect
-    }, [isVerified]);
+        wasVerifiedRef.current = isVerified;
+    }, [isVerified, sourceValue]);
 
     const {
         otp,
@@ -146,7 +150,9 @@ export function OtpVerifiedInput({
                     <Badge
                         variant={showVerifiedBadge ? "default" : "secondary"}
                     >
-                        {showVerifiedBadge ? "تأیید شده" : "تأیید نشده"}
+                        {showVerifiedBadge
+                            ? t("forms.verifiedBadge")
+                            : t("forms.unverifiedBadge")}
                     </Badge>
                 </FieldLabel>
 
@@ -187,7 +193,7 @@ export function OtpVerifiedInput({
                                 ) : (
                                     <IconCheck className="size-4" />
                                 )}
-                                تأیید
+                                {t("common.confirm")}
                             </Button>
                             <Button
                                 type="button"
@@ -201,12 +207,14 @@ export function OtpVerifiedInput({
                                 ) : countdown > 0 ? (
                                     <>
                                         <IconSend className="size-4" />
-                                        {countdown} ثانیه
+                                        {t("forms.secondsUnit", {
+                                            n: countdown.toLocaleString("fa-IR"),
+                                        })}
                                     </>
                                 ) : (
                                     <>
                                         <IconSend className="size-4" />
-                                        ارسال مجدد
+                                        {t("forms.resendCode")}
                                     </>
                                 )}
                             </Button>
@@ -215,7 +223,7 @@ export function OtpVerifiedInput({
                                 variant="ghost"
                                 onClick={handleBackFromOtp}
                                 className="shrink-0"
-                                title="بازگشت"
+                                title={t("common.back")}
                             >
                                 <IconArrowRight className="size-4 ms-1 rtl:rotate-180" />
                             </Button>
@@ -245,7 +253,9 @@ export function OtpVerifiedInput({
                                     className="shrink-0"
                                 >
                                     <IconSend className="size-4" />
-                                    {countdown} ثانیه
+                                    {t("forms.secondsUnit", {
+                                        n: countdown.toLocaleString("fa-IR"),
+                                    })}
                                 </Button>
                             ) : (
                                 <Button
@@ -260,7 +270,9 @@ export function OtpVerifiedInput({
                                     ) : (
                                         <IconSend className="size-4" />
                                     )}
-                                    {otpSent ? "ارسال مجدد" : "ارسال کد"}
+                                    {otpSent
+                                        ? t("forms.resendCode")
+                                        : t("forms.sendCode")}
                                 </Button>
                             )}
                             {isVerified && (
@@ -270,10 +282,12 @@ export function OtpVerifiedInput({
                                     size="sm"
                                     onClick={handleCancelEditing}
                                     className="shrink-0"
-                                    title="انصراف"
+                                    title={t("common.cancel")}
                                 >
                                     <IconX className="size-4" />
-                                    <span className="sr-only">انصراف</span>
+                                    <span className="sr-only">
+                                        {t("common.cancel")}
+                                    </span>
                                 </Button>
                             )}
                         </div>
@@ -299,7 +313,7 @@ export function OtpVerifiedInput({
                             className="shrink-0"
                         >
                             <IconPencil className="size-3.5 ms-1" />
-                            تغییر
+                            {t("forms.changeValue")}
                         </Button>
                     </div>
                 )}
@@ -307,11 +321,13 @@ export function OtpVerifiedInput({
 
             {showOtpMode && (
                 <p className="text-sm text-muted-foreground">
-                    کد تأیید {otpLength} رقمی به{" "}
+                    {t("forms.otpSentPrefix", {
+                        length: otpLength.toLocaleString("fa-IR"),
+                    })}{" "}
                     <span className="font-medium text-foreground" dir="ltr">
                         {sourceValue}
                     </span>{" "}
-                    ارسال شد.
+                    {t("forms.otpSentSuffix")}
                 </p>
             )}
 

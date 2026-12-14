@@ -1,4 +1,5 @@
 import type { z } from "zod";
+import { t } from "@/lib/i18n";
 
 /**
  * Replace zod's English default messages (e.g. "Invalid input: expected
@@ -8,17 +9,17 @@ import type { z } from "zod";
 export function zodIssueMessage(issue: z.ZodIssue): string {
     const message = issue.message;
     if (issue.code === "invalid_type") {
-        return "مقدار واردشده برای این فیلد معتبر نیست.";
+        return t("validation.invalidField");
     }
     if (issue.code === "too_small" || issue.code === "too_big") {
         if (/^Too (small|big):/.test(message)) {
-            return "مقدار واردشده معتبر نیست.";
+            return t("validation.invalidValue");
         }
         return message;
     }
     if (issue.code === "invalid_format" || issue.code === "invalid_value") {
         if (message.startsWith("Invalid")) {
-            return "فرمت مقدار واردشده صحیح نیست.";
+            return t("validation.invalidFormat");
         }
         return message;
     }
@@ -30,7 +31,9 @@ export function zodFieldValidator<T>(schema: z.ZodType<T>) {
         const result = schema.safeParse(value == null ? "" : value);
         if (result.success) return undefined;
         return {
-            message: zodIssueMessage(result.error.issues[0]) ?? "خطای اعتبارسنجی",
+            message:
+                zodIssueMessage(result.error.issues[0]) ??
+                t("validation.fallback"),
         };
     };
 }
@@ -146,7 +149,9 @@ export function validateDocumentRequirements(
     for (const requirement of requirements) {
         const categoryDocs = documents.filter((d) => d.category?.slug === requirement.slug);
         if (requirement.required && categoryDocs.length === 0) {
-            messages.push(`«${requirement.label}» الزامی است و بارگذاری نشده است.`);
+            messages.push(
+                t("validation.docRequired", { label: requirement.label }),
+            );
         }
         if (requirement.requiredFields) {
             const slotCapacity = requirement.max ?? 1;
@@ -154,18 +159,30 @@ export function validateDocumentRequirements(
                 const count = categoryDocs.filter((d) => d.field_key === field.fieldKey).length;
                 if (count === 0) {
                     messages.push(
-                        `«${requirement.label} — ${field.label}» الزامی است و بارگذاری نشده است.`,
+                        t("validation.docFieldRequired", {
+                            label: requirement.label,
+                            field: field.label,
+                        }),
                     );
                 } else if (count > slotCapacity) {
                     messages.push(
-                        `حداکثر ${slotCapacity} صفحه برای «${requirement.label} — ${field.label}» مجاز است.`,
+                        t("validation.docMaxPages", {
+                            max: slotCapacity,
+                            label: requirement.label,
+                            field: field.label,
+                        }),
                     );
                 }
             }
             continue;
         }
         if (requirement.max !== undefined && categoryDocs.length > requirement.max) {
-            messages.push(`حداکثر ${requirement.max} مورد برای «${requirement.label}» مجاز است.`);
+            messages.push(
+                t("validation.docMaxItems", {
+                    max: requirement.max,
+                    label: requirement.label,
+                }),
+            );
         }
     }
     return messages;

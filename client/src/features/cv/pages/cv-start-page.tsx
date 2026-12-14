@@ -18,6 +18,7 @@ import {
 } from "@/features/cv/api";
 import type { InitCvResponse } from "@/features/cv/types";
 import { CV_ENTITY } from "@/features/cv/constants";
+import { t } from "@/lib/i18n";
 import { getApiError } from "@/lib/error-utils";
 import { setGrantToken } from "@/lib/grant";
 import { MOBILE_ACCEPTED_REGEX } from "@/lib/field-rules";
@@ -26,32 +27,32 @@ const initSchema = z.object({
     first_name: z
         .string()
         .trim()
-        .min(1, "نام الزامی است")
-        .max(100, "حداکثر ۱۰۰ کاراکتر"),
+        .min(1, t("cv.start.requiredFirstName"))
+        .max(100, t("cv.start.maxChars100")),
     last_name: z
         .string()
         .trim()
-        .min(1, "نام خانوادگی الزامی است")
-        .max(100, "حداکثر ۱۰۰ کاراکتر"),
+        .min(1, t("cv.start.requiredLastName"))
+        .max(100, t("cv.start.maxChars100")),
     email: z
         .string()
         .trim()
-        .max(255, "حداکثر ۲۵۵ کاراکتر")
+        .max(255, t("cv.start.maxChars255"))
         .refine(
             (v) =>
                 v === "" ||
                 z.string().email().safeParse(v).success,
-            "فرمت ایمیل نامعتبر است",
+            t("cv.start.invalidEmail"),
         ),
     mobile: z
         .string()
         .trim()
-        .min(1, "شماره موبایل الزامی است")
+        .min(1, t("cv.start.requiredMobile"))
         .regex(
             MOBILE_ACCEPTED_REGEX,
-            "فرمت شماره موبایل نامعتبر است (مثال: 09121234567)",
+            t("cv.start.invalidMobile"),
         )
-        .max(15, "حداکثر ۱۵ کاراکتر"),
+        .max(15, t("cv.start.maxChars15")),
 });
 
 export function CvStartPage() {
@@ -89,17 +90,18 @@ export function CvStartPage() {
         <div className="min-h-screen bg-background pt-16">
             <div className="mx-auto max-w-2xl px-4 py-12">
                 <div className="text-center mb-8">
-                    <h1 className="text-2xl font-bold">رزومه</h1>
+                    <h1 className="text-2xl font-bold">{t("cv.start.title")}</h1>
                     <p className="text-muted-foreground mt-2">
-                        لطفاً اطلاعات زیر را تکمیل کنید تا رزومه برای شما ایجاد
-                        شود.
+                        {t("cv.start.description")}
                     </p>
                 </div>
 
                 <Card>
                     <CardHeader>
                         <CardTitle>
-                            {otpUuid ? "تأیید شماره موبایل" : "اطلاعات تماس"}
+                            {otpUuid
+                                ? t("cv.start.verifyMobileTitle")
+                                : t("cv.start.contactInfo")}
                         </CardTitle>
                     </CardHeader>
                     <CardContent>
@@ -124,16 +126,14 @@ export function CvStartPage() {
                                             );
                                         }
 
-                                        toast.success(
-                                            "شماره موبایل تأیید شد.",
-                                        );
+                                        toast.success(t("cv.start.mobileVerified"));
                                         navigate({
                                             to: "/cv/$uuid",
                                             params: { uuid: newUuid },
                                         });
                                     }}
-                                    description="کد تأیید ۶ رقمی به شماره موبایل شما ارسال شد. لطفاً کد را وارد کنید."
-                                    label="کد تأیید"
+                                    description={t("cv.start.otpDescription")}
+                                    label={t("access.otpLabel")}
                                     initialCountdown={otpExpiresIn}
                                 />
                                 <Button
@@ -146,7 +146,7 @@ export function CvStartPage() {
                                         initMutation.reset();
                                     }}
                                 >
-                                    بازگشت
+                                    {t("common.back")}
                                 </Button>
                             </div>
                         ) : (
@@ -162,7 +162,7 @@ export function CvStartPage() {
                                     <ErrorBanner
                                         message={
                                             getApiError(initMutation.error) ??
-                                            "خطای ناشناخته"
+                                            t("errors.unknownTitle")
                                         }
                                     />
                                 )}
@@ -172,7 +172,7 @@ export function CvStartPage() {
                                         {(field) => (
                                             <FormTextField
                                                 field={field}
-                                                label="نام"
+                                                label={t("cv.fields.firstName")}
                                             />
                                         )}
                                     </form.Field>
@@ -181,7 +181,7 @@ export function CvStartPage() {
                                         {(field) => (
                                             <FormTextField
                                                 field={field}
-                                                label="نام خانوادگی"
+                                                label={t("cv.fields.lastName")}
                                             />
                                         )}
                                     </form.Field>
@@ -191,7 +191,7 @@ export function CvStartPage() {
                                     {(field) => (
                                         <FormTextField
                                             field={field}
-                                            label="ایمیل (اختیاری)"
+                                            label={t("cv.fields.emailOptional")}
                                             dir="ltr"
                                         />
                                     )}
@@ -201,7 +201,7 @@ export function CvStartPage() {
                                     {(field) => (
                                         <FormTextField
                                             field={field}
-                                            label="شماره موبایل"
+                                            label={t("cv.fields.mobileNumber")}
                                             dir="ltr"
                                         />
                                     )}
@@ -217,7 +217,7 @@ export function CvStartPage() {
                                     ) : (
                                         <IconSend className="size-4 ms-2" />
                                     )}
-                                    شروع تکمیل رزومه
+                                    {t("cv.start.submit")}
                                 </Button>
                             </form>
                         )}

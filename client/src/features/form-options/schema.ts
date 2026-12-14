@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { t } from "@/lib/i18n";
+
 /**
  * Dynamic enum validation backed by fetched form options. Unlike `z.enum`,
  * which needs a static tuple of values, these helpers validate against the
@@ -66,7 +68,7 @@ export function optionArrayEnum(
                     if (value !== "" && !allowed.has(value)) {
                         ctx.addIssue({
                             code: z.ZodIssueCode.custom,
-                            message: "گزینه انتخاب‌شده معتبر نیست.",
+                            message: t("formOptions.invalidOption"),
                         });
                     }
                 }),

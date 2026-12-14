@@ -7,6 +7,7 @@ import {
     FormTextField,
 } from "@/components/forms";
 import { zodFieldValidators } from "@/lib/validation-helpers";
+import { t } from "@/lib/i18n";
 import {
     employmentLabels,
     statusLabels,
@@ -21,24 +22,24 @@ const dateRegex = /^\d{4}-\d{2}-\d{2}$/;
 
 const personnelCodeValidator = z
     .string()
-    .max(50, "کد پرسنلی حداکثر ۵۰ کاراکتر است")
+    .max(50, t("employees.validation.personnelCodeMax"))
     .or(z.literal(""));
 
 const employmentTypeValidator = z
     .enum(["official", "contractual", "project-based"], {
-        message: "نوع استخدام نامعتبر است",
+        message: t("employees.validation.employmentTypeInvalid"),
     })
     .or(z.literal(""));
 
 const employmentStatusValidator = z
     .enum(["active", "inactive", "suspended"], {
-        message: "وضعیت اشتغال نامعتبر است",
+        message: t("employees.validation.employmentStatusInvalid"),
     })
     .or(z.literal(""));
 
 const hireDateValidator = z
     .string()
-    .regex(dateRegex, "فرمت تاریخ نامعتبر است (YYYY-MM-DD)")
+    .regex(dateRegex, t("employees.validation.invalidDate"))
     .or(z.literal(""));
 
 /**
@@ -50,7 +51,7 @@ export function EmploymentSection({ form }: SectionProps) {
     return (
         <Card>
             <CardHeader>
-                <CardTitle>اطلاعات شغلی</CardTitle>
+                <CardTitle>{t("employees.sections.employment")}</CardTitle>
             </CardHeader>
             <CardContent className="space-y-6">
                 <form.Field
@@ -60,8 +61,8 @@ export function EmploymentSection({ form }: SectionProps) {
                     {(field) => (
                         <FormTextField
                             field={field}
-                            label="کد پرسنلی"
-                            placeholder="کد پرسنلی"
+                            label={t("employees.fields.personnelCode")}
+                            placeholder={t("employees.fields.personnelCode")}
                             dir="ltr"
                         />
                     )}
@@ -74,8 +75,8 @@ export function EmploymentSection({ form }: SectionProps) {
                     {(field) => (
                         <FormSelectField
                             field={field}
-                            label="نوع استخدام"
-                            placeholder="انتخاب کنید"
+                            label={t("employees.fields.employmentType")}
+                            placeholder={t("common.selectPlaceholder")}
                             options={Object.entries(employmentLabels).map(
                                 ([value, label]) => ({ value, label }),
                             )}
@@ -90,8 +91,8 @@ export function EmploymentSection({ form }: SectionProps) {
                     {(field) => (
                         <FormDatePicker
                             field={field}
-                            label="تاریخ استخدام"
-                            placeholder="تاریخ استخدام"
+                            label={t("employees.fields.hireDate")}
+                            placeholder={t("employees.fields.hireDate")}
                         />
                     )}
                 </form.Field>
@@ -103,8 +104,8 @@ export function EmploymentSection({ form }: SectionProps) {
                     {(field) => (
                         <FormSelectField
                             field={field}
-                            label="وضعیت اشتغال"
-                            placeholder="انتخاب کنید"
+                            label={t("employees.fields.employmentStatus")}
+                            placeholder={t("common.selectPlaceholder")}
                             options={Object.entries(statusLabels).map(
                                 ([value, label]) => ({ value, label }),
                             )}

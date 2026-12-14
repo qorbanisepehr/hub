@@ -3,9 +3,14 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { SectionRow } from "@/components/shared/section-row";
 import { useQuestionnaireDocuments } from "@/features/questionnaire/hooks/use-questionnaire-documents";
 import type { QuestionnaireDocument } from "@/features/questionnaire/hooks/use-questionnaire-documents";
-import type { Questionnaire, QuestionnaireFormApi } from "@/features/questionnaire/types";
+import type {
+    Questionnaire,
+    QuestionnaireFormApi,
+} from "@/features/questionnaire/types";
 import {
     DOC_CATEGORY_SLUGS,
+} from "@/components/documents/constants";
+import {
     QUESTIONNAIRE_VALIDATION_SECTIONS,
     QUESTIONNAIRE_DOC_REQUIREMENTS,
     WIZARD_STEPS,
@@ -31,6 +36,7 @@ import {
     SectionEditButton,
 } from "@/components/section-views/section-card";
 import { useOptionLabel, useOptionLabels } from "@/components/section-views/use-option-label";
+import { t } from "@/lib/i18n";
 
 type SectionProps = {
     form: QuestionnaireFormApi;
@@ -39,16 +45,16 @@ type SectionProps = {
 };
 
 function YesNo({ value }: { value: boolean | undefined }) {
-    return <span>{value ? "بله" : "خیر"}</span>;
+    return <span>{value ? t("questionnaire.fields.yes") : t("questionnaire.fields.no")}</span>;
 }
 
 const SECTION_DOCS: { step: number; label: string; slugs: string[] }[] = [
-    { step: 0, label: "مدارک هویتی", slugs: [DOC_CATEGORY_SLUGS.PERSONNEL_PHOTO, DOC_CATEGORY_SLUGS.NATIONAL_CARD, DOC_CATEGORY_SLUGS.BIRTH_CERTIFICATE] },
-    { step: 2, label: "مدارک تحصیلی", slugs: [DOC_CATEGORY_SLUGS.ACADEMIC_DEGREE] },
-    { step: 3, label: "مدارک سوابق شغلی", slugs: [DOC_CATEGORY_SLUGS.EMPLOYMENT_CERTIFICATE] },
-    { step: 4, label: "مدارک مهارتی", slugs: [DOC_CATEGORY_SLUGS.LANGUAGE_CERTIFICATE, DOC_CATEGORY_SLUGS.COURSE_CERTIFICATES, DOC_CATEGORY_SLUGS.SKILL_CERTIFICATE] },
-    { step: 5, label: "مدارک آموزشی و پژوهشی", slugs: [DOC_CATEGORY_SLUGS.COURSE_CERTIFICATES, DOC_CATEGORY_SLUGS.RESEARCH_DOCUMENTS] },
-    { step: 7, label: "مدارک شغلی", slugs: [DOC_CATEGORY_SLUGS.RESUME, DOC_CATEGORY_SLUGS.COVER_LETTER] },
+    { step: 0, label: t("questionnaire.review.identityDocs"), slugs: [DOC_CATEGORY_SLUGS.PERSONNEL_PHOTO, DOC_CATEGORY_SLUGS.NATIONAL_CARD, DOC_CATEGORY_SLUGS.BIRTH_CERTIFICATE] },
+    { step: 2, label: t("questionnaire.review.educationDocs"), slugs: [DOC_CATEGORY_SLUGS.ACADEMIC_DEGREE] },
+    { step: 3, label: t("questionnaire.review.workDocs"), slugs: [DOC_CATEGORY_SLUGS.EMPLOYMENT_CERTIFICATE] },
+    { step: 4, label: t("questionnaire.review.skillDocs"), slugs: [DOC_CATEGORY_SLUGS.LANGUAGE_CERTIFICATE, DOC_CATEGORY_SLUGS.COURSE_CERTIFICATES, DOC_CATEGORY_SLUGS.SKILL_CERTIFICATE] },
+    { step: 5, label: t("questionnaire.review.trainingDocs"), slugs: [DOC_CATEGORY_SLUGS.COURSE_CERTIFICATES, DOC_CATEGORY_SLUGS.RESEARCH_DOCUMENTS] },
+    { step: 7, label: t("questionnaire.review.jobDocs"), slugs: [DOC_CATEGORY_SLUGS.RESUME, DOC_CATEGORY_SLUGS.COVER_LETTER] },
 ];
 
 export function ReviewSection({ form, questionnaire, onNavigateToStep }: SectionProps) {
@@ -110,11 +116,11 @@ export function ReviewSection({ form, questionnaire, onNavigateToStep }: Section
 
             <Card>
                 <CardHeader>
-                    <CardTitle>خلاصه و تأیید اطلاعات</CardTitle>
+                    <CardTitle>{t("questionnaire.review.title")}</CardTitle>
                 </CardHeader>
                 <CardContent>
                     <p className="text-sm text-muted-foreground">
-                        لطفاً اطلاعات وارد شده را بررسی کنید و در صورت صحت، کدهای تأیید را دریافت و وارد کرده و فرم را ارسال کنید.
+                        {t("questionnaire.review.description")}
                     </p>
                 </CardContent>
             </Card>
@@ -125,7 +131,7 @@ export function ReviewSection({ form, questionnaire, onNavigateToStep }: Section
                     first_name: v.first_name,
                     last_name: v.last_name,
                 }}
-                title="مشخصات فردی"
+                title={t("questionnaire.steps.personal")}
                 action={<SectionEditButton onClick={edit(0)} />}
                 extra={
                     <QuestionnaireDocumentPreview
@@ -142,13 +148,13 @@ export function ReviewSection({ form, questionnaire, onNavigateToStep }: Section
                     email: v.email,
                     mobile: v.mobile,
                 }}
-                title="اطلاعات تماس"
+                title={t("questionnaire.steps.contact")}
                 action={<SectionEditButton onClick={edit(1)} />}
             />
 
             <EducationView
                 data={edu}
-                title="سوابق تحصیلی"
+                title={t("questionnaire.steps.education")}
                 action={<SectionEditButton onClick={edit(2)} />}
                 extra={
                     <QuestionnaireDocumentPreview
@@ -161,7 +167,7 @@ export function ReviewSection({ form, questionnaire, onNavigateToStep }: Section
 
             <WorkExperienceView
                 data={work}
-                title="سوابق شغلی"
+                title={t("questionnaire.steps.workExperience")}
                 action={<SectionEditButton onClick={edit(3)} />}
                 extra={
                     <QuestionnaireDocumentPreview
@@ -174,7 +180,7 @@ export function ReviewSection({ form, questionnaire, onNavigateToStep }: Section
 
             <SkillsView
                 data={skills}
-                title="مهارت‌ها"
+                title={t("questionnaire.steps.skills")}
                 action={<SectionEditButton onClick={edit(4)} />}
                 extra={
                     <QuestionnaireDocumentPreview
@@ -187,7 +193,7 @@ export function ReviewSection({ form, questionnaire, onNavigateToStep }: Section
 
             <TrainingView
                 data={training}
-                title="آموزشی و تحقیقاتی"
+                title={t("questionnaire.steps.training")}
                 action={<SectionEditButton onClick={edit(5)} />}
                 extra={
                     <QuestionnaireDocumentPreview
@@ -200,32 +206,32 @@ export function ReviewSection({ form, questionnaire, onNavigateToStep }: Section
 
             <AdditionalInfoView
                 data={additional}
-                title="اطلاعات تکمیلی"
+                title={t("questionnaire.steps.additional")}
                 action={<SectionEditButton onClick={edit(6)} />}
             />
 
             {/* ── نوع درخواست همکاری ── */}
             <Card>
                 <CardHeader className="flex flex-row items-center justify-between">
-                    <CardTitle>نوع درخواست همکاری</CardTitle>
+                    <CardTitle>{t("questionnaire.steps.jobRequest")}</CardTitle>
                     <SectionEditButton onClick={edit(7)} />
                 </CardHeader>
                 <CardContent>
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                        <SectionRow variant="column" label="نوع اشتغال" value={employmentTypeLabel} />
-                        <SectionRow variant="column" label="حقوق ماهانه مورد انتظار" value={job.expected_monthly_salary} />
-                        <SectionRow variant="column" label="حقوق ساعتی مورد انتظار" value={job.expected_hourly_salary} />
-                        <SectionRow variant="column" label="حداقل ساعات کاری در ماه" value={job.minimum_hours_per_month} />
-                        <SectionRow variant="column" label="ارسال رزومه قبلی" value={<YesNo value={job.submitted_resume_before} />} />
-                        <SectionRow variant="column" label="مصاحبه قبلی" value={<YesNo value={job.interviewed_before} />} />
-                        <SectionRow variant="column" label="شاغل در حال حاضر" value={<YesNo value={job.currently_employed} />} />
-                        <SectionRow variant="column" label="تاریخ شروع به کار" value={toPersianDate(job.available_start_date)} />
-                        <SectionRow variant="column" label="محل کار مورد نظر" value={preferredWorkplaceLabels} />
-                        <SectionRow variant="column" label="اولویت شغلی ۱" value={job.job_priority_1} />
-                        <SectionRow variant="column" label="اولویت شغلی ۲" value={job.job_priority_2} />
+                        <SectionRow variant="column" label={t("questionnaire.fields.employmentKind")} value={employmentTypeLabel} />
+                        <SectionRow variant="column" label={t("questionnaire.fields.expectedMonthlySalary")} value={job.expected_monthly_salary} />
+                        <SectionRow variant="column" label={t("questionnaire.fields.expectedHourlySalary")} value={job.expected_hourly_salary} />
+                        <SectionRow variant="column" label={t("questionnaire.fields.minimumHoursPerMonth")} value={job.minimum_hours_per_month} />
+                        <SectionRow variant="column" label={t("questionnaire.fields.resumeSubmittedBefore")} value={<YesNo value={job.submitted_resume_before} />} />
+                        <SectionRow variant="column" label={t("questionnaire.fields.interviewedBefore")} value={<YesNo value={job.interviewed_before} />} />
+                        <SectionRow variant="column" label={t("questionnaire.fields.currentlyEmployed")} value={<YesNo value={job.currently_employed} />} />
+                        <SectionRow variant="column" label={t("questionnaire.fields.availableStartDate")} value={toPersianDate(job.available_start_date)} />
+                        <SectionRow variant="column" label={t("questionnaire.fields.preferredWorkplace")} value={preferredWorkplaceLabels} />
+                        <SectionRow variant="column" label={t("questionnaire.fields.jobPriority1")} value={job.job_priority_1} />
+                        <SectionRow variant="column" label={t("questionnaire.fields.jobPriority2")} value={job.job_priority_2} />
                     </div>
                     <div className="mt-4 pt-4 border-t">
-                        <SectionRow variant="column" label="سایر اطلاعات" value={job.other_information} />
+                        <SectionRow variant="column" label={t("questionnaire.fields.otherInformation")} value={job.other_information} />
                     </div>
                     <QuestionnaireDocumentPreview
                         documents={docsForStep(7)}
@@ -239,7 +245,7 @@ export function ReviewSection({ form, questionnaire, onNavigateToStep }: Section
             {hasAnyDoc && (
                 <Card>
                     <CardHeader>
-                        <CardTitle>همه مدارک بارگذاری شده</CardTitle>
+                        <CardTitle>{t("questionnaire.review.allDocuments")}</CardTitle>
                     </CardHeader>
                     <CardContent>
                         <DocumentViewer documents={documents} />
@@ -250,29 +256,29 @@ export function ReviewSection({ form, questionnaire, onNavigateToStep }: Section
             {/* ── وضعیت تأیید ── */}
             <Card>
                 <CardHeader>
-                    <CardTitle>وضعیت تأیید</CardTitle>
+                    <CardTitle>{t("questionnaire.review.verificationTitle")}</CardTitle>
                 </CardHeader>
                 <CardContent>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <SectionRow
                             variant="column"
-                            label="ایمیل"
+                            label={t("questionnaire.fields.email")}
                             value={
                                 questionnaire?.email_verified ? (
-                                    <span className="text-green-600 font-medium">تأیید شده</span>
+                                    <span className="text-green-600 font-medium">{t("questionnaire.fields.verified")}</span>
                                 ) : (
-                                    <span className="text-muted-foreground">تأیید نشده</span>
+                                    <span className="text-muted-foreground">{t("questionnaire.fields.unverified")}</span>
                                 )
                             }
                         />
                         <SectionRow
                             variant="column"
-                            label="موبایل"
+                            label={t("questionnaire.fields.mobile")}
                             value={
                                 questionnaire?.mobile_verified ? (
-                                    <span className="text-green-600 font-medium">تأیید شده</span>
+                                    <span className="text-green-600 font-medium">{t("questionnaire.fields.verified")}</span>
                                 ) : (
-                                    <span className="text-muted-foreground">تأیید نشده</span>
+                                    <span className="text-muted-foreground">{t("questionnaire.fields.unverified")}</span>
                                 )
                             }
                         />

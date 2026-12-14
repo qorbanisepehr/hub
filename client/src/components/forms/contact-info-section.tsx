@@ -1,5 +1,3 @@
-"use client";
-
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 
@@ -14,8 +12,9 @@ import type {
     OtpSendPayload,
     OtpVerifyPayload,
 } from "@/hooks/use-otp-verification";
+import { t } from "@/lib/i18n";
 import { zodFieldValidators } from "@/lib/validation-helpers";
-import { fieldSchemas } from "@/features/questionnaire/schemas/contact-info.schema";
+import { fieldSchemas } from "@/components/person-forms/schemas/contact-info.schema";
 
 /**
  * OTP verification wiring injected by features that gate email/mobile behind
@@ -126,7 +125,7 @@ function ContactOtpField({
 
 export function ContactInfoSection({
     form,
-    emailLabel = "ایمیل",
+    emailLabel = t("forms.email"),
     emailValidators,
     mobileValidators,
     otp,
@@ -135,7 +134,7 @@ export function ContactInfoSection({
     return (
         <Card>
             <CardHeader>
-                <CardTitle>اطلاعات تماس</CardTitle>
+                <CardTitle>{t("forms.contactTitle")}</CardTitle>
             </CardHeader>
             <CardContent className="space-y-6">
                 {otp ? (
@@ -150,21 +149,21 @@ export function ContactInfoSection({
                             detailKey={otp.detailKey}
                             sendOtp={otp.sendEmailOtp}
                             verifyOtp={otp.verifyEmailOtp}
-                            placeholder="email@example.com"
-                            successMessage="ایمیل تأیید شد."
+                            placeholder={t("forms.emailPlaceholder")}
+                            successMessage={t("forms.emailVerified")}
                         />
                         <ContactOtpField
                             form={form}
                             uuid={otp.uuid}
                             fieldName="mobile"
-                            label="شماره موبایل"
+                            label={t("forms.mobile")}
                             validators={mobileValidators}
                             isVerified={otp.mobileVerified}
                             detailKey={otp.detailKey}
                             sendOtp={otp.sendMobileOtp}
                             verifyOtp={otp.verifyMobileOtp}
-                            placeholder="09121234567"
-                            successMessage="موبایل تأیید شد."
+                            placeholder={t("forms.mobilePlaceholder")}
+                            successMessage={t("forms.mobileVerified")}
                         />
                     </>
                 ) : (
@@ -177,7 +176,7 @@ export function ContactInfoSection({
                                 <FormTextField
                                     field={field}
                                     label={emailLabel}
-                                    placeholder="email@example.com"
+                                    placeholder={t("forms.emailPlaceholder")}
                                     dir="ltr"
                                 />
                             )}
@@ -190,7 +189,7 @@ export function ContactInfoSection({
                             {(field) => (
                                 <FormMobileNumberField
                                     field={field}
-                                    label="شماره موبایل"
+                                    label={t("forms.mobile")}
                                 />
                             )}
                         </form.Field>
@@ -203,7 +202,10 @@ export function ContactInfoSection({
                         validators={zodFieldValidators(fieldSchemas.phone)}
                     >
                         {(field) => (
-                            <FormPhoneField field={field} label="تلفن ثابت" />
+                            <FormPhoneField
+                                field={field}
+                                label={t("forms.landlinePhone")}
+                            />
                         )}
                     </form.Field>
                     <form.Field
@@ -215,7 +217,7 @@ export function ContactInfoSection({
                         {(field) => (
                             <FormPhoneField
                                 field={field}
-                                label="تلفن اضطراری"
+                                label={t("forms.emergencyPhone")}
                             />
                         )}
                     </form.Field>
@@ -223,7 +225,7 @@ export function ContactInfoSection({
 
                 <div>
                     <span className="text-sm font-medium mb-3 block">
-                        آدرس
+                        {t("forms.address")}
                     </span>
                     <AddressForm
                         form={form}

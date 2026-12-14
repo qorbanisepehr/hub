@@ -13,6 +13,7 @@ export default defineConfig({
     ],
     build: {
         rolldownOptions: {
+            // manifest: "manifest.json",
             onwarn(warning, warn) {
                 if (
                     warning.code === "MODULE_LEVEL_DIRECTIVE" &&
@@ -43,6 +44,17 @@ export default defineConfig({
                             name: "vendor-forms",
                             test: /node_modules[\\/](react-number-format|zod)[\\/]/,
                         },
+                        // Loaded through dynamic imports only (PDF thumbnails,
+                        // preview lightbox carousel): named groups keep their
+                        // async chunks stable and cacheable across builds.
+                        {
+                            name: "vendor-pdf",
+                            test: /node_modules[\\/]pdfjs-dist[\\/]/,
+                        },
+                        {
+                            name: "vendor-carousel",
+                            test: /node_modules[\\/]embla-carousel[^\\/]*[\\/]/,
+                        },
                     ],
                 },
             },
@@ -56,6 +68,7 @@ export default defineConfig({
         // origin. Without this the browser loads the app from :5173, every
         // cookie-authenticated call is refused, and Echo's auth request never
         // authorizes the private channels — live events silently never arrive.
+        // host: "localhost",
         host: "localhost",
         port: 5173,
         strictPort: true,

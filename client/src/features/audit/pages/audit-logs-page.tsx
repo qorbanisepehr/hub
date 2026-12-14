@@ -36,6 +36,7 @@ import {
     AUDIT_EVENT_LABELS,
 } from "@/features/audit/constants";
 import { toPersianDate } from "@/lib/date-format";
+import { t } from "@/lib/i18n";
 import { ListPageHeader } from "@/components/layout";
 import {
     useDataTable,
@@ -78,7 +79,7 @@ function ExpandedRowContent({ log }: { log: AuditLog }) {
         if (isError) {
             return (
                 <p className="p-4 text-sm text-muted-foreground">
-                    خطا در بارگذاری جزئیات رویداد.
+                    {t("audit.list.detailLoadError")}
                 </p>
             );
         }
@@ -92,25 +93,31 @@ function ExpandedRowContent({ log }: { log: AuditLog }) {
     return (
         <div className="p-4 grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
             <div className="space-y-2">
-                <h4 className="font-medium text-muted-foreground">اطلاعات رویداد</h4>
+                <h4 className="font-medium text-muted-foreground">
+                        {t("audit.detail.eventInfo")}
+                    </h4>
                 <div className="space-y-1">
-                    <div><span className="text-muted-foreground">نوع: </span>{AUDIT_EVENT_LABELS[detail.event] ?? detail.event}</div>
-                    <div><span className="text-muted-foreground">توضیحات: </span>{detail.description ?? "—"}</div>
-                    <div><span className="text-muted-foreground">آدرس IP: </span><span className="font-mono text-xs">{detail.ip_address ?? "—"}</span></div>
+                    <div><span className="text-muted-foreground">{t("audit.detail.type")}: </span>{AUDIT_EVENT_LABELS[detail.event] ?? detail.event}</div>
+                    <div><span className="text-muted-foreground">{t("audit.detail.description")}: </span>{detail.description ?? "—"}</div>
+                    <div><span className="text-muted-foreground">{t("audit.detail.ip")}: </span><span className="font-mono text-xs">{detail.ip_address ?? "—"}</span></div>
                 </div>
             </div>
             <div className="space-y-2">
-                <h4 className="font-medium text-muted-foreground">تغییرات</h4>
+                <h4 className="font-medium text-muted-foreground">
+                        {t("audit.detail.changes")}
+                    </h4>
                 <AuditDiffView old={changes.old} new={changes.new} />
             </div>
             <div className="space-y-2">
-                <h4 className="font-medium text-muted-foreground">درخواست</h4>
+                <h4 className="font-medium text-muted-foreground">
+                        {t("audit.detail.request")}
+                    </h4>
                 {request ? (
                     <div className="space-y-1">
-                        {request.method && <div><span className="text-muted-foreground">روش: </span><Badge variant="outline" className="text-xs">{request.method}</Badge></div>}
-                        {request.url && <div className="truncate"><span className="text-muted-foreground">آدرس: </span><span className="font-mono text-xs">{request.url}</span></div>}
-                        {request.request_id && <div className="truncate"><span className="text-muted-foreground">شناسه درخواست: </span><span className="font-mono text-xs">{request.request_id}</span></div>}
-                        {request.trace_id && <div className="truncate"><span className="text-muted-foreground">شناسه ردیابی: </span><span className="font-mono text-xs">{request.trace_id}</span></div>}
+                        {request.method && <div><span className="text-muted-foreground">{t("audit.detail.methodLabel")}: </span><Badge variant="outline" className="text-xs">{request.method}</Badge></div>}
+                        {request.url && <div className="truncate"><span className="text-muted-foreground">{t("audit.detail.url")}: </span><span className="font-mono text-xs">{request.url}</span></div>}
+                        {request.request_id && <div className="truncate"><span className="text-muted-foreground">{t("audit.detail.requestId")}: </span><span className="font-mono text-xs">{request.request_id}</span></div>}
+                        {request.trace_id && <div className="truncate"><span className="text-muted-foreground">{t("audit.detail.traceId")}: </span><span className="font-mono text-xs">{request.trace_id}</span></div>}
                     </div>
                 ) : (
                     <span className="text-muted-foreground">—</span>
@@ -258,7 +265,7 @@ export function AuditLogsPage() {
                 EXPORT_MIME_TYPES[format],
             );
         } catch (err) {
-            toast.error(getApiError(err) ?? "خطا در دریافت فایل خروجی");
+            toast.error(getApiError(err) ?? t("audit.list.exportError"));
         } finally {
             setIsExporting(false);
         }
@@ -270,19 +277,19 @@ export function AuditLogsPage() {
             meta={meta}
             isLoading={isLoading}
             isError={isError}
-            title="لاگ فعالیت"
-            totalLabel="رویداد"
+            title={t("audit.list.title")}
+            totalLabel={t("audit.list.totalUnit")}
             icon={IconClipboardList}
             expandedRowIds={expandedRows}
             getExpandedRowId={(log) => String(log.id)}
             renderExpandedRow={(log) => <ExpandedRowContent log={log} />}
             header={
                 <ListPageHeader
-                    title="لاگ فعالیت"
-                    description="مشاهده تمام رویدادهای سیستم"
+                    title={t("audit.list.title")}
+                    description={t("audit.list.description")}
                 />
             }
-            searchPlaceholder="جستجو در لاگ..."
+            searchPlaceholder={t("audit.list.searchPlaceholder")}
             globalFilter={url.globalFilter}
             onGlobalFilterChange={url.onGlobalFilterChange}
             columnFilters={url.columnFilters}
@@ -290,7 +297,7 @@ export function AuditLogsPage() {
             filterFields={[
                 {
                     id: "category",
-                    label: "دسته‌بندی",
+                    label: t("audit.columns.category"),
                     type: "select",
                     options: Object.entries(
                         AUDIT_CATEGORY_LABELS,
@@ -302,7 +309,7 @@ export function AuditLogsPage() {
                 },
                 {
                     id: "event",
-                    label: "رویداد",
+                    label: t("audit.columns.event"),
                     type: "select",
                     options: availableEvents.map(
                         (event) => ({
@@ -316,33 +323,33 @@ export function AuditLogsPage() {
                 },
                 {
                     id: "date_from",
-                    label: "از تاریخ",
+                    label: t("employees.fields.fromDate"),
                     type: "date",
                 },
                 {
                     id: "date_to",
-                    label: "تا تاریخ",
+                    label: t("employees.fields.toDate"),
                     type: "date",
                 },
             ]}
             actions={[
                 {
                     id: "export",
-                    label: "خروجی CSV",
+                    label: t("audit.list.exportCsv"),
                     icon: IconDownload,
                     onClick: () => handleExport("csv"),
                     disabled: isExporting,
                 },
                 {
                     id: "export-pdf",
-                    label: "سند PDF",
+                    label: t("audit.list.exportPdf"),
                     icon: IconFileText,
                     onClick: () => handleExport("pdf"),
                     disabled: isExporting,
                 },
                 {
                     id: "refresh",
-                    label: "تازهسازی",
+                    label: t("audit.list.refresh"),
                     icon: IconRefresh,
                     onClick: () =>
                         queryClient.invalidateQueries({
@@ -351,7 +358,7 @@ export function AuditLogsPage() {
                     disabled: isFetching,
                 },
             ]}
-            emptyMessage="هیچ رویدادی ثبت نشده است"
+            emptyMessage={t("audit.list.empty")}
             onRetry={() =>
                 queryClient.invalidateQueries({
                     queryKey: auditKeys.all,
@@ -380,7 +387,7 @@ export function AuditLogsPage() {
                                 actions={[
                                     {
                                         icon: <IconEye className="size-4" />,
-                                        label: "مشاهده",
+                                        label: t("audit.list.view"),
                                         href: `/audit/${log.id}`,
                                     },
                                 ]}
@@ -398,10 +405,12 @@ export function AuditLogsPage() {
                                         icon: IconUser,
                                         label:
                                             log.actor.type === "system"
-                                                ? "سیستم"
+                                                ? t("audit.actorTypes.system")
                                                 : (log.actor.display_name ??
                                                   log.actor.name ??
-                                                  `کاربر #${log.actor.id}`),
+                                                  t("audit.list.userFallback", {
+                                                      id: log.actor.id ?? "",
+                                                  })),
                                     },
                                     {
                                         icon: IconCalendarEvent,

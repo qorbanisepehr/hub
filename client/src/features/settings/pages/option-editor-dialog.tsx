@@ -15,6 +15,7 @@ import {
     SelectValue,
 } from "@/components/ui/select";
 import type { OptionFormState, OptionFormActions } from "./form-option-form-state";
+import { t } from "@/lib/i18n";
 
 type OptionEditorDialogProps = {
     open: boolean;
@@ -47,11 +48,19 @@ export function OptionEditorDialog({
         <ResponsiveDialog
             open={open}
             onOpenChange={onOpenChange}
-            title={editing ? "ویرایش گزینه" : "افزودن گزینه"}
+            title={
+                editing
+                    ? t("formOptions.editor.editTitle")
+                    : t("formOptions.editor.createTitle")
+            }
             description={
                 editing
-                    ? `گزینه «${groupLabel}»`
-                    : `گزینه جدید در گروه «${groupLabel}»`
+                    ? t("formOptions.editor.editDescription", {
+                          group: groupLabel,
+                      })
+                    : t("formOptions.editor.createDescription", {
+                          group: groupLabel,
+                      })
             }
             footer={
                 <Fragment>
@@ -60,14 +69,16 @@ export function OptionEditorDialog({
                         className="flex-1"
                         onClick={() => onOpenChange(false)}
                     >
-                        انصراف
+                        {t("common.cancel")}
                     </Button>
                     <Button
                         className="flex-1"
                         onClick={onSave}
                         disabled={saveDisabled || isPending}
                     >
-                        {editing ? "ذخیره تغییرات" : "افزودن"}
+                        {editing
+                            ? t("formOptions.editor.saveEdit")
+                            : t("formOptions.editor.saveCreate")}
                     </Button>
                 </Fragment>
             }
@@ -75,30 +86,30 @@ export function OptionEditorDialog({
             <div className="grid gap-4 py-2">
                 {!editing && (
                     <div className="grid gap-2">
-                        <Label>مقدار (ارسال به سرور)</Label>
+                        <Label>{t("formOptions.editor.valueLabel")}</Label>
                         <Input
                             dir="ltr"
                             value={form.value}
                             onChange={(e) =>
                                 actions.patch({ value: e.target.value })
                             }
-                            placeholder="مثلاً single"
+                            placeholder={t("formOptions.editor.valuePlaceholder")}
                         />
                     </div>
                 )}
                 <div className="grid gap-2">
-                    <Label>عنوان نمایشی</Label>
+                    <Label>{t("formOptions.editor.displayLabel")}</Label>
                     <Input
                         value={form.label}
                         onChange={(e) =>
                             actions.patch({ label: e.target.value })
                         }
-                        placeholder="مثلاً مجرد"
+                        placeholder={t("formOptions.editor.displayPlaceholder")}
                     />
                 </div>
                 <div className="grid grid-cols-2 gap-4">
                     <div className="grid gap-2">
-                        <Label>عنوان گروه</Label>
+                        <Label>{t("formOptions.editor.groupLabelField")}</Label>
                         <Input
                             value={form.group_label}
                             onChange={(e) =>
@@ -107,7 +118,7 @@ export function OptionEditorDialog({
                         />
                     </div>
                     <div className="grid gap-2">
-                        <Label>ترتیب</Label>
+                        <Label>{t("formOptions.columns.sortOrder")}</Label>
                         <Input
                             dir="ltr"
                             type="number"
@@ -121,7 +132,7 @@ export function OptionEditorDialog({
                 <div className="grid gap-2">
                     {selectedGroup === "city" ? (
                         <>
-                            <Label>استان والد</Label>
+                            <Label>{t("formOptions.editor.provinceParent")}</Label>
                             <Select
                                 value={form.parent_value || null}
                                 onValueChange={(value: string | null) => {
@@ -135,7 +146,11 @@ export function OptionEditorDialog({
                                 }
                             >
                                 <SelectTrigger>
-                                    <SelectValue placeholder="انتخاب استان" />
+                                    <SelectValue
+                                        placeholder={t(
+                                            "formOptions.editor.selectProvince",
+                                        )}
+                                    />
                                 </SelectTrigger>
                                 <SelectContent>
                                     {provinceOptions.map((option) => (
@@ -151,7 +166,9 @@ export function OptionEditorDialog({
                         </>
                     ) : (
                         <>
-                            <Label>وابسته به (مقدار والد)</Label>
+                            <Label>
+                                {t("formOptions.editor.parentValueLabel")}
+                            </Label>
                             <Input
                                 dir="ltr"
                                 value={form.parent_value}
@@ -160,13 +177,15 @@ export function OptionEditorDialog({
                                         parent_value: e.target.value,
                                     })
                                 }
-                                placeholder="در صورت نیاز"
+                                placeholder={t(
+                                    "formOptions.editor.parentValuePlaceholder",
+                                )}
                             />
                         </>
                     )}
                 </div>
                 <div className="grid gap-2">
-                    <Label>متادیتا (JSON)</Label>
+                    <Label>{t("formOptions.editor.metaLabel")}</Label>
                     <textarea
                         dir="ltr"
                         rows={4}
@@ -174,7 +193,7 @@ export function OptionEditorDialog({
                         onChange={(e) =>
                             actions.patch({ meta: e.target.value })
                         }
-                        placeholder='مثلاً {"slug":"markazi"}'
+                        placeholder={t("formOptions.editor.metaPlaceholder")}
                         className="flex min-h-[6rem] w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-sm outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
                     />
                 </div>
@@ -185,7 +204,7 @@ export function OptionEditorDialog({
                             actions.patch({ is_active: checked })
                         }
                     />
-                    <Label>فعال</Label>
+                    <Label>{t("common.active")}</Label>
                 </div>
             </div>
         </ResponsiveDialog>

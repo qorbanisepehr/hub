@@ -1,5 +1,6 @@
 import type { ColumnDef, RowData, StockFeatures } from "@tanstack/react-table";
 
+import { t } from "@/lib/i18n";
 import { Checkbox } from "@/components/ui/checkbox";
 
 /**
@@ -42,7 +43,7 @@ export function dataTableSelectColumn<TData extends RowData>(): ColumnDef<
                 onCheckedChange={(value) =>
                     table.toggleAllPageRowsSelected(value === true)
                 }
-                aria-label="انتخاب همه ردیف‌های این صفحه"
+                aria-label={t("dataTable.selectAllPageRows")}
             />
         ),
         cell: ({ row }) => (
@@ -50,7 +51,7 @@ export function dataTableSelectColumn<TData extends RowData>(): ColumnDef<
                 checked={row.getIsSelected()}
                 disabled={!row.getCanSelect()}
                 onCheckedChange={(value) => row.toggleSelected(value === true)}
-                aria-label="انتخاب این ردیف"
+                aria-label={t("dataTable.selectRow")}
             />
         ),
     };

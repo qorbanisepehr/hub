@@ -1,3 +1,4 @@
+import { useCallback } from "react";
 import { useQuery } from "@tanstack/react-query";
 
 import { api } from "@/lib/api";
@@ -53,6 +54,9 @@ const NO_CAPABILITIES: DocumentCapabilities = {
     library_select: false,
 };
 
+/** Stable empty list: `data?.data ?? []` would build a new array each render. */
+const NO_DOCUMENTS: EntityDocument[] = [];
+
 /**
  * Entities whose document API is protected by Sanctum auth instead of an access
  * grant. The entity value doubles as the API path prefix, so the auth model is
@@ -95,31 +99,31 @@ export function useEntityDocuments(entity: string, uuid: string | undefined) {
         enabled: !!uuid,
     });
 
-    const documents = data?.data ?? [];
+    const documents = data?.data ?? NO_DOCUMENTS;
     const capabilities = data?.capabilities ?? NO_CAPABILITIES;
 
-    function getDocumentsBySlug(
-        slug: string,
-        fieldKey?: string,
-    ): EntityDocument[] {
-        return documents.filter(
-            (d) =>
-                d.category?.slug === slug &&
-                (fieldKey ? d.field_key === fieldKey : true),
-        );
-    }
+    // Stable identities (callers memoize on these): they only change when
+    // the underlying document list actually changes.
+    const getDocumentsBySlug = useCallback(
+        (slug: string, fieldKey?: string): EntityDocument[] =>
+            documents.filter(
+                (d) =>
+                    d.category?.slug === slug &&
+                    (fieldKey ? d.field_key === fieldKey : true),
+            ),
+        [documents],
+    );
 
-    function getDocumentsBySlugExcept(
-        slug: string,
-        excludedFieldKeys: string[],
-    ): EntityDocument[] {
-        return documents.filter(
-            (d) =>
-                d.category?.slug === slug &&
-                d.field_key &&
-                !excludedFieldKeys.includes(d.field_key),
-        );
-    }
+    const getDocumentsBySlugExcept = useCallback(
+        (slug: string, excludedFieldKeys: string[]): EntityDocument[] =>
+            documents.filter(
+                (d) =>
+                    d.category?.slug === slug &&
+                    d.field_key &&
+                    !excludedFieldKeys.includes(d.field_key),
+            ),
+        [documents],
+    );
 
     return {
         documents,

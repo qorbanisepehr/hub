@@ -1,4 +1,5 @@
 import { UserAvatar } from "@/components/shared/user-avatar";
+import { t } from "@/lib/i18n";
 import type { UnifiedInboxItemDto } from "./types";
 
 /**
@@ -29,7 +30,7 @@ export function SenderCell({ item }: { item: UnifiedInboxItemDto }) {
                 ) : null}
                 {!sender.matched ? (
                     <span className="text-xs text-muted-foreground">
-                        کاربر خارجی
+                        {t("reporting.externalUser")}
                     </span>
                 ) : null}
             </div>

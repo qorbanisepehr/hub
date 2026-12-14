@@ -1,10 +1,9 @@
-"use client";
-
 import { IconLoader2, IconUpload } from "@tabler/icons-react";
 
 import { BaseDropzone } from "@/components/shared/base-dropzone";
 import { DocumentFileItem } from "@/components/documents";
 import { cn } from "@/lib/utils";
+import { t } from "@/lib/i18n";
 import { formatBytes } from "@/lib/file-utils";
 import type { FileUploadVariantProps } from "../file-upload-field";
 
@@ -50,7 +49,9 @@ export function DefaultVariant({
                         <IconUpload className="size-5 text-muted-foreground" />
                     )}
                     <span className="text-xs text-muted-foreground">
-                        {isUploading ? "در حال آپلود..." : "انتخاب فایل"}
+                        {isUploading
+                            ? t("documents.uploading")
+                            : t("documents.upload.browse")}
                     </span>
                 </BaseDropzone>
             )}

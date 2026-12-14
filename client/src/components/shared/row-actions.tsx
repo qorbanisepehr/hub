@@ -1,8 +1,8 @@
-import { type ReactNode, useState } from "react";
+import { type ReactElement, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
-import { IconDotsVertical, IconLoader2, IconTrash } from "@tabler/icons-react";
+import { IconDotsVertical, IconTrash } from "@tabler/icons-react";
 import { Button } from "@/components/ui/button";
-import { ResponsiveDialog } from "@/components/ui/responsive-dialog";
+import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import {
     DropdownMenu,
     DropdownMenuContent,
@@ -10,6 +10,7 @@ import {
     DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Switch } from "@/components/ui/switch";
+import { t } from "@/lib/i18n";
 import { PermissionGuard, usePermission } from "@/features/auth/components/permission-guard";
 
 export type ButtonAction = {
@@ -101,44 +102,27 @@ function ActionMenuItem({ action }: { action: ButtonAction }) {
     );
 }
 
-function DeleteDialogContent({
+function DeleteConfirmDialog({
     label,
+    message,
     onConfirm,
     isPending,
-    onOpenChange,
+    trigger,
 }: {
-    label: string;
+    label?: string;
+    message?: string;
     onConfirm: () => void;
     isPending?: boolean;
-    onOpenChange: (open: boolean) => void;
+    trigger: ReactElement;
 }) {
     return (
-        <>
-            <div className="flex items-center justify-end gap-2 pt-2">
-                <Button
-                    type="button"
-                    variant="outline"
-                    onClick={() => onOpenChange(false)}
-                >
-                    انصراف
-                </Button>
-                <Button
-                    variant="destructive"
-                    disabled={isPending}
-                    onClick={() => {
-                        onConfirm();
-                        onOpenChange(false);
-                    }}
-                >
-                    {isPending ? (
-                        <IconLoader2 className="size-4 animate-spin" />
-                    ) : (
-                        <IconTrash className="size-4" />
-                    )}
-                    {label}
-                </Button>
-            </div>
-        </>
+        <ConfirmDialog
+            trigger={trigger}
+            title={label ?? t("common.delete")}
+            message={message ?? t("common.deleteConfirmMessage")}
+            onConfirm={onConfirm}
+            isPending={isPending}
+        />
     );
 }
 
@@ -206,7 +190,7 @@ function ActionMenu({
         <div className={className}>
             <DropdownMenu>
                 <DropdownMenuTrigger
-                    render={<Button variant="ghost" size="icon-sm" aria-label="عملیات" />}
+                    render={<Button variant="ghost" size="icon-sm" aria-label={t("common.actions")} />}
                     onClick={
                         stopPropagation
                             ? (event) => {
@@ -249,7 +233,7 @@ function MobileAction({ action }: { action: RowAction }) {
         return (
             <div className="flex items-center justify-between px-1.5 py-1">
                 <span className="text-sm">
-                    {action.checked ? "غیرفعال کردن" : "فعال کردن"}
+                    {action.checked ? t("common.disable") : t("common.enable")}
                 </span>
                 <Switch
                     size="sm"
@@ -276,8 +260,8 @@ function MobileAction({ action }: { action: RowAction }) {
 }
 
 function DeleteConfirmButton({
-    label = "حذف",
-    message = "آیا از حذف این مورد اطمینان دارید؟",
+    label = t("common.delete"),
+    message = t("common.deleteConfirmMessage"),
     onConfirm,
     isPending,
 }: {
@@ -286,33 +270,24 @@ function DeleteConfirmButton({
     onConfirm: () => void;
     isPending?: boolean;
 }) {
-    const [open, setOpen] = useState(false);
-
     return (
-        <ResponsiveDialog
-            open={open}
-            onOpenChange={setOpen}
-            title={label}
-            description={message}
+        <DeleteConfirmDialog
+            label={label}
+            message={message}
+            onConfirm={onConfirm}
+            isPending={isPending}
             trigger={
-                <Button variant="ghost" size="icon-sm">
+                <Button variant="ghost" size="icon-sm" aria-label={label}>
                     <IconTrash className="size-4" />
                 </Button>
             }
-        >
-            <DeleteDialogContent
-                label={label}
-                onConfirm={onConfirm}
-                isPending={isPending}
-                onOpenChange={setOpen}
-            />
-        </ResponsiveDialog>
+        />
     );
 }
 
 function DeleteConfirmMenuItem({
-    label = "حذف",
-    message = "آیا از حذف این مورد اطمینان دارید؟",
+    label = t("common.delete"),
+    message = t("common.deleteConfirmMessage"),
     onConfirm,
     isPending,
 }: {
@@ -321,28 +296,19 @@ function DeleteConfirmMenuItem({
     onConfirm: () => void;
     isPending?: boolean;
 }) {
-    const [open, setOpen] = useState(false);
-
     return (
-        <ResponsiveDialog
-            open={open}
-            onOpenChange={setOpen}
-            title={label}
-            description={message}
+        <DeleteConfirmDialog
+            label={label}
+            message={message}
+            onConfirm={onConfirm}
+            isPending={isPending}
             trigger={
                 <DropdownMenuItem variant="destructive">
                     <IconTrash className="size-4" />
                     {label}
                 </DropdownMenuItem>
             }
-        >
-            <DeleteDialogContent
-                label={label}
-                onConfirm={onConfirm}
-                isPending={isPending}
-                onOpenChange={setOpen}
-            />
-        </ResponsiveDialog>
+        />
     );
 }
 

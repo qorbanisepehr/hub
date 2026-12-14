@@ -1,4 +1,5 @@
 import { toPersianDate } from "@/lib/date-format";
+import { t } from "@/lib/i18n";
 
 export function asRecord(value: unknown): Record<string, unknown> {
     return value && typeof value === "object"
@@ -18,5 +19,5 @@ export function dateValue(value: unknown): string | null {
 
 export function boolLabel(value: unknown): string | null {
     if (value === undefined || value === null) return null;
-    return value ? "بله" : "خیر";
+    return value ? t("common.yes") : t("common.no");
 }

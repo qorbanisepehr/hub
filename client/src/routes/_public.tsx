@@ -5,6 +5,7 @@ import { Logo } from "@/components/navigation";
 import { useBranding } from "@/features/settings/hooks/use-branding";
 import { ensureFormOptions } from "@/features/form-options/hooks/use-form-options";
 import { queryClient } from "@/lib/query-client";
+import { t } from "@/lib/i18n";
 import { COMPANY_NAME } from "@/lib/brand";
 
 /**
@@ -43,7 +44,7 @@ function PublicLayout() {
                             </span>
                         </div>
                         <p className="text-sm text-muted-foreground">
-                            تمامی حقوق محفوظ است &copy; {CURRENT_YEAR}
+                            {t("common.copyright")} &copy; {CURRENT_YEAR}
                         </p>
                     </div>
                 </div>

@@ -1,13 +1,12 @@
 import { useEffect } from "react";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, getRouteApi } from "@tanstack/react-router";
 import { IconHash, IconPlus, IconRefresh, IconUserCog } from "@tabler/icons-react";
-import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
-import { deleteRole, fetchRoles, toggleRole } from "@/features/rbac/api";
+import { t } from "@/lib/i18n";
+import { useQueryClient } from "@tanstack/react-query";
+import type { RoleListParams } from "@/features/rbac/api";
 import { RoleRowActions, getRoleColumns } from "@/features/rbac/columns";
-import { getApiError } from "@/lib/error-utils";
 import { PERMISSIONS } from "@/lib/permissions";
 import {
     DataTablePage,
@@ -22,6 +21,11 @@ import {
     useDataTableUrlState,
 } from "@/hooks/use-data-table-page";
 import { roleKeys } from "@/lib/query-keys";
+import {
+    useDeleteRole,
+    useRolesList,
+    useToggleRole,
+} from "@/features/rbac/hooks/use-roles";
 
 const route = getRouteApi("/protected/roles");
 
@@ -57,54 +61,24 @@ export function RolesPage() {
     const activeIsActive = url.activeValue("is_active");
     const { ensurePageInRange } = url;
 
-    const { data, isLoading, isError, isFetching } = useQuery({
-        queryKey: roleKeys.list({
-            page: url.pagination.pageIndex + 1,
-            per_page: url.pagination.pageSize,
-            sort: url.activeSort?.id,
-            order: url.activeSort?.desc ? "desc" : "asc",
-            filter: url.globalFilter,
-            is_active: activeIsActive,
-        }),
-        queryFn: async () => {
-            const { data: response } = await fetchRoles({
-                page: url.pagination.pageIndex + 1,
-                per_page: url.pagination.pageSize,
-                sort: url.activeSort?.id,
-                order: url.activeSort?.desc ? "desc" : "asc",
-                filter: url.globalFilter || undefined,
-                is_active:
-                    activeIsActive === "true"
-                        ? true
-                        : activeIsActive === "false"
-                          ? false
-                          : undefined,
-            });
-            return response;
-        },
-    });
+        const listParams: RoleListParams = {
+        page: url.pagination.pageIndex + 1,
+        per_page: url.pagination.pageSize,
+        sort: url.activeSort?.id,
+        order: url.activeSort?.desc ? "desc" : "asc",
+        filter: url.globalFilter || undefined,
+        is_active:
+            activeIsActive === "true"
+                ? true
+                : activeIsActive === "false"
+                  ? false
+                  : undefined,
+    };
 
-    const toggleMutation = useMutation({
-        mutationFn: (id: number) => toggleRole(id),
-        onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: roleKeys.all });
-            toast.success("وضعیت نقش به‌روزرسانی شد");
-        },
-        onError: (err: unknown) => {
-            toast.error(getApiError(err));
-        },
-    });
+    const { data, isLoading, isError, isFetching } = useRolesList(listParams);
 
-    const deleteMutation = useMutation({
-        mutationFn: (id: number) => deleteRole(id),
-        onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: roleKeys.all });
-            toast.success("نقش حذف شد");
-        },
-        onError: (err: unknown) => {
-            toast.error(getApiError(err));
-        },
-    });
+    const toggleMutation = useToggleRole();
+    const deleteMutation = useDeleteRole();
 
     const columns = getRoleColumns({
         onToggle: (role) => toggleMutation.mutate(role.id),
@@ -135,16 +109,16 @@ export function RolesPage() {
             meta={meta}
             isLoading={isLoading}
             isError={isError}
-            title="لیست نقش‌ها"
-            totalLabel="نقش"
+            title={t("rbac.roles.listTitle")}
+            totalLabel={t("rbac.roles.unit")}
             icon={IconUserCog}
             header={
                 <ListPageHeader
-                    title="نقش‌ها"
-                    description="مدیریت نقش‌ها و سطوح دسترسی"
+                    title={t("rbac.roles.heading")}
+                    description={t("rbac.roles.headingDescription")}
                     actions={[
                         {
-                            label: "نقش جدید",
+                            label: t("rbac.roles.newRole"),
                             icon: <IconPlus className="size-4" />,
                             href: "/roles/create",
                             permission: PERMISSIONS.ROLE_CREATE,
@@ -152,7 +126,7 @@ export function RolesPage() {
                     ]}
                 />
             }
-            searchPlaceholder="جستجوی نقش..."
+            searchPlaceholder={t("rbac.roles.searchPlaceholder")}
             globalFilter={url.globalFilter}
             onGlobalFilterChange={url.onGlobalFilterChange}
             columnFilters={url.columnFilters}
@@ -160,18 +134,18 @@ export function RolesPage() {
             filterFields={[
                 {
                     id: "is_active",
-                    label: "وضعیت",
+                    label: t("rbac.fields.status"),
                     type: "select",
                     options: [
-                        { label: "فعال", value: "true" },
-                        { label: "غیرفعال", value: "false" },
+                        { label: t("common.active"), value: "true" },
+                        { label: t("common.inactive"), value: "false" },
                     ],
                 },
             ]}
             actions={[
                 {
                     id: "refresh",
-                    label: "بازخوانی",
+                    label: t("rbac.shared.refresh"),
                     icon: IconRefresh,
                     onClick: () =>
                         queryClient.invalidateQueries({
@@ -187,7 +161,7 @@ export function RolesPage() {
                     nativeButton={false}
                     render={<Link to="/roles/create" />}
                 >
-                    اولین نقش را ایجاد کنید
+                    {t("rbac.roles.emptyAction")}
                 </Button>
             }
             onRetry={() =>
@@ -215,8 +189,8 @@ export function RolesPage() {
                                 badges={[
                                     {
                                         label: role.is_active
-                                            ? "فعال"
-                                            : "غیرفعال",
+                                            ? t("common.active")
+                                            : t("common.inactive"),
                                         tone: role.is_active
                                             ? "success"
                                             : "secondary",

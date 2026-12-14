@@ -1,7 +1,5 @@
 import { useState } from "react";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { toast } from "sonner";
 import {
     IconLink,
     IconLoader2,
@@ -20,10 +18,9 @@ import {
 } from "@/components/ui/card";
 import { SectionRow } from "@/components/shared/section-row";
 import { ConfirmDeleteButton } from "@/components/ui/confirm-delete-button";
-import { updateEmployee } from "@/features/employees/api";
 import { UserSearchSelect } from "@/features/rbac/components/user-search-select";
-import { employeeKeys } from "@/lib/query-keys";
-import { getApiError } from "@/lib/error-utils";
+import { t } from "@/lib/i18n";
+import { useLinkEmployeeUser } from "@/features/employees/hooks/use-employees";
 import type { Employee } from "@/features/employees/types";
 import type { UserListItem } from "@/features/rbac/types";
 
@@ -33,31 +30,21 @@ import type { UserListItem } from "@/features/rbac/types";
  * select/create/unlink behaviour is available in both places.
  */
 export function LinkedUserSection({ employee }: { employee: Employee }) {
-    const queryClient = useQueryClient();
     const [editing, setEditing] = useState(false);
     const [selected, setSelected] = useState<UserListItem | null>(null);
 
-    const updateMutation = useMutation({
-        mutationFn: (userId: number | null) =>
-            updateEmployee(employee.id, { user_id: userId }),
-        onSuccess: () => {
-            queryClient.invalidateQueries({
-                queryKey: employeeKeys.detail(employee.id),
-            });
-            toast.success("کاربر مرتبط به‌روزرسانی شد");
-            setEditing(false);
-            setSelected(null);
-        },
-        onError: (error: unknown) => {
-            toast.error(getApiError(error));
-        },
-    });
+    const updateMutation = useLinkEmployeeUser(employee.id);
 
     const user = employee.user;
 
     const handleSave = () => {
         if (selected) {
-            updateMutation.mutate(selected.id);
+            updateMutation.mutate(selected.id, {
+                onSuccess: () => {
+                    setEditing(false);
+                    setSelected(null);
+                },
+            });
         }
     };
 
@@ -66,10 +53,10 @@ export function LinkedUserSection({ employee }: { employee: Employee }) {
             <CardHeader>
                 <CardTitle className="flex items-center gap-2">
                     <IconUser className="size-5" />
-                    کاربر سیستمی مرتبط
+                    {t("employees.sections.linkedUser")}
                 </CardTitle>
                 <CardDescription>
-                    اطلاعات حساب کاربری متصل به این کارمند
+                    {t("employees.linkedUser.description")}
                 </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
@@ -77,21 +64,21 @@ export function LinkedUserSection({ employee }: { employee: Employee }) {
                     <>
                         <div className="grid gap-6 md:grid-cols-2">
                             <div className="divide-y">
-                                <SectionRow label="نام" value={user.name} />
+                                <SectionRow label={t("employees.fields.firstName")} value={user.name} />
                                 <SectionRow
-                                    label="ایمیل"
+                                    label={t("employees.fields.email")}
                                     value={
                                         <span dir="ltr">{user.email}</span>
                                     }
                                 />
                                 <SectionRow
-                                    label="تلفن"
+                                    label={t("employees.fields.phone")}
                                     value={user.phone ?? "—"}
                                 />
                             </div>
                             <div className="divide-y">
                                 <SectionRow
-                                    label="نام کاربری"
+                                    label={t("employees.fields.username")}
                                     value={
                                         <span dir="ltr">
                                             {user.username ?? "—"}
@@ -99,7 +86,7 @@ export function LinkedUserSection({ employee }: { employee: Employee }) {
                                     }
                                 />
                                 <SectionRow
-                                    label="نقش فعال"
+                                    label={t("common.activeRole")}
                                     value={
                                         user.active_role ? (
                                             <Badge variant="secondary">
@@ -118,7 +105,7 @@ export function LinkedUserSection({ employee }: { employee: Employee }) {
                                 size="sm"
                                 onClick={() => setEditing(true)}
                             >
-                                تغییر کاربر
+                                {t("employees.linkedUser.changeUser")}
                             </Button>
                             <Button
                                 variant="outline"
@@ -132,7 +119,7 @@ export function LinkedUserSection({ employee }: { employee: Employee }) {
                                 }
                             >
                                 <IconUser className="size-4" />
-                                مشاهده کاربر
+                                {t("employees.linkedUser.viewUser")}
                             </Button>
                             <Button
                                 variant="outline"
@@ -146,14 +133,22 @@ export function LinkedUserSection({ employee }: { employee: Employee }) {
                                 }
                             >
                                 <IconSettings className="size-4" />
-                                مدیریت نقش‌ها
+                                {t("employees.linkedUser.manageRoles")}
                             </Button>
                             <div className="flex-1" />
                             <ConfirmDeleteButton
-                                onConfirm={() => updateMutation.mutate(null)}
+                                onConfirm={() =>
+                                    updateMutation.mutate(null, {
+                                        onSuccess: () => {
+                                            setEditing(false);
+                                            setSelected(null);
+                                        },
+                                    })
+                                }
                                 isPending={updateMutation.isPending}
-                                label="عدم اتصال"
-                                confirmLabel="قطع اتصال کاربر"
+                                label={t("employees.linkedUser.disconnect")}
+                                confirmLabel={t("employees.linkedUser.disconnectConfirm")}
+                                message={t("employees.linkedUser.disconnectMessage")}
                                 variant="ghost"
                                 size="sm"
                             />
@@ -163,8 +158,7 @@ export function LinkedUserSection({ employee }: { employee: Employee }) {
                     <>
                         {!user && (
                             <p className="text-sm text-muted-foreground">
-                                کاربر سیستمی متصل نیست. از این بخش می‌توانید
-                                کاربری را انتخاب یا کاربر جدیدی بسازید.
+                                {t("employees.linkedUser.notConnectedHint")}
                             </p>
                         )}
                         <div className="max-w-md">
@@ -175,7 +169,7 @@ export function LinkedUserSection({ employee }: { employee: Employee }) {
                                 }
                                 onChange={setSelected}
                                 hasEmployee={editing ? undefined : false}
-                                placeholder="انتخاب کاربر..."
+                                placeholder={t("employees.form.userPlaceholder")}
                             />
                         </div>
                         <div className="flex items-center gap-2">
@@ -188,7 +182,7 @@ export function LinkedUserSection({ employee }: { employee: Employee }) {
                                 ) : (
                                     <IconLink className="size-4" />
                                 )}
-                                اتصال کاربر
+                                {t("employees.linkedUser.connectUser")}
                             </Button>
                             {editing && (
                                 <Button
@@ -198,7 +192,7 @@ export function LinkedUserSection({ employee }: { employee: Employee }) {
                                         setSelected(null);
                                     }}
                                 >
-                                    انصراف
+                                    {t("common.cancel")}
                                 </Button>
                             )}
                         </div>

@@ -1,4 +1,15 @@
-"use client"
+/**
+ * Vendored from ReUI (reui.io) — copied into this tree, never installed
+ * from npm. It will never update itself: upstream fixes are hand-ported,
+ * and each port gets a note appended to this block.
+ *
+ * In-tree since: 0526003a (2026-10-28, external-systems UI).
+ * Upstream version at copy time: not recorded — treat as an untagged
+ * snapshot and diff against a fresh ReUI export before porting.
+ * Known local touches: RTL handling + Persian color-name helpers (8b7fb59e); never exhaustively
+ * diffed against upstream.
+ * Fate: stays in-tree — feeds the two branding color inputs (form-fields).
+ */
 
 // Title: Color Picker
 // Description: Shadcn color picker with a saturation area, hue, alpha and channel sliders, a hue wheel, HEX, RGB, HSL, HSB and OKLCH fields, swatches and an eye dropper.
@@ -20,7 +31,7 @@ import type {
   PointerEvent as ReactPointerEvent,
   Ref,
 } from "react"
-import { cn } from "cn"
+import { cn } from "@/lib/utils"
 import { flushSync } from "react-dom"
 
 import { Button } from "@/components/ui/button"
@@ -849,6 +860,50 @@ function nameColor(color: ColorPickerColor) {
   const tone = chroma < 0.07 ? "grayish " : chroma > 0.2 ? "vibrant " : ""
   const shade = l < 0.45 ? "dark " : l > 0.82 ? "light " : ""
   return `${shade}${tone}${name}`
+}
+
+/** Words a localized color namer needs — see `nameColorLocalized`. */
+export type ColorNamerWords = {
+  /** Hue names keyed by their OKLCH upper bound, ascending; first is fallback. */
+  hues: Array<[number, string]>
+  /** Achromatic ramp from darkest to lightest. */
+  achromatic: [string, string, string, string, string]
+  brown: string
+  olive: string
+  /** Grayish / vibrant tone words. */
+  tones: [string, string]
+  /** Dark / light shade words. */
+  shades: [string, string]
+  /** English prefixes ("dark vibrant blue"); Persian suffixes («آبی پررنگ تیره»). */
+  order: "prefix" | "suffix"
+}
+
+/**
+ * Localized twin of the English `nameColor`: the same OKLCH thresholds, with
+ * words and word order supplied by the caller, so a Persian config names a
+ * color «آبی پررنگ تیره» instead of "dark vibrant blue".
+ */
+export function nameColorLocalized(
+  color: ColorPickerColor,
+  words: ColorNamerWords
+): string {
+  const [lightness, chroma, hue] = toSpace(color, "oklch")
+  const l = lightness / 100
+  if (chroma < 0.025) {
+    if (l < 0.2) return words.achromatic[0]
+    if (l < 0.45) return words.achromatic[1]
+    if (l < 0.75) return words.achromatic[2]
+    return l < 0.95 ? words.achromatic[3] : words.achromatic[4]
+  }
+  let name = words.hues.find(([end]) => hue < end)?.[1] ?? words.hues[0][1]
+  if (l < 0.6 && hue >= 40 && hue < 100) name = words.brown
+  else if (l < 0.6 && hue >= 100 && hue < 135) name = words.olive
+  const tone = chroma < 0.07 ? words.tones[0] : chroma > 0.2 ? words.tones[1] : ""
+  const shade = l < 0.45 ? words.shades[0] : l > 0.82 ? words.shades[1] : ""
+  if (words.order === "prefix") {
+    return `${shade}${tone}${name}`.trim()
+  }
+  return [name, tone, shade].filter(Boolean).join(" ")
 }
 
 export const DEFAULT_COLOR_PICKER_I18N: ColorPickerI18nConfig = {

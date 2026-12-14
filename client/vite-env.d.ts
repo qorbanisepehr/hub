@@ -17,10 +17,14 @@ interface Window {
         logotype_url: string | null;
         favicon_url: string | null;
         og_image_url: string | null;
-        logo_svg?: string | null;
-        logotype_svg?: string | null;
+        logo_is_svg?: boolean | null;
+        logotype_is_svg?: boolean | null;
         primary_color: string;
         secondary_color: string;
+        radius?: string;
+        density?: string;
+        font?: string;
+        theme_url?: string;
         version: number;
     };
 }

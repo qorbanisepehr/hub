@@ -1,29 +1,26 @@
 import { useState } from "react";
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import {
     IconCheck,
     IconLoader2,
     IconMasksTheater,
     IconPlus,
 } from "@tabler/icons-react";
-import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { EmptyState } from "@/components/layout";
-import {
-    fetchUserRoles,
-    assignUserRole,
-    removeUserRole,
-    switchActiveRole,
-} from "@/features/rbac/api";
-import { getApiError } from "@/lib/error-utils";
+import { t } from "@/lib/i18n";
 import { RoleSearchSelect } from "@/features/rbac/components/role-search-select";
+import {
+    useAssignUserRole,
+    useRemoveUserRole,
+    useSwitchActiveRole,
+    useUserRoles,
+} from "@/features/rbac/hooks/use-users";
 import { PermissionGuard } from "@/features/auth/components/permission-guard";
 import { PERMISSIONS } from "@/lib/permissions";
 import { ConfirmDeleteButton } from "@/components/ui/confirm-delete-button";
-import { userKeys } from "@/lib/query-keys";
 import type { Role } from "@/features/rbac/types";
 
 type UserRoleManagerProps = {
@@ -35,66 +32,29 @@ export function UserRoleManager({
     userId,
     onRolesChanged,
 }: UserRoleManagerProps) {
-    const queryClient = useQueryClient();
     const [selectedRoleId, setSelectedRoleId] = useState<number | null>(null);
 
-    const { data: userRoles, isLoading: rolesLoading } = useQuery({
-        queryKey: userKeys.roles(userId),
-        queryFn: async () => {
-            const { data } = await fetchUserRoles(userId);
-            return data;
-        },
-    });
+    const { data: userRoles, isLoading: rolesLoading } = useUserRoles(userId);
 
-    const assignMutation = useMutation({
-        mutationFn: ({ roleId, active }: { roleId: number; active: boolean }) =>
-            assignUserRole(userId, roleId, active),
-        onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: userKeys.roles(userId) });
-            queryClient.invalidateQueries({ queryKey: userKeys.all });
-            queryClient.invalidateQueries({ queryKey: userKeys.detail(userId) });
-            setSelectedRoleId(null);
-            toast.success("نقش با موفقیت تخصیص داده شد");
-            onRolesChanged?.();
-        },
-        onError: (err) => {
-            toast.error(getApiError(err));
-        },
-    });
+    const assignMutation = useAssignUserRole(userId);
+    const removeMutation = useRemoveUserRole(userId);
+    const switchMutation = useSwitchActiveRole(userId);
 
-    const removeMutation = useMutation({
-        mutationFn: (roleId: number) => removeUserRole(userId, roleId),
-        onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: userKeys.roles(userId) });
-            queryClient.invalidateQueries({ queryKey: userKeys.all });
-            queryClient.invalidateQueries({ queryKey: userKeys.detail(userId) });
-            toast.success("نقش از کاربر حذف شد");
-            onRolesChanged?.();
-        },
-        onError: (err) => {
-            toast.error(getApiError(err));
-        },
-    });
-
-    const switchMutation = useMutation({
-        mutationFn: (roleId: number) => switchActiveRole(userId, roleId),
-        onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: userKeys.roles(userId) });
-            queryClient.invalidateQueries({ queryKey: userKeys.all });
-            queryClient.invalidateQueries({ queryKey: userKeys.detail(userId) });
-            toast.success("نقش فعال تغییر کرد");
-            onRolesChanged?.();
-        },
-        onError: (err) => {
-            toast.error(getApiError(err));
-        },
-    });
+    const notifyRolesChanged = () => onRolesChanged?.();
 
     const assignedRoleIds = new Set(userRoles?.roles?.map((r) => r.id) ?? []);
 
     const handleAssign = () => {
         if (!selectedRoleId) return;
-        assignMutation.mutate({ roleId: selectedRoleId, active: false });
+        assignMutation.mutate(
+                    { roleId: selectedRoleId, active: false },
+                    {
+                        onSuccess: () => {
+                            setSelectedRoleId(null);
+                            notifyRolesChanged();
+                        },
+                    },
+                );
     };
 
     if (rolesLoading) {
@@ -137,6 +97,10 @@ export function UserRoleManager({
                                                     onClick={() =>
                                                         switchMutation.mutate(
                                                             role.id,
+                                                            {
+                                                                onSuccess:
+                                                                    notifyRolesChanged,
+                                                            },
                                                         )
                                                     }
                                                     className="cursor-pointer"
@@ -152,7 +116,9 @@ export function UserRoleManager({
                                     <div className="relative flex items-center gap-1">
                                         <ConfirmDeleteButton
                                             onConfirm={() =>
-                                                removeMutation.mutate(role.id)
+                                                removeMutation.mutate(role.id, {
+                                                    onSuccess: notifyRolesChanged,
+                                                })
                                             }
                                             isPending={removeMutation.isPending}
                                             iconOnly
@@ -167,7 +133,7 @@ export function UserRoleManager({
                 ) : (
                     <EmptyState
                         icon={IconMasksTheater}
-                        message="هیچ نقشی تخصیص داده نشده است"
+                        message={t("rbac.shared.noRoleAssigned")}
                         variant="compact"
                     />
                 )}
@@ -182,7 +148,7 @@ export function UserRoleManager({
                                 setSelectedRoleId(role?.id ?? null)
                             }
                             excludeIds={[...assignedRoleIds]}
-                            placeholder="انتخاب نقش..."
+                            placeholder={t("rbac.users.selectRolePlaceholder")}
                             className="w-full"
                         />
                         <Button
@@ -197,7 +163,7 @@ export function UserRoleManager({
                             ) : (
                                 <IconPlus className="size-4" />
                             )}
-                            تخصیص
+                            {t("rbac.users.assign")}
                         </Button>
                     </div>
                 </PermissionGuard>

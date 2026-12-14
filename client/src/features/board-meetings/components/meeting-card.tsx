@@ -4,8 +4,11 @@ import { IconCalendarStats, IconUsers } from "@tabler/icons-react";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { toPersianDate } from "@/lib/date-format";
+import { t } from "@/lib/i18n";
+import { toPersianDigits } from "@/lib/jalali";
 
-import type { AgentActivity } from "@/lib/run-activity";
+import type { AgentActivity } from "@/lib/realtime/run-activity";
+import { TagBadge } from "@/features/tags/components/tag-badge";
 import type { BoardMeetingDto } from "../types";
 import { MeetingRunState } from "./meeting-run-state";
 
@@ -38,7 +41,7 @@ export function MeetingCard({
             <Card className="h-full gap-3 transition-colors hover:border-ring">
                 <CardHeader className="gap-1">
                     <CardTitle className="flex flex-wrap items-center justify-between gap-2 text-sm">
-                        <span>{meeting.registry_label}</span>
+                        <span>{toPersianDigits(meeting.registry_label)}</span>
                         <span className="inline-flex items-center gap-1.5 text-xs font-normal text-muted-foreground">
                             <MeetingRunState
                                 hasSummary={meeting.has_summary}
@@ -58,19 +61,21 @@ export function MeetingCard({
                         </p>
                     ) : (
                         <p className="text-sm text-muted-foreground/60">
-                            بدون عنوان
+                            {t("boardMeetings.card.untitled")}
                         </p>
                     )}
 
                     <div className="mt-auto flex flex-wrap items-center gap-2">
                         <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
                             <IconUsers className="size-3.5" />
-                            {meeting.attendee_count.toLocaleString("fa-IR")} حاضر
+                            {meeting.attendee_count.toLocaleString("fa-IR")} {t("boardMeetings.card.attendeesShort")}
                         </span>
                         {visibleTags.map((tag) => (
-                            <Badge key={tag.slug} variant="outline">
-                                {tag.name}
-                            </Badge>
+                            <TagBadge
+                                key={tag.slug}
+                                name={tag.name}
+                                color={tag.color}
+                            />
                         ))}
                         {hiddenTagCount > 0 && (
                             <Badge variant="secondary">

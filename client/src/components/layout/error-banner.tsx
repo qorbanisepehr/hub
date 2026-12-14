@@ -1,4 +1,5 @@
 import { cn } from "@/lib/utils";
+import { t } from "@/lib/i18n";
 import { IconAlertTriangle } from "@tabler/icons-react";
 
 /**
@@ -14,7 +15,7 @@ export function ErrorBanner({
     message,
     errors,
     onRetry,
-    retryLabel = "تلاش مجدد",
+    retryLabel = t("common.retry"),
     className,
 }: {
     /** Single message (error banner usage). */

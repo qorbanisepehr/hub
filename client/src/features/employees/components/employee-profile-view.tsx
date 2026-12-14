@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef } from "react";
+import { useCallback, useEffect, useMemo, useRef } from "react";
 import { Tabs, TabsContent } from "@/components/ui/tabs";
 import { SectionTabNav } from "@/components/wizards/section-tab-nav";
 import { useWizardState } from "@/components/wizards";
@@ -20,7 +20,7 @@ import { useRowDocsFeedback } from "@/features/documents/hooks/use-row-docs-feed
 import {
     educationRowLabel,
     EDUCATION_ROW_DOC_CATEGORIES,
-} from "@/features/questionnaire/education-docs";
+} from "@/components/person-forms/education-docs";
 import { QuestionnaireDocumentPreview } from "@/components/documents";
 import { PersonalInfoView } from "@/components/section-views/personal-info-view";
 import { ContactInfoView } from "@/components/section-views/contact-info-view";
@@ -36,7 +36,9 @@ import { SocialInsuranceView } from "./views/social-insurance-view";
 import { ContractsView } from "./views/contracts-view";
 import { FinancialView } from "./views/financial-view";
 import { SupplementaryInsuranceView } from "./views/supplementary-insurance-view";
-import { DOC_CATEGORY_SLUGS } from "@/features/questionnaire/constants";
+import {
+    DOC_CATEGORY_SLUGS,
+} from "@/components/documents/constants";
 import { FileThumbnail } from "@/components/ui/file-thumbnail";
 import { useDocumentPreview } from "@/hooks/use-document-preview";
 
@@ -93,48 +95,61 @@ export function EmployeeProfileView({
         DOC_CATEGORY_SLUGS.PERSONNEL_PHOTO,
     )[0];
 
-    const { openPreview } = useDocumentPreview(
-        personnelPhoto ? [personnelPhoto] : [],
+    // Stable array identity: useDocumentPreview's callbacks close over it,
+    // so an inline literal here would churn them (and the sectionViews memo
+    // below) on every render.
+    const previewDocs = useMemo(
+        () => (personnelPhoto ? [personnelPhoto] : []),
+        [personnelPhoto],
     );
 
-    const sectionData: Record<string, Record<string, unknown>> = {
-        personal_info: {
-            ...employee.section_personal,
-            first_name: employee.first_name ?? "",
-            last_name: employee.last_name ?? "",
-            id_number: employee.id_number ?? "",
-            gender: employee.gender ?? "",
-            birth_date: employee.birth_date ?? "",
-            marital_status: employee.marital_status ?? "",
-        },
-        contact_info: {
-            ...employee.section_contact_address,
-            email: employee.email ?? "",
-            mobile: employee.mobile ?? "",
-        },
-        education: employee.section_education ?? {},
-        work_experience: employee.section_work_experience ?? {},
-        skills: employee.section_skills ?? {},
-        training: employee.section_training ?? {},
-        additional_info: employee.section_additional_info ?? {},
-        dependents: employee.section_dependents ?? {},
-        document_inquiries: employee.section_document_inquiries ?? {},
-    };
+    const { openPreview } = useDocumentPreview(previewDocs);
 
-    function docsFor(key: string) {
-        return (
-            EMPLOYEE_SECTION_DOCS.find(
-                (entry) => entry.key === key,
-            )?.slugs.flatMap((slug) => getDocumentsBySlug(slug)) ?? []
-        );
-    }
+    // Built once per employee snapshot: a fresh literal each render would
+    // defeat the sectionViews memo below, which lists it as a dependency.
+    const sectionData = useMemo<Record<string, Record<string, unknown>>>(
+        () => ({
+            personal_info: {
+                ...employee.section_personal,
+                first_name: employee.first_name ?? "",
+                last_name: employee.last_name ?? "",
+                id_number: employee.id_number ?? "",
+                gender: employee.gender ?? "",
+                birth_date: employee.birth_date ?? "",
+                marital_status: employee.marital_status ?? "",
+            },
+            contact_info: {
+                ...employee.section_contact_address,
+                email: employee.email ?? "",
+                mobile: employee.mobile ?? "",
+            },
+            education: employee.section_education ?? {},
+            work_experience: employee.section_work_experience ?? {},
+            skills: employee.section_skills ?? {},
+            training: employee.section_training ?? {},
+            additional_info: employee.section_additional_info ?? {},
+            dependents: employee.section_dependents ?? {},
+            document_inquiries: employee.section_document_inquiries ?? {},
+        }),
+        [employee],
+    );
 
-    const docExtra = (key: string) => (
-        <QuestionnaireDocumentPreview
-            documents={docsFor(key)}
-            variant="compact"
-            className={DOC_EXTRA_CLASS}
-        />
+    const docsFor = useCallback(
+        (key: string) =>
+            EMPLOYEE_SECTION_DOCS.find((entry) => entry.key === key)
+                ?.slugs.flatMap((slug) => getDocumentsBySlug(slug)) ?? [],
+        [getDocumentsBySlug],
+    );
+
+    const docExtra = useCallback(
+        (key: string) => (
+            <QuestionnaireDocumentPreview
+                documents={docsFor(key)}
+                variant="compact"
+                className={DOC_EXTRA_CLASS}
+            />
+        ),
+        [docsFor],
     );
 
     // Rebuilt only when the employee snapshot or its documents change — the
@@ -233,8 +248,15 @@ export function EmployeeProfileView({
                 />
             ),
         }),
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-        [employee, personnelPhoto, educationMissing],
+        [
+            employee,
+            sectionData,
+            personnelPhoto,
+            educationMissing,
+            openPreview,
+            docExtra,
+            getDocumentsBySlug,
+        ],
     );
 
     const renderTab = (key: string) => {

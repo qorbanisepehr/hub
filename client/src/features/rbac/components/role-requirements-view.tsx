@@ -12,9 +12,11 @@ import {
 
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
+import { EmptyState } from "@/components/layout";
 import {
     useFormOptionsByGroup,
 } from "@/features/form-options/hooks/use-form-options";
+import { t } from "@/lib/i18n";
 import { EDUCATION_LEVELS } from "@/features/rbac/constants";
 import type { RoleRequirements } from "@/features/rbac/types";
 
@@ -99,15 +101,15 @@ export function RoleRequirementsView({
 
     if (!hasRequirements) {
         return (
-            <div className="flex flex-col items-center justify-center py-10 text-center">
-                <IconCircleX className="mb-2 size-8 text-muted-foreground/40" />
-                <p className="text-sm font-medium text-card-foreground">
-                    شرایط احرازی ثبت نشده است.
+            <EmptyState
+                icon={IconCircleX}
+                message={t("rbac.requirements.emptyTitle")}
+                variant="compact"
+            >
+                <p className="mt-1 text-xs">
+                    {t("rbac.requirements.emptyHint")}
                 </p>
-                <p className="mt-1 text-xs text-muted-foreground">
-                    این نقش محدودیت تحصیلی، سابقه یا مهارتی ندارد.
-                </p>
-            </div>
+            </EmptyState>
         );
     }
 
@@ -115,42 +117,50 @@ export function RoleRequirementsView({
         <div className="space-y-2">
             <RequirementRow
                 icon={<IconSchool />}
-                label="حداقل مقطع تحصیلی"
+                label={t("rbac.requirements.minEducation")}
             >
                 {requirements?.min_education != null
                     ? (EDUCATION_LEVELS[requirements.min_education] ??
                       requirements.min_education)
-                    : "تعیین نشده"}
+                    : t("rbac.requirements.unset")}
             </RequirementRow>
 
             <RequirementRow
                 icon={<IconBriefcase />}
-                label="حداقل سابقه کار"
+                label={t("rbac.requirements.experienceLabel")}
             >
                 <span>
-                    مرتبط:{" "}
-                    {requirements?.min_related_experience_years != null
-                        ? `${requirements.min_related_experience_years} سال`
-                        : "تعیین نشده"}
+                    {t("rbac.requirements.relatedYears", {
+                        value:
+                            requirements?.min_related_experience_years != null
+                                ? t("rbac.requirements.yearsUnit", {
+                                      n: requirements.min_related_experience_years,
+                                  })
+                                : t("rbac.requirements.unset"),
+                    })}
                 </span>
                 <span className="mx-2 text-muted-foreground">•</span>
                 <span>
-                    غیرمرتبط:{" "}
-                    {requirements?.min_unrelated_experience_years != null
-                        ? `${requirements.min_unrelated_experience_years} سال`
-                        : "تعیین نشده"}
+                    {t("rbac.requirements.unrelatedYears", {
+                        value:
+                            requirements?.min_unrelated_experience_years != null
+                                ? t("rbac.requirements.yearsUnit", {
+                                      n: requirements.min_unrelated_experience_years,
+                                  })
+                                : t("rbac.requirements.unset"),
+                    })}
                 </span>
             </RequirementRow>
 
             {(fieldOfStudyLabels.length > 0 || requirements?.min_education != null) && (
                 <RequirementRow
                     icon={<IconBook2 />}
-                    label="رشته تحصیلی"
+                    label={t("rbac.requirements.fieldOfStudy")}
                 >
                     {fieldOfStudyLabels.length > 0 ? (
                         <ChipList items={fieldOfStudyLabels} />
                     ) : (
-                        "همه رشته‌ها"
+                        t("rbac.requirements.allFields")
                     )}
                 </RequirementRow>
             )}
@@ -158,7 +168,7 @@ export function RoleRequirementsView({
             {(requirements?.required_skills?.length ?? 0) > 0 && (
                 <RequirementRow
                     icon={<IconChecklist />}
-                    label="مهارت‌های لازم"
+                    label={t("rbac.requirements.requiredSkills")}
                 >
                     <ChipList items={requirements!.required_skills!} />
                 </RequirementRow>
@@ -167,7 +177,7 @@ export function RoleRequirementsView({
             {(requirements?.preferred_skills?.length ?? 0) > 0 && (
                 <RequirementRow
                     icon={<IconChecklist />}
-                    label="مهارت‌های ترجیحی"
+                    label={t("rbac.requirements.preferredSkills")}
                 >
                     <ChipList items={requirements!.preferred_skills!} />
                 </RequirementRow>
@@ -176,7 +186,7 @@ export function RoleRequirementsView({
             {(requirements?.certifications?.length ?? 0) > 0 && (
                 <RequirementRow
                     icon={<IconAward />}
-                    label="گواهینامه‌ها"
+                    label={t("rbac.requirements.certifications")}
                 >
                     <ChipList items={requirements!.certifications!} />
                 </RequirementRow>

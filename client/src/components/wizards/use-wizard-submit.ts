@@ -15,6 +15,7 @@ import {
     type ValidationSection,
 } from "@/lib/validation-helpers";
 import type { FormMetaWriter } from "@/types/form-types";
+import { t } from "@/lib/i18n";
 
 type SubmitGuard = {
     /** Returns non-empty error messages to block the final submit. */
@@ -102,7 +103,7 @@ export function useWizardSubmit({
         const validation = validateSubmit(form.state.values);
         if (!validation.success) {
             setSubmitErrors(validation.errors);
-            toast.error("لطفاً خطاهای زیر را اصلاح کنید.");
+            toast.error(t("employees.profile.wizard.fixErrorsFirst"));
             return;
         }
 
@@ -127,7 +128,7 @@ export function useWizardSubmit({
 
         if (result.success && documentErrors.length === 0) {
             clearInjectedErrors();
-            toast.success("همه فیلدهای الزامی تکمیل شده‌اند.");
+            toast.success(t("employees.profile.wizard.allComplete"));
             return;
         }
 
@@ -150,23 +151,34 @@ export function useWizardSubmit({
             scrollToFirstInvalidField();
         }
 
+        const faCurrent = currentCount.toLocaleString("fa-IR");
+        const faOther = otherCount.toLocaleString("fa-IR");
         const inThisSection =
             currentCount > 0
-                ? `${currentCount} خطا در این بخش${
-                      otherCount > 0
-                          ? ` و ${otherCount} خطا در سایر بخش‌ها`
-                          : ""
-                  }`
-                : `${otherCount} خطا در سایر بخش‌ها وجود دارد`;
+                ? t("employees.profile.wizard.errorsInThisSection", {
+                      count: faCurrent,
+                  }) +
+                  (otherCount > 0
+                      ? t("employees.profile.wizard.andErrorsElsewhere", {
+                            count: faOther,
+                        })
+                      : "")
+                : t("employees.profile.wizard.errorsElsewhere", {
+                      count: faOther,
+                  });
         const hint = reviewStepLabel
             ? currentCount > 0
-                ? ` (در «${reviewStepLabel}» قابل مشاهده است).`
-                : ` که در «${reviewStepLabel}» قابل مشاهده است.`
+                ? t("employees.profile.wizard.visibleInReview", {
+                      step: reviewStepLabel,
+                  })
+                : t("employees.profile.wizard.visibleInReviewSuffix", {
+                      step: reviewStepLabel,
+                  })
             : currentCount > 0
               ? ""
               : ".";
 
-        toast.error("فیلدهای الزامی ناقص هستند", {
+        toast.error(t("employees.profile.wizard.incompleteTitle"), {
             description: `${inThisSection}${hint}`,
             duration: 5000,
         });

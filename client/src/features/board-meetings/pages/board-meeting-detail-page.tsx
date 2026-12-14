@@ -14,6 +14,7 @@ import {
 } from "@tabler/icons-react";
 
 import { Badge } from "@/components/ui/badge";
+import { t } from "@/lib/i18n";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
     Collapsible,
@@ -40,7 +41,7 @@ import { MeetingStats } from "../components/meeting-stats";
 import {
     useRunProgressChannel,
     useRunStates,
-} from "@/features/realtime/use-run-progress-channel";
+} from "@/lib/realtime/use-run-progress-channel";
 
 import { MeetingSummarySection } from "../components/meeting-summary-section";
 import { MeetingTagChips } from "../components/meeting-tag-chips";
@@ -58,6 +59,7 @@ import type {
     BoardMeetingDetailResponse,
     MeetingSummaryFieldName,
 } from "../types";
+import { toPersianDigits } from "@/lib/jalali";
 
 const route = getRouteApi("/protected/board-meetings/$meetingId");
 
@@ -166,8 +168,8 @@ export function BoardMeetingDetailPage() {
                 EXPORT_MIME_TYPES.zip,
             );
         } catch {
-            toast.error("ساخت فایل انجام نشد.", {
-                description: "لطفاً دوباره تلاش کنید.",
+            toast.error(t("boardMeetings.toasts.buildFailed"), {
+                description: t("boardMeetings.toasts.buildFailedDescription"),
             });
         } finally {
             setExportingFormat(null);
@@ -218,9 +220,9 @@ export function BoardMeetingDetailPage() {
     if (isError || !meeting) {
         return (
             <ErrorPage
-                title="جلسه یافت نشد"
+                title={t("boardMeetings.detail.notFound")}
                 homeTo="/board-meetings"
-                homeLabel="بازگشت به جلسات"
+                homeLabel={t("boardMeetings.detail.back")}
             />
         );
     }
@@ -238,13 +240,15 @@ export function BoardMeetingDetailPage() {
     return (
         <PageLayout>
             <PageHeader
-                title={`جلسه ${toPersianDate(meeting.held_on)}`}
-                description={meeting.title ?? meeting.registry_label}
+                title={t("boardMeetings.detail.title", {
+                    date: toPersianDate(meeting.held_on),
+                })}
+                description={meeting.title ?? toPersianDigits(meeting.registry_label)}
                 backTo="/board-meetings"
                 actions={[
                     {
                         icon: <IconDownload />,
-                        label: "خروجی",
+                        label: t("boardMeetings.detail.actions.export"),
                         // The permission the trigger carries is the one most of
                         // its choices share, so the button disappears exactly
                         // when nothing inside it can run — and stays visible,
@@ -253,7 +257,7 @@ export function BoardMeetingDetailPage() {
                         items: [
                             {
                                 icon: <IconAdjustments />,
-                                label: "انتخاب فرمت، قالب و بخش‌ها",
+                                label: t("boardMeetings.detail.actions.custom"),
                                 // ONE ENTRY FOR THE WHOLE SHEET. It was four: three
                                 // formats each exporting on their own, and a
                                 // "بخش‌های چاپی" that changed what all three would
@@ -271,7 +275,7 @@ export function BoardMeetingDetailPage() {
                             },
                             {
                                 icon: <IconFileZip />,
-                                label: "بستهٔ کامل (همهٔ پیوست‌ها)",
+                                label: t("boardMeetings.detail.actions.bundleFull"),
                                 onClick: () => void handleBundle(),
                                 disabled: exportingFormat !== null,
                                 // Two permissions, not one: this archive
@@ -289,7 +293,7 @@ export function BoardMeetingDetailPage() {
                     },
                     {
                         icon: <IconPencil />,
-                        label: "ویرایش",
+                        label: t("boardMeetings.detail.actions.edit"),
                         onClick: () => setIsEditing(true),
                         // The dialog itself also checks this, but the button
                         // must not offer an action the page will refuse.
@@ -313,11 +317,11 @@ export function BoardMeetingDetailPage() {
                 >
                     <TabsTrigger value="preview">
                         <IconFileText />
-                        نمای کلی
+                        {t("boardMeetings.detail.tabs.overview")}
                     </TabsTrigger>
                     <TabsTrigger value="analysis">
                         <IconRobot />
-                        تحلیل هوشمند
+                        {t("boardMeetings.detail.tabs.ai")}
                         {isRunInFlight(meeting.summary) && (
                             <Spinner className="size-3" />
                         )}
@@ -328,20 +332,21 @@ export function BoardMeetingDetailPage() {
                 */}
                     <TabsTrigger value="documents">
                         <IconFileText />
-                        اسناد و مصوبات ({documentCount.toLocaleString("fa-IR")})
+                        {t("boardMeetings.sections.documents")}{" "}
+                        ({documentCount.toLocaleString("fa-IR")})
                     </TabsTrigger>
                     {meeting.agenda.length > 0 && (
                         <TabsTrigger value="agenda">
                             <IconFileDescription />
-                            دستور جلسه (
-                            {meeting.agenda.length.toLocaleString("fa-IR")})
+                            {t("boardMeetings.sections.agenda")}{" "}
+                            ({meeting.agenda.length.toLocaleString("fa-IR")})
                         </TabsTrigger>
                     )}
                     {meeting.attendees.length > 0 && (
                         <TabsTrigger value="attendees">
                             <IconUsers />
-                            حاضرین (
-                            {meeting.attendee_count.toLocaleString("fa-IR")})
+                            {t("boardMeetings.sections.attendees")}{" "}
+                            ({meeting.attendee_count.toLocaleString("fa-IR")})
                         </TabsTrigger>
                     )}
                 </TabsList>
@@ -356,7 +361,7 @@ export function BoardMeetingDetailPage() {
                     <Card>
                         <CardHeader>
                             <CardTitle className="text-lg">
-                                خلاصهٔ صورتجلسه
+                                {t("boardMeetings.detail.tabs.summary")}
                             </CardTitle>
                         </CardHeader>
                         <CardContent>
@@ -423,7 +428,7 @@ export function BoardMeetingDetailPage() {
                         <Card>
                             <CardHeader>
                                 <CardTitle className="text-lg">
-                                    دستور جلسه
+                                    {t("boardMeetings.sections.agenda")}
                                 </CardTitle>
                             </CardHeader>
                             <CardContent>
@@ -455,7 +460,7 @@ export function BoardMeetingDetailPage() {
                         <Card>
                             <CardHeader>
                                 <CardTitle className="text-lg">
-                                    حاضرین
+                                    {t("boardMeetings.sections.attendees")}
                                 </CardTitle>
                             </CardHeader>
                             <CardContent className="flex flex-wrap gap-2">
@@ -485,6 +490,7 @@ export function BoardMeetingDetailPage() {
                 meetingId={String(meetingId)}
                 title={meeting.title}
                 minutes={meeting.minutes}
+                attendees={meeting.attendees}
                 tags={meeting.tags}
             />
         </PageLayout>
@@ -503,24 +509,26 @@ function MeetingProvenance({
     return (
         <Collapsible>
             <CollapsibleTrigger className="text-muted-foreground text-sm">
-                منبع و جزئیات ایمپورت
+                {t("boardMeetings.detail.import.title")}
             </CollapsibleTrigger>
             <CollapsibleContent>
                 <div className="text-muted-foreground mt-2 grid gap-2 text-sm sm:grid-cols-3">
                     <div>
-                        <p>منبع</p>
+                        <p>{t("boardMeetings.detail.import.source")}</p>
                         <p className="text-foreground" dir="ltr">
-                            {meeting.origin}
+                            {meeting.origin === "manual"
+                                ? t("boardMeetings.detail.import.sourceManual")
+                                : meeting.origin}
                         </p>
                     </div>
                     <div>
-                        <p>زمان ایمپورت</p>
+                        <p>{t("boardMeetings.detail.import.importedAt")}</p>
                         <p className="text-foreground">
                             {meeting.imported_at ?? "—"}
                         </p>
                     </div>
                     <div>
-                        <p>منبعِ داده</p>
+                        <p>{t("boardMeetings.detail.import.dataSource")}</p>
                         <p className="text-foreground text-xs break-all">
                             {hasProvenance ? JSON.stringify(provenance) : "—"}
                         </p>
@@ -549,16 +557,24 @@ function MeetingIdentity({ meeting }: { meeting: BoardMeetingDetailResponse }) {
         <div className="flex flex-wrap items-center gap-2 rounded-lg px-4 py-3 text-sm">
             <div className="flex w-full flex-wrap items-center justify-end gap-1">
                 <div className="flex gap-1 items-center">
-                    {meeting.source_locked ? (
-                        <Badge variant="outline">ویرایش‌شده توسط کاربر</Badge>
+                    {meeting.origin === "manual" ? (
+                        // Born human-owned, never synced: this is not a row a
+                        // person edited — it is a row a person made. Saying
+                        // «ویرایش‌شده» here would blame an edit that never
+                        // happened.
+                        <Badge variant="outline">
+                            {t("boardMeetings.detail.badges.manual")}
+                        </Badge>
+                    ) : meeting.source_locked ? (
+                        <Badge variant="outline">{t("boardMeetings.detail.badges.userEdited")}</Badge>
                     ) : (
-                        <Badge variant="secondary">همگام با منبع</Badge>
+                        <Badge variant="secondary">{t("boardMeetings.detail.badges.synced")}</Badge>
                     )}
                     {isRunInFlight(meeting.summary) && (
-                        <Badge variant="secondary">در حال تولید خلاصه</Badge>
+                        <Badge variant="secondary">{t("boardMeetings.detail.badges.summarizing")}</Badge>
                     )}
                     {hasContent(meeting.summary) && (
-                        <Badge variant="success">خلاصه دارد</Badge>
+                        <Badge variant="success">{t("boardMeetings.detail.badges.hasSummary")}</Badge>
                     )}
                 </div>
             </div>
@@ -567,7 +583,7 @@ function MeetingIdentity({ meeting }: { meeting: BoardMeetingDetailResponse }) {
                 <div className="flex gap-1 items-center">
                     <IconTag className="text-muted-foreground size-4" />
                     <span className="text-muted-foreground text-xs">
-                        برچسب‌ها
+                        {t("boardMeetings.tags.label")}
                     </span>
                 </div>
                 <MeetingTagChips tags={meeting.tags} />

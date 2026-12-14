@@ -1,16 +1,17 @@
 import { z } from "zod";
+import { t } from "@/lib/i18n";
 
 const dateRegex = /^\d{4}-\d{2}-\d{2}$/;
 
 const contractRowSchema = z.object({
     start_date: z
         .string()
-        .regex(dateRegex, "فرمت تاریخ نامعتبر است (YYYY-MM-DD)")
+        .regex(dateRegex, t("employees.validation.invalidDate"))
         .or(z.literal(""))
         .default(""),
     end_date: z
         .string()
-        .regex(dateRegex, "فرمت تاریخ نامعتبر است (YYYY-MM-DD)")
+        .regex(dateRegex, t("employees.validation.invalidDate"))
         .or(z.literal(""))
         .default(""),
 });
@@ -35,7 +36,7 @@ export const contractsSubmitSchema = contractsFieldSchema.superRefine(
                 ctx.addIssue({
                     code: "custom",
                     path: ["contracts", index, "start_date"],
-                    message: "تاریخ شروع قرارداد الزامی است.",
+                    message: t("employees.validation.contractStartRequired"),
                 });
             }
 
@@ -48,7 +49,7 @@ export const contractsSubmitSchema = contractsFieldSchema.superRefine(
                     code: "custom",
                     path: ["contracts", index, "end_date"],
                     message:
-                        "تاریخ پایان نمی‌تواند قبل از تاریخ شروع باشد.",
+                        t("employees.validation.endBeforeStart"),
                 });
             }
 
@@ -56,7 +57,7 @@ export const contractsSubmitSchema = contractsFieldSchema.superRefine(
                 ctx.addIssue({
                     code: "custom",
                     path: ["contracts", index, "start_date"],
-                    message: "تاریخ شروع نمی‌تواند در آینده باشد.",
+                    message: t("employees.validation.startDateFuture"),
                 });
             }
 
@@ -64,7 +65,7 @@ export const contractsSubmitSchema = contractsFieldSchema.superRefine(
                 ctx.addIssue({
                     code: "custom",
                     path: ["contracts", index, "end_date"],
-                    message: "تاریخ پایان نمی‌تواند در آینده باشد.",
+                    message: t("employees.validation.endDateFuture"),
                 });
             }
         });

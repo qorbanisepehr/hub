@@ -10,6 +10,7 @@ import { isAuthedDocumentEntity } from "@/hooks/use-entity-documents";
 import type { EntityDocument } from "@/hooks/use-entity-documents";
 import type { DocumentRequirement } from "@/features/documents/types";
 import { useDocumentValidation } from "@/hooks/use-document-validation";
+import { t } from "@/lib/i18n";
 
 type UseDocumentUploadOptions = {
     entity: string;
@@ -78,10 +79,10 @@ export function useDocumentUpload({
                 queryKey: documentKeys.entityDocuments(entity, uuid),
             });
             onUploadComplete?.(doc);
-            toast.success("فایل با موفقیت آپلود شد");
+            toast.success(t("uploads.fileUploaded"));
         },
         onError: (e) => {
-            toast.error(getApiError(e) ?? "خطا در بارگذاری فایل");
+            toast.error(getApiError(e) ?? t("uploads.fileUploadError"));
         },
     });
 

@@ -2,6 +2,7 @@ import { IconEye, IconLoader2, IconPhotoCancel } from "@tabler/icons-react";
 import * as React from "react";
 
 import { getFileColorClasses, getFileIcon } from "@/lib/file-utils";
+import { t } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import { EmptyState } from "../layout";
 
@@ -276,7 +277,7 @@ export function FileThumbnail({
                                 onPreview();
                             }}
                             className="absolute inset-0 z-20 flex items-center justify-center rounded-md bg-black/0 text-white opacity-0 transition-all hover:bg-black/40 hover:opacity-100"
-                            aria-label="پیش‌نمایش"
+                            aria-label={t("viewer.preview")}
                         >
                             <IconEye className="size-5" />
                         </button>
@@ -372,7 +373,7 @@ export function FileThumbnail({
                             onPreview();
                         }}
                         className="absolute inset-0 z-20 flex items-center justify-center rounded-lg bg-black/0 text-white opacity-0 transition-all group-hover:bg-black/40 group-hover:opacity-100"
-                        aria-label="پیش‌نمایش"
+                        aria-label={t("viewer.preview")}
                     >
                         <IconEye className="size-5" />
                     </button>

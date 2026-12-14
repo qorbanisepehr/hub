@@ -1,5 +1,3 @@
-"use client";
-
 import * as React from "react";
 import { format, parse } from "date-fns";
 import { getDateLib } from "@daypicker/persian";
@@ -11,6 +9,7 @@ import {
 } from "@tabler/icons-react";
 
 import { cn } from "@/lib/utils";
+import { t } from "@/lib/i18n";
 import {
     JALALI_MONTHS,
     formatJalaliYear,
@@ -72,7 +71,7 @@ export function jalaliDisplayValue(iso: string | null | undefined): string {
 export function JalaliDatePicker({
     value,
     onChange,
-    placeholder = "انتخاب تاریخ",
+    placeholder = t("datePicker.placeholder"),
     disabled,
     className,
     id,
@@ -216,7 +215,7 @@ export function JalaliDatePicker({
                 />
                 <button
                     type="button"
-                    aria-label="باز کردن تقویم"
+                    aria-label={t("datePicker.openCalendar")}
                     aria-expanded={open}
                     aria-controls={open ? dialogId : undefined}
                     disabled={disabled}
@@ -270,7 +269,9 @@ export function JalaliDatePicker({
                 />
                 <span aria-live="polite" className="sr-only">
                     {selectedIsValid
-                        ? `تاریخ انتخاب‌شده: ${jalaliDisplayValue(value)}`
+                        ? t("datePicker.selectedAnnouncement", {
+                              value: jalaliDisplayValue(value),
+                          })
                         : ""}
                 </span>
             </PopoverContent>
@@ -323,7 +324,7 @@ function JalaliMonthCaption({
                 <div className="absolute inset-x-0 top-0 z-10 flex items-center justify-between">
                     <button
                         type="button"
-                        aria-label="ماه قبل"
+                        aria-label={t("datePicker.previousMonth")}
                         aria-disabled={previousMonth === undefined || undefined}
                         className={captionArrow}
                         onClick={() => {
@@ -336,7 +337,7 @@ function JalaliMonthCaption({
                     </button>
                     <button
                         type="button"
-                        aria-label="ماه بعد"
+                        aria-label={t("datePicker.nextMonth")}
                         aria-disabled={nextMonth === undefined || undefined}
                         className={captionArrow}
                         onClick={() => {
@@ -362,7 +363,7 @@ function JalaliMonthCaption({
                         );
                     }}
                 >
-                    <SelectTrigger size="sm" aria-label="ماه">
+                    <SelectTrigger size="sm" aria-label={t("datePicker.month")}>
                         <SelectValue>
                             <span className="truncate">
                                 {JALALI_MONTHS[month]}
@@ -388,7 +389,7 @@ function JalaliMonthCaption({
                         }
                     }}
                 >
-                    <SelectTrigger size="sm" aria-label="سال">
+                    <SelectTrigger size="sm" aria-label={t("datePicker.year")}>
                         <SelectValue>
                             <span className="truncate tabular-nums">
                                 {formatJalaliYear(year)}

@@ -7,6 +7,7 @@ import {
     SelectValue,
 } from "@/components/ui/select";
 import { cn, getPageNumbers } from "@/lib/utils";
+import { t } from "@/lib/i18n";
 import { PAGINATION } from "@/lib/constants";
 import {
     IconChevronLeft,
@@ -83,12 +84,16 @@ export function DataTablePagination<TData extends RowData>({
                     </SelectContent>
                 </Select>
                 <p className="hidden text-sm font-medium sm:block">
-                    ردیف در هر صفحه
+                    {t("dataTable.rowsPerPage")}
                 </p>
                 {meta?.total !== undefined && (
                     <div className="text-xs text-muted-foreground">
-                        <span className="hidden sm:inline">تعداد کل: </span>
-                        <span className="sm:hidden">مجموع: </span>
+                        <span className="hidden sm:inline">
+                            {t("dataTable.totalCount")}:{" "}
+                        </span>
+                        <span className="sm:hidden">
+                            {t("dataTable.totalSummary")}:{" "}
+                        </span>
                         {meta.total.toLocaleString("fa-IR")}
                     </div>
                 )}
@@ -96,8 +101,10 @@ export function DataTablePagination<TData extends RowData>({
 
             <div className="flex items-center gap-2">
                 <div className="flex items-center justify-center text-sm font-medium">
-                    صفحه {currentPage.toLocaleString("fa-IR")} از{" "}
-                    {Math.max(totalPages, 1).toLocaleString("fa-IR")}
+                    {t("dataTable.pageOf", {
+                        current: currentPage.toLocaleString("fa-IR"),
+                        total: Math.max(totalPages, 1).toLocaleString("fa-IR"),
+                    })}
                 </div>
                 <div className="flex items-center gap-1">
                     <Button
@@ -106,7 +113,7 @@ export function DataTablePagination<TData extends RowData>({
                         onClick={() => table.setPageIndex(0)}
                         disabled={!table.getCanPreviousPage()}
                     >
-                        <span className="sr-only">Go to first page</span>
+                        <span className="sr-only">{t("dataTable.goToFirstPage")}</span>
                         <IconChevronsRight className="size-4 ltr:-scale-x-100" />
                     </Button>
                     <Button
@@ -115,7 +122,7 @@ export function DataTablePagination<TData extends RowData>({
                         onClick={() => table.previousPage()}
                         disabled={!table.getCanPreviousPage()}
                     >
-                        <span className="sr-only">Go to previous page</span>
+                        <span className="sr-only">{t("dataTable.goToPreviousPage")}</span>
                         <IconChevronRight className="size-4 ltr:-scale-x-100" />
                     </Button>
 
@@ -143,7 +150,9 @@ export function DataTablePagination<TData extends RowData>({
                                     }
                                 >
                                     <span className="sr-only">
-                                        Go to page {pageNumber}
+                                        {t("dataTable.goToPage", {
+                                            page: pageNumber,
+                                        })}
                                     </span>
                                     {pageNumber}
                                 </Button>
@@ -157,7 +166,7 @@ export function DataTablePagination<TData extends RowData>({
                         onClick={() => table.nextPage()}
                         disabled={!table.getCanNextPage()}
                     >
-                        <span className="sr-only">Go to next page</span>
+                        <span className="sr-only">{t("dataTable.goToNextPage")}</span>
                         <IconChevronLeft className="size-4 ltr:-scale-x-100" />
                     </Button>
                     <Button
@@ -168,7 +177,7 @@ export function DataTablePagination<TData extends RowData>({
                         }
                         disabled={!table.getCanNextPage()}
                     >
-                        <span className="sr-only">Go to last page</span>
+                        <span className="sr-only">{t("dataTable.goToLastPage")}</span>
                         <IconChevronsLeft className="size-4 ltr:-scale-x-100" />
                     </Button>
                 </div>

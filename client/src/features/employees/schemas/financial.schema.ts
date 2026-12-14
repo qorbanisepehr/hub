@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { t } from "@/lib/i18n";
 
 import {
     isValidCardNumber,
@@ -40,10 +41,10 @@ export const financialSubmitSchema = financialFieldSchema.superRefine(
                 }
             };
 
-            require("bank_name", "نام بانک الزامی است.");
-            require("account_number", "شماره حساب الزامی است.");
-            require("card_number", "شماره کارت الزامی است.");
-            require("shaba_number", "شماره شبا الزامی است.");
+            require("bank_name", t("employees.validation.bankNameRequired"));
+            require("account_number", t("employees.validation.accountNumberRequired"));
+            require("card_number", t("employees.validation.cardNumberRequired"));
+            require("shaba_number", t("employees.validation.shebaRequired"));
 
             // Format checks mirror the backend completion rules
             // (BankCardNumberRule / IbanNumberRule).
@@ -51,14 +52,14 @@ export const financialSubmitSchema = financialFieldSchema.superRefine(
                 ctx.addIssue({
                     code: "custom",
                     path: ["bank_accounts", index, "card_number"],
-                    message: "شماره کارت معتبر نیست (۱۶ رقم با پیشوند ۶).",
+                    message: t("employees.validation.cardNumberInvalid"),
                 });
             }
             if (row.shaba_number && !isValidIban(row.shaba_number)) {
                 ctx.addIssue({
                     code: "custom",
                     path: ["bank_accounts", index, "shaba_number"],
-                    message: "شماره شبا معتبر نیست (IR و ۲۴ رقم).",
+                    message: t("employees.validation.shebaInvalid"),
                 });
             }
         });

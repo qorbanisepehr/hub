@@ -2,9 +2,10 @@ import { useState } from "react";
 import type { AnyFieldApi } from "@tanstack/react-form";
 import { IconEye, IconEyeOff } from "@tabler/icons-react";
 
-import { Field, FieldError, FieldLabel } from "@/components/ui/field";
+import { Field, FieldError, FieldLabel, RequiredMark } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import { t } from "@/lib/i18n";
 
 type Props = {
     field: AnyFieldApi;
@@ -12,21 +13,27 @@ type Props = {
     placeholder?: string;
     autoComplete?: string;
     showStrength?: boolean;
+    /** Marks the label with the required asterisk (defaults to true — every current use is a required field). */
+    required?: boolean;
 };
 
 export function PasswordField({
     field,
-    label = "رمز عبور",
+    label = t("auth.password.label"),
     placeholder = "••••••••",
     autoComplete = "new-password",
     showStrength = false,
+    required = true,
 }: Props) {
     const [visible, setVisible] = useState(false);
     const isInvalid = field.state.meta.isTouched && !field.state.meta.isValid;
 
     return (
         <Field data-invalid={isInvalid}>
-            <FieldLabel htmlFor={field.name}>{label}</FieldLabel>
+            <FieldLabel htmlFor={field.name}>
+                {label}
+                {required && <RequiredMark />}
+            </FieldLabel>
             <div className="relative">
                 <Input
                     id={field.name}
@@ -38,6 +45,7 @@ export function PasswordField({
                     placeholder={placeholder}
                     dir="ltr"
                     autoComplete={autoComplete}
+                    aria-required={required || undefined}
                     className="ps-7"
                 />
                 <Button
@@ -76,11 +84,31 @@ function PasswordStrengthInline({ password }: { password: string }) {
     if (password.length >= 8) score++;
 
     const levels = [
-        { max: 1, label: "ضعیف", color: "bg-destructive" },
-        { max: 2, label: "متوسط", color: "bg-orange-500" },
-        { max: 3, label: "خوب", color: "bg-yellow-500" },
-        { max: 4, label: "قوی", color: "bg-primary" },
-        { max: 5, label: "بسیار قوی", color: "bg-emerald-500" },
+        {
+            max: 1,
+            label: t("auth.password.strengthWeak"),
+            color: "bg-destructive",
+        },
+        {
+            max: 2,
+            label: t("auth.password.strengthFair"),
+            color: "bg-orange-500",
+        },
+        {
+            max: 3,
+            label: t("auth.password.strengthGood"),
+            color: "bg-yellow-500",
+        },
+        {
+            max: 4,
+            label: t("auth.password.strengthStrong"),
+            color: "bg-primary",
+        },
+        {
+            max: 5,
+            label: t("auth.password.strengthVeryStrong"),
+            color: "bg-emerald-500",
+        },
     ];
 
     const level =
@@ -95,7 +123,8 @@ function PasswordStrengthInline({ password }: { password: string }) {
                 />
             </div>
             <p className="text-xs text-muted-foreground">
-                قدرت: <span className="font-medium">{level.label}</span>
+                {t("auth.password.strength")}:{" "}
+                <span className="font-medium">{level.label}</span>
             </p>
         </div>
     );

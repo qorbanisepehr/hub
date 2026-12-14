@@ -13,6 +13,7 @@ import {
 } from "@/features/cv/constants";
 import { buildSubmitValidator } from "@/features/cv/validation";
 import { useCvSubmitOptions } from "@/features/cv/hooks/use-cv-submit-options";
+import { t } from "@/lib/i18n";
 import { FormValidationSummary } from "@/components/forms";
 import {
     groupFieldErrorsBySection,
@@ -92,12 +93,11 @@ export function ReviewSection({ form, cv, onNavigateToStep }: SectionProps) {
 
             <Card>
                 <CardHeader>
-                    <CardTitle>خلاصه و تأیید اطلاعات</CardTitle>
+                    <CardTitle>{t("cv.review.title")}</CardTitle>
                 </CardHeader>
                 <CardContent>
                     <p className="text-sm text-muted-foreground">
-                        لطفاً اطلاعات وارد شده را بررسی کنید و در صورت صحت،
-                        کدهای تأیید را دریافت و وارد کرده و رزومه را ارسال کنید.
+                        {t("cv.review.description")}
                     </p>
                 </CardContent>
             </Card>
@@ -108,7 +108,7 @@ export function ReviewSection({ form, cv, onNavigateToStep }: SectionProps) {
                     first_name: v.first_name,
                     last_name: v.last_name,
                 }}
-                title="مشخصات فردی"
+                title={t("cv.steps.personal")}
                 action={<SectionEditButton onClick={edit(0)} />}
                 topRight={
                     personnelPhoto && (
@@ -133,13 +133,13 @@ export function ReviewSection({ form, cv, onNavigateToStep }: SectionProps) {
                     email: v.email,
                     mobile: v.mobile,
                 }}
-                title="اطلاعات تماس"
+                title={t("cv.steps.contact")}
                 action={<SectionEditButton onClick={edit(1)} />}
             />
 
             <EducationView
                 data={edu}
-                title="سوابق تحصیلی"
+                title={t("cv.steps.education")}
                 action={<SectionEditButton onClick={edit(2)} />}
                 extra={
                     <QuestionnaireDocumentPreview
@@ -154,25 +154,25 @@ export function ReviewSection({ form, cv, onNavigateToStep }: SectionProps) {
 
             <WorkExperienceView
                 data={work}
-                title="سوابق شغلی"
+                title={t("cv.steps.workExperience")}
                 action={<SectionEditButton onClick={edit(3)} />}
             />
 
             <SkillsView
                 data={skills}
-                title="مهارت‌ها"
+                title={t("cv.steps.skills")}
                 action={<SectionEditButton onClick={edit(4)} />}
             />
 
             <TrainingView
                 data={training}
-                title="آموزشی و تحقیقاتی"
+                title={t("cv.steps.training")}
                 action={<SectionEditButton onClick={edit(5)} />}
             />
 
             <AdditionalInfoView
                 data={additional}
-                title="اطلاعات تکمیلی"
+                title={t("cv.steps.additional")}
                 action={<SectionEditButton onClick={edit(6)} />}
             />
 
@@ -180,7 +180,7 @@ export function ReviewSection({ form, cv, onNavigateToStep }: SectionProps) {
             {hasAnyDoc && (
                 <Card>
                     <CardHeader>
-                        <CardTitle>همه مدارک بارگذاری شده</CardTitle>
+                        <CardTitle>{t("cv.review.allDocuments")}</CardTitle>
                     </CardHeader>
                     <CardContent>
                         <DocumentViewer documents={documents} />
@@ -191,36 +191,36 @@ export function ReviewSection({ form, cv, onNavigateToStep }: SectionProps) {
             {/* ── وضعیت تأیید ── */}
             <Card>
                 <CardHeader>
-                    <CardTitle>وضعیت تأیید</CardTitle>
+                    <CardTitle>{t("cv.review.verificationTitle")}</CardTitle>
                 </CardHeader>
                 <CardContent>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <SectionRow
                             variant="column"
-                            label="ایمیل"
+                            label={t("cv.fields.email")}
                             value={
                                 cv?.email_verified ? (
                                     <span className="text-green-600 font-medium">
-                                        تأیید شده
+                                        {t("cv.review.verified")}
                                     </span>
                                 ) : (
                                     <span className="text-muted-foreground">
-                                        تأیید نشده
+                                        {t("cv.review.unverified")}
                                     </span>
                                 )
                             }
                         />
                         <SectionRow
                             variant="column"
-                            label="موبایل"
+                            label={t("cv.fields.mobile")}
                             value={
                                 cv?.mobile_verified ? (
                                     <span className="text-green-600 font-medium">
-                                        تأیید شده
+                                        {t("cv.review.verified")}
                                     </span>
                                 ) : (
                                     <span className="text-muted-foreground">
-                                        تأیید نشده
+                                        {t("cv.review.unverified")}
                                     </span>
                                 )
                             }

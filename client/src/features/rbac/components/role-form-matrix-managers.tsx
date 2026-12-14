@@ -4,6 +4,7 @@ import { Field } from "@/components/ui/field";
 import { FieldLabel } from "@/components/ui/field";
 import { FieldError } from "@/components/ui/field";
 import { FormRepeater, FormSelectField } from "@/components/forms";
+import { t } from "@/lib/i18n";
 import { RoleSearchSelect } from "@/features/rbac/components/role-search-select";
 import { useRoles } from "@/features/rbac/hooks/use-roles";
 import {
@@ -35,7 +36,7 @@ export function RoleMatrixManagersCard({
     return (
         <Card>
             <CardHeader>
-                <CardTitle className="text-base">مدیران ماتریسی</CardTitle>
+                <CardTitle className="text-base">{t("rbac.roleForm.matrixTitle")}</CardTitle>
             </CardHeader>
             <CardContent>
                 <form.Field name="matrix_managers">
@@ -43,8 +44,8 @@ export function RoleMatrixManagersCard({
                         <FormRepeater
                             defaultMode="card"
                             field={field}
-                            label="فهرست مدیران ماتریسی"
-                            emptyMessage="مدیر ماتریسی تعریف نشده است."
+                            label={t("rbac.roleForm.matrixListLabel")}
+                            emptyMessage={t("rbac.roleForm.matrixEmpty")}
                             renderHeader={(item) => (
                                 <span className="flex items-center gap-2">
                                     <span>
@@ -52,8 +53,10 @@ export function RoleMatrixManagersCard({
                                             ? (roleLookup.get(
                                                   item.role_id as number,
                                               ) ??
-                                              `نقش #${String(item.role_id)}`)
-                                            : "نقش نامشخص"}
+                                              t("rbac.roleForm.matrixRoleFallback", {
+                                                  id: String(item.role_id),
+                                              }))
+                                            : t("rbac.roleForm.matrixUnknownRole")}
                                     </span>
                                     <span className="text-muted-foreground">
                                         {MATRIX_MANAGER_TYPES[
@@ -70,7 +73,7 @@ export function RoleMatrixManagersCard({
                                         {(f) => (
                                             <FormSelectField
                                                 field={f}
-                                                label="نوع مدیریت"
+                                                label={t("rbac.roleForm.matrixTypeLabel")}
                                                 options={Object.entries(
                                                     MATRIX_MANAGER_TYPES,
                                                 ).map(([value, label]) => ({
@@ -95,7 +98,7 @@ export function RoleMatrixManagersCard({
                                                 }
                                             >
                                                 <FieldLabel>
-                                                    نقش مدیر
+                                                    {t("rbac.roleForm.managerRoleLabel")}
                                                 </FieldLabel>
                                                 <RoleSearchSelect
                                                     value={f.state.value}
@@ -108,7 +111,7 @@ export function RoleMatrixManagersCard({
                                                     excludeIds={
                                                         excludeParentIds
                                                     }
-                                                    placeholder="انتخاب نقش مدیر..."
+                                                    placeholder={t("rbac.roleForm.managerRolePlaceholder")}
                                                 />
                                                 {f.state.meta.isTouched &&
                                                     !f.state.meta.isValid && (

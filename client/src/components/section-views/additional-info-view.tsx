@@ -6,6 +6,7 @@ import { SectionRepeaterTable } from "@/components/shared/section-repeater-table
 import { SectionCard } from "./section-card";
 import { boolLabel } from "./shared";
 import { useOptionLabel } from "./use-option-label";
+import { t } from "@/lib/i18n";
 
 type AdditionalInfoViewProps = {
     data: Record<string, unknown>;
@@ -16,7 +17,7 @@ type AdditionalInfoViewProps = {
 
 export function AdditionalInfoView({
     data,
-    title = "اطلاعات تکمیلی",
+    title = t("employees.sections.additional"),
     action,
     extra,
 }: AdditionalInfoViewProps) {
@@ -28,12 +29,12 @@ export function AdditionalInfoView({
             <div className="space-y-6">
                 <SectionRepeaterTable
                     items={data.references}
-                    emptyLabel="ارجاعی ثبت نشده است."
+                    emptyLabel={t("employees.profileViews.additional.referencesEmpty")}
                     columns={[
-                        { label: "نام کامل", render: (i) => i.full_name },
-                        { label: "رابطه", render: (i) => i.relationship },
+                        { label: t("employees.profileViews.additional.fullName"), render: (i) => i.full_name },
+                        { label: t("employees.profileViews.additional.relationship"), render: (i) => i.relationship },
                         {
-                            label: "تلفن محل کار",
+                            label: t("employees.profileViews.additional.workplacePhone"),
                             render: (i) => i.workplace_phone,
                         },
                     ]}
@@ -43,42 +44,42 @@ export function AdditionalInfoView({
                         <CardContent className="divide-y p-0">
                             <SectionRow
                                 hideEmpty
-                                label="بیماری مزمن"
+                                label={t("employees.profileViews.additional.chronicDisease")}
                                 value={boolLabel(data.has_chronic_disease)}
                             />
                             <SectionRow
                                 hideEmpty
-                                label="توضیحات بیماری مزمن"
+                                label={t("employees.profileViews.additional.chronicDiseaseNotes")}
                                 value={data.chronic_disease_description}
                             />
                             <SectionRow
                                 hideEmpty
-                                label="جراحی عمده"
+                                label={t("employees.profileViews.additional.majorSurgery")}
                                 value={boolLabel(data.has_major_surgery)}
                             />
                             <SectionRow
                                 hideEmpty
-                                label="توضیحات جراحی"
+                                label={t("employees.profileViews.additional.surgeryNotes")}
                                 value={data.major_surgery_description}
                             />
                             <SectionRow
                                 hideEmpty
-                                label="ناتوانی"
+                                label={t("employees.profileViews.additional.disability")}
                                 value={boolLabel(data.has_disability)}
                             />
                             <SectionRow
                                 hideEmpty
-                                label="نوع ناتوانی"
+                                label={t("employees.profileViews.additional.disabilityType")}
                                 value={disabilityTypeLabel}
                             />
                             <SectionRow
                                 hideEmpty
-                                label="توضیحات ناتوانی"
+                                label={t("employees.profileViews.additional.disabilityNotes")}
                                 value={data.disability_description}
                             />
                             <SectionRow
                                 hideEmpty
-                                label="وضعیت جسمانی"
+                                label={t("employees.profileViews.additional.physicalCondition")}
                                 value={physicalConditionLabel}
                             />
                         </CardContent>
@@ -87,42 +88,42 @@ export function AdditionalInfoView({
                         <CardContent className="divide-y p-0">
                             <SectionRow
                                 hideEmpty
-                                label="سابقه کیفری"
+                                label={t("employees.profileViews.additional.criminalRecord")}
                                 value={boolLabel(data.has_criminal_record)}
                             />
                             <SectionRow
                                 hideEmpty
-                                label="توضیحات کیفری"
+                                label={t("employees.profileViews.additional.criminalRecordNotes")}
                                 value={data.criminal_record_description}
                             />
                             <SectionRow
                                 hideEmpty
-                                label="امکان سفر"
+                                label={t("employees.profileViews.additional.travelReady")}
                                 value={boolLabel(data.can_travel)}
                             />
                             <SectionRow
                                 hideEmpty
-                                label="توضیحات سفر"
+                                label={t("employees.profileViews.additional.travelNotes")}
                                 value={data.travel_description}
                             />
                             <SectionRow
                                 hideEmpty
-                                label="دلیل تمایل به همکاری"
+                                label={t("employees.profileViews.additional.motivation")}
                                 value={data.reason_for_joining}
                             />
                             <SectionRow
                                 hideEmpty
-                                label="نحوه آشنایی با شرکت"
+                                label={t("employees.profileViews.additional.familiarity")}
                                 value={data.company_introduction_method}
                             />
                             <SectionRow
                                 hideEmpty
-                                label="علایق"
+                                label={t("employees.profileViews.additional.interests")}
                                 value={data.hobbies}
                             />
                             <SectionRow
                                 hideEmpty
-                                label="نقاط قوت و بهبود"
+                                label={t("employees.profileViews.additional.strengths")}
                                 value={data.strengths_and_improvements}
                             />
                         </CardContent>

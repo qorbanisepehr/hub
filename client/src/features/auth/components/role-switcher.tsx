@@ -13,6 +13,7 @@ import { EmptyState } from "@/components/layout";
 import { useAuth } from "@/features/auth";
 import { authKeys } from "@/lib/query-keys";
 import { switchActiveRole } from "@/features/auth/api";
+import { t } from "@/lib/i18n";
 import { getApiError } from "@/lib/error-utils";
 
 export function RoleSwitcher() {
@@ -23,7 +24,7 @@ export function RoleSwitcher() {
         mutationFn: (roleId: number) => switchActiveRole(roleId),
         onSuccess: async () => {
             await queryClient.invalidateQueries({ queryKey: authKeys.all });
-            toast.success("نقش فعال تغییر کرد.");
+            toast.success(t("userMenu.roleSwitched"));
         },
         onError: (err) => {
             toast.error(getApiError(err));
@@ -38,13 +39,13 @@ export function RoleSwitcher() {
                 <CardHeader>
                     <CardTitle className="flex items-center gap-2 text-base">
                         <IconMasksTheater className="size-5" />
-                        نقش فعال
+                        {t("common.activeRole")}
                     </CardTitle>
                 </CardHeader>
                 <CardContent>
                     <EmptyState
                         icon={IconMasksTheater}
-                        message="هیچ نقشی تخصیص داده شده است"
+                        message={t("auth.roleSwitcher.empty")}
                         variant="compact"
                     />
                 </CardContent>
@@ -57,10 +58,10 @@ export function RoleSwitcher() {
             <CardHeader>
                 <CardTitle className="flex items-center gap-2 text-base">
                     <IconMasksTheater className="size-5" />
-                    نقش فعال
+                    {t("common.activeRole")}
                 </CardTitle>
                 <CardDescription>
-                    نقش فعال خود را انتخاب کنید
+                    {t("auth.roleSwitcher.hint")}
                 </CardDescription>
             </CardHeader>
             <CardContent className="flex flex-col gap-2">

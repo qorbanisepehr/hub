@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import { t } from "@/lib/i18n";
 import { requiredText, text } from "@/lib/zod-primitives";
 
 /**
@@ -24,8 +25,8 @@ const MAX_PHONE_LENGTH = 15;
 
 /** Required mobile accepting 09…, +989… or 00989… formats. */
 export function mobile(
-    message = "شماره موبایل الزامی است.",
-    invalidMessage = "شماره موبایل نامعتبر است (مثال: 09121234567).",
+    message = t("validation.mobileRequired"),
+    invalidMessage = t("validation.mobileInvalid"),
 ) {
     return requiredText(message, MAX_PHONE_LENGTH).refine(
         (v) => MOBILE_ACCEPTED_REGEX.test(v),
@@ -34,50 +35,52 @@ export function mobile(
 }
 
 /** Required landline. */
-export function landline(message = "تلفن ثابت الزامی است.") {
+export function landline(message = t("validation.landlineRequired")) {
     return requiredText(message, MAX_PHONE_LENGTH).refine(
         (v) => LANDLINE_REGEX.test(v),
-        "فرمت تلفن ثابت صحیح نیست.",
+        t("validation.landlineFormat"),
     );
 }
 
 /** Optional landline (empty is valid). */
 export function optionalLandline() {
-    return text(MAX_PHONE_LENGTH, "حداکثر ۱۵ کاراکتر.").refine(
+    return text(MAX_PHONE_LENGTH, t("validation.max15")).refine(
         (v) => v === "" || LANDLINE_REGEX.test(v),
-        "فرمت تلفن ثابت صحیح نیست.",
+        t("validation.landlineFormat"),
     );
 }
 
 /** Required mobile or landline, e.g. an emergency contact. */
-export function mobileOrLandline(message = "تلفن اضطراری الزامی است.") {
+export function mobileOrLandline(
+    message = t("validation.emergencyPhoneRequired"),
+) {
     return requiredText(message, MAX_PHONE_LENGTH).refine(
         (v) => MOBILE_OR_LANDLINE_REGEX.test(v),
-        "شماره تماس اضطراری باید یک شماره موبایل یا تلفن ثابت معتبر باشد.",
+        t("validation.emergencyPhoneInvalid"),
     );
 }
 
 /** Optional mobile or landline (empty is valid). */
 export function optionalMobileOrLandline() {
-    return text(MAX_PHONE_LENGTH, "حداکثر ۱۵ کاراکتر.").refine(
+    return text(MAX_PHONE_LENGTH, t("validation.max15")).refine(
         (v) => v === "" || MOBILE_OR_LANDLINE_REGEX.test(v),
-        "شماره تماس اضطراری باید یک شماره موبایل یا تلفن ثابت معتبر باشد.",
+        t("validation.emergencyPhoneInvalid"),
     );
 }
 
 /** Required email address. */
-export function email(message = "ایمیل الزامی است.") {
+export function email(message = t("validation.emailRequired")) {
     return requiredText(message, 255).refine(
         (v) => z.string().email().safeParse(v).success,
-        "فرمت ایمیل صحیح نیست.",
+        t("validation.emailFormat"),
     );
 }
 
 /** Optional email (empty is valid). */
 export function optionalEmail() {
-    return text(255, "حداکثر ۲۵۵ کاراکتر.").refine(
+    return text(255, t("validation.max255")).refine(
         (v) => v.trim() === "" || z.string().email().safeParse(v).success,
-        "فرمت ایمیل صحیح نیست.",
+        t("validation.emailFormat"),
     );
 }
 
@@ -99,10 +102,10 @@ export function isValidIdNumber(val: string): boolean {
 }
 
 /** Required national id: exactly 10 digits with a valid checksum. */
-export function idNumber(message = "کد ملی الزامی است.") {
+export function idNumber(message = t("validation.idNumberRequired")) {
     return requiredText(message, 10)
-        .refine((v) => /^\d{10}$/.test(v), "کد ملی باید دقیقاً ۱۰ رقم باشد.")
-        .refine(isValidIdNumber, "کد ملی معتبر نیست.");
+        .refine((v) => /^\d{10}$/.test(v), t("validation.idNumberDigits"))
+        .refine(isValidIdNumber, t("validation.idNumberInvalid"));
 }
 
 /** Age in whole years on a Gregorian date string (Y-m-d). */
@@ -118,26 +121,28 @@ export function getAge(birthDate: string): number {
 }
 
 /** Required digits-only string, e.g. a birth certificate number. */
-export function birthCertificateNumber(message = "شماره شناسنامه الزامی است.") {
+export function birthCertificateNumber(
+    message = t("validation.birthCertificateRequired"),
+) {
     return requiredText(message, 20).refine(
         (v) => /^\d+$/.test(v),
-        "شماره شناسنامه باید فقط شامل اعداد باشد.",
+        t("validation.birthCertificateDigits"),
     );
 }
 
 /** Required postal code: exactly 10 digits. */
-export function postalCode(message = "کد پستی الزامی است.") {
+export function postalCode(message = t("validation.postalCodeRequired")) {
     return requiredText(message, 10).refine(
         (v) => /^\d{10}$/.test(v),
-        "کد پستی باید دقیقاً ۱۰ رقم باشد.",
+        t("validation.postalCodeDigits"),
     );
 }
 
 /** Optional postal code (empty is valid, non-empty must be 10 digits). */
 export function optionalPostalCode() {
-    return text(10, "حداکثر ۱۰ کاراکتر.").refine(
+    return text(10, t("validation.max10")).refine(
         (v) => v === "" || /^\d{10}$/.test(v),
-        "کد پستی باید دقیقاً ۱۰ رقم باشد.",
+        t("validation.postalCodeDigits"),
     );
 }
 
@@ -170,20 +175,20 @@ export function isValidCardNumber(val: string): boolean {
 }
 
 /** Required bank card number (16 digits + Luhn). */
-export function cardNumber(message = "شماره کارت الزامی است.") {
+export function cardNumber(message = t("validation.cardRequired")) {
     return requiredText(message, 30)
         .refine(
             (v) => /^6\d{15}$/.test(v),
-            "شماره کارت باید ۱۶ رقم و با عدد ۶ شروع شود.",
+            t("validation.cardFormat"),
         )
-        .refine(isValidLuhn, "شماره کارت معتبر نیست.");
+        .refine(isValidLuhn, t("validation.cardInvalid"));
 }
 
 /** Optional bank card number (empty is valid). */
 export function optionalCardNumber() {
     return text(30).refine(
         (v) => v === "" || isValidCardNumber(v),
-        "شماره کارت معتبر نیست (۱۶ رقم با پیشوند ۶).",
+        t("validation.cardInvalidShort"),
     );
 }
 
@@ -203,19 +208,19 @@ export function isValidIban(val: string): boolean {
 }
 
 /** Required IBAN/شبا (IR + 24 digits + mod-97 checksum). */
-export function iban(message = "شماره شبا الزامی است.") {
+export function iban(message = t("validation.ibanRequired")) {
     return requiredText(message, 30)
         .refine(
             (v) => /^IR\d{24}$/.test(v.toUpperCase().replace(/[\s-]/g, "")),
-            "شماره شبا باید با IR شروع شده و ۲۴ رقم بعد از آن بیاید.",
+            t("validation.ibanFormat"),
         )
-        .refine(isValidIban, "شماره شبا معتبر نیست.");
+        .refine(isValidIban, t("validation.ibanInvalid"));
 }
 
 /** Optional IBAN/شبا (empty is valid). */
 export function optionalIban() {
     return text(30).refine(
         (v) => v === "" || isValidIban(v),
-        "شماره شبا معتبر نیست (IR و ۲۴ رقم).",
+        t("validation.ibanInvalidShort"),
     );
 }

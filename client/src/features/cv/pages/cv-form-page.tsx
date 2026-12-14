@@ -15,6 +15,7 @@ import {
     CV_STATUS_BADGE_VARIANTS,
     CV_STATUS_LABELS,
 } from "@/features/cv/constants";
+import { t } from "@/lib/i18n";
 import {
     CvFeedbackMenu,
     CvTimelineModal,
@@ -34,7 +35,7 @@ export function CvFormPage() {
             entity={CV_ENTITY}
             uuid={uuid}
             purpose="edit"
-            description="برای ادامه تکمیل رزومه، کد تأیید به شماره موبایل صاحب رزومه ارسال می‌شود."
+            description={t("cv.form.accessDescription")}
         >
             <CvFormContent uuid={uuid} shareUrl={shareUrl} />
 
@@ -42,8 +43,8 @@ export function CvFormPage() {
                 open={shareOpen}
                 onOpenChange={setShareOpen}
                 url={shareUrl}
-                shareTitle="رزومه"
-                shareText="لطفاً فرم رزومه را تکمیل کنید."
+                shareTitle={t("cv.form.shareTitle")}
+                shareText={t("cv.form.shareText")}
             />
         </AccessGate>
     );
@@ -78,7 +79,7 @@ function CvFormContent({
                     <div className="flex items-start justify-between gap-4">
                         <div className="flex-1 text-start">
                             <div className="flex flex-wrap items-center gap-2">
-                                <h1 className="text-xl font-bold">رزومه</h1>
+                                <h1 className="text-xl font-bold">{t("cv.form.shareTitle")}</h1>
                                 {cv && (
                                     <Badge
                                         variant={
@@ -107,7 +108,7 @@ function CvFormContent({
                                     <Button
                                         variant="outline"
                                         size="icon"
-                                        aria-label="تاریخچه"
+                                        aria-label={t("cv.actions.history")}
                                         onClick={() => setHistoryOpen(true)}
                                     >
                                         <IconHistory className="size-4" />
@@ -132,8 +133,8 @@ function CvFormContent({
 
                 {isError && (
                     <ErrorPage
-                        title="خطا در بارگذاری رزومه"
-                        description="رزومه مورد نظر یافت نشد."
+                        title={t("cv.form.loadErrorTitle")}
+                        description={t("cv.form.notFound")}
                         homeTo="/"
                     />
                 )}
@@ -154,8 +155,8 @@ function CvFormContent({
                 open={shareOpen}
                 onOpenChange={setShareOpen}
                 url={shareUrl}
-                shareTitle="رزومه"
-                shareText="لطفاً فرم رزومه را تکمیل کنید."
+                shareTitle={t("cv.form.shareTitle")}
+                shareText={t("cv.form.shareText")}
             />
         </div>
     );

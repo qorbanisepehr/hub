@@ -3,6 +3,7 @@ import { toast } from "sonner";
 
 import { aiKeys } from "@/lib/query-keys";
 import { getApiError } from "@/lib/error-utils";
+import { t } from "@/lib/i18n";
 import {
     createAiModel,
     createAiProvider,
@@ -98,7 +99,7 @@ export function useCreateAiProvider() {
 
     return useMutation({
         mutationFn: (payload: CreateAiProviderPayload) => createAiProvider(payload),
-        onSuccess: () => invalidate("ارائه‌دهنده ثبت شد"),
+        onSuccess: () => invalidate(t("ai.toasts.providerCreated")),
     });
 }
 
@@ -113,7 +114,7 @@ export function useUpdateAiProvider() {
             name: string;
             payload: UpdateAiProviderPayload;
         }) => updateAiProvider(name, payload),
-        onSuccess: () => invalidate("تغییرات ذخیره شد"),
+        onSuccess: () => invalidate(t("ai.toasts.providerSaved")),
     });
 }
 
@@ -122,7 +123,7 @@ export function useDeleteAiProvider() {
 
     return useMutation({
         mutationFn: (name: string) => deleteAiProvider(name),
-        onSuccess: () => invalidate("ارائه‌دهنده حذف شد"),
+        onSuccess: () => invalidate(t("ai.toasts.providerDeleted")),
     });
 }
 
@@ -131,7 +132,7 @@ export function useMakeAiProviderDefault() {
 
     return useMutation({
         mutationFn: (name: string) => makeAiProviderDefault(name),
-        onSuccess: () => invalidate("ارائه‌دهنده پیش‌فرض تغییر کرد"),
+        onSuccess: () => invalidate(t("ai.toasts.defaultChanged")),
         onError: (error) => toast.error(getApiError(error)),
     });
 }
@@ -164,7 +165,7 @@ export function useCreateAiModel() {
             providerName: string;
             payload: AiModelPayload;
         }) => createAiModel(providerName, payload),
-        onSuccess: () => invalidate("مدل افزوده شد"),
+        onSuccess: () => invalidate(t("ai.toasts.modelAdded")),
         onError: (error) => toast.error(getApiError(error)),
     });
 }
@@ -182,7 +183,7 @@ export function useUpdateAiModel() {
             modelName: string;
             payload: AiModelPayload;
         }) => updateAiModel(providerName, modelName, payload),
-        onSuccess: () => invalidate("مدل به‌روزرسانی شد"),
+        onSuccess: () => invalidate(t("ai.toasts.modelUpdated")),
         onError: (error) => toast.error(getApiError(error)),
     });
 }
@@ -198,7 +199,7 @@ export function useDeleteAiModel() {
             providerName: string;
             modelName: string;
         }) => deleteAiModel(providerName, modelName),
-        onSuccess: () => invalidate("مدل حذف شد"),
+        onSuccess: () => invalidate(t("ai.toasts.modelDeleted")),
         onError: (error) => toast.error(getApiError(error)),
     });
 }
@@ -214,7 +215,7 @@ export function useUpdateAiAgentBinding() {
             key: string;
             payload: AiAgentBindingPayload;
         }) => updateAiAgentBinding(key, payload),
-        onSuccess: () => invalidate("اتصال عامل به‌روزرسانی شد"),
+        onSuccess: () => invalidate(t("ai.toasts.bindingUpdated")),
         onError: (error) => toast.error(getApiError(error)),
     });
 }

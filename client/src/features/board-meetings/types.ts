@@ -12,6 +12,8 @@ import type { PaginatedResponse } from "@/lib/types";
 export interface BoardMeetingTagDto {
     slug: string;
     name: string;
+    /** The tag's presentation color (F10 / د2-A); null = default chip. */
+    color: string | null;
 }
 
 export interface BoardMeetingAgendaItemDto {
@@ -213,6 +215,25 @@ export interface UpdateBoardMeetingPayload {
     title?: string | null;
     minutes?: string | null;
     attendees?: BoardMeetingAttendeeDto[] | null;
+}
+
+/**
+ * POST payload — a manual meeting (table 7.2). The registry key is typed
+ * by a person exactly once, here: the Jalali day the archive files the
+ * meeting under plus which meeting of that day. The Gregorian `held_on`
+ * is derived server-side from the key, so it is not part of the payload
+ * — the pair is one fact with one source. The human fields are the same
+ * contract as the PUT above; `title` is required because a row must be
+ * born nameable.
+ */
+export interface CreateBoardMeetingPayload {
+    /** Registry key day, `yyyy-MM-dd` in the Jalali calendar. */
+    held_on_jalali: string;
+    /** Which meeting of that day; 1 is the only/first one. */
+    sequence: number;
+    title: string;
+    minutes?: string | null;
+    attendees?: BoardMeetingAttendeeDto[];
 }
 
 /** How a run reaches the record: propose it, or write it in. */

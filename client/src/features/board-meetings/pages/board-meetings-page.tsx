@@ -1,9 +1,10 @@
-import { useEffect, useMemo, useState } from "react";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import { getRouteApi } from "@tanstack/react-router";
 import { usePermission } from "@/features/auth/hooks/use-permission";
 import {
     IconCalendarMonth,
+    IconCalendarPlus,
     IconCalendarStats,
     IconDownload,
     IconFileZip,
@@ -42,20 +43,23 @@ import {
     todayJalaliMonth,
     type JalaliMonth,
 } from "@/lib/jalali";
-import { exportBoardMeetings, fetchBoardMeetingExportFields } from "../api";
+import { exportBoardMeetings } from "../api";
 import type { RowSelectionState } from "@tanstack/react-table";
 
+import { Button } from "@/components/ui/button";
 import { boardMeetingColumns } from "../columns";
 import { BundleDialog } from "../components/bundle-dialog";
 import { BulkSummaryDialog } from "../components/bulk-summary-dialog";
+import { MeetingCreateDialog } from "../components/meeting-create-dialog";
 import { SummaryBatchBanner } from "../components/summary-batch-banner";
-import { activityOfSubject, useAgentActivity } from "@/lib/run-activity";
+import { activityOfSubject, useAgentActivity } from "@/lib/realtime/run-activity";
+import { t } from "@/lib/i18n";
 import {
     MeetingCalendar,
     type CalendarSpan,
 } from "../components/meeting-calendar";
 import { MeetingCard } from "../components/meeting-card";
-import { useBoardMeetings, useSyncBoardMeetings } from "../hooks";
+import { useBoardMeetings, useBoardMeetingExportFields, useSyncBoardMeetings } from "../hooks";
 import type { BoardMeetingDto, BoardMeetingListParams } from "../types";
 
 /** A month calendar fetches the month at once, not one page of it. */
@@ -96,6 +100,7 @@ export function BoardMeetingsPage() {
     const [isExportOpen, setIsExportOpen] = useState(false);
     const [isBundleOpen, setIsBundleOpen] = useState(false);
     const [isBulkOpen, setIsBulkOpen] = useState(false);
+    const [isCreateOpen, setIsCreateOpen] = useState(false);
 
     // Whether the bundle may include the meetings' own files. The dialog uses it
     // to disable that checkbox rather than offering it and letting the server
@@ -104,6 +109,12 @@ export function BoardMeetingsPage() {
     const canDownloadDocuments = usePermission(
         PERMISSIONS.BOARD_MEETING_DOCUMENTS_DOWNLOAD,
     );
+
+    // Filing a meeting by hand is the update capability wearing its other
+    // hat: the row is born human-owned, so who may start one is who may
+    // curate one. Asked once here for the empty state; the toolbar's
+    // action descriptor gates itself with the same permission.
+    const canCreate = usePermission(PERMISSIONS.BOARD_MEETING_UPDATE);
 
     /**
      * Row selection for the table's checkboxes (§15 steps 4–7). Id-keyed
@@ -243,15 +254,8 @@ export function BoardMeetingsPage() {
 
     const { data: tagOptions } = useTagOptions(undefined);
 
-    const { data: exportFields, isLoading: exportFieldsLoading } = useQuery({
-        queryKey: ["board-meeting-export-fields"],
-        queryFn: async () => {
-            const { data: fields } = await fetchBoardMeetingExportFields();
-            return fields.data;
-        },
-        enabled: isExportOpen,
-        staleTime: 5 * 60 * 1000,
-    });
+    const { data: exportFields, isLoading: exportFieldsLoading } =
+        useBoardMeetingExportFields(isExportOpen);
 
     const refresh = () =>
         queryClient.invalidateQueries({ queryKey: boardMeetingKeys.all });
@@ -275,13 +279,20 @@ export function BoardMeetingsPage() {
         url.activeSort?.desc ? "desc" : "asc",
     ].join("|");
 
+    // Clear the selection when filters or sorting change: the ticked ids
+    // were chosen from one result set, and carrying them into another would
+    // make the bar's count a claim about rows nobody can see. Pagination is
+    // deliberately not in the signature — paging WITHIN the same filters is
+    // the same result set, only seen through a window. The ref comparison
+    // names the scope string as a read dependency (not a magic trigger), so
+    // the reset fires exactly when the result set changes; nothing can be
+    // ticked before mount, so skipping the initial run is safe.
+    const lastSelectionScopeRef = useRef(selectionScope);
+
     useEffect(() => {
-        // The effect's job is "selection outlived its result set" — the
-        // string above IS the condition, not a captured value the linter
-        // wants enumerated. Cleared unconditionally on first mount too,
-        // which is correct: nothing can be ticked before mount.
+        if (lastSelectionScopeRef.current === selectionScope) return;
+        lastSelectionScopeRef.current = selectionScope;
         setRowSelection({});
-        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [selectionScope]);
 
     const selectedIds = Object.keys(rowSelection)
@@ -293,11 +304,25 @@ export function BoardMeetingsPage() {
         .map((tag) => tag.name);
 
     const exportFilterSummary = [
-        url.globalFilter ? `جستجو: ${url.globalFilter}` : null,
-        activeDateFrom ? `از تاریخ: ${activeDateFrom}` : null,
-        activeDateTo ? `تا تاریخ: ${activeDateTo}` : null,
+        url.globalFilter
+            ? t("boardMeetings.list.filterSummary.search", {
+                  value: url.globalFilter,
+              })
+            : null,
+        activeDateFrom
+            ? t("boardMeetings.list.filterSummary.dateFrom", {
+                  value: activeDateFrom,
+              })
+            : null,
+        activeDateTo
+            ? t("boardMeetings.list.filterSummary.dateTo", {
+                  value: activeDateTo,
+              })
+            : null,
         activeTagNames && activeTagNames.length > 0
-            ? `برچسب‌ها: ${activeTagNames.join("، ")}`
+            ? t("boardMeetings.list.filterSummary.tags", {
+                  value: activeTagNames.join("، "),
+              })
             : null,
     ].filter((item): item is string => item !== null);
 
@@ -331,9 +356,9 @@ export function BoardMeetingsPage() {
     // page owns what each mode draws (`renderView`); the shell owns the chrome.
     const views: DataTableViewOption[] = useMemo(
         () => [
-            { mode: "table", label: "جدول", icon: IconTable },
-            { mode: "card", label: "کارتی", icon: IconLayoutGrid },
-            { mode: "calendar", label: "تقویم", icon: IconCalendarMonth },
+            { mode: "table", label: t("boardMeetings.list.viewModes.table"), icon: IconTable },
+            { mode: "card", label: t("boardMeetings.list.viewModes.card"), icon: IconLayoutGrid },
+            { mode: "calendar", label: t("boardMeetings.list.viewModes.calendar"), icon: IconCalendarMonth },
         ],
         [],
     );
@@ -347,27 +372,44 @@ export function BoardMeetingsPage() {
                 isError={isError}
                 colSpan={boardMeetingColumns.length + 1}
                 onRetry={refresh}
-                title="جلسات هیئت مدیره"
-                totalLabel="جلسه"
+                title={t("boardMeetings.list.title")}
+                totalLabel={t("boardMeetings.list.totalUnit")}
                 icon={IconCalendarStats}
                 header={
                     <div className="flex flex-col gap-3">
                         <ListPageHeader
-                            title="جلسات هیئت مدیره"
-                            description="آرشیو جلسات، صورتجلسه‌ها و مصوبات هیئت مدیره"
+                            title={t("boardMeetings.list.title")}
+                            description={t("boardMeetings.list.description")}
                         />
                         <SummaryBatchBanner />
                     </div>
                 }
-                searchPlaceholder="جستجوی تاریخ یا عنوان جلسه..."
+                searchPlaceholder={t("boardMeetings.list.searchPlaceholder")}
                 globalFilter={url.globalFilter}
                 onGlobalFilterChange={url.onGlobalFilterChange}
+                // The empty state also renders when a filter emptied the
+                // list, not only when the registry itself is empty — so the
+                // offer stays neutral (file a meeting by hand) rather than
+                // claiming to be «the first» one. Same action as the
+                // toolbar's, in the place a person with no rows is
+                // actually looking.
+                emptyAction={
+                    canCreate ? (
+                        <Button
+                            variant="link"
+                            className="mt-2"
+                            onClick={() => setIsCreateOpen(true)}
+                        >
+                            {t("boardMeetings.create.emptyAction")}
+                        </Button>
+                    ) : null
+                }
                 columnFilters={url.columnFilters}
                 onColumnFiltersChange={url.onColumnFiltersChange}
                 filterFields={[
                     {
                         id: "tags",
-                        label: "برچسب‌ها",
+                        label: t("boardMeetings.tags.label"),
                         type: "multiselect",
                         options: (tagOptions ?? []).map((tag) => ({
                             value: tag.slug,
@@ -376,19 +418,32 @@ export function BoardMeetingsPage() {
                     },
                     {
                         id: "date_from",
-                        label: "از تاریخ",
+                        label: t("boardMeetings.list.filters.dateFrom"),
                         type: "date",
                     },
                     {
                         id: "date_to",
-                        label: "تا تاریخ",
+                        label: t("boardMeetings.list.filters.dateTo"),
                         type: "date",
                     },
                 ]}
                 actions={[
                     {
+                        // Filing a meeting by hand (table 7.2) — a first-class
+                        // toolbar action, not a settings-gear entry: it is the
+                        // everyday answer to "the source never had this
+                        // meeting", and on the update permission because a
+                        // manual row is born human-owned — the same
+                        // capability that curates one starts one.
+                        id: "create",
+                        label: t("boardMeetings.list.actions.create"),
+                        icon: IconCalendarPlus,
+                        onClick: () => setIsCreateOpen(true),
+                        permission: PERMISSIONS.BOARD_MEETING_UPDATE,
+                    },
+                    {
                         id: "export",
-                        label: "خروجی",
+                        label: t("boardMeetings.list.actions.export"),
                         icon: IconDownload,
                         onClick: () => setIsExportOpen(true),
                         permission: PERMISSIONS.BOARD_MEETING_EXPORT,
@@ -400,7 +455,7 @@ export function BoardMeetingsPage() {
                         // Two export buttons that both said "export" would make
                         // the difference something nobody could discover.
                         id: "bundle",
-                        label: "بستهٔ جلسات",
+                        label: t("boardMeetings.list.actions.bundle"),
                         icon: IconFileZip,
                         // No preset, so this stays "everything under the
                         // current filter". The ticked-rows version lives in the
@@ -416,7 +471,7 @@ export function BoardMeetingsPage() {
                     },
                     {
                         id: "refresh",
-                        label: "تازه‌سازی",
+                        label: t("boardMeetings.list.actions.refresh"),
                         icon: IconRefresh,
                         onClick: refresh,
                         disabled: isFetching,
@@ -425,7 +480,7 @@ export function BoardMeetingsPage() {
                 settings={[
                     {
                         id: "sync",
-                        label: "همگام‌سازی با منبع",
+                        label: t("boardMeetings.list.actions.sync"),
                         icon: IconRotate,
                         onClick: () => sync.mutate(),
                         disabled: sync.isPending,
@@ -436,7 +491,7 @@ export function BoardMeetingsPage() {
                         // the same shape of command — it acts on the registry,
                         // not on the rows on screen, and it is slow.
                         id: "summary-bulk",
-                        label: "تولید خلاصه برای جلسات تولیدنشده",
+                        label: t("boardMeetings.list.actions.generateMissing"),
                         icon: IconRobot,
                         onClick: () => {
                             setBulkRegenerate(false);
@@ -452,7 +507,7 @@ export function BoardMeetingsPage() {
                         // because which set you are choosing from is the
                         // decision that made you open the dialog at all.
                         id: "summary-regenerate",
-                        label: "بازتولید خلاصه برای جلسات دارای خلاصه",
+                        label: t("boardMeetings.list.actions.regenerate"),
                         icon: IconRefresh,
                         onClick: () => {
                             setBulkRegenerate(true);
@@ -472,7 +527,7 @@ export function BoardMeetingsPage() {
                         // person to sort the selection by a fact the table does
                         // not show.
                         id: "summary-selected",
-                        label: "تولید خلاصه برای انتخاب‌شده‌ها",
+                        label: t("boardMeetings.list.actions.summarizeSelected"),
                         icon: IconRobot,
                         onClick: () => {
                             setBulkRegenerate(false);
@@ -488,7 +543,7 @@ export function BoardMeetingsPage() {
                         // the scoped path gets its own button rather than a
                         // second opinion about which scope was meant.
                         id: "bundle-selected",
-                        label: "بستهٔ انتخاب‌شده‌ها",
+                        label: t("boardMeetings.list.actions.bundleSelected"),
                         icon: IconFileZip,
                         onClick: () => {
                             setBundlePreset(selectedIds);
@@ -550,6 +605,11 @@ export function BoardMeetingsPage() {
                 }}
             />
 
+            <MeetingCreateDialog
+                open={isCreateOpen}
+                onOpenChange={setIsCreateOpen}
+            />
+
             <BulkSummaryDialog
                 open={isBulkOpen}
                 onOpenChange={(open) => {
@@ -589,21 +649,21 @@ export function BoardMeetingsPage() {
             <ExportDialog
                 open={isExportOpen}
                 onOpenChange={setIsExportOpen}
-                title="خروجی جلسات هیئت مدیره"
-                description="خروجی اکسل، CSV یا سند چاپی (PDF/Word) از آرشیو جلسات"
+                title={t("boardMeetings.list.export.title")}
+                description={t("boardMeetings.list.export.description")}
                 fields={exportFields ?? []}
                 fieldsLoading={exportFieldsLoading}
                 formats={[
-                    { value: "xlsx", label: "اکسل (xlsx)" },
-                    { value: "csv", label: "CSV (سازگار با Excel)" },
-                    { value: "pdf", label: "سند PDF" },
-                    { value: "docx", label: "سند Word" },
+                    { value: "xlsx", label: t("export.formatXlsx") },
+                    { value: "csv", label: t("export.formatCsv") },
+                    { value: "pdf", label: t("boardMeetings.list.export.formatPdf") },
+                    { value: "docx", label: t("boardMeetings.list.export.formatDocx") },
                 ]}
                 activeFilters={exportFilterSummary}
                 showPresentation
                 showDetailSheets
                 onExport={handleExport}
-                successMessage="خروجی جلسات هیئت مدیره با موفقیت ایجاد شد."
+                successMessage={t("boardMeetings.list.export.success")}
             />
         </>
     );

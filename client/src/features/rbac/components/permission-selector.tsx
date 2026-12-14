@@ -9,8 +9,9 @@ import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { RepeaterEmptyState } from "@/components/shared";
+import { t } from "@/lib/i18n";
 import { usePermissions } from "@/features/rbac/hooks/use-permissions";
-import { PermissionAddModal } from "@/features/rbac/components/permission-add-modal";
+import { PermissionAddDialog } from "@/features/rbac/components/permission-add-dialog";
 
 interface PermissionSelectorProps {
     selectedPermissionIds: number[];
@@ -154,13 +155,13 @@ export function PermissionSelector({
                         type="search"
                         value={search}
                         onChange={(e) => setSearch(e.target.value)}
-                        placeholder="جستجو در مجوزها..."
+                        placeholder={t("rbac.permissions.search")}
                         className="ps-9"
                     />
                 </div>
                 {selectedCount > 0 && (
                     <Badge variant="secondary" className="shrink-0 text-xs">
-                        {selectedCount} انتخاب شده
+                        {t("rbac.permissions.selectedCount", { n: selectedCount })}
                     </Badge>
                 )}
                 <Button
@@ -171,16 +172,16 @@ export function PermissionSelector({
                     className="shrink-0 gap-1.5"
                 >
                     <IconPlus className="size-4" />
-                    افزودن مجوز
+                    {t("rbac.permissions.add")}
                 </Button>
             </div>
 
             {isLoading ? (
                 <SkeletonList />
             ) : activeGroups.length === 0 ? (
-                <RepeaterEmptyState message="هیچ مجوزی انتخاب نشده است. با دکمه «افزودن مجوز» دسترسی‌های این نقش را تعیین کنید." />
+                <RepeaterEmptyState message={t("rbac.permissions.emptyHint")} />
             ) : visibleGroups.length === 0 ? (
-                <RepeaterEmptyState message="موردی یافت نشد" />
+                <RepeaterEmptyState message={t("common.noItemsFound")} />
             ) : (
                 <div className="max-h-80 divide-y divide-border overflow-y-auto overscroll-contain rounded-lg border">
                     {visibleGroups.map(({ group, permissions }) => {
@@ -240,7 +241,7 @@ export function PermissionSelector({
                                                     variant="secondary"
                                                     className="shrink-0 text-xs"
                                                 >
-                                                    ارث‌بری کامل
+                                                    {t("rbac.permissions.fullInheritance")}
                                                 </Badge>
                                             )}
                                         {inheritedInGroup > 0 &&
@@ -250,8 +251,7 @@ export function PermissionSelector({
                                                     variant="secondary"
                                                     className="hidden shrink-0 text-xs sm:inline-flex"
                                                 >
-                                                    {inheritedInGroup} ارث‌بری
-                                                    شده
+                                                    {t("rbac.permissions.inheritedCount", { n: inheritedInGroup })}
                                                 </Badge>
                                             )}
                                     </button>
@@ -261,7 +261,7 @@ export function PermissionSelector({
                                         disabled={
                                             selectableGroupPermIds.length === 0
                                         }
-                                        aria-label={`انتخاب همه مجوزهای ${group.name}`}
+                                        aria-label={t("rbac.permissions.selectAllGroup", { name: group.name })}
                                         onCheckedChange={() =>
                                             onGroupToggle(
                                                 group.id,
@@ -304,7 +304,7 @@ export function PermissionSelector({
                                                         {perm.display_name}
                                                         {isInherited && (
                                                             <span className="ms-1 text-xs text-muted-foreground/60">
-                                                                (ارثی)
+                                                                {t("rbac.permissions.inherited")}
                                                             </span>
                                                         )}
                                                     </Label>
@@ -319,7 +319,7 @@ export function PermissionSelector({
                 </div>
             )}
 
-            <PermissionAddModal
+            <PermissionAddDialog
                 open={modalOpen}
                 onOpenChange={setModalOpen}
                 selectedPermissionIds={selectedPermissionIds}

@@ -2,7 +2,7 @@ import { useMemo } from "react";
 import type { AnyFieldApi } from "@tanstack/react-form";
 import { IconLoader2, IconX } from "@tabler/icons-react";
 
-import { Field, FieldError, FieldLabel } from "@/components/ui/field";
+import { Field, FieldError, FieldLabel, RequiredMark } from "@/components/ui/field";
 import { Button } from "@/components/ui/button";
 import {
     Cascader,
@@ -21,6 +21,7 @@ import {
     type CascaderNode,
 } from "@/components/reui/cascader";
 import { cn } from "@/lib/utils";
+import { t } from "@/lib/i18n";
 import { fetchFormOptionsByGroup } from "@/features/form-options/api";
 import {
     useFormOptionsByGroup,
@@ -63,6 +64,8 @@ type OptionHierarchyFieldProps = {
     label?: string;
     placeholder?: string;
     disabled?: boolean;
+    /** Marks the label with the required asterisk and the trigger with aria-required. */
+    required?: boolean;
     /**
      * Opt in to «deep search across every level with path-annotated results».
      * Off by default: children load per-parent on demand instead of loading
@@ -92,6 +95,7 @@ type OptionHierarchyFieldProps = {
     placeholder,
     disabled,
     deepSearch = false,
+    required,
 }: OptionHierarchyFieldProps) {
     const combined = combinedField !== undefined;
     if (
@@ -285,7 +289,12 @@ type OptionHierarchyFieldProps = {
 
     return (
         <Field data-invalid={isInvalid}>
-            {label && <FieldLabel>{label}</FieldLabel>}
+            {label && (
+                <FieldLabel>
+                    {label}
+                    {required && <RequiredMark />}
+                </FieldLabel>
+            )}
             <div className="relative">
                 <Cascader
                     items={items}
@@ -315,6 +324,7 @@ type OptionHierarchyFieldProps = {
                             <Button
                                 variant="outline"
                                 aria-label={placeholder ?? label ?? ""}
+                                aria-required={required || undefined}
                                 data-invalid={isInvalid || undefined}
                                 className={cn(
                                     "h-8 w-full justify-between font-normal",
@@ -330,13 +340,24 @@ type OptionHierarchyFieldProps = {
                         }
                         onBlur={onBlur}
                     >
-                        <CascaderValue placeholder={placeholder ?? `انتخاب ${parentLabel} و ${childLabel}`}>
+                        <CascaderValue
+                            placeholder={
+                                placeholder ??
+                                t("forms.selectHierarchy", {
+                                    parent: parentLabel,
+                                    child: childLabel,
+                                })
+                            }
+                        >
                             {() => {
                                 if (!treeValue) {
                                     return (
                                         <span className="text-muted-foreground truncate">
                                             {placeholder ??
-                                                `انتخاب ${parentLabel} و ${childLabel}`}
+                                                t("forms.selectHierarchy", {
+                                                    parent: parentLabel,
+                                                    child: childLabel,
+                                                })}
                                         </span>
                                     );
                                 }
@@ -344,7 +365,7 @@ type OptionHierarchyFieldProps = {
                                     return (
                                         <span className="flex items-center gap-2 text-muted-foreground truncate">
                                             <IconLoader2 className="size-3.5 animate-spin" />
-                                            <span>در حال بارگذاری…</span>
+                                            <span>{t("common.loadingEllipsis")}</span>
                                         </span>
                                     );
                                 }
@@ -371,7 +392,7 @@ type OptionHierarchyFieldProps = {
                     <CascaderContent className="w-72">
                         <CascaderPanel>
                             <CascaderNav>
-                                <CascaderInput placeholder="جستجو…" />
+                                <CascaderInput placeholder={t("common.searchEllipsis")} />
                             </CascaderNav>
                             <CascaderBreadcrumb />
                             <CascaderEmpty />
@@ -385,7 +406,7 @@ type OptionHierarchyFieldProps = {
                 {treeValue && !disabled ? (
                     <button
                         type="button"
-                        aria-label="پاک کردن"
+                        aria-label={t("common.clear")}
                         onClick={handleClear}
                         className="absolute end-2 top-1/2 -translate-y-1/2 flex size-4 shrink-0 cursor-pointer items-center justify-center rounded-sm text-muted-foreground transition-colors outline-none select-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50"
                     >
@@ -436,6 +457,14 @@ function parentLabelOf(
     );
 }
 
+/** Persian digits for spoken and visible counts. */
+const faIR = (count: number) => count.toLocaleString("fa-IR");
+
+/**
+ * Composes the cascader's label contract from the dictionary: every word is
+ * a `forms.optionHierarchy.*` leaf, `{param}` templates resolve through
+ * `t()`, and only the number formatting and the dynamic values stay here.
+ */
 function buildHierarchyLabels(
     parentLabel: string,
     childLabel: string,
@@ -443,39 +472,69 @@ function buildHierarchyLabels(
 ): CascaderLabels {
     return {
         search: (parent) =>
-            parent ? `جستجوی ${parent}…` : `جستجوی ${parentLabel}…`,
-        back: "بازگشت",
-        loading: "در حال بارگذاری…",
-        loadingMore: "در حال بارگذاری موارد بیشتر…",
-        loadMore: "بارگذاری موارد بیشتر",
-        error: "خطا در بارگذاری موارد",
-        retry: "تلاش مجدد",
-        empty: "نتیجه‌ای یافت نشد",
-        selectedCount: (count) => `${count} انتخاب شده`,
-        breadcrumbLabel: "مسیر",
-        chipsLabel: "موارد انتخاب شده",
-        removeChip: (label) => `حذف ${label}`,
+            t("forms.optionHierarchy.searchIn", {
+                parent: parent ?? parentLabel,
+            }),
+        back: t("forms.optionHierarchy.back"),
+        loading: t("forms.optionHierarchy.loading"),
+        loadingMore: t("forms.optionHierarchy.loadingMore"),
+        loadMore: t("forms.optionHierarchy.loadMore"),
+        error: t("forms.optionHierarchy.error"),
+        retry: t("forms.optionHierarchy.retry"),
+        empty: t("forms.optionHierarchy.empty"),
+        selectedCount: (count) =>
+            t("forms.optionHierarchy.selectedCount", { count: faIR(count) }),
+        breadcrumbLabel: t("forms.optionHierarchy.breadcrumbLabel"),
+        chipsLabel: t("forms.optionHierarchy.chipsLabel"),
+        removeChip: (label) =>
+            t("forms.optionHierarchy.removeChip", { label }),
         pathSeparator: " / ",
         rootLevel: parentLabel,
-        itemCount: (count) => `${count} مورد`,
-        branchAffordance: "باز کردن زیرشاخه",
-        selectedState: "انتخاب شده",
-        partiallySelectedState: "انتخاب جزئی",
-        columnsLabel: "سطوح",
-        actionsLabel: "عملیات",
-        submenuAffordance: "باز کردن منو",
-        panelLabel: panelLabel ?? `انتخاب ${parentLabel} و ${childLabel}`,
+        itemCount: (count) =>
+            t("forms.optionHierarchy.itemCount", { count: faIR(count) }),
+        branchAffordance: t("forms.optionHierarchy.branchAffordance"),
+        selectedState: t("forms.optionHierarchy.selectedState"),
+        partiallySelectedState: t("forms.optionHierarchy.partiallySelectedState"),
+        columnsLabel: t("forms.optionHierarchy.columnsLabel"),
+        actionsLabel: t("forms.optionHierarchy.actionsLabel"),
+        submenuAffordance: t("forms.optionHierarchy.submenuAffordance"),
+        panelLabel:
+            panelLabel ??
+            t("forms.selectHierarchy", { parent: parentLabel, child: childLabel }),
         keyboardHint: () => "",
-        rootAnnouncement: (count) => `${parentLabel}، ${count} مورد`,
-        expandedAnnouncement: (value, count) => `${value} باز شد، ${count} مورد`,
-        collapsedAnnouncement: (value) => `${value} بسته شد`,
-        levelAnnouncement: (parent, _depth, count) => `${parent}، ${count} مورد`,
-        resultsAnnouncement: (count) => `${count} نتیجه`,
-        maxReachedAnnouncement: (max) => `حداکثر ${max} مورد انتخاب شده است`,
+        rootAnnouncement: (count) =>
+            t("forms.optionHierarchy.parentWithCount", {
+                parent: parentLabel,
+                count: faIR(count),
+            }),
+        expandedAnnouncement: (value, count) =>
+            t("forms.optionHierarchy.expandedAnnouncement", {
+                value,
+                count: faIR(count),
+            }),
+        collapsedAnnouncement: (value) =>
+            t("forms.optionHierarchy.collapsedAnnouncement", { value }),
+        levelAnnouncement: (parent, _depth, count) =>
+            t("forms.optionHierarchy.parentWithCount", {
+                parent,
+                count: faIR(count),
+            }),
+        resultsAnnouncement: (count) =>
+            t("forms.optionHierarchy.resultsAnnouncement", { count: faIR(count) }),
+        maxReachedAnnouncement: (max) =>
+            t("forms.optionHierarchy.maxReachedAnnouncement", {
+                max: faIR(max),
+            }),
         cascadeAnnouncement: (value, count, selecting) =>
             selecting
-                ? `${value} و ${count} مورد زیرمجموعه انتخاب شد`
-                : `${value} و ${count} مورد زیرمجموعه حذف شد`,
-        searchingAnnouncement: "در حال جستجو…",
+                ? t("forms.optionHierarchy.cascadeSelectedAnnouncement", {
+                      value,
+                      count: faIR(count),
+                  })
+                : t("forms.optionHierarchy.cascadeDeselectedAnnouncement", {
+                      value,
+                      count: faIR(count),
+                  }),
+        searchingAnnouncement: t("forms.optionHierarchy.searchingAnnouncement"),
     };
 }

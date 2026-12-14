@@ -1,6 +1,7 @@
 import { Separator } from "@/components/ui/separator";
 import { SidebarTrigger } from "@/components/ui/sidebar";
 import { AppBreadcrumb } from "@/components/layout/app-breadcrumb";
+import { CommandPaletteTrigger } from "@/components/command-palette";
 import { NotificationsBell } from "@/components/navigation";
 import { ThemeToggle } from "@/components/navigation";
 
@@ -16,6 +17,7 @@ export function SiteHeader() {
                 <AppBreadcrumb />
 
                 <div className="ms-auto flex items-center gap-1">
+                    <CommandPaletteTrigger />
                     <NotificationsBell />
                     <ThemeToggle />
                 </div>

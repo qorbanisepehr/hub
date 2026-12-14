@@ -1,5 +1,4 @@
 import { useMemo, useState } from "react";
-import { useMutation } from "@tanstack/react-query";
 import { IconPlus, IconLoader2 } from "@tabler/icons-react";
 
 import { Button } from "@/components/ui/button";
@@ -18,8 +17,9 @@ import {
 } from "@/components/ui/select";
 import { ResponsiveDialog } from "@/components/ui/responsive-dialog";
 import { Field, FieldLabel } from "@/components/ui/field";
+import { t } from "@/lib/i18n";
+import { usePreviewRule } from "@/features/rbac/hooks/use-rule-builder";
 import { UserSearchSelect } from "@/features/rbac/components/user-search-select";
-import { previewRule } from "@/features/rbac/api";
 import { getApiError } from "@/lib/error-utils";
 import type { UserListItem } from "@/features/rbac/types";
 import type {
@@ -95,7 +95,9 @@ export function RuleEditorDialog({
         for (const item of permissions) {
             const groupId = item.group_id;
             const entry = grouped.get(groupId) ?? {
-                name: item.group?.name ?? `گروه ${String(groupId)}`,
+                name:
+                                          item.group?.name ??
+                                          t("rbac.rules.groupFallback", { id: groupId }),
                 permissions: [],
             };
             entry.permissions.push(item);
@@ -104,9 +106,7 @@ export function RuleEditorDialog({
         return Array.from(grouped.values());
     }, [permissions]);
 
-    const previewMutation = useMutation({
-        mutationFn: previewRule,
-    });
+    const previewMutation = usePreviewRule();
 
     const setPermission = (permissionId: number) => {
         setDraft((current) => ({
@@ -182,8 +182,10 @@ export function RuleEditorDialog({
                 if (!next) previewMutation.reset();
                 onOpenChange(next);
             }}
-            title={initialRule ? "ویرایش قانون دسترسی" : "قانون دسترسی جدید"}
-            description="مجوز، اثر و شرایط دسترسی را تعیین کنید. شرایط با «همه موارد» به هم می‌پیوندند."
+            title={initialRule
+                ? t("rbac.rules.editTitle")
+                : t("rbac.rules.newTitle")}
+            description={t("rbac.rules.editorDescription")}
             footer={
                 <>
                     <Button
@@ -191,14 +193,14 @@ export function RuleEditorDialog({
                         variant="outline"
                         onClick={() => onOpenChange(false)}
                     >
-                        انصراف
+                        {t("common.cancel")}
                     </Button>
                     <Button
                         type="button"
                         onClick={handleSaveClick}
                         disabled={!draft.permission_id}
                     >
-                        ذخیره قانون
+                        {t("rbac.rules.save")}
                     </Button>
                 </>
             }
@@ -206,7 +208,7 @@ export function RuleEditorDialog({
             <div className="space-y-4 py-2">
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <Field>
-                            <FieldLabel>مجوز</FieldLabel>
+                            <FieldLabel>{t("rbac.rules.permissionLabel")}</FieldLabel>
                             <Select
                                 value={
                                     draft.permission_id === null
@@ -225,7 +227,7 @@ export function RuleEditorDialog({
                                     id="rule-permission"
                                     className="w-full"
                                 >
-                                    <SelectValue placeholder="انتخاب مجوز..." />
+                                    <SelectValue placeholder={t("rbac.rules.permissionPlaceholder")} />
                                 </SelectTrigger>
                                 <SelectContent>
                                     {groups.map((group) => (
@@ -245,9 +247,12 @@ export function RuleEditorDialog({
                             </Select>
                         </Field>
 
-                        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                        {/* Effect words («اجازه دسترسی») need more room than
+                            the numeric priority field — an even split clipped
+                            the value mid-word without an ellipsis. */}
+                        <div className="grid grid-cols-1 gap-4 sm:grid-cols-[1.6fr_1fr]">
                             <Field>
-                                <FieldLabel>اثر</FieldLabel>
+                                <FieldLabel>{t("rbac.rules.effectLabel")}</FieldLabel>
                                 <Select
                                     value={draft.effect}
                                     onValueChange={(value) =>
@@ -268,16 +273,16 @@ export function RuleEditorDialog({
                                     </SelectTrigger>
                                     <SelectContent>
                                         <SelectItem value="allow">
-                                            اجازه دسترسی
+                                            {t("rbac.rules.effectAllow")}
                                         </SelectItem>
                                         <SelectItem value="deny">
-                                            منع دسترسی
+                                            {t("rbac.rules.effectDeny")}
                                         </SelectItem>
                                     </SelectContent>
                                 </Select>
                             </Field>
                             <Field>
-                                <FieldLabel>اولویت</FieldLabel>
+                                <FieldLabel>{t("rbac.rules.priorityLabel")}</FieldLabel>
                                 <Input
                                     id="rule-priority"
                                     type="number"
@@ -308,16 +313,16 @@ export function RuleEditorDialog({
                             }
                         />
                         <Label htmlFor="rule-active" className="cursor-pointer">
-                            قانون فعال باشد
+                            {t("rbac.rules.activeRule")}
                         </Label>
                     </div>
 
                     <div className="space-y-3">
                         <div className="flex items-center justify-between">
-                            <Label className="text-sm font-medium">شرایط</Label>
+                            <Label className="text-sm font-medium">{t("rbac.rules.conditionsLabel")}</Label>
                             {resourceTypeKey === null && (
                                 <p className="text-xs text-muted-foreground">
-                                    این مجوز قابلیت تعریف شرط ندارد.
+                                    {t("rbac.rules.noConditionsSupport")}
                                 </p>
                             )}
                         </div>
@@ -326,8 +331,7 @@ export function RuleEditorDialog({
                             <>
                                 {draft.conditions.length === 0 ? (
                                     <p className="text-sm text-muted-foreground">
-                                        شرطی تعریف نشده است؛ این قانون برای همه
-                                        منابع برقرار است.
+                                        {t("rbac.rules.noConditions")}
                                     </p>
                                 ) : (
                                     <div className="space-y-3">
@@ -378,7 +382,7 @@ export function RuleEditorDialog({
                                     className="gap-1.5"
                                 >
                                     <IconPlus className="size-4" />
-                                    افزودن شرط
+                                    {t("rbac.rules.addCondition")}
                                 </Button>
                             </>
                         )}
@@ -386,18 +390,18 @@ export function RuleEditorDialog({
 
                     <div className="space-y-3 rounded-lg border bg-muted/30 p-3">
                         <Label className="text-sm font-medium">
-                            پیش‌نمایش قانون
+                            {t("rbac.rules.previewTitle")}
                         </Label>
                         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                             <div className="sm:col-span-3">
                                 <UserSearchSelect
                                     value={previewUser?.id ?? null}
                                     onChange={setPreviewUser}
-                                    placeholder="انتخاب کاربر برای بررسی"
+                                    placeholder={t("rbac.rules.previewUserPlaceholder")}
                                 />
                             </div>
                             <Field>
-                                <FieldLabel>نوع منبع</FieldLabel>
+                                <FieldLabel>{t("rbac.rules.resourceTypeLabel")}</FieldLabel>
                                 <Select
                                     value={previewResourceType}
                                     onValueChange={(value) =>
@@ -413,10 +417,10 @@ export function RuleEditorDialog({
                                         id="preview-resource-type"
                                         className="w-full"
                                     >
-                                        <SelectValue placeholder="بدون منبع" />
+                                        <SelectValue placeholder={t("rbac.rules.noResource")} />
                                     </SelectTrigger>
                                     <SelectContent>
-                                        <SelectItem value="">بدون منبع</SelectItem>
+                                        <SelectItem value="">{t("rbac.rules.noResource")}</SelectItem>
                                         {meta?.resource_types.map((rt) => (
                                             <SelectItem key={rt.key} value={rt.key}>
                                                 {rt.label}
@@ -426,7 +430,7 @@ export function RuleEditorDialog({
                                 </Select>
                             </Field>
                             <Field>
-                                <FieldLabel>شناسه منبع</FieldLabel>
+                                <FieldLabel>{t("rbac.rules.resourceIdLabel")}</FieldLabel>
                                 <Input
                                     id="preview-resource-id"
                                     type="number"
@@ -458,7 +462,7 @@ export function RuleEditorDialog({
                                     {previewMutation.isPending ? (
                                         <IconLoader2 className="size-4 animate-spin ms-1" />
                                     ) : null}
-                                    بررسی قانون
+                                    {t("rbac.rules.check")}
                                 </Button>
                             </div>
                         </div>
@@ -480,8 +484,8 @@ export function RuleEditorDialog({
                                         }
                                     >
                                         {previewResult.rule_matches
-                                            ? "شرط برقرار است"
-                                            : "شرط برقرار نیست"}
+                                            ? t("rbac.rules.matchYes")
+                                            : t("rbac.rules.matchNo")}
                                     </Badge>
                                     <Badge
                                         variant={
@@ -491,8 +495,8 @@ export function RuleEditorDialog({
                                         }
                                     >
                                         {previewResult.effective.allowed
-                                            ? "دسترسی فعلی دارد"
-                                            : "دسترسی فعلی ندارد"}
+                                            ? t("rbac.rules.allowedNow")
+                                            : t("rbac.rules.deniedNow")}
                                     </Badge>
                                 </div>
                                 <p className="text-xs text-muted-foreground">

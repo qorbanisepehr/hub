@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { t } from "@/lib/i18n";
 
 type SectionCardProps = {
     title: string;
@@ -27,7 +28,7 @@ export function SectionCard({
 
 export function SectionEditButton({
     onClick,
-    label = "ویرایش",
+    label = t("common.edit"),
 }: {
     onClick: () => void;
     label?: string;

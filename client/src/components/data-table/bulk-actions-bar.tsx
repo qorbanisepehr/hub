@@ -5,6 +5,7 @@ import type { DataTableToolbarAction } from "./toolbar-types";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { t } from "@/lib/i18n";
 import { Separator } from "@/components/ui/separator";
 import {
     Tooltip,
@@ -50,7 +51,9 @@ export function BulkActionsBar({
     // the live region exists before it must speak, and cleared shortly after.
     useEffect(() => {
         if (count > 0) {
-            const message = `${count.toLocaleString("fa-IR")} مورد انتخاب شد؛ نوار عملیات دسته‌ای در دسترس است.`;
+            const message = t("dataTable.selectionAnnouncement", {
+                count: count.toLocaleString("fa-IR"),
+            });
             const timer = setTimeout(() => setAnnouncement(message), 100);
             const clearTimer = setTimeout(() => setAnnouncement(""), 3000);
             return () => {
@@ -120,7 +123,9 @@ export function BulkActionsBar({
             <div
                 ref={toolbarRef}
                 role="toolbar"
-                aria-label={`عملیات دسته‌ای برای ${count.toLocaleString("fa-IR")} ردیف انتخاب‌شده`}
+                aria-label={t("dataTable.bulkToolbarLabel", {
+                    count: count.toLocaleString("fa-IR"),
+                })}
                 onKeyDown={handleKeyDown}
                 className="animate-in fade-in-0 slide-in-from-bottom-2 duration-300 fixed inset-x-4 bottom-6 z-50 flex flex-wrap items-center gap-x-2 rounded-xl border bg-background/95 p-2 shadow-xl backdrop-blur-lg supports-[backdrop-filter]:bg-background/60 md:inset-x-auto md:left-1/2 md:max-w-3xl md:-translate-x-1/2"
             >
@@ -132,14 +137,14 @@ export function BulkActionsBar({
                                 size="icon"
                                 onClick={onClear}
                                 className="size-6 rounded-full"
-                                aria-label="لغو انتخاب"
+                                aria-label={t("dataTable.clearSelection")}
                             >
                                 <IconX className="size-4" />
                             </Button>
                         }
                     />
                     <TooltipContent side="top">
-                        <p>لغو انتخاب (Esc)</p>
+                        <p>{t("dataTable.clearSelectionHint")}</p>
                     </TooltipContent>
                 </Tooltip>
 
@@ -149,7 +154,7 @@ export function BulkActionsBar({
                     <Badge variant="default" className="min-w-8 justify-center">
                         {count.toLocaleString("fa-IR")}
                     </Badge>
-                    <span className="text-muted-foreground">مورد انتخاب شد</span>
+                    <span className="text-muted-foreground">{t("dataTable.selectedCount")}</span>
                 </div>
 
                 <Separator orientation="vertical" className="h-5" aria-hidden="true" />

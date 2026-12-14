@@ -1,19 +1,20 @@
 import { z } from "zod";
 
-import { buildPersonalInfoSchemas, type PersonalInfoOptions } from "./personal-info.schema";
+import { buildPersonalInfoSchemas, type PersonalInfoOptions } from "@/components/person-forms/schemas/personal-info.schema";
 import { buildJobRequestSchemas, type JobRequestOptions } from "./job-request.schema";
-import { contactInfoFieldSchema } from "./contact-info.schema";
-import { educationFieldSchema } from "./education.schema";
-import { workExperienceFieldSchema } from "./work-experience.schema";
-import { skillsFieldSchema } from "./skills.schema";
-import { trainingFieldSchema } from "./training.schema";
-import { additionalInfoFieldSchema } from "./additional-info.schema";
+import { contactInfoFieldSchema } from "@/components/person-forms/schemas/contact-info.schema";
+import { educationFieldSchema } from "@/components/person-forms/schemas/education.schema";
+import { workExperienceFieldSchema } from "@/components/person-forms/schemas/work-experience.schema";
+import { skillsFieldSchema } from "@/components/person-forms/schemas/skills.schema";
+import { trainingFieldSchema } from "@/components/person-forms/schemas/training.schema";
+import { additionalInfoFieldSchema } from "@/components/person-forms/schemas/additional-info.schema";
 import { email, mobile } from "@/lib/field-rules";
 import {
     buildValidateSubmitData,
     type SubmitValidationResult,
 } from "@/lib/submit-validation";
 import { requiredText } from "@/lib/zod-primitives";
+import { t } from "@/lib/i18n";
 
 export type SubmitOptions = {
     personal_info: PersonalInfoOptions;
@@ -25,8 +26,8 @@ export function buildSubmitSchema(options: SubmitOptions) {
     const { jobRequestFieldSchema } = buildJobRequestSchemas(options.job_request);
 
     return z.object({
-        first_name: requiredText("نام الزامی است.", 100),
-        last_name: requiredText("نام خانوادگی الزامی است.", 100),
+        first_name: requiredText(t("questionnaire.validation.firstNameRequired"), 100),
+        last_name: requiredText(t("questionnaire.validation.lastNameRequired"), 100),
         email: email(),
         mobile: mobile(),
         personal_info: personalInfoFieldSchema,
@@ -61,23 +62,23 @@ export {
     buildPersonalInfoSchemas,
     type PersonalInfoOptions,
     type PersonalInfoSchemas,
-} from "./personal-info.schema";
+} from "@/components/person-forms/schemas/personal-info.schema";
 export {
     buildJobRequestSchemas,
     type JobRequestOptions,
     type JobRequestSchemas,
 } from "./job-request.schema";
-export { contactInfoFieldSchema, fieldSchemas as contactInfoFieldSchemas } from "./contact-info.schema";
-export { educationFieldSchema, fieldSchemas as educationFieldSchemas } from "./education.schema";
-export { workExperienceFieldSchema, fieldSchemas as workExperienceFieldSchemas } from "./work-experience.schema";
-export { skillsFieldSchema, fieldSchemas as skillsFieldSchemas } from "./skills.schema";
-export { trainingFieldSchema, fieldSchemas as trainingFieldSchemas } from "./training.schema";
-export { additionalInfoFieldSchema, fieldSchemas as additionalInfoFieldSchemas } from "./additional-info.schema";
+export { contactInfoFieldSchema, fieldSchemas as contactInfoFieldSchemas } from "@/components/person-forms/schemas/contact-info.schema";
+export { educationFieldSchema, fieldSchemas as educationFieldSchemas } from "@/components/person-forms/schemas/education.schema";
+export { workExperienceFieldSchema, fieldSchemas as workExperienceFieldSchemas } from "@/components/person-forms/schemas/work-experience.schema";
+export { skillsFieldSchema, fieldSchemas as skillsFieldSchemas } from "@/components/person-forms/schemas/skills.schema";
+export { trainingFieldSchema, fieldSchemas as trainingFieldSchemas } from "@/components/person-forms/schemas/training.schema";
+export { additionalInfoFieldSchema, fieldSchemas as additionalInfoFieldSchemas } from "@/components/person-forms/schemas/additional-info.schema";
 
 // Re-export individual record schemas for nested form usage
-export { educationRecordSchema } from "./education.schema";
-export { workExperienceRecordSchema } from "./work-experience.schema";
-export { languageSkillSchema, softwareSkillSchema, certificateSchema } from "./skills.schema";
-export { trainingCourseSchema, researchSchema } from "./training.schema";
-export { referenceSchema } from "./additional-info.schema";
-export { addressSchema } from "./contact-info.schema";
+export { educationRecordSchema } from "@/components/person-forms/schemas/education.schema";
+export { workExperienceRecordSchema } from "@/components/person-forms/schemas/work-experience.schema";
+export { languageSkillSchema, softwareSkillSchema, certificateSchema } from "@/components/person-forms/schemas/skills.schema";
+export { trainingCourseSchema, researchSchema } from "@/components/person-forms/schemas/training.schema";
+export { referenceSchema } from "@/components/person-forms/schemas/additional-info.schema";
+export { addressSchema } from "@/components/person-forms/schemas/contact-info.schema";

@@ -11,6 +11,7 @@ import { useEmployeeDocuments } from "@/features/employees/hooks/use-employee-do
 import type { Employee } from "@/features/employees/types";
 import { toPersianDate } from "@/lib/date-format";
 import { cn } from "@/lib/utils";
+import { t } from "@/lib/i18n";
 
 type InquiryEntry = {
     status?: unknown;
@@ -88,7 +89,7 @@ function AuditLine({ entry }: { entry: InquiryEntry | undefined }) {
     return (
         <div className="rounded-md bg-muted/40 px-3 py-2 space-y-1.5">
             <p className="text-xs font-medium text-muted-foreground">
-                آخرین به‌روزرسانی
+                {t("employees.inquiries.lastUpdate")}
             </p>
             <div className="grid grid-cols-1 gap-x-6 gap-y-1 sm:grid-cols-3">
                 {name && (
@@ -122,7 +123,7 @@ function AuditLine({ entry }: { entry: InquiryEntry | undefined }) {
 export function DocumentInquiriesView({
     employee,
     data,
-    title = "استعلام مدارک",
+    title = t("employees.sections.inquiries"),
     action,
     extra,
 }: DocumentInquiriesViewProps) {
@@ -158,7 +159,7 @@ export function DocumentInquiriesView({
                     <StatusBadge value={entry?.status} options={statusOptions} />
                 </div>
 
-                <SectionRow hideEmpty label="توضیحات" value={note || null} />
+                <SectionRow hideEmpty label={t("employees.fields.description")} value={note || null} />
 
                 <AuditLine entry={entry} />
 
@@ -185,22 +186,22 @@ export function DocumentInquiriesView({
 
     const nodes = [
         ...educationEntries.map(([index, entry]) => ({
-            label: `استعلام مدرک تحصیلی ${Number(index) + 1}`,
+            label: t("employees.inquiries.degreeN", { n: (Number(index) + 1).toLocaleString("fa-IR") }),
             fieldKey: `inq-edu-${index}`,
             entry,
         })),
         {
-            label: "استعلام عدم سوء پیشینه",
+            label: t("employees.inquiries.clearanceInquiry"),
             fieldKey: "inq-criminal-record",
             entry: inquiries.criminal_record,
         },
         {
-            label: "استعلام بیمه تأمین اجتماعی",
+            label: t("employees.inquiries.socialInsurance"),
             fieldKey: "inq-social-insurance",
             entry: inquiries.social_insurance,
         },
         {
-            label: "استعلام صحت‌سنجی ثنا",
+            label: t("employees.inquiries.sanaInquiry"),
             fieldKey: "inq-sana-verification",
             entry: inquiries.sana_verification,
         },
@@ -221,7 +222,7 @@ export function DocumentInquiriesView({
                 {rendered.every((node) => node === null) ? (
                     <EmptyState
                         icon={IconShieldCheck}
-                        message="استعلامی ثبت نشده است."
+                        message={t("employees.inquiries.empty")}
                         variant="compact"
                     />
                 ) : (

@@ -2,34 +2,26 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { IconInbox, IconRobot } from "@tabler/icons-react";
 
 import { Badge } from "@/components/ui/badge";
+import { t } from "@/lib/i18n";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Field, FieldLabel, FieldSet } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { ResponsiveDialog } from "@/components/ui/responsive-dialog";
-import {
-    Select,
-    SelectContent,
-    SelectGroup,
-    SelectItem,
-    SelectTrigger,
-    SelectValue,
-} from "@/components/ui/select";
 import { Separator } from "@/components/ui/separator";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Spinner } from "@/components/ui/spinner";
-import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { EmptyState } from "@/components/layout";
-import { usePermission } from "@/features/auth/components/permission-guard";
-import { PERMISSIONS } from "@/lib/permissions";
-import { useAiModels } from "@/features/ai/hooks";
 import { toPersianDate } from "@/lib/date-format";
+import { AGENT_DEFAULT, ModelPicker, modelChoice } from "../lib/model-picker";
+import { ModeToggle } from "./run-controls";
 import { useBulkGenerateMeetingSummary, useSummaryCandidates } from "../hooks";
 import type {
     BoardMeetingListParams,
     MeetingSummaryAction,
     SummaryWriteMode,
 } from "../types";
+import { toPersianDigits } from "@/lib/jalali";
 
 /** How many candidates to pull at a time; the server caps a page at 200. */
 const PAGE_SIZE = 100;
@@ -45,46 +37,9 @@ const PAGE_SIZE = 100;
 const ACTION_BADGES: Partial<
     Record<MeetingSummaryAction, { label: string; variant: "secondary" | "warning" }>
 > = {
-    regenerate: { label: "خلاصه دارد", variant: "secondary" },
-    blocked: { label: "قابل اجرا نیست", variant: "warning" },
+    regenerate: { label: t("boardMeetings.bulkSummary.hasSummaryBadge"), variant: "secondary" },
+    blocked: { label: t("boardMeetings.bulkSummary.blockedBadge"), variant: "warning" },
 };
-
-/**
- * The picker's value for "whatever the agent is bound to".
- *
- * Starts with a `|`, which no provider or model name can contain, so it cannot
- * collide with a real `provider|model` pair however the registry is filled.
- */
-const AGENT_DEFAULT = "|inherit";
-
-/**
- * The picker's value for one model: `provider|model`.
- *
- * Both halves, because a model name is unique only within a provider — two
- * gateways offering the same name under one value would be indistinguishable.
- */
-function modelValue(model: {
-    provider_name?: string | null;
-    model_name: string;
-}): string {
-    return `${model.provider_name ?? ""}|${model.model_name}`;
-}
-
-const MODE_LABELS: Record<SummaryWriteMode, string> = {
-    review: "پیشنهاد بده",
-    apply: "مستقیم بنویس",
-};
-
-const MODEL_DEFAULT_LABEL = "مدل پیش‌فرضِ ایجنت";
-
-function modelLabel(model: {
-    provider_name?: string | null;
-    display_label: string;
-}): string {
-    return model.provider_name
-        ? `${model.provider_name}/${model.display_label}`
-        : model.display_label;
-}
 
 /**
  * The bulk picker: choose which meetings to run the model over.
@@ -152,9 +107,6 @@ export function BulkSummaryDialog({
      *  the caller clears its row selection here. */
     onQueued?: () => void;
 }) {
-    const canPickModel = usePermission([PERMISSIONS.AI_PROVIDER_VIEW]);
-    const { data: models } = useAiModels(canPickModel);
-
     const isPreset = presetMeetingIds !== undefined;
 
     const [picked, setPicked] = useState<Set<number>>(new Set());
@@ -272,20 +224,6 @@ export function BulkSummaryDialog({
     ).length;
     const blockedRows = rows.filter((row) => row.action === "blocked").length;
 
-    // On the Select root, not on `SelectValue`: this is what tells Base UI to
-    // print the item's label rather than its raw value. Without it a closed
-    // trigger shows the stored string, because the popup's items are not
-    // registered until the menu opens.
-    const modelLabels: Record<string, string> = {
-        [AGENT_DEFAULT]: MODEL_DEFAULT_LABEL,
-        ...Object.fromEntries(
-            (models?.data ?? []).map((model) => [
-                modelValue(model),
-                modelLabel(model),
-            ]),
-        ),
-    };
-
     /**
      * "Select all" adds the visible rows to what is already chosen rather than
      * replacing it. Replacing looked equivalent while the list was one page, and
@@ -315,27 +253,35 @@ export function BulkSummaryDialog({
             onOpenChange={onOpenChange}
             title={
                 isPreset
-                    ? "خلاصهٔ جلسات انتخاب‌شده"
+                    ? t("boardMeetings.bulkSummary.titleSelected")
                     : regenerate
-                      ? "بازتولید خلاصه برای جلسات دارای خلاصه"
-                      : "تولید خلاصه برای جلسات تولیدنشده"
+                      ? t("boardMeetings.bulkSummary.titleRegenerate")
+                      : t("boardMeetings.bulkSummary.titleGenerate")
             }
             description={
                 isPreset
                     ? [
-                          `${total.toLocaleString("fa-IR")} جلسهٔ انتخاب‌شده؛ هر جلسه یک اجرای مدل است و زمان می‌برد.`,
+                          t("boardMeetings.bulkSummary.selectedHint", {
+                              count: total.toLocaleString("fa-IR"),
+                          }),
                           regeneratableRows > 0
-                              ? "جلساتی که خلاصه دارند انتخاب نشده‌اند؛ برای بازتولید، خودتان تیک بزنید."
+                              ? t("boardMeetings.bulkSummary.regenerateHint")
                               : null,
                           blockedRows > 0
-                              ? `${blockedRows.toLocaleString("fa-IR")} جلسه در حال حاضر قابل اجرا نیست.`
+                              ? t("boardMeetings.bulkSummary.blockedHint", {
+                                    count: blockedRows.toLocaleString("fa-IR"),
+                                })
                               : null,
                       ]
                           .filter((part) => part !== null)
                           .join(" ")
                     : regenerate
-                      ? `${total.toLocaleString("fa-IR")} جلسه خلاصه دارد. موارد دلخواه را برای بازتولید انتخاب کنید؛ هر جلسه یک اجرای مدل است و زمان می‌برد.`
-                      : `${total.toLocaleString("fa-IR")} جلسه خلاصه ندارد. موارد دلخواه را انتخاب کنید؛ هر جلسه یک اجرای مدل است و زمان می‌برد.`
+                      ? t("boardMeetings.bulkSummary.allHaveSummary", {
+                            count: total.toLocaleString("fa-IR"),
+                        })
+                      : t("boardMeetings.bulkSummary.noneHaveSummary", {
+                            count: total.toLocaleString("fa-IR"),
+                        })
             }
             footer={
                 <>
@@ -343,23 +289,13 @@ export function BulkSummaryDialog({
                         variant="outline"
                         onClick={() => onOpenChange(false)}
                     >
-                        انصراف
+                        {t("common.cancel")}
                     </Button>
                     <BulkSubmit
                         generateIds={generateIds}
                         regenerateIds={regenerateIds}
                         mode={(mode[0] ?? "review") as SummaryWriteMode}
-                        {...(modelId === AGENT_DEFAULT
-                            ? { provider: null, model: null }
-                            : {
-                                  provider: modelId.slice(
-                                      0,
-                                      modelId.indexOf("|"),
-                                  ),
-                                  model: modelId.slice(
-                                      modelId.indexOf("|") + 1,
-                                  ),
-                              })}
+                        {...modelChoice(modelId)}
                         onDone={() => onOpenChange(false)}
                         {...(onQueued ? { onQueued } : {})}
                     />
@@ -372,63 +308,16 @@ export function BulkSummaryDialog({
                         <Input
                             value={search}
                             onChange={(event) => setSearch(event.target.value)}
-                            placeholder="جستجو در شماره یا عنوان جلسه…"
+                            placeholder={t("boardMeetings.bulkSummary.searchPlaceholder")}
                             className="h-9 min-w-48 flex-1"
                         />
                     )}
-                    <ToggleGroup
-                        variant="outline"
-                        size="sm"
-                        value={mode}
-                        onValueChange={(value) => {
-                            // Deselecting the only selected item would leave no
-                            // mode at all and the request requires one, so the
-                            // last choice stands.
-                            if (value.length > 0) {
-                                setMode(value as SummaryWriteMode[]);
-                            }
-                        }}
-                    >
-                        {(["review", "apply"] as const).map((value) => (
-                            <ToggleGroupItem
-                                key={value}
-                                value={value}
-                                aria-label={MODE_LABELS[value]}
-                            >
-                                {MODE_LABELS[value]}
-                            </ToggleGroupItem>
-                        ))}
-                    </ToggleGroup>
-                    {canPickModel && (
-                        <Select
-                            value={modelId}
-                            items={modelLabels}
-                            onValueChange={(value) => {
-                                if (value !== null) {
-                                    setModelId(value);
-                                }
-                            }}
-                        >
-                            <SelectTrigger size="sm" className="w-56">
-                                <SelectValue />
-                            </SelectTrigger>
-                            <SelectContent>
-                                <SelectGroup>
-                                    <SelectItem value={AGENT_DEFAULT}>
-                                        {MODEL_DEFAULT_LABEL}
-                                    </SelectItem>
-                                    {(models?.data ?? []).map((model) => (
-                                        <SelectItem
-                                            key={modelValue(model)}
-                                            value={modelValue(model)}
-                                        >
-                                            {modelLabel(model)}
-                                        </SelectItem>
-                                    ))}
-                                </SelectGroup>
-                            </SelectContent>
-                        </Select>
-                    )}
+                    <ModeToggle value={mode} onValueChange={setMode} />
+                    <ModelPicker
+                        value={modelId}
+                        onValueChange={setModelId}
+                        className="w-56"
+                    />
                 </div>
 
                 <Separator />
@@ -457,15 +346,19 @@ export function BulkSummaryDialog({
                                     }
                                 />
                                 {isPreset
-                                    ? "انتخاب همهٔ قابل‌اجرا"
-                                    : "انتخاب همهٔ نمایش‌داده‌شده‌ها"}
+                                    ? t("boardMeetings.bulkSummary.selectRunnable")
+                                    : t("boardMeetings.bulkSummary.selectVisible")}
                             </span>
                         </FieldLabel>
 
                         <span className="text-muted-foreground text-xs">
-                            {picked.size.toLocaleString("fa-IR")} انتخاب شده
+                            {t("boardMeetings.bulkSummary.selectedCount", {
+                                picked: picked.size.toLocaleString("fa-IR"),
+                            })}
                             {total > rows.length &&
-                                ` از ${total.toLocaleString("fa-IR")} جلسه`}
+                                t("boardMeetings.bulkSummary.selectedOfTotal", {
+                                    total: total.toLocaleString("fa-IR"),
+                                })}
                         </span>
                     </div>
 
@@ -482,12 +375,12 @@ export function BulkSummaryDialog({
                                 icon={IconInbox}
                                 message={
                                     isPreset
-                                        ? "جلسه‌ای برای نمایش نیست."
+                                        ? t("boardMeetings.bulkSummary.emptyList")
                                         : search !== ""
-                                          ? "جلسه‌ای با این عبارت پیدا نشد."
+                                          ? t("boardMeetings.bulkSummary.emptySearch")
                                           : regenerate
-                                            ? "هیچ جلسهٔ دارای خلاصه‌ای در این فیلتر نیست."
-                                            : "همهٔ جلسات این فیلتر خلاصه دارند."
+                                            ? t("boardMeetings.bulkSummary.emptyNoSummary")
+                                            : t("boardMeetings.bulkSummary.emptyAllSummarized")
                                 }
                             />
                         ) : (
@@ -530,7 +423,7 @@ export function BulkSummaryDialog({
                                                     dir="ltr"
                                                     className="font-medium"
                                                 >
-                                                    {row.registry_label}
+                                                    {toPersianDigits(row.registry_label)}
                                                 </span>
                                                 <span className="text-muted-foreground">
                                                     {toPersianDate(row.held_on)}
@@ -567,14 +460,13 @@ export function BulkSummaryDialog({
                         {isFetchingNextPage && (
                             <Spinner data-icon="inline-start" />
                         )}
-                        نمایش جلسات بیشتر
+                        {t("boardMeetings.bulkSummary.showMore")}
                     </Button>
                 )}
             </div>
         </ResponsiveDialog>
     );
 }
-
 /** The confirm button, split out so the mutation and the dialog stay separate. */
 function BulkSubmit({
     generateIds,
@@ -605,10 +497,10 @@ function BulkSubmit({
     // about to run.
     const action =
         regenerateIds.length === 0
-            ? "تولید برای"
+            ? t("boardMeetings.bulkSummary.generateFor")
             : generateIds.length === 0
-              ? "بازتولید برای"
-              : "اجرا برای";
+              ? t("boardMeetings.bulkSummary.regenerateFor")
+              : t("boardMeetings.bulkSummary.runFor");
 
     return (
         <Button
@@ -638,7 +530,10 @@ function BulkSubmit({
             ) : (
                 <IconRobot data-icon="inline-start" />
             )}
-            {action} {count.toLocaleString("fa-IR")} جلسه
+            {t("boardMeetings.bulkSummary.runSummary", {
+                action,
+                count: count.toLocaleString("fa-IR"),
+            })}
         </Button>
     );
 }

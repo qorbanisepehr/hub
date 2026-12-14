@@ -5,14 +5,17 @@ import type { ExportPresentation } from "@/components/shared";
 import type {
     AcceptSummaryPayload,
     BoardMeetingDetailResponse,
+    BoardMeetingDto,
     BoardMeetingListParams,
     BoardMeetingListResponse,
     BoardMeetingSyncResult,
     BundleFormat,
     BulkDocumentUploadReport,
     CancelSummaryBatchResponse,
+    CreateBoardMeetingPayload,
     GenerateSummaryPayload,
     LiveSummaryBatch,
+    MeetingDocumentDto,
     MeetingDocumentsResponse,
     SummaryBulkPayload,
     SummaryBulkResponse,
@@ -226,6 +229,16 @@ export function updateBoardMeeting(
 }
 
 /**
+ * File a meeting by hand (table 7.2) — the one row that enters the
+ * registry without a source behind it, born locked against the next
+ * sync. The response carries the list-shape DTO; the caller refreshes
+ * the lists rather than seeding a detail page from it.
+ */
+export function createBoardMeeting(payload: CreateBoardMeetingPayload) {
+    return api.post<{ data: BoardMeetingDto }>("/board-meetings", payload);
+}
+
+/**
  * Pull the registry from whichever source is bound and project it into
  * the meetings table. Idempotent, never destructive, and it will not
  * overwrite a meeting a person has already edited.
@@ -368,4 +381,21 @@ export function deleteMeetingDocument(
     return api.delete<{ message: string }>(
         `/board-meetings/${meetingId}/documents/${usageId}`,
     );
+}
+
+/**
+ * Quick-edit one resolution's filing (review table 7.3): re-state the
+ * registry number and title a usage was filed under. The file, the
+ * category and the placement are not the request's to touch; a title sent
+ * as null removes the key rather than writing a literal null.
+ */
+export function updateMeetingDocument(
+    meetingId: number | string,
+    usageId: number,
+    payload: { registry_number: string; title?: string },
+) {
+    return api.patch<{
+        data: MeetingDocumentDto;
+        message: string;
+    }>(`/board-meetings/${meetingId}/documents/${usageId}`, payload);
 }

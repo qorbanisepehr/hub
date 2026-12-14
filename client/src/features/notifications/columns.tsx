@@ -5,6 +5,7 @@ import { DataTableColumnHeader } from "@/components/data-table";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { toPersianRelative } from "@/lib/date-format";
+import { t } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import { notificationBundleToken, notificationHref } from "./notification-href";
 import type { AppNotification } from "./types";
@@ -37,24 +38,32 @@ export function getNotificationColumns({
             id: "status",
             accessorFn: (row) => (row.read_at === null ? "unread" : "read"),
             header: ({ column }) => (
-                <DataTableColumnHeader column={column} title="وضعیت" />
+                <DataTableColumnHeader
+                    column={column}
+                    title={t("notifications.fields.status")}
+                />
             ),
             cell: ({ row }) => {
                 const unread = row.original.read_at === null;
                 return (
                     <Badge variant={unread ? "warning" : "outline"}>
-                        {unread ? "خوانده‌نشده" : "خوانده‌شده"}
+                        {unread
+                            ? t("notifications.unread")
+                            : t("notifications.read")}
                     </Badge>
                 );
             },
-            meta: { displayName: "وضعیت" },
+            meta: { displayName: t("notifications.fields.status") },
             enableSorting: false,
         },
         {
             id: "title",
             accessorKey: "title",
             header: ({ column }) => (
-                <DataTableColumnHeader column={column} title="اعلان" />
+                <DataTableColumnHeader
+                    column={column}
+                    title={t("notifications.fields.notification")}
+                />
             ),
             cell: ({ row }) => {
                 const { title, body, read_at } = row.original;
@@ -97,13 +106,16 @@ export function getNotificationColumns({
                     </div>
                 );
             },
-            meta: { displayName: "اعلان" },
+            meta: { displayName: t("notifications.fields.notification") },
             enableSorting: false,
         },
         {
             accessorKey: "created_at",
             header: ({ column }) => (
-                <DataTableColumnHeader column={column} title="تاریخ" />
+                <DataTableColumnHeader
+                    column={column}
+                    title={t("notifications.fields.date")}
+                />
             ),
             cell: ({ row }) => {
                 const createdAt = row.getValue("created_at") as string | null;
@@ -120,12 +132,12 @@ export function getNotificationColumns({
                     </span>
                 );
             },
-            meta: { displayName: "تاریخ" },
+            meta: { displayName: t("notifications.fields.date") },
             enableSorting: false,
         },
         {
             id: "actions",
-            header: "عملیات",
+            header: t("common.actions"),
             cell: ({ row }) => {
                 const notification = row.original;
                 const token = notificationBundleToken(notification);
@@ -148,7 +160,7 @@ export function getNotificationColumns({
                                 ) : (
                                     <IconDownload className="size-4" />
                                 )}
-                                دانلود بسته
+                                {t("notifications.downloadBundle")}
                             </Button>
                         </div>
                     );
@@ -165,7 +177,7 @@ export function getNotificationColumns({
                             size="icon-sm"
                             onClick={() => onMarkRead(notification.id)}
                             disabled={isMarkingRead(notification.id)}
-                            aria-label="علامت‌گذاری به‌عنوان خوانده‌شده"
+                            aria-label={t("notifications.markRead")}
                         >
                             <IconCheck className="size-4" />
                         </Button>

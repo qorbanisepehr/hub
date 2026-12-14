@@ -42,6 +42,7 @@ import {
     CV_STATUS_BADGE_VARIANTS,
     CV_STATUS_LABELS,
 } from "@/features/cv/constants";
+import { t } from "@/lib/i18n";
 import { cvKeys } from "@/lib/query-keys";
 import { getApiError } from "@/lib/error-utils";
 import { toPersianDate } from "@/lib/date-format";
@@ -84,7 +85,7 @@ export function CvBankDetailPage() {
     const approveMutation = useMutation({
         mutationFn: () => approveCv(cv!.uuid),
         onSuccess: () => {
-            toast.success("رزومه تأیید شد.");
+            toast.success(t("cv.detail.approveToast"));
             invalidate();
         },
         onError: (err) => toast.error(getApiError(err)),
@@ -93,7 +94,7 @@ export function CvBankDetailPage() {
     const rejectMutation = useMutation({
         mutationFn: () => rejectCv(cv!.uuid, rejectReason),
         onSuccess: () => {
-            toast.success("رزومه رد شد.");
+            toast.success(t("cv.detail.rejectToast"));
             setRejectOpen(false);
             setRejectReason("");
             invalidate();
@@ -105,7 +106,7 @@ export function CvBankDetailPage() {
         mutationFn: () => createQuestionnaireFromCv(cv!.uuid),
         onSuccess: (response) => {
             const questionnaire = response.data?.data;
-            toast.success("پرسشنامه پیش‌نویس ایجاد شد و رزومه تأیید شد.");
+            toast.success(t("cv.detail.questionnaireCreated"));
             invalidate();
             if (questionnaire?.uuid) {
                 setShareQuestionnaireUuid(questionnaire.uuid);
@@ -135,7 +136,7 @@ export function CvBankDetailPage() {
         return (
             <ErrorPage
                 status={404}
-                title="رزومه مورد نظر یافت نشد"
+                title={t("cv.detail.notFound")}
                 homeTo="/cvs"
             />
         );
@@ -175,19 +176,19 @@ export function CvBankDetailPage() {
                             render={
                                 <a
                                     href={cv.resume_document.download_url}
-                                    aria-label="دانلود رزومه"
+                                    aria-label={t("cv.actions.downloadResume")}
                                 />
                             }
                         >
                             <IconDownload className="size-4" />
-                            دانلود رزومه
+                            {t("cv.actions.downloadResume")}
                         </Button>
                     )}
 
                     <Button
                         variant="outline"
                         size="icon"
-                        aria-label="تاریخچه"
+                        aria-label={t("cv.actions.history")}
                         onClick={() => setHistoryOpen(true)}
                     >
                         <IconHistory className="size-4" />
@@ -210,7 +211,7 @@ export function CvBankDetailPage() {
                                 ) : (
                                     <IconFilePlus className="size-4" />
                                 )}
-                                ایجاد پرسشنامه
+                                {t("cv.detail.createQuestionnaire")}
                             </Button>
                         )}
 
@@ -220,7 +221,7 @@ export function CvBankDetailPage() {
                             onClick={() => openShare(linkedQuestionnaire)}
                         >
                             <IconShare className="size-4" />
-                            اشتراک‌گذاری
+                            {t("cv.detail.share")}
                         </Button>
                     )}
 
@@ -231,7 +232,7 @@ export function CvBankDetailPage() {
                             onClick={() => setRejectOpen(true)}
                         >
                             <IconX className="size-4" />
-                            رد رزومه
+                            {t("cv.actions.reject")}
                         </Button>
                     )}
 
@@ -248,7 +249,7 @@ export function CvBankDetailPage() {
                             ) : (
                                 <IconCheck className="size-4" />
                             )}
-                            تأیید رزومه
+                            {t("cv.actions.approve")}
                         </Button>
                     )}
                 </div>
@@ -266,11 +267,13 @@ export function CvBankDetailPage() {
                             {CV_STATUS_LABELS[cv.status] ?? cv.status}
                         </Badge>
                         <Badge variant="outline">
-                            نسخه {cv.version}
+                            {t("cv.fields.versionBadge", { n: cv.version })}
                         </Badge>
                         {cv.reviewer && (
                             <span className="text-xs text-muted-foreground">
-                                تأیید توسط {getUserDisplayName(cv.reviewer)}
+                                {t("cv.detail.approvedBy", {
+                                    name: getUserDisplayName(cv.reviewer),
+                                })}
                                 {cv.reviewer.role
                                     ? ` (${cv.reviewer.role})`
                                     : ""}
@@ -279,13 +282,13 @@ export function CvBankDetailPage() {
                     </div>
 
                     <div className="mt-4 grid grid-cols-1 gap-4 border-t pt-4 md:grid-cols-3">
-                        <MetaRow label="موبایل" value={cv.mobile} />
+                        <MetaRow label={t("cv.fields.mobile")} value={cv.mobile} />
                         <MetaRow
-                            label="تاریخ ایجاد"
+                            label={t("cv.fields.createdAt")}
                             value={toPersianDate(cv.created_at)}
                         />
                         <MetaRow
-                            label="آخرین به‌روزرسانی"
+                            label={t("cv.fields.updatedAt")}
                             value={toPersianDate(cv.updated_at)}
                         />
                     </div>
@@ -303,15 +306,15 @@ export function CvBankDetailPage() {
             <ResponsiveDialog
                 open={rejectOpen}
                 onOpenChange={setRejectOpen}
-                title="رد رزومه"
-                description="رزومه به وضعیت «رد شده» منتقل می‌شود و تا زمان ویرایش مجدد توسط داوطلب در بانک رزومه مشخص می‌ماند. دلیل رد الزامی است."
+                title={t("cv.actions.reject")}
+                description={t("cv.detail.rejectDescription")}
                 footer={
                     <>
                         <Button
                             variant="ghost"
                             onClick={() => setRejectOpen(false)}
                         >
-                            انصراف
+                            {t("common.cancel")}
                         </Button>
                         <Button
                             disabled={
@@ -325,18 +328,18 @@ export function CvBankDetailPage() {
                             ) : (
                                 <IconCheck className="size-4" />
                             )}
-                            رد رزومه
+                            {t("cv.actions.reject")}
                         </Button>
                     </>
                 }
             >
                 <div className="space-y-2">
-                    <Label htmlFor="reject-reason">دلیل</Label>
+                    <Label htmlFor="reject-reason">{t("cv.detail.reason")}</Label>
                     <Input
                         id="reject-reason"
                         value={rejectReason}
                         onChange={(e) => setRejectReason(e.target.value)}
-                        placeholder="مثلاً: اطلاعات ناقص است"
+                        placeholder={t("cv.detail.reasonPlaceholder")}
                     />
                 </div>
             </ResponsiveDialog>
@@ -345,7 +348,7 @@ export function CvBankDetailPage() {
                 <ShareDialog
                     open={shareOpen}
                     onOpenChange={setShareOpen}
-                    title="اشتراک‌گذاری پرسشنامه"
+                    title={t("cv.detail.shareQuestionnaire")}
                     url={`${window.location.origin}/questionnaire/${shareQuestionnaireUuid}`}
                 />
             )}

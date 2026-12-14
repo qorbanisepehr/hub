@@ -6,8 +6,11 @@ import { Textarea } from "@/components/ui/textarea";
 import { FormOptionSelectField } from "@/components/forms";
 import { FileUploadField } from "@/components/documents";
 import { useFormOptionsByGroup } from "@/features/form-options/hooks/use-form-options";
-import { DOC_CATEGORY_SLUGS } from "@/features/questionnaire/constants";
+import {
+    DOC_CATEGORY_SLUGS,
+} from "@/components/documents/constants";
 import type { EmployeeFormApi } from "@/features/employees/types";
+import { t } from "@/lib/i18n";
 
 type SectionProps = {
     form: EmployeeFormApi;
@@ -52,7 +55,7 @@ function InquiryNode({
                     {(f) => (
                         <FormOptionSelectField
                             field={f}
-                            label="وضعیت استعلام"
+                            label={t("employees.inquiries.status")}
                             group="inquiry_status"
                             disabled={!canUpdate}
                         />
@@ -61,7 +64,7 @@ function InquiryNode({
                 <form.Field name={`${name}.note`}>
                     {(f) => (
                         <Field>
-                            <FieldLabel htmlFor={f.name}>توضیحات</FieldLabel>
+                            <FieldLabel htmlFor={f.name}>{t("employees.fields.description")}</FieldLabel>
                             <Textarea
                                 id={f.name}
                                 value={(f.state.value as string) ?? ""}
@@ -80,7 +83,7 @@ function InquiryNode({
                     uuid={uuid}
                     entity="employees"
                     categorySlug={DOC_CATEGORY_SLUGS.INQUIRY_RESULT}
-                    label="نتایج استعلام"
+                    label={t("employees.inquiries.results")}
                     variant="default"
                     multiple
                     fieldKey={fieldKey}
@@ -88,7 +91,7 @@ function InquiryNode({
                 />
             ) : (
                 <p className="text-xs text-muted-foreground">
-                    برای بارگذاری نتیجه، دسترسی ثبت استعلام لازم است.
+                    {t("employees.inquiries.resultPermission")}
                 </p>
             )}
         </div>
@@ -132,27 +135,25 @@ export function DocumentInquiriesSection({
 
     const degreeLabel = (value: unknown, index: number) =>
         degreeOptions?.find((option) => option.value === value)?.label ??
-        `مدرک ${index + 1}`;
+        t("employees.inquiries.degreeFallback", { n: (index + 1).toLocaleString("fa-IR") });
 
     return (
         <Card>
             <CardHeader>
-                <CardTitle>استعلام مدارک</CardTitle>
+                <CardTitle>{t("employees.sections.inquiries")}</CardTitle>
             </CardHeader>
 
             <CardContent className="space-y-6">
                 {!canUpdate && (
                     <p className="text-sm text-muted-foreground">
-                        شما دسترسی ثبت استعلام را ندارید؛ موارد فقط قابل مشاهده
-                        است.
+                        {t("employees.inquiries.noPermission")}
                     </p>
                 )}
 
-                <InquiryGroup title="استعلام مدارک تحصیلی">
+                <InquiryGroup title={t("employees.inquiries.degreeGroup")}>
                     {records.length === 0 && (
                         <p className="text-sm text-muted-foreground">
-                            سوابق تحصیلی ثبت نشده است؛ با افزودن سابقه در بخش
-                            «سوابق تحصیلی»، استعلام هر مدرک اینجا ساخته می‌شود.
+                            {t("employees.inquiries.degreeEmptyHint")}
                         </p>
                     )}
                     <div className="space-y-4">
@@ -164,42 +165,42 @@ export function DocumentInquiriesSection({
                                 uuid={uuid}
                                 name={`document_inquiries.inquiries.education.${index}`}
                                 fieldKey={`inq-edu-${index}`}
-                                title={`استعلام ${degreeLabel(record.degree, index)}`}
+                                title={t("employees.inquiries.degreeInquiry", { label: degreeLabel(record.degree, index) })}
                                 canUpdate={canUpdate}
                             />
                         ))}
                     </div>
                 </InquiryGroup>
 
-                <InquiryGroup title="گواهی عدم سوء پیشینه">
+                <InquiryGroup title={t("employees.inquiries.clearanceGroup")}>
                     <InquiryNode
                         form={form}
                         uuid={uuid}
                         name="document_inquiries.inquiries.criminal_record"
                         fieldKey="inq-criminal-record"
-                        title="عدم سوء پیشینه"
+                        title={t("employees.inquiries.clearance")}
                         canUpdate={canUpdate}
                     />
                 </InquiryGroup>
 
-                <InquiryGroup title="استعلام بیمه تأمین اجتماعی">
+                <InquiryGroup title={t("employees.inquiries.socialInsurance")}>
                     <InquiryNode
                         form={form}
                         uuid={uuid}
                         name="document_inquiries.inquiries.social_insurance"
                         fieldKey="inq-social-insurance"
-                        title="بیمه تأمین اجتماعی"
+                        title={t("employees.sections.socialInsurance")}
                         canUpdate={canUpdate}
                     />
                 </InquiryGroup>
 
-                <InquiryGroup title="صحت‌سنجی ثنا">
+                <InquiryGroup title={t("employees.inquiries.sanaGroup")}>
                     <InquiryNode
                         form={form}
                         uuid={uuid}
                         name="document_inquiries.inquiries.sana_verification"
                         fieldKey="inq-sana-verification"
-                        title="صحت‌سنجی ثنا"
+                        title={t("employees.inquiries.sanaGroup")}
                         canUpdate={canUpdate}
                     />
                 </InquiryGroup>

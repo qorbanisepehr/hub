@@ -4,7 +4,6 @@ import {
     IconClipboardCheck,
     IconExclamationCircle,
     IconLoader2,
-    IconSend,
 } from "@tabler/icons-react";
 
 import { Button } from "@/components/ui/button";
@@ -14,16 +13,18 @@ import {
     useWizardState,
     useWizardSubmit,
     SubmitErrors,
+    WizardSubmitButton,
 } from "@/components/wizards";
 import { SectionTabNav } from "@/components/wizards/section-tab-nav";
+import { t } from "@/lib/i18n";
 import type { WizardStep } from "@/components/wizards";
 import { Tabs, TabsContent } from "@/components/ui/tabs";
-import { PersonalInfoSection } from "@/features/questionnaire/components/sections/personal-info-section";
-import { EducationSection } from "@/features/questionnaire/components/sections/education-section";
-import { WorkExperienceSection } from "@/features/questionnaire/components/sections/work-experience-section";
-import { SkillsSection } from "@/features/questionnaire/components/sections/skills-section";
-import { TrainingSection } from "@/features/questionnaire/components/sections/training-section";
-import { AdditionalInfoSection } from "@/features/questionnaire/components/sections/additional-info-section";
+import { PersonalInfoSection } from "@/components/person-forms/sections/personal-info-section";
+import { EducationSection } from "@/components/person-forms/sections/education-section";
+import { WorkExperienceSection } from "@/components/person-forms/sections/work-experience-section";
+import { SkillsSection } from "@/components/person-forms/sections/skills-section";
+import { TrainingSection } from "@/components/person-forms/sections/training-section";
+import { AdditionalInfoSection } from "@/components/person-forms/sections/additional-info-section";
 import { DependentsSection } from "@/features/employees/components/sections/dependents-section";
 import { DocumentInquiriesSection } from "./sections/document-inquiries-section";
 import { SocialInsuranceSection } from "@/features/employees/components/sections/social-insurance-section";
@@ -34,7 +35,7 @@ import { useRowDocsFeedback } from "@/features/documents/hooks/use-row-docs-feed
 import {
     educationRowLabel,
     EDUCATION_ROW_DOC_CATEGORIES,
-} from "@/features/questionnaire/education-docs";
+} from "@/components/person-forms/education-docs";
 import { ContactInfoSection } from "./sections/contact-info-section";
 import { LinkedUserSection } from "./sections/linked-user-section";
 import { EmploymentSection } from "./sections/employment-section";
@@ -43,16 +44,16 @@ import { EmployeeReviewSection } from "./sections/employee-review-section";
 import {
     defaultPersonalInfo,
     toPersonalInfoPayload,
-} from "@/features/questionnaire/schemas/personal-info.schema";
+} from "@/components/person-forms/schemas/personal-info.schema";
 import {
     defaultContactInfo,
     toContactInfoPayload,
-} from "@/features/questionnaire/schemas/contact-info.schema";
-import { defaultEducation } from "@/features/questionnaire/schemas/education.schema";
-import { defaultWorkExperience } from "@/features/questionnaire/schemas/work-experience.schema";
-import { defaultSkills } from "@/features/questionnaire/schemas/skills.schema";
-import { defaultTraining } from "@/features/questionnaire/schemas/training.schema";
-import { defaultAdditionalInfo } from "@/features/questionnaire/schemas/additional-info.schema";
+} from "@/components/person-forms/schemas/contact-info.schema";
+import { defaultEducation } from "@/components/person-forms/schemas/education.schema";
+import { defaultWorkExperience } from "@/components/person-forms/schemas/work-experience.schema";
+import { defaultSkills } from "@/components/person-forms/schemas/skills.schema";
+import { defaultTraining } from "@/components/person-forms/schemas/training.schema";
+import { defaultAdditionalInfo } from "@/components/person-forms/schemas/additional-info.schema";
 import {
     defaultEmployeeEmployment,
     toEmploymentPayload,
@@ -259,7 +260,7 @@ export function EmployeeProfileForm({ employee, header }: EmployeeProfileFormPro
                 personal_info: ["first_name", "last_name"],
                 contact_info: ["email", "mobile"],
             },
-            successMessage: "بخش ذخیره شد.",
+            successMessage: t("employees.profile.sectionSaved"),
         });
 
     const handlePersist = useCallback(() => {
@@ -316,14 +317,14 @@ export function EmployeeProfileForm({ employee, header }: EmployeeProfileFormPro
             guards: [
                 {
                     errors: () => rowDocErrors,
-                    message: "مدارک بارگذاری‌شده ناقص است.",
+                    message: t("employees.profile.docsIncomplete"),
                 },
             ],
             submit: {
                 submitFn: () => submitEmployee(employee.id),
                 detailQueryKey: () => employeeKeys.detail(employee.id),
-                successMessage: "پروفایل کارمند با موفقیت ثبت شد.",
-                errorFallback: "خطا در ثبت پروفایل",
+                successMessage: t("employees.profile.submitted"),
+                errorFallback: t("employees.profile.submitError"),
             },
         });
 
@@ -349,7 +350,6 @@ export function EmployeeProfileForm({ employee, header }: EmployeeProfileFormPro
                 return (
                     <PersonalInfoSection
                         form={form as unknown as EmployeeFormApi}
-                        questionnaire={null}
                         uuid={String(employee.id)}
                         entity="employees"
                         onDefaultsSynced={syncDefaults}
@@ -492,23 +492,17 @@ export function EmployeeProfileForm({ employee, header }: EmployeeProfileFormPro
                     size="icon-sm"
                     onClick={handleValidateClick}
                     disabled={saveMutation.isPending || submitMutation.isPending}
-                    title="همه فیلدهای الزامی باید تکمیل شوند"
+                    title={t("employees.profile.missingRequired")}
                 >
                     <IconExclamationCircle className="size-4" />
                 </Button>
             )}
-            <Button
-                type="button"
+            <WizardSubmitButton
+                pending={submitMutation.isPending}
+                disabled={!canSubmit}
                 onClick={handleSubmit}
-                disabled={submitMutation.isPending || !canSubmit}
-            >
-                {submitMutation.isPending ? (
-                    <IconLoader2 className="size-4 animate-spin" />
-                ) : (
-                    <IconSend className="size-4" />
-                )}
-                ثبت نهایی
-            </Button>
+                label={t("employees.profile.finalSubmit")}
+            />
         </>
     );
 
@@ -528,7 +522,7 @@ export function EmployeeProfileForm({ employee, header }: EmployeeProfileFormPro
                     <div>
                         {!validation.success && (
                             <p className="text-sm text-muted-foreground">
-                                همه فیلدهای الزامی باید تکمیل شوند
+                                {t("employees.profile.missingRequired")}
                             </p>
                         )}
                     </div>
@@ -565,7 +559,7 @@ export function EmployeeProfileForm({ employee, header }: EmployeeProfileFormPro
                                 <ErrorBanner
                                     message={
                                         getApiError(saveMutation.error) ??
-                                        "خطای ناشناخته"
+                                        t("employees.profile.unknownError")
                                     }
                                 />
                             )}
@@ -588,7 +582,7 @@ export function EmployeeProfileForm({ employee, header }: EmployeeProfileFormPro
                                         ) : (
                                             <IconChecks className="size-4" />
                                         )}
-                                        ذخیره این بخش
+                                        {t("employees.profile.saveSection")}
                                     </Button>
                                     <Button
                                         type="button"
@@ -600,7 +594,7 @@ export function EmployeeProfileForm({ employee, header }: EmployeeProfileFormPro
                                         }
                                     >
                                         <IconClipboardCheck className="size-4" />
-                                        بررسی اعتبار
+                                        {t("employees.profile.validate")}
                                     </Button>
                                 </div>
                             )}

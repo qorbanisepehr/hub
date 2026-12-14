@@ -12,6 +12,7 @@ import { toast } from "sonner";
 
 import { getApiError } from "@/lib/error-utils";
 import { documentKeys } from "@/lib/query-keys";
+import { t } from "@/lib/i18n";
 import { EmptyState, ErrorSection } from "@/components/layout";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
@@ -69,12 +70,9 @@ function NestedCategoryCards({
     selectedCategory,
     onCategoryChange,
     deletingIds,
-    confirmingDeleteId,
     onPreview,
     onDownload,
-    onStartDelete,
     onConfirmDelete,
-    onCancelDelete,
 }: {
     categories: DocumentCategory[];
     documents: Document[];
@@ -82,12 +80,9 @@ function NestedCategoryCards({
     selectedCategory: string | null;
     onCategoryChange: (id: string | null) => void;
     deletingIds: Set<number>;
-    confirmingDeleteId: number | null;
     onPreview: (doc: Document) => void;
     onDownload: (doc: Document) => void;
-    onStartDelete: (id: number) => void;
     onConfirmDelete: (id: number) => void;
-    onCancelDelete: () => void;
 }) {
     const filterOptions = React.useMemo(
         () => buildFilterOptions(categories, documents),
@@ -122,7 +117,7 @@ function NestedCategoryCards({
                             value={ALL_CATEGORY_KEY}
                             className="shrink-0"
                         >
-                            همه ({totalCount})
+                            {t("documents.allCount", { count: totalCount })}
                         </TabsTrigger>
                         {filterOptions.map((opt) => (
                             <TabsTrigger
@@ -166,14 +161,9 @@ function NestedCategoryCards({
                                             doc={doc}
                                             categories={categories}
                                             isDeleting={deletingIds.has(doc.id)}
-                                            isConfirming={
-                                                confirmingDeleteId === doc.id
-                                            }
                                             onPreview={onPreview}
                                             onDownload={onDownload}
-                                            onStartDelete={onStartDelete}
                                             onConfirmDelete={onConfirmDelete}
-                                            onCancelDelete={onCancelDelete}
                                         />
                                     ) : (
                                         <ListAttachmentItem
@@ -181,14 +171,9 @@ function NestedCategoryCards({
                                             doc={doc}
                                             categories={categories}
                                             isDeleting={deletingIds.has(doc.id)}
-                                            isConfirming={
-                                                confirmingDeleteId === doc.id
-                                            }
                                             onPreview={onPreview}
                                             onDownload={onDownload}
-                                            onStartDelete={onStartDelete}
                                             onConfirmDelete={onConfirmDelete}
-                                            onCancelDelete={onCancelDelete}
                                         />
                                     ),
                                 )}
@@ -222,11 +207,11 @@ function handleDownload(doc: Document) {
 }
 
 const VIEW_BUTTONS: { mode: ViewMode; icon: typeof IconTable; label: string }[] = [
-    { mode: "table", icon: IconTable, label: "جدول" },
-    { mode: "grouped", icon: IconColumns, label: "جدول دسته‌بندی" },
-    { mode: "tree", icon: IconFolder, label: "پوشه‌ای" },
-    { mode: "card", icon: IconLayoutGrid, label: "کارتی" },
-    { mode: "list", icon: IconList, label: "لیستی" },
+    { mode: "table", icon: IconTable, label: t("documents.view.table") },
+    { mode: "grouped", icon: IconColumns, label: t("documents.view.grouped") },
+    { mode: "tree", icon: IconFolder, label: t("documents.view.tree") },
+    { mode: "card", icon: IconLayoutGrid, label: t("documents.view.card") },
+    { mode: "list", icon: IconList, label: t("documents.view.list") },
 ];
 
 export function DocumentList({
@@ -237,9 +222,6 @@ export function DocumentList({
 }: DocumentListProps) {
     const queryClient = useQueryClient();
     const [viewMode, setViewMode] = React.useState<ViewMode>("grouped");
-    const [confirmingDeleteId, setConfirmingDeleteId] = React.useState<
-        number | null
-    >(null);
     const [deletingIds, setDeletingIds] = React.useState<Set<number>>(
         new Set(),
     );
@@ -280,7 +262,7 @@ export function DocumentList({
             setDeletingIds(new Set());
             closePreview();
             onSelectionChange(selectedIds.filter((id) => id !== documentId));
-            toast.success("مدرک حذف شد");
+            toast.success(t("documents.deletedToast"));
         },
         onError: (err: unknown) => {
             setDeletingIds(new Set());
@@ -294,16 +276,7 @@ export function DocumentList({
         if (index !== -1) openPreview(documents, index);
     }
 
-    function handleStartDelete(documentId: number) {
-        setConfirmingDeleteId(documentId);
-    }
-
-    function handleCancelDelete() {
-        setConfirmingDeleteId(null);
-    }
-
     function handleConfirmDelete(documentId: number) {
-        setConfirmingDeleteId(null);
         setDeletingIds((prev) => new Set(prev).add(documentId));
         deleteMutation.mutate(documentId);
     }
@@ -323,7 +296,7 @@ export function DocumentList({
         return (
             <ErrorSection
                 icon={IconFile}
-                description={getApiError(error) ?? "خطا در بارگذاری مدارک"}
+                description={getApiError(error) ?? t("documents.loadError")}
                 onRetry={() => refetch()}
             />
         );
@@ -333,7 +306,7 @@ export function DocumentList({
         return (
             <EmptyState
                 icon={IconFile}
-                message="هیچ مدرکی آپلود نشده است"
+                message={t("documents.empty")}
                 variant="compact"
             />
         );
@@ -342,11 +315,11 @@ export function DocumentList({
     return (
         <div className="space-y-4">
             <div className="flex items-center justify-between">
-                <h3 className="text-sm font-medium">مدارک</h3>
+                <h3 className="text-sm font-medium">{t("documents.title")}</h3>
                 <div
                     className="flex items-center gap-0.5 rounded-lg border p-0.5"
                     role="group"
-                    aria-label="حالت نمایش"
+                    aria-label={t("documents.viewMode")}
                 >
                         {VIEW_BUTTONS.map(({ mode, icon: Icon, label }) => (
                             <Tooltip key={mode}>
@@ -374,11 +347,8 @@ export function DocumentList({
                     categories={categories}
                     onPreview={handlePreview}
                     onDownload={handleDownload}
-                    confirmingDeleteId={confirmingDeleteId}
                     deletingIds={deletingIds}
-                    onStartDelete={handleStartDelete}
                     onConfirmDelete={handleConfirmDelete}
-                    onCancelDelete={handleCancelDelete}
                     selectedIds={selectedIds}
                     onSelectionChange={onSelectionChange}
                 />
@@ -390,11 +360,8 @@ export function DocumentList({
                     documents={documents}
                     onPreview={handlePreview}
                     onDownload={handleDownload}
-                    confirmingDeleteId={confirmingDeleteId}
                     deletingIds={deletingIds}
-                    onStartDelete={handleStartDelete}
                     onConfirmDelete={handleConfirmDelete}
-                    onCancelDelete={handleCancelDelete}
                     selectedIds={selectedIds}
                     onSelectionChange={onSelectionChange}
                 />
@@ -406,11 +373,8 @@ export function DocumentList({
                     documents={documents}
                     onPreview={handlePreview}
                     onDownload={handleDownload}
-                    confirmingDeleteId={confirmingDeleteId}
                     deletingIds={deletingIds}
-                    onStartDelete={handleStartDelete}
                     onConfirmDelete={handleConfirmDelete}
-                    onCancelDelete={handleCancelDelete}
                 />
             )}
 
@@ -422,12 +386,9 @@ export function DocumentList({
                     selectedCategory={selectedCategory}
                     onCategoryChange={setSelectedCategory}
                     deletingIds={deletingIds}
-                    confirmingDeleteId={confirmingDeleteId}
                     onPreview={handlePreview}
                     onDownload={handleDownload}
-                    onStartDelete={handleStartDelete}
                     onConfirmDelete={handleConfirmDelete}
-                    onCancelDelete={handleCancelDelete}
                 />
             )}
 

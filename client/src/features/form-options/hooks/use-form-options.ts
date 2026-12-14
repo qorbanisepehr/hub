@@ -17,6 +17,7 @@ import {
     updateFormOption,
 } from "../api";
 import type { FormOptionsMap, PublicFormOption, StoreFormOptionData } from "../types";
+import { t } from "@/lib/i18n";
 
 /**
  * Location groups are excluded from the shared dictionary map
@@ -207,7 +208,7 @@ export function useFormOptionsAdmin() {
     const create = useMutation({
         mutationFn: (data: StoreFormOptionData) => storeFormOption(data),
         onSuccess: () => {
-            toast.success("گزینه با موفقیت ایجاد شد");
+            toast.success(t("formOptions.toasts.created"));
             refresh();
         },
         onError: (error) => toast.error(getApiError(error)),
@@ -222,7 +223,7 @@ export function useFormOptionsAdmin() {
             data: Partial<StoreFormOptionData>;
         }) => updateFormOption(id, data),
         onSuccess: () => {
-            toast.success("گزینه با موفقیت به‌روزرسانی شد");
+            toast.success(t("formOptions.toasts.updated"));
             refresh();
         },
         onError: (error) => toast.error(getApiError(error)),
@@ -231,7 +232,7 @@ export function useFormOptionsAdmin() {
     const remove = useMutation({
         mutationFn: (id: number) => deleteFormOption(id),
         onSuccess: () => {
-            toast.success("گزینه حذف شد");
+            toast.success(t("formOptions.toasts.deleted"));
             refresh();
         },
         onError: (error) => toast.error(getApiError(error)),
@@ -240,7 +241,7 @@ export function useFormOptionsAdmin() {
     const toggle = useMutation({
         mutationFn: (id: number) => toggleFormOption(id),
         onSuccess: () => {
-            toast.success("وضعیت گزینه تغییر کرد");
+            toast.success(t("formOptions.toasts.toggled"));
             refresh();
         },
         onError: (error) => toast.error(getApiError(error)),

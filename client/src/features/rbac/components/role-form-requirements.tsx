@@ -13,6 +13,7 @@ import {
     roleSchema,
     type RoleFormApi,
 } from "./role-form-schema";
+import { t } from "@/lib/i18n";
 import { EDUCATION_LEVELS } from "@/features/rbac/constants";
 import { EDUCATION_LEVELS_KEYS } from "@/features/rbac/constants";
 import { zodFieldValidators } from "@/lib/validation-helpers";
@@ -25,7 +26,7 @@ export function RoleRequirementsCard({ form }: RequirementsCardProps) {
     return (
         <Card>
             <CardHeader>
-                <CardTitle className="text-base">شرایط احراز</CardTitle>
+                <CardTitle className="text-base">{t("rbac.requirements.title")}</CardTitle>
             </CardHeader>
             <CardContent className="space-y-6">
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -38,8 +39,8 @@ export function RoleRequirementsCard({ form }: RequirementsCardProps) {
                         {(f) => (
                             <NullableSelectField
                                 field={f}
-                                label="حداقل مقطع تحصیلی"
-                                placeholder="تعیین نشده"
+                                label={t("rbac.requirements.minEducation")}
+                                placeholder={t("rbac.requirements.unset")}
                                 options={Object.entries(
                                     EDUCATION_LEVELS,
                                 ).map(([value, label]) => ({
@@ -58,7 +59,7 @@ export function RoleRequirementsCard({ form }: RequirementsCardProps) {
                         {(f) => (
                             <FormCountField
                                 field={f}
-                                label="حداقل سابقه کار مرتبط (سال)"
+                                label={t("rbac.requirements.minRelatedYears")}
                                 min={0}
                                 max={50}
                             />
@@ -73,7 +74,7 @@ export function RoleRequirementsCard({ form }: RequirementsCardProps) {
                         {(f) => (
                             <FormCountField
                                 field={f}
-                                label="حداقل سابقه کار غیرمرتبط (سال)"
+                                label={t("rbac.requirements.minUnrelatedYears")}
                                 min={0}
                                 max={50}
                             />
@@ -88,9 +89,9 @@ export function RoleRequirementsCard({ form }: RequirementsCardProps) {
                     {(f) => (
                         <FormOptionMultiComboboxField
                             field={f}
-                            label="رشته تحصیلی"
+                            label={t("rbac.requirements.fieldOfStudy")}
                             group="field_of_study"
-                            placeholder="انتخاب رشته‌های تحصیلی…"
+                            placeholder={t("rbac.requirements.fieldOfStudyPlaceholder")}
                         />
                     )}
                 </form.Field>
@@ -106,8 +107,8 @@ export function RoleRequirementsCard({ form }: RequirementsCardProps) {
                         {(f) => (
                             <CommaSeparatedField
                                 field={f}
-                                label="مهارت‌های لازم"
-                                placeholder="مهارت‌ها را با ویرگول جدا کنید"
+                                label={t("rbac.requirements.requiredSkills")}
+                                placeholder={t("rbac.requirements.skillsPlaceholder")}
                             />
                         )}
                     </form.Field>
@@ -121,8 +122,8 @@ export function RoleRequirementsCard({ form }: RequirementsCardProps) {
                         {(f) => (
                             <CommaSeparatedField
                                 field={f}
-                                label="مهارت‌های ترجیحی"
-                                placeholder="مهارت‌ها را با ویرگول جدا کنید"
+                                label={t("rbac.requirements.preferredSkills")}
+                                placeholder={t("rbac.requirements.skillsPlaceholder")}
                             />
                         )}
                     </form.Field>
@@ -136,8 +137,8 @@ export function RoleRequirementsCard({ form }: RequirementsCardProps) {
                         {(f) => (
                             <CommaSeparatedField
                                 field={f}
-                                label="گواهینامه‌ها"
-                                placeholder="گواهی‌ها را با ویرگول جدا کنید"
+                                label={t("rbac.requirements.certifications")}
+                                placeholder={t("rbac.requirements.certificationsPlaceholder")}
                             />
                         )}
                     </form.Field>
@@ -152,8 +153,8 @@ export function RoleRequirementsCard({ form }: RequirementsCardProps) {
                     {(f) => (
                         <FormTextarea
                             field={f}
-                            label="توضیحات"
-                            placeholder="توضیحات تکمیلی شرایط احراز (اختیاری)"
+                            label={t("rbac.fields.description")}
+                            placeholder={t("rbac.requirements.descriptionPlaceholder")}
                         />
                     )}
                 </form.Field>

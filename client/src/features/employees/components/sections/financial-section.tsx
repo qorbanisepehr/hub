@@ -8,6 +8,7 @@ import {
 } from "@/components/forms";
 import type { TableColumn } from "@/components/forms";
 import { optionalCardNumber, optionalIban } from "@/lib/field-rules";
+import { t } from "@/lib/i18n";
 import { zodFieldValidators } from "@/lib/validation-helpers";
 import type { EmployeeFormApi } from "@/features/employees/types";
 
@@ -19,9 +20,9 @@ type SectionProps = {
 };
 
 const ACCOUNT_COLUMNS: TableColumn[] = [
-    { key: "bank_name", label: "بانک" },
-    { key: "account_number", label: "شماره حساب" },
-    { key: "card_number", label: "شماره کارت" },
+    { key: "bank_name", label: t("employees.fields.bank") },
+    { key: "account_number", label: t("employees.fields.accountNumber") },
+    { key: "card_number", label: t("employees.fields.cardNumber") },
 ];
 
 /**
@@ -33,7 +34,7 @@ export function FinancialSection({ form, onPersist }: SectionProps) {
     return (
         <Card>
             <CardHeader>
-                <CardTitle>اطلاعات مالی</CardTitle>
+                <CardTitle>{t("employees.sections.financial")}</CardTitle>
             </CardHeader>
 
             <CardContent className="space-y-6">
@@ -42,9 +43,9 @@ export function FinancialSection({ form, onPersist }: SectionProps) {
                         <FormRepeater
                             defaultMode="table"
                             field={field}
-                            label="حساب‌های بانکی"
+                            label={t("employees.financial.accounts")}
                             columns={ACCOUNT_COLUMNS}
-                            emptyMessage="هنوز حساب بانکی اضافه نشده است."
+                            emptyMessage={t("employees.financial.accountsEmpty")}
                             onPersist={onPersist}
                             getSummary={(item) => ({
                                 bank_name: item.bank_name,
@@ -59,7 +60,7 @@ export function FinancialSection({ form, onPersist }: SectionProps) {
                                         {(f) => (
                                             <FormTextField
                                                 field={f}
-                                                label="نام بانک"
+                                                label={t("employees.fields.bankName")}
                                             />
                                         )}
                                     </form.Field>
@@ -70,8 +71,8 @@ export function FinancialSection({ form, onPersist }: SectionProps) {
                                         {(f) => (
                                             <FormAccountNumberField
                                                 field={f}
-                                                label="شماره حساب"
-                                                placeholder="شماره حساب"
+                                                label={t("employees.fields.accountNumber")}
+                                                placeholder={t("employees.fields.accountNumber")}
                                             />
                                         )}
                                     </form.Field>
@@ -85,7 +86,7 @@ export function FinancialSection({ form, onPersist }: SectionProps) {
                                         {(f) => (
                                             <FormCardNumberField
                                                 field={f}
-                                                label="شماره کارت"
+                                                label={t("employees.fields.cardNumber")}
                                             />
                                         )}
                                     </form.Field>
@@ -99,7 +100,7 @@ export function FinancialSection({ form, onPersist }: SectionProps) {
                                         {(f) => (
                                             <FormIbanField
                                                 field={f}
-                                                label="شماره شبا"
+                                                label={t("employees.fields.shebaNumber")}
                                             />
                                         )}
                                     </form.Field>

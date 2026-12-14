@@ -1,11 +1,10 @@
 import { useState } from "react";
-import { useInfiniteQuery } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
-import { fetchUsers } from "@/features/rbac/api";
-import { SearchSelectModal } from "@/components/shared/search-select-modal";
+import { t } from "@/lib/i18n";
+import { SearchSelectDialog } from "@/components/shared/search-select-dialog";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
-import { userKeys } from "@/lib/query-keys";
-import { PAGINATION, DEBOUNCE } from "@/lib/constants";
+import { useUserSearchSelect } from "@/features/rbac/hooks/use-users";
+import { DEBOUNCE } from "@/lib/constants";
 import { getUserDisplayName } from "@/lib/user-display";
 import type { UserListItem } from "@/features/rbac/types";
 
@@ -24,7 +23,7 @@ const EMPTY_EXCLUDE_IDS: number[] = [];
 export function UserSearchSelect({
     value,
     onChange,
-    placeholder = "انتخاب کاربر",
+    placeholder = t("rbac.selects.userTitle"),
     disabled = false,
     excludeIds = EMPTY_EXCLUDE_IDS,
     hasEmployee,
@@ -35,30 +34,13 @@ export function UserSearchSelect({
     const debouncedSearch = useDebouncedValue(search, DEBOUNCE.SEARCH);
 
     const { data, isLoading, fetchNextPage, hasNextPage, isFetchingNextPage } =
-        useInfiniteQuery({
-            queryKey: userKeys.select(debouncedSearch, hasEmployee),
-            queryFn: async ({ pageParam = 1 }) => {
-                const { data: response } = await fetchUsers({
-                    filter: debouncedSearch || undefined,
-                    has_employee: hasEmployee,
-                    per_page: PAGINATION.SEARCH_PAGE_SIZE,
-                    page: pageParam,
-                });
-                return response;
-            },
-            getNextPageParam: (lastPage) =>
-                lastPage.meta.current_page < lastPage.meta.last_page
-                    ? lastPage.meta.current_page + 1
-                    : undefined,
-            initialPageParam: 1,
-            staleTime: 5 * 60 * 1000,
-        });
+        useUserSearchSelect(debouncedSearch, hasEmployee);
 
     const allItems = data?.pages.flatMap((p) => p.data) ?? [];
     const filteredItems = allItems.filter((u) => !excludeIds.includes(u.id));
 
     return (
-        <SearchSelectModal
+        <SearchSelectDialog
             items={filteredItems}
             isLoading={isLoading}
             isFetchingNextPage={isFetchingNextPage}
@@ -73,10 +55,10 @@ export function UserSearchSelect({
                 navigate({ to: "/users/create" })
             }
             placeholder={placeholder}
-            modalTitle="انتخاب کاربر"
-            modalDescription="کاربر مورد نظر را جستجو و انتخاب کنید"
-            searchPlaceholder="جستجو بر اساس نام یا ایمیل..."
-            emptyText="کاربری یافت نشد"
+            modalTitle={t("rbac.selects.userTitle")}
+            modalDescription={t("rbac.selects.userDescription")}
+            searchPlaceholder={t("rbac.selects.userSearchPlaceholder")}
+            emptyText={t("rbac.selects.userEmpty")}
             disabled={disabled}
             getItemKey={(u) => u.id}
             getItemLabel={(u) => getUserDisplayName(u)}

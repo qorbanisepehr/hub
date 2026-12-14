@@ -2,8 +2,9 @@ import type { SectionFormApi } from "@/types/form-types";
 
 import { FormPostalCodeField, FormTextField, FormTextarea } from "@/components/forms";
 import { PlaceCascader } from "@/components/forms";
+import { t } from "@/lib/i18n";
 import { zodFieldValidators } from "@/lib/validation-helpers";
-import { fieldSchemas } from "@/features/questionnaire/schemas/contact-info.schema";
+import { fieldSchemas } from "@/components/person-forms/schemas/contact-info.schema";
 
 type AddressFormProps = {
     form: SectionFormApi;
@@ -34,7 +35,7 @@ export function AddressForm({ form, prefix, mode = "full" }: AddressFormProps) {
                                     <PlaceCascader
                                         provinceField={provinceField}
                                         cityField={cityField}
-                                        label="استان و شهر"
+                                        label={t("forms.provinceCity")}
                                     />
                                 )}
                             </form.Field>
@@ -44,13 +45,13 @@ export function AddressForm({ form, prefix, mode = "full" }: AddressFormProps) {
                         name={`${prefix}.neighborhood`}
                         validators={zodFieldValidators(fieldSchemas.address_neighborhood)}
                     >
-                        {(field) => <FormTextField field={field} label="محله" />}
+                        {(field) => <FormTextField field={field} label={t("forms.neighborhood")} />}
                     </form.Field>
                     <form.Field
                         name={`${prefix}.postal_code`}
                         validators={zodFieldValidators(fieldSchemas.address_postal_code)}
                     >
-                        {(field) => <FormPostalCodeField field={field} label="کد پستی" />}
+                        {(field) => <FormPostalCodeField field={field} label={t("forms.postalCode")} />}
                     </form.Field>
                 </div>
             </div>
@@ -64,7 +65,7 @@ export function AddressForm({ form, prefix, mode = "full" }: AddressFormProps) {
                     name={`${prefix}.postal_code`}
                     validators={zodFieldValidators(fieldSchemas.address_postal_code)}
                 >
-                    {(field) => <FormPostalCodeField field={field} label="کد پستی" />}
+                    {(field) => <FormPostalCodeField field={field} label={t("forms.postalCode")} />}
                 </form.Field>
                 <form.Field
                     name={`${prefix}.province`}
@@ -79,7 +80,7 @@ export function AddressForm({ form, prefix, mode = "full" }: AddressFormProps) {
                                 <PlaceCascader
                                     provinceField={provinceField}
                                     cityField={cityField}
-                                    label="استان و شهر"
+                                    label={t("forms.provinceCity")}
                                 />
                             )}
                         </form.Field>
@@ -91,7 +92,7 @@ export function AddressForm({ form, prefix, mode = "full" }: AddressFormProps) {
                 name={`${prefix}.address`}
                 validators={zodFieldValidators(fieldSchemas.address_address)}
             >
-                {(field) => <FormTextarea field={field} label="آدرس" />}
+                {(field) => <FormTextarea field={field} label={t("forms.address")} />}
             </form.Field>
 
             <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
@@ -99,16 +100,16 @@ export function AddressForm({ form, prefix, mode = "full" }: AddressFormProps) {
                     name={`${prefix}.neighborhood`}
                     validators={zodFieldValidators(fieldSchemas.address_neighborhood)}
                 >
-                    {(field) => <FormTextField field={field} label="محله" />}
+                    {(field) => <FormTextField field={field} label={t("forms.neighborhood")} />}
                 </form.Field>
                 <form.Field name={`${prefix}.plaque`}>
-                    {(field) => <FormTextField field={field} label="پلاک" dir="ltr" />}
+                    {(field) => <FormTextField field={field} label={t("forms.plate")} dir="ltr" />}
                 </form.Field>
                 <form.Field name={`${prefix}.floor`}>
-                    {(field) => <FormTextField field={field} label="طبقه" dir="ltr" />}
+                    {(field) => <FormTextField field={field} label={t("forms.floor")} dir="ltr" />}
                 </form.Field>
                 <form.Field name={`${prefix}.unit`}>
-                    {(field) => <FormTextField field={field} label="واحد" dir="ltr" />}
+                    {(field) => <FormTextField field={field} label={t("forms.unit")} dir="ltr" />}
                 </form.Field>
             </div>
         </div>

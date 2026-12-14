@@ -1,5 +1,7 @@
 import type { AnyFieldApi } from "@tanstack/react-form";
 
+import { t } from "@/lib/i18n";
+
 import { OptionHierarchyField } from "./option-hierarchy-field";
 
 /**
@@ -13,11 +15,12 @@ export function PlaceCascader({
     cityField,
     combinedField,
     label,
-    provinceLabel = "استان",
-    cityLabel = "شهر",
-    placeholder = "انتخاب استان و شهر",
+    provinceLabel = t("forms.province"),
+    cityLabel = t("forms.city"),
+    placeholder = t("forms.selectProvinceCity"),
     disabled,
     deepSearch = false,
+    required,
 }: {
     /** Two-field mode: the province form field. */
     provinceField?: AnyFieldApi;
@@ -30,6 +33,8 @@ export function PlaceCascader({
     cityLabel?: string;
     placeholder?: string;
     disabled?: boolean;
+    /** Marks the label with the required asterisk and the control with aria-required. */
+    required?: boolean;
     /**
      * Opt in to «deep search across every level with path-annotated results».
      * Off by default because it requires loading the full province → city tree
@@ -51,6 +56,7 @@ export function PlaceCascader({
             placeholder={placeholder}
             disabled={disabled}
             deepSearch={deepSearch}
+            required={required}
         />
     );
 }

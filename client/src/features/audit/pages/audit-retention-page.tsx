@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Switch } from "@/components/ui/switch";
 import { Badge } from "@/components/ui/badge";
@@ -23,8 +24,8 @@ export function AuditRetentionPage() {
         return (
             <PageLayout>
                 <PageHeader
-                    title="سیاست نگهداری"
-                    description="مدیریت مدت زمان نگهداری رویدادها"
+                    title={t("audit.retention.title")}
+                    description={t("audit.retention.description")}
                 />
                 <ErrorSection />
             </PageLayout>
@@ -34,8 +35,8 @@ export function AuditRetentionPage() {
     return (
         <PageLayout>
             <PageHeader
-                title="سیاست نگهداری"
-                description="مدیریت مدت زمان نگهداری رویدادها"
+                title={t("audit.retention.title")}
+                description={t("audit.retention.description")}
             />
 
             <div className="grid gap-4">
@@ -60,18 +61,28 @@ export function AuditRetentionPage() {
                         <CardContent>
                             <div className="grid gap-2 text-sm text-muted-foreground sm:grid-cols-3">
                                 <div>
-                                    <span className="font-medium text-foreground">نگهداری: </span>
-                                    {policy.retention_days} روز
+                                    <span className="font-medium text-foreground">
+                                        {t("audit.retention.retention")}:{" "}
+                                    </span>
+                                    {t("audit.retention.days", {
+                                        count: policy.retention_days,
+                                    })}
                                 </div>
                                 {policy.archive_after_days && (
                                     <div>
-                                        <span className="font-medium text-foreground">آرشیو: </span>
-                                        {policy.archive_after_days} روز
+                                        <span className="font-medium text-foreground">
+                                            {t("audit.retention.archive")}:{" "}
+                                        </span>
+                                        {t("audit.retention.days", {
+                                            count: policy.archive_after_days,
+                                        })}
                                     </div>
                                 )}
                                 {policy.event && (
                                     <div>
-                                        <span className="font-medium text-foreground">رویداد: </span>
+                                        <span className="font-medium text-foreground">
+                                            {t("audit.retention.event")}:{" "}
+                                        </span>
                                         {policy.event}
                                     </div>
                                 )}
@@ -85,7 +96,7 @@ export function AuditRetentionPage() {
                         <CardContent>
                             <EmptyState
                                 icon={IconDatabase}
-                                message="هیچ سیاست نگهداری تعریف نشده است"
+                                message={t("audit.retention.empty")}
                                 variant="compact"
                             />
                         </CardContent>

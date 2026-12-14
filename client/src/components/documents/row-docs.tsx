@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 
+import { t } from "@/lib/i18n";
 import { Badge } from "@/components/ui/badge";
 import type { MissingRowDoc } from "@/features/documents/docs-feedback";
 
@@ -13,7 +14,9 @@ export function MissingDocsBadge({ missing }: { missing: MissingRowDoc[] }) {
 
     return (
         <Badge variant="destructive">
-            {`مدارک ناقص: ${missing.map(({ label }) => label).join("، ")}`}
+            {`${t("documents.incompleteDocs")}: ${missing
+                .map(({ label }) => label)
+                .join("، ")}`}
         </Badge>
     );
 }
@@ -46,11 +49,15 @@ export function RowDocsPanel({
             </p>
             {!isLoading && missing.length > 0 && (
                 <p className="mb-3 text-xs font-medium text-destructive">
-                    مدارک ناقص:{" "}
+                    {t("documents.incompleteDocs")}:{" "}
                     {missing
                         .map(
                             ({ label, count, min }) =>
-                                `${label} (${count} از ${min})`,
+                                t("documents.incompleteDocItem", {
+                                    label,
+                                    count: count.toLocaleString("fa-IR"),
+                                    min: min.toLocaleString("fa-IR"),
+                                }),
                         )
                         .join("، ")}
                 </p>

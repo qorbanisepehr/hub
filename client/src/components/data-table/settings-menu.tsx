@@ -5,6 +5,7 @@ import {
 } from "@tanstack/react-table";
 import { IconSettings } from "@tabler/icons-react";
 import { Button } from "@/components/ui/button";
+import { t } from "@/lib/i18n";
 import {
     DropdownMenu,
     DropdownMenuContent,
@@ -70,7 +71,7 @@ export function DataTableSettingsItems<TData extends RowData>({
             {hasColumns && (
                 <DropdownMenuGroup>
                     <DropdownMenuLabel>
-                        نمایش/مخفی کردن ستونها
+                        {t("dataTable.toggleColumns")}
                     </DropdownMenuLabel>
                     <ColumnVisibilityMenuItems table={table} />
                 </DropdownMenuGroup>
@@ -112,7 +113,7 @@ export function DataTableSettingsMenu<TData extends RowData>(
                                     variant="outline"
                                     size="icon"
                                     className="hidden lg:inline-flex"
-                                    aria-label="تنظیمات جدول"
+                                    aria-label={t("dataTable.tableSettings")}
                                 >
                                     <IconSettings className="size-4" />
                                 </Button>
@@ -121,7 +122,7 @@ export function DataTableSettingsMenu<TData extends RowData>(
                     }
                 />
                 <TooltipContent side="bottom">
-                    تنظیمات جدول
+                    {t("dataTable.tableSettings")}
                 </TooltipContent>
             </Tooltip>
             <DropdownMenuContent align="end" className="w-56">

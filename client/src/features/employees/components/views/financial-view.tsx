@@ -4,8 +4,11 @@ import { SectionCard } from "@/components/section-views/section-card";
 import type { Employee } from "@/features/employees/types";
 import { useEmployeeDocuments } from "@/features/employees/hooks/use-employee-documents";
 import { DocumentFileItem } from "@/components/documents";
-import { DOC_CATEGORY_SLUGS } from "@/features/questionnaire/constants";
+import {
+    DOC_CATEGORY_SLUGS,
+} from "@/components/documents/constants";
 import { formatCardNumber, formatIban } from "@/lib/formatters";
+import { t } from "@/lib/i18n";
 
 type BankAccountRow = {
     bank_name?: string;
@@ -34,7 +37,7 @@ const FINANCIAL_DOC_SLUGS = [
 export function FinancialView({
     employee,
     data,
-    title = "اطلاعات مالی",
+    title = t("employees.sections.financial"),
     action,
     extra,
 }: FinancialViewProps) {
@@ -52,12 +55,12 @@ export function FinancialView({
         <SectionCard title={title} action={action}>
             <SectionRepeaterTable
                 items={accounts}
-                emptyLabel="حساب بانکی ثبت نشده است."
+                emptyLabel={t("employees.financial.accountsEmptyView")}
                 columns={[
-                    { label: "بانک", render: (i) => i.bank_name },
-                    { label: "شماره حساب", render: (i) => i.account_number },
+                    { label: t("employees.fields.bank"), render: (i) => i.bank_name },
+                    { label: t("employees.fields.accountNumber"), render: (i) => i.account_number },
                     {
-                        label: "شماره کارت",
+                        label: t("employees.fields.cardNumber"),
                         render: (i) =>
                             formatCardNumber(
                                 typeof i.card_number === "string"
@@ -66,7 +69,7 @@ export function FinancialView({
                             ),
                     },
                     {
-                        label: "شماره شبا",
+                        label: t("employees.fields.shebaNumber"),
                         render: (i) =>
                             formatIban(
                                 typeof i.shaba_number === "string"
@@ -78,11 +81,11 @@ export function FinancialView({
             />
 
             <div className="space-y-3">
-                <h3 className="text-sm font-medium">مدارک مالی</h3>
+                <h3 className="text-sm font-medium">{t("employees.financial.docsTitle")}</h3>
 
                 {documents.length === 0 ? (
                     <p className="text-sm text-muted-foreground">
-                        مدرکی برای اطلاعات مالی بارگذاری نشده است.
+                        {t("employees.financial.docsEmptyView")}
                     </p>
                 ) : (
                     <div className="flex flex-wrap gap-4">

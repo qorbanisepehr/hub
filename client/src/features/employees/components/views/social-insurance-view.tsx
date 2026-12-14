@@ -6,11 +6,14 @@ import { SectionRepeaterTable } from "@/components/shared/section-repeater-table
 import { useOptionLabelResolver } from "@/components/section-views/use-option-label";
 import { useEmployeeDocuments } from "@/features/employees/hooks/use-employee-documents";
 import { toPersianDate } from "@/lib/date-format";
+import { t } from "@/lib/i18n";
 import type { Employee } from "@/features/employees/types";
 import {
-    DOC_CATEGORY_SLUGS,
     JALALI_MONTH_OPTIONS,
-} from "@/features/questionnaire/constants";
+} from "@/components/person-forms/constants";
+import {
+    DOC_CATEGORY_SLUGS,
+} from "@/components/documents/constants";
 
 type SocialInsuranceHistory = {
     workshop_name?: string;
@@ -76,32 +79,32 @@ const renderHistoryDetail = (item: Record<string, unknown>) => {
                 item.description !== "" && (
                     <SectionRow
                         variant="between"
-                        label="توضیحات"
+                        label={t("employees.fields.description")}
                         value={item.description}
                     />
                 )}
 
             <div className="space-y-2">
                 <p className="text-xs font-medium text-muted-foreground">
-                    تفکیک ماهانه
+                    {t("employees.socialInsurance.monthlyBreakdown")}
                 </p>
                 <SectionRepeaterTable
                     items={breakdown}
-                    emptyLabel="ماهی ثبت نشده است."
+                    emptyLabel={t("employees.socialInsurance.monthsEmptyView")}
                     columns={[
                         {
-                            label: "ماه",
+                            label: t("employees.fields.month"),
                             render: (row) => monthLabel(row.month),
                         },
                         {
-                            label: "روز",
+                            label: t("employees.fields.days"),
                             render: (row) =>
                                 row.days === null || row.days === undefined
                                     ? "-"
                                     : String(row.days),
                         },
                         {
-                            label: "دستمزد",
+                            label: t("employees.fields.wage"),
                             render: (row) => row.wage,
                         },
                     ]}
@@ -114,7 +117,7 @@ const renderHistoryDetail = (item: Record<string, unknown>) => {
 export function SocialInsuranceView({
     employee,
     data,
-    title = "بیمه تأمین اجتماعی",
+    title = t("employees.sections.socialInsurance"),
     action,
     extra,
 }: SocialInsuranceViewProps) {
@@ -157,7 +160,7 @@ export function SocialInsuranceView({
                     <SectionRow
                         variant="between"
                         hideEmpty
-                        label="شماره بیمه"
+                        label={t("employees.fields.insuranceNumber")}
                         value={
                             section.social_insurance_number ??
                             employee.social_insurance_number
@@ -167,28 +170,28 @@ export function SocialInsuranceView({
                     <SectionRow
                         variant="between"
                         hideEmpty
-                        label="وضعیت بیمه"
+                        label={t("employees.socialInsurance.insuranceStatus")}
                         value={resolveInsuranceStatus(section.insurance_status)}
                     />
 
                     <SectionRow
                         variant="between"
                         hideEmpty
-                        label="تاریخ شروع بیمه"
+                        label={t("employees.socialInsurance.startDate")}
                         value={toPersianDate(section.insurance_start_date)}
                     />
 
                     <SectionRow
                         variant="between"
                         hideEmpty
-                        label="شعبه بازنشستگی"
+                        label={t("employees.socialInsurance.branch")}
                         value={section.branch_name}
                     />
 
                     <SectionRow
                         variant="between"
                         hideEmpty
-                        label="تعداد روزهای بیمه"
+                        label={t("employees.socialInsurance.daysCount")}
                         value={
                             section.days_count === null ||
                             section.days_count === undefined ||
@@ -201,33 +204,33 @@ export function SocialInsuranceView({
                     <SectionRow
                         variant="between"
                         hideEmpty
-                        label="سابقه بیمه"
-                        value={hasHistory ? "دارد" : "ندارد"}
+                        label={t("employees.socialInsurance.historyLabel")}
+                        value={hasHistory ? t("employees.socialInsurance.hasHistory") : t("employees.socialInsurance.noHistory")}
                     />
                 </div>
 
                 {hasHistory && histories.length > 0 && (
                     <div className="space-y-3">
-                        <h3 className="text-sm font-medium">سوابق بیمه</h3>
+                        <h3 className="text-sm font-medium">{t("employees.socialInsurance.histories")}</h3>
 
                         <SectionRepeaterTable
                             items={histories}
-                            emptyLabel="سابقه‌ای ثبت نشده است."
+                            emptyLabel={t("employees.socialInsurance.historyEmptyView")}
                             columns={[
                                 {
-                                    label: "کارگاه / کارفرما",
+                                    label: t("employees.fields.workshopName"),
                                     render: (i) => i.workshop_name,
                                 },
                                 {
-                                    label: "کد کارگاه",
+                                    label: t("employees.fields.workshopCode"),
                                     render: (i) => i.workshop_code,
                                 },
                                 {
-                                    label: "عنوان شغلی",
+                                    label: t("employees.fields.jobTitle"),
                                     render: (i) => i.job_title,
                                 },
                                 {
-                                    label: "از تاریخ",
+                                    label: t("employees.fields.fromDate"),
                                     render: (i) =>
                                         toPersianDate(
                                             i.start_date as
@@ -237,13 +240,13 @@ export function SocialInsuranceView({
                                         ),
                                 },
                                 {
-                                    label: "تا تاریخ",
+                                    label: t("employees.fields.toDate"),
                                     render: (i) =>
                                         i.end_date
                                             ? toPersianDate(
                                                   i.end_date as string,
                                               )
-                                            : "ادامه دارد",
+                                            : t("employees.socialInsurance.ongoing"),
                                 },
                             ]}
                             renderExpandedRow={renderHistoryDetail}
@@ -254,18 +257,18 @@ export function SocialInsuranceView({
                 {hasHistory && jobTitles.length > 0 && (
                     <div className="space-y-3">
                         <h3 className="text-sm font-medium">
-                            سوابق عناوین شغلی
+                            {t("employees.socialInsurance.jobTitles")}
                         </h3>
                         <SectionRepeaterTable
                             items={jobTitles}
                             emptyLabel="-"
                             columns={[
                                 {
-                                    label: "شماره بیمه",
+                                    label: t("employees.fields.insuranceNumber"),
                                     render: (i) => i.insurance_number,
                                 },
                                 {
-                                    label: "از تاریخ",
+                                    label: t("employees.fields.fromDate"),
                                     render: (i) =>
                                         i.start_date === null ||
                                         i.start_date === undefined
@@ -275,15 +278,15 @@ export function SocialInsuranceView({
                                               ),
                                 },
                                 {
-                                    label: "عنوان شغلی",
+                                    label: t("employees.fields.jobTitle"),
                                     render: (i) => i.job_title,
                                 },
                                 {
-                                    label: "کد کارگاه",
+                                    label: t("employees.fields.workshopCode"),
                                     render: (i) => i.workshop_code,
                                 },
                                 {
-                                    label: "کارگاه / کارفرما",
+                                    label: t("employees.fields.workshopName"),
                                     render: (i) => i.workshop_name,
                                 },
                             ]}
@@ -292,11 +295,11 @@ export function SocialInsuranceView({
                 )}
 
                 <div className="space-y-3">
-                    <h3 className="text-sm font-medium">مدرک سابقه بیمه</h3>
+                    <h3 className="text-sm font-medium">{t("employees.socialInsurance.docLabel")}</h3>
 
                     {insuranceDocuments.length === 0 ? (
                         <p className="text-sm text-muted-foreground">
-                            مدرکی برای سابقه بیمه بارگذاری نشده است.
+                            {t("employees.socialInsurance.docsEmptyView")}
                         </p>
                     ) : (
                         <div className="flex flex-wrap gap-4">

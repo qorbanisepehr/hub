@@ -20,6 +20,7 @@ import type {
     TagListParams,
     TagMergeFocus,
 } from "../types";
+import { t } from "@/lib/i18n";
 
 /**
  * Server-paginated tag list (tag management UI). The params object is the
@@ -62,8 +63,19 @@ export function useUpdateTag() {
     const queryClient = useQueryClient();
 
     return useMutation({
-        mutationFn: ({ id, name, slug }: { id: number; name: string; slug: string }) =>
-            updateTag(id, { name, slug }),
+        mutationFn: ({
+            id,
+            name,
+            slug,
+            color,
+            description,
+        }: {
+            id: number;
+            name: string;
+            slug: string;
+            color?: string | null;
+            description?: string | null;
+        }) => updateTag(id, { name, slug, color, description }),
         onSuccess: () => {
             void queryClient.invalidateQueries({ queryKey: tagKeys.all });
             // Meetings embed tag names; a rename must refresh them.
@@ -101,6 +113,7 @@ export function useAttachTags() {
             // New slugs may have been created on first use.
             void queryClient.invalidateQueries({ queryKey: tagKeys.all });
         },
+        onError: (error) => toast.error(getApiError(error)),
     });
 }
 
@@ -154,7 +167,9 @@ export function useAcceptTagMerges() {
                 queryKey: boardMeetingKeys.all,
             });
             toast.success(
-                `${result.merged.toLocaleString("fa-IR")} برچسب ادغام شد`,
+                t("tags.mergedToast", {
+                    n: result.merged.toLocaleString("fa-IR"),
+                }),
             );
         },
         onError: (error) => toast.error(getApiError(error)),

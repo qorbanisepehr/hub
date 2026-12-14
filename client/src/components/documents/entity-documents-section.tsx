@@ -1,10 +1,9 @@
-"use client";
-
 import { useMemo, useState } from "react";
 import { IconPlus } from "@tabler/icons-react";
 import { useQuery } from "@tanstack/react-query";
 import * as React from "react";
 
+import { t } from "@/lib/i18n";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -20,7 +19,7 @@ import { DocumentFileItem } from "./document-file-item";
 import {
     getFieldKeyLabel,
     DOC_CATEGORY_SLUGS,
-} from "@/features/questionnaire/constants";
+} from "@/components/documents/constants";
 import { fetchDocumentCategories } from "@/features/documents/api";
 import type { DocumentCategory } from "@/features/documents/types";
 import { documentKeys } from "@/lib/query-keys";
@@ -244,32 +243,39 @@ export function EntityDocumentsSection({
             <CardHeader>
                 {headerActions ? (
                     <div className="flex items-center justify-between gap-3">
-                        <CardTitle>بارگذاری مدارک</CardTitle>
+                        <CardTitle>
+                            {t("documents.entityUpload.title")}
+                        </CardTitle>
                         {headerActions}
                     </div>
                 ) : (
-                    <CardTitle>بارگذاری مدارک</CardTitle>
+                    <CardTitle>
+                        {t("documents.entityUpload.title")}
+                    </CardTitle>
                 )}
             </CardHeader>
             <CardContent className="space-y-6">
                 {modals}
 
                 <p className="text-sm text-muted-foreground">
-                    مدارک مورد نیاز را بارگذاری کنید. فرمت‌های مجاز: PDF، JPEG،
-                    PNG، WebP.
+                    {t("documents.entityUpload.hint")}
                 </p>
 
                 {/* ── مدارک ثابت ── */}
                 <div className="space-y-4">
-                    <span className="text-sm font-medium">مدارک هویتی</span>
+                    <span className="text-sm font-medium">
+                        {t("documents.entityUpload.identityDocuments")}
+                    </span>
                     <div>
-                        <span className="text-sm font-medium">کارت ملی</span>
+                        <span className="text-sm font-medium">
+                            {t("documents.entityUpload.nationalCard")}
+                        </span>
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                             <FileUploadField
                                 uuid={uuid}
                                 entity={entity}
                                 categorySlug={DOC_CATEGORY_SLUGS.NATIONAL_CARD}
-                                label="کارت ملی — رو"
+                                label={t("documents.entityUpload.nationalCardFront")}
                                 accept="image/jpeg,image/png,image/webp,.pdf"
                                 fieldKey="front"
                                 required
@@ -280,7 +286,7 @@ export function EntityDocumentsSection({
                                 uuid={uuid}
                                 entity={entity}
                                 categorySlug={DOC_CATEGORY_SLUGS.NATIONAL_CARD}
-                                label="کارت ملی — پشت"
+                                label={t("documents.entityUpload.nationalCardBack")}
                                 accept="image/jpeg,image/png,image/webp,.pdf"
                                 fieldKey="back"
                                 required
@@ -290,7 +296,9 @@ export function EntityDocumentsSection({
                         </div>
                     </div>
                     <div>
-                        <span className="text-sm font-medium">شناسنامه</span>
+                        <span className="text-sm font-medium">
+                            {t("documents.entityUpload.birthCertificate")}
+                        </span>
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                             <FileUploadField
                                 uuid={uuid}
@@ -298,7 +306,7 @@ export function EntityDocumentsSection({
                                 categorySlug={
                                     DOC_CATEGORY_SLUGS.BIRTH_CERTIFICATE
                                 }
-                                label="شناسنامه — صفحه اول"
+                                label={t("documents.entityUpload.birthCertificatePage1")}
                                 accept="image/jpeg,image/png,image/webp,.pdf"
                                 fieldKey="page-1"
                                 required
@@ -311,7 +319,7 @@ export function EntityDocumentsSection({
                                 categorySlug={
                                     DOC_CATEGORY_SLUGS.BIRTH_CERTIFICATE
                                 }
-                                label="شناسنامه — صفحه دوم"
+                                label={t("documents.entityUpload.birthCertificatePage2")}
                                 accept="image/jpeg,image/png,image/webp,.pdf"
                                 fieldKey="page-2"
                                 required
@@ -324,7 +332,7 @@ export function EntityDocumentsSection({
                                 categorySlug={
                                     DOC_CATEGORY_SLUGS.BIRTH_CERTIFICATE
                                 }
-                                label="شناسنامه — صفحه سوم"
+                                label={t("documents.entityUpload.birthCertificatePage3")}
                                 accept="image/jpeg,image/png,image/webp,.pdf"
                                 fieldKey="page-3"
                                 required
@@ -337,7 +345,7 @@ export function EntityDocumentsSection({
                                 categorySlug={
                                     DOC_CATEGORY_SLUGS.BIRTH_CERTIFICATE
                                 }
-                                label="شناسنامه — صفحه چهارم"
+                                label={t("documents.entityUpload.birthCertificatePage4")}
                                 accept="image/jpeg,image/png,image/webp,.pdf"
                                 fieldKey="page-4"
                                 required
@@ -350,7 +358,7 @@ export function EntityDocumentsSection({
                                 categorySlug={
                                     DOC_CATEGORY_SLUGS.BIRTH_CERTIFICATE
                                 }
-                                label="شناسنامه — صفحه پنجم"
+                                label={t("documents.entityUpload.birthCertificatePage5")}
                                 accept="image/jpeg,image/png,image/webp,.pdf"
                                 fieldKey="page-extra"
                                 replaceEnabled={replaceEnabled}
@@ -364,7 +372,7 @@ export function EntityDocumentsSection({
                             uuid={uuid}
                             entity={entity}
                             categorySlug={DOC_CATEGORY_SLUGS.RESUME}
-                            label="رزومه"
+                            label={t("documents.entityUpload.resume")}
                             multiple
                             maxFiles={5}
                             accept=".pdf,image/jpeg,image/png,image/webp"
@@ -376,7 +384,9 @@ export function EntityDocumentsSection({
                     {orphanedEntries.map(({ slug, label, orphans }) => (
                         <div key={`orphan-${slug}`} className="space-y-2">
                             <span className="text-xs text-muted-foreground">
-                                سایر مدارک بارگذاری‌شده — {label}
+                                {t("documents.entityUpload.orphanedDocs", {
+                                    label,
+                                })}
                             </span>
                             <div className="flex flex-wrap gap-3">
                                 {orphans.map((doc) => (
@@ -402,7 +412,7 @@ export function EntityDocumentsSection({
                 <div className="space-y-4">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                         <span className="text-sm font-medium">
-                            مدارک تکمیلی
+                            {t("documents.entityUpload.additionalDocuments")}
                         </span>
                         <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
                             <Select
@@ -416,7 +426,11 @@ export function EntityDocumentsSection({
                                 }
                             >
                                 <SelectTrigger className="h-8 w-full text-xs sm:w-48">
-                                    <SelectValue placeholder="نوع مدرک" />
+                                    <SelectValue
+                                        placeholder={t(
+                                            "documents.entityUpload.typePlaceholder",
+                                        )}
+                                    />
                                 </SelectTrigger>
                                 <SelectContent>
                                     {extraDocOptions.map((opt) => (
@@ -432,7 +446,9 @@ export function EntityDocumentsSection({
                             <Input
                                 value={pickNotes}
                                 onChange={(e) => setPickNotes(e.target.value)}
-                                placeholder="توضیحات (اختیاری)"
+                                placeholder={t(
+                                    "documents.entityUpload.notesPlaceholder",
+                                )}
                                 className="h-8 w-full text-xs sm:w-40"
                             />
                             <Button
@@ -443,7 +459,7 @@ export function EntityDocumentsSection({
                                 onClick={handleAddExtra}
                             >
                                 <IconPlus className="size-3.5 ms-1" />
-                                افزودن
+                                {t("documents.entityUpload.add")}
                             </Button>
                         </div>
                     </div>

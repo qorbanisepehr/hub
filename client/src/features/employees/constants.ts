@@ -1,19 +1,22 @@
-import { DOC_CATEGORY_SLUGS } from "@/features/questionnaire/constants";
+import {
+    DOC_CATEGORY_SLUGS,
+} from "@/components/documents/constants";
+import { t } from "@/lib/i18n";
 import type {
     DocumentRequirementSpec,
     ValidationSection,
 } from "@/lib/validation-helpers";
 
 export const employmentLabels: Record<string, string> = {
-    official: "رسمی",
-    contractual: "قراردادی",
-    "project-based": "پروژه‌ای",
+    official: t("employees.status.official"),
+    contractual: t("employees.status.contractual"),
+    "project-based": t("employees.status.projectBased"),
 };
 
 export const statusLabels: Record<string, string> = {
-    active: "فعال",
-    inactive: "غیرفعال",
-    suspended: "تعلیق",
+    active: t("common.active"),
+    inactive: t("common.inactive"),
+    suspended: t("employees.status.suspended"),
 };
 
 export const statusVariants: Record<
@@ -30,92 +33,92 @@ export const statusVariants: Record<
 export const EMPLOYEE_SECTIONS = [
     {
         key: "personal_info",
-        label: "مشخصات فردی",
-        description: "اطلاعات هویتی و شناسایی",
+        label: t("employees.sections.personal"),
+        description: t("employees.sections.personalDescription"),
     },
     {
         key: "contact_info",
-        label: "اطلاعات تماس",
-        description: "تلفن، ایمیل و آدرس",
+        label: t("employees.sections.contact"),
+        description: t("employees.sections.contactDescription"),
     },
     {
         key: "employment",
-        label: "اطلاعات شغلی",
-        description: "نوع استخدام، تاریخ و وضعیت",
+        label: t("employees.sections.employment"),
+        description: t("employees.sections.employmentDescription"),
     },
     {
         key: "education",
-        label: "سوابق تحصیلی",
-        description: "مدارک و سوابق تحصیلی",
+        label: t("employees.sections.education"),
+        description: t("employees.sections.educationDescription"),
     },
     {
         key: "social_insurance",
-        label: "بیمه تأمین اجتماعی",
-        description: "شماره بیمه و سوابق بیمه",
+        label: t("employees.sections.socialInsurance"),
+        description: t("employees.sections.socialInsuranceDescription"),
     },
     {
         key: "contracts",
-        label: "قراردادها",
-        description: "دوره‌های قراردادی",
+        label: t("employees.sections.contracts"),
+        description: t("employees.sections.contractsDescription"),
     },
     {
         key: "financial",
-        label: "اطلاعات مالی",
-        description: "حساب بانکی و اطلاعات مالی",
+        label: t("employees.sections.financial"),
+        description: t("employees.sections.financialDescription"),
     },
     {
         key: "supplementary_insurance",
-        label: "بیمه تکمیلی",
-        description: "بیمه تکمیلی و افراد تحت پوشش",
+        label: t("employees.sections.supplementary"),
+        description: t("employees.sections.supplementaryDescription"),
     },
     {
         key: "work_experience",
-        label: "سوابق شغلی",
-        description: "تجربیات کاری قبلی",
+        label: t("employees.sections.workHistory"),
+        description: t("employees.sections.workHistoryDescription"),
     },
     {
         key: "skills",
-        label: "مهارت‌ها",
-        description: "زبان‌ها و مهارت‌های نرم‌افزاری",
+        label: t("employees.sections.skills"),
+        description: t("employees.sections.skillsDescription"),
     },
     {
         key: "training",
-        label: "آموزشی و تحقیقاتی",
-        description: "دوره‌ها و پژوهش‌ها",
+        label: t("employees.sections.training"),
+        description: t("employees.sections.trainingDescription"),
     },
     {
         key: "additional_info",
-        label: "اطلاعات تکمیلی",
-        description: "علایق، ارجاعات و نقاط قوت",
+        label: t("employees.sections.additional"),
+        description: t("employees.sections.additionalDescription"),
     },
     {
         key: "dependents",
-        label: "بستگان و افراد تحت تکفل",
-        description: "همسر، فرزندان و والدین",
+        label: t("employees.sections.dependents"),
+        description: t("employees.sections.dependentsDescription"),
     },
     {
         key: "document_inquiries",
-        label: "استعلام مدارک",
-        description: "استعلام تحصیلی، سوءپیشینه و بیمه",
+        label: t("employees.sections.inquiries"),
+        description: t("employees.sections.inquiriesDescription"),
     },
 ] as const;
 
 export const EMPLOYEE_DOCUMENTS_TAB = {
     key: "documents",
-    label: "مدارک",
-    description: "مدارک و مستندات کارمند",
+    label: t("employees.sections.documents"),
+    description: t("employees.sections.documentsDescription"),
 } as const;
 
 export const EMPLOYEE_LINKED_USER_TAB = {
     key: "linked_user",
-    label: "کاربر سیستمی مرتبط",
-    description: "اطلاعات حساب کاربری متصل",
+    label: t("employees.sections.linkedUser"),
+    description: t("employees.sections.linkedUserDescription"),
 } as const;
 
 export const EMPLOYEE_REVIEW_TAB = {
     key: "review",
-    label: "بازبینی و تأیید",
-    description: "بررسی خلاصه اطلاعات پروفایل",
+    label: t("employees.sections.review"),
+    description: t("employees.sections.reviewDescription"),
 } as const;
 
 /**
@@ -208,120 +211,120 @@ export const EMPLOYEE_SECTION_DOCS: { key: string; slugs: string[] }[] = [
 export const EMPLOYEE_DOC_REQUIREMENTS: DocumentRequirementSpec[] = [
     {
         slug: DOC_CATEGORY_SLUGS.NATIONAL_CARD,
-        label: "کارت ملی",
+        label: t("employees.docs.nationalCard"),
         required: true,
         max: 1,
         requiredFields: [
-            { fieldKey: "front", label: "رو" },
-            { fieldKey: "back", label: "پشت" },
+            { fieldKey: "front", label: t("employees.docs.front") },
+            { fieldKey: "back", label: t("employees.docs.back") },
         ],
     },
     {
         slug: DOC_CATEGORY_SLUGS.BIRTH_CERTIFICATE,
-        label: "شناسنامه",
+        label: t("employees.docs.birthCertificate"),
         required: true,
         max: 1,
         requiredFields: [
-            { fieldKey: "page-1", label: "صفحه اول" },
-            { fieldKey: "page-2", label: "صفحه دوم" },
-            { fieldKey: "page-3", label: "صفحه سوم" },
-            { fieldKey: "page-4", label: "صفحه چهارم" },
+            { fieldKey: "page-1", label: t("employees.docs.pageOne") },
+            { fieldKey: "page-2", label: t("employees.docs.pageTwo") },
+            { fieldKey: "page-3", label: t("employees.docs.pageThree") },
+            { fieldKey: "page-4", label: t("employees.docs.pageFour") },
         ],
     },
     {
         slug: DOC_CATEGORY_SLUGS.SIGNATURE_SAMPLE,
-        label: "نمونه امضا",
+        label: t("employees.docs.signature"),
         required: true,
     },
     {
         slug: DOC_CATEGORY_SLUGS.MILITARY_CARD,
-        label: "کارت پایان خدمت",
+        label: t("employees.docs.militaryCard"),
     },
-    { slug: DOC_CATEGORY_SLUGS.RESUME, label: "رزومه", required: true },
-    { slug: DOC_CATEGORY_SLUGS.ACADEMIC_DEGREE, label: "مدرک تحصیلی" },
-    { slug: DOC_CATEGORY_SLUGS.LANGUAGE_CERTIFICATE, label: "گواهینامه زبان" },
-    { slug: DOC_CATEGORY_SLUGS.COURSE_CERTIFICATES, label: "گواهینامه دوره" },
+    { slug: DOC_CATEGORY_SLUGS.RESUME, label: t("employees.docs.resume"), required: true },
+    { slug: DOC_CATEGORY_SLUGS.ACADEMIC_DEGREE, label: t("employees.docs.academicDegree") },
+    { slug: DOC_CATEGORY_SLUGS.LANGUAGE_CERTIFICATE, label: t("employees.docs.languageCertificate") },
+    { slug: DOC_CATEGORY_SLUGS.COURSE_CERTIFICATES, label: t("employees.docs.courseCertificates") },
     {
         slug: DOC_CATEGORY_SLUGS.SKILL_CERTIFICATE,
-        label: "گواهی مهارت",
+        label: t("employees.docs.skillCertificate"),
         max: 1,
     },
     {
         slug: DOC_CATEGORY_SLUGS.EMPLOYMENT_CERTIFICATE,
-        label: "گواهی اشتغال به کار",
+        label: t("employees.docs.employmentCertificate"),
     },
     {
         slug: DOC_CATEGORY_SLUGS.RESEARCH_DOCUMENTS,
-        label: "مدارک پژوهشی",
+        label: t("employees.docs.researchDocuments"),
         max: 1,
     },
-    { slug: DOC_CATEGORY_SLUGS.COVER_LETTER, label: "نامه معرفی", max: 1 },
+    { slug: DOC_CATEGORY_SLUGS.COVER_LETTER, label: t("employees.docs.coverLetter"), max: 1 },
     {
         slug: DOC_CATEGORY_SLUGS.CONTRACT,
-        label: "قرارداد",
+        label: t("employees.docs.contract"),
     },
     {
         slug: DOC_CATEGORY_SLUGS.PAYSLIP,
-        label: "فیش حقوقی",
+        label: t("employees.docs.payslip"),
     },
     {
         slug: DOC_CATEGORY_SLUGS.SALARY_DEDUCTION_LETTER,
-        label: "نامه کسر از حقوق",
+        label: t("employees.docs.salaryDeductionLetter"),
     },
     {
         slug: DOC_CATEGORY_SLUGS.SALARY_DECREE,
-        label: "حکم حقوق",
+        label: t("employees.docs.salaryDecree"),
     },
     {
         slug: DOC_CATEGORY_SLUGS.INITIAL_SALARY,
-        label: "حقوق اولیه",
+        label: t("employees.docs.initialSalary"),
         max: 1,
     },
     {
         slug: DOC_CATEGORY_SLUGS.SALARY_CHANGE,
-        label: "تغییر حقوق",
+        label: t("employees.docs.salaryChange"),
     },
     {
         slug: DOC_CATEGORY_SLUGS.FINANCIAL_AFFIDAVIT,
-        label: "تعهدنامه مالی",
+        label: t("employees.docs.financialAffidavit"),
         max: 1,
     },
     {
         slug: DOC_CATEGORY_SLUGS.SUPPLEMENTARY_INSURANCE_FORM,
-        label: "فرم بیمه تکمیلی",
+        label: t("employees.docs.supplementaryForm"),
         max: 1,
     },
     {
         slug: DOC_CATEGORY_SLUGS.INSURANCE_HISTORY,
-        label: "سوابق بیمه",
+        label: t("employees.docs.insuranceHistory"),
         max: 1,
     },
     {
         slug: DOC_CATEGORY_SLUGS.INSURANCE_HISTORY_RIAL,
-        label: "لیست سوابق بیمه",
+        label: t("employees.docs.insuranceHistoryList"),
         max: 1,
     },
     {
         slug: DOC_CATEGORY_SLUGS.INSURANCE_HISTORY_SUMMARY,
-        label: "خلاصه سوابق بیمه",
+        label: t("employees.docs.insuranceHistorySummary"),
         max: 1,
     },
     {
         slug: DOC_CATEGORY_SLUGS.INSURANCE_HISTORY_RIAL_SUMMARY,
-        label: "خلاصه لیست سوابق بیمه",
+        label: t("employees.docs.insuranceHistoryListSummary"),
         max: 1,
     },
     {
         slug: DOC_CATEGORY_SLUGS.INSURANCE_HISTORY_OVERALL,
-        label: "سوابق کلی بیمه",
+        label: t("employees.docs.insuranceHistoryOverall"),
         max: 1,
     },
     {
         slug: DOC_CATEGORY_SLUGS.INSURANCE_LAST_JOB_TITLES,
-        label: "آخرین عناوین شغلی سوابق بیمه",
+        label: t("employees.docs.insuranceLastJobTitles"),
         max: 1,
     },
-    { slug: DOC_CATEGORY_SLUGS.OTHER_DOCUMENTS, label: "سایر مدارک", max: 3 },
+    { slug: DOC_CATEGORY_SLUGS.OTHER_DOCUMENTS, label: t("employees.docs.other"), max: 3 },
 ];
 
 /**
@@ -334,8 +337,8 @@ export const DEPENDENT_DOC_CATEGORIES: {
     slug: string;
     label: string;
 }[] = [
-    { slug: DOC_CATEGORY_SLUGS.NATIONAL_CARD, label: "کارت ملی" },
-    { slug: DOC_CATEGORY_SLUGS.BIRTH_CERTIFICATE, label: "شناسنامه" },
+    { slug: DOC_CATEGORY_SLUGS.NATIONAL_CARD, label: t("employees.docs.nationalCard") },
+    { slug: DOC_CATEGORY_SLUGS.BIRTH_CERTIFICATE, label: t("employees.docs.birthCertificate") },
 ];
 
 // Identity fields live on the real columns, not inside the JSONB section, so

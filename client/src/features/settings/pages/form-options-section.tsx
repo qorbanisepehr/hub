@@ -43,6 +43,7 @@ import { useAdminFormOptionGroups, useAdminFormOptions, useFormOptionsAdmin } fr
 import type { FormOption } from "@/features/form-options/types";
 import { getRouteApi } from "@tanstack/react-router";
 import { PERMISSIONS } from "@/lib/permissions";
+import { t } from "@/lib/i18n";
 
 const formOptionsRoute = getRouteApi("/protected/settings/form-options");
 import { OptionEditorDialog } from "./option-editor-dialog";
@@ -138,14 +139,14 @@ export function FormOptionsSection() {
     const columns: ColumnDef<StockFeatures, FormOption>[] = [
         {
             accessorKey: "label",
-            header: "عنوان",
+            header: t("formOptions.columns.label"),
             cell: ({ row }: { row: Row<StockFeatures, FormOption> }) => (
                 <span className="font-medium">{row.original.label}</span>
             ),
         },
         {
             accessorKey: "value",
-            header: "مقدار",
+            header: t("formOptions.columns.value"),
             cell: ({ row }: { row: Row<StockFeatures, FormOption> }) => (
                 <span dir="ltr" className="text-muted-foreground">
                     {row.original.value}
@@ -154,7 +155,7 @@ export function FormOptionsSection() {
         },
         {
             accessorKey: "parent_value",
-            header: "وابسته به",
+            header: t("formOptions.columns.parent"),
             enableSorting: false,
             cell: ({ row }: { row: Row<StockFeatures, FormOption> }) => (
                 <span className="text-muted-foreground">
@@ -164,7 +165,7 @@ export function FormOptionsSection() {
         },
         {
             accessorKey: "meta",
-            header: "متادیتا",
+            header: t("formOptions.columns.meta"),
             enableSorting: false,
             cell: ({ row }: { row: Row<StockFeatures, FormOption> }) => (
                 <span
@@ -184,7 +185,7 @@ export function FormOptionsSection() {
         },
         {
             accessorKey: "sort_order",
-            header: "ترتیب",
+            header: t("formOptions.columns.sortOrder"),
             cell: ({ row }: { row: Row<StockFeatures, FormOption> }) => (
                 <span className="flex justify-center">
                     {row.original.sort_order}
@@ -193,7 +194,7 @@ export function FormOptionsSection() {
         },
         {
             accessorKey: "is_active",
-            header: "فعال",
+            header: t("formOptions.columns.active"),
             enableSorting: false,
             cell: ({ row }: { row: Row<StockFeatures, FormOption> }) =>
                 canManage ? (
@@ -259,11 +260,10 @@ export function FormOptionsSection() {
             <CardHeader>
                 <CardTitle className="flex items-center gap-2">
                     <IconListDetails className="size-5" />
-                    گزینه‌های فرم
+                    {t("formOptions.title")}
                 </CardTitle>
                 <CardDescription>
-                    مدیریت گزینه‌های بازشو (جنسیت، وضعیت تأهل، استان و شهر و…) در
-                    فرم‌ها
+                    {t("formOptions.description")}
                 </CardDescription>
             </CardHeader>
             <CardContent className="p-0">
@@ -292,8 +292,8 @@ export function FormOptionsSection() {
                             <SelectValue
                                 placeholder={
                                     groupsLoading
-                                        ? "در حال بارگذاری…"
-                                        : "انتخاب گروه"
+                                        ? t("common.loadingEllipsis")
+                                        : t("formOptions.selectGroup")
                                 }
                             />
                         </SelectTrigger>
@@ -322,7 +322,7 @@ export function FormOptionsSection() {
                             }
                         >
                             <IconPlus className="size-4" />
-                            افزودن گزینه
+                            {t("formOptions.addOption")}
                         </Button>
                     )}
                 </div>
@@ -335,17 +335,23 @@ export function FormOptionsSection() {
                     title=""
                     icon={IconListDetails}
                     embedded
-                    searchPlaceholder="جستجوی عنوان یا مقدار…"
+                    searchPlaceholder={t("formOptions.searchPlaceholder")}
                     globalFilter={url.globalFilter}
                     onGlobalFilterChange={url.onGlobalFilterChange}
                     filterFields={[
                         {
                             id: "is_active",
-                            label: "وضعیت",
+                            label: t("formOptions.statusFilter"),
                             type: "select",
                             options: [
-                                { label: "فعال", value: "1" },
-                                { label: "غیرفعال", value: "0" },
+                                {
+                                    label: t("formOptions.activeOption"),
+                                    value: "1",
+                                },
+                                {
+                                    label: t("formOptions.inactiveOption"),
+                                    value: "0",
+                                },
                             ],
                             negatable: true,
                         },
@@ -353,7 +359,7 @@ export function FormOptionsSection() {
                     actions={[
                         {
                             id: "refresh",
-                            label: "بازخوانی",
+                            label: t("formOptions.refresh"),
                             icon: IconRefresh,
                             onClick: () => refetch(),
                             disabled: isFetching,
@@ -363,7 +369,7 @@ export function FormOptionsSection() {
                     onColumnFiltersChange={url.onColumnFiltersChange}
                     onRetry={() => refetch()}
                     colSpan={columns.length}
-                    emptyMessage="هنوز گزینه‌ای در این گروه ثبت نشده است"
+                    emptyMessage={t("formOptions.emptyMessage")}
                     views={TABLE_AND_CARD_VIEWS}
                     view={listView.view}
                     onViewChange={listView.setView}
@@ -383,8 +389,8 @@ export function FormOptionsSection() {
                                         badges={[
                                             {
                                                 label: option.is_active
-                                                    ? "فعال"
-                                                    : "غیرفعال",
+                                                    ? t("formOptions.activeOption")
+                                                    : t("formOptions.inactiveOption"),
                                                 tone: option.is_active
                                                     ? "success"
                                                     : "secondary",
@@ -397,7 +403,14 @@ export function FormOptionsSection() {
                                             },
                                             {
                                                 icon: IconListNumbers,
-                                                label: `ترتیب ${option.sort_order.toLocaleString("fa-IR")}`,
+                                                label: t(
+                                                    "formOptions.sortOrderItem",
+                                                    {
+                                                        n: option.sort_order.toLocaleString(
+                                                            "fa-IR",
+                                                        ),
+                                                    },
+                                                ),
                                             },
                                         ]}
                                         actions={[
@@ -405,7 +418,7 @@ export function FormOptionsSection() {
                                                 icon: (
                                                     <IconPencil className="size-4" />
                                                 ),
-                                                label: "ویرایش",
+                                                label: t("common.edit"),
                                                 onClick: () =>
                                                     openEdit(option),
                                                 permission:
@@ -413,8 +426,13 @@ export function FormOptionsSection() {
                                             },
                                             {
                                                 type: "confirm-delete",
-                                                label: "حذف گزینه",
-                                                message: `آیا از حذف گزینه «${option.label}» اطمینان دارید؟`,
+                                                label: t(
+                                                    "formOptions.deleteAction",
+                                                ),
+                                                message: t(
+                                                    "formOptions.deleteMessage",
+                                                    { label: option.label },
+                                                ),
                                                 onConfirm: () =>
                                                     admin.remove.mutate(
                                                         option.id,

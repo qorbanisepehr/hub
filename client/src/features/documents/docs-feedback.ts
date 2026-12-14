@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import type {
     DocumentRequirementsEnvelope,
     DynamicDocumentRequirementGroup,
@@ -59,5 +60,9 @@ export function rowDocsMessage(
     rowLabel: string,
     min: number,
 ): string {
-    return `${categoryLabel}: برای «${rowLabel}» حداقل ${min} فایل لازم است.`;
+    return t("documents.rowDocsMessage", {
+        category: categoryLabel,
+        row: rowLabel,
+        min,
+    });
 }

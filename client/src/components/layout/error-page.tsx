@@ -7,6 +7,7 @@ import {
 } from "@tabler/icons-react";
 
 import { Button } from "@/components/ui/button";
+import { t } from "@/lib/i18n";
 import { PageLayout } from "@/components/layout";
 
 const STATUS_CONFIG: Record<
@@ -19,26 +20,25 @@ const STATUS_CONFIG: Record<
 > = {
     403: {
         icon: IconLock,
-        title: "دسترسی غیرمجاز",
-        description:
-            "شما مجوز کافی برای مشاهده این صفحه را ندارید. در صورت نیاز با مدیر سامانه تماس بگیرید.",
+        title: t("errors.forbiddenTitle"),
+        description: t("errors.forbiddenDescription"),
     },
     404: {
         icon: IconSearch,
-        title: "صفحه یافت نشد",
-        description: "آدرس وارد شده صحیح نیست یا صفحه مورد نظر حذف شده است.",
+        title: t("errors.notFoundTitle"),
+        description: t("errors.notFoundDescription"),
     },
     500: {
         icon: IconServerOff,
-        title: "خطای سرور",
-        description: "خطایی در سرور رخ داده است. لطفاً بعداً دوباره تلاش کنید.",
+        title: t("errors.serverTitle"),
+        description: t("errors.serverDescription"),
     },
 };
 
 const DEFAULT_CONFIG = {
     icon: IconAlertTriangle,
-    title: "خطای ناشناخته",
-    description: "خطایی رخ داده است. لطفاً بعداً دوباره تلاش کنید.",
+    title: t("errors.unknownTitle"),
+    description: t("errors.unknownDescription"),
 };
 
 interface ErrorPageProps {
@@ -54,7 +54,7 @@ export function ErrorPage({
     title: customTitle,
     description: customDescription,
     homeTo = "/dashboard",
-    homeLabel = "بازگشت",
+    homeLabel = t("common.back"),
 }: ErrorPageProps) {
     const config = status
         ? (STATUS_CONFIG[status] ?? DEFAULT_CONFIG)

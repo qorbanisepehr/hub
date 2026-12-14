@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
+import { t } from "@/lib/i18n";
 
 /**
  * Write text to the clipboard, with feedback.
@@ -23,14 +24,14 @@ export function useCopyToClipboard() {
             try {
                 await navigator.clipboard.writeText(value);
             } catch {
-                toast.error("کپی نشد — دسترسی به حافظهٔ موقت ممکن نشد.");
+                toast.error(t("share.copyFailed"));
 
                 return false;
             }
 
             window.clearTimeout(timer.current);
             setCopied(true);
-            toast.success(message ?? "کپی شد.");
+            toast.success(message ?? t("share.copied"));
             timer.current = window.setTimeout(() => setCopied(false), 1500);
 
             return true;

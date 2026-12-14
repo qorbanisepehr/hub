@@ -1,38 +1,15 @@
 import { useCallback, useMemo } from "react";
-import {
-    IconLoader2,
-    IconChecks,
-    IconArrowRight,
-    IconArrowLeft,
-    IconSend,
-    IconClipboardCheck,
-} from "@tabler/icons-react";
 
-import { Button } from "@/components/ui/button";
-import { ErrorBanner } from "@/components/layout";
-import { UnsavedChangesDialog } from "@/components/layout";
-import {
-    Stepper,
-    StepperNav,
-    StepperItem,
-    StepperTrigger,
-    StepperIndicator,
-    StepperTitle,
-    StepperDescription,
-    StepperPanel,
-    StepperContent,
-} from "@/components/reui/stepper";
+import { StepperContent } from "@/components/reui/stepper";
 import {
     useWizardState,
     useWizardSubmit,
-    SubmitErrors,
-    StepperNavResponsive,
+    SectionedProfileWizard,
 } from "@/components/wizards";
 import {
     saveQuestionnaireSection,
     submitQuestionnaire,
 } from "@/features/questionnaire/api";
-import { getApiError } from "@/lib/error-utils";
 import { cleanServerSection } from "@/lib/form-utils";
 import { questionnaireKeys } from "@/lib/query-keys";
 import {
@@ -45,29 +22,33 @@ import { useQuestionnaireSubmitOptions } from "@/features/questionnaire/hooks/us
 import { buildSubmitValidator } from "@/features/questionnaire/validation";
 import { useSectionForm } from "@/hooks/use-section-form";
 import { validateDocumentRequirements } from "@/lib/validation-helpers";
-import type { Questionnaire, QuestionnaireFormApi } from "@/features/questionnaire/types";
+import type {
+    Questionnaire,
+    QuestionnaireFormApi,
+} from "@/features/questionnaire/types";
+import { t } from "@/lib/i18n";
 import {
     defaultPersonalInfo,
     toPersonalInfoPayload,
-} from "@/features/questionnaire/schemas/personal-info.schema";
+} from "@/components/person-forms/schemas/personal-info.schema";
 import {
     defaultContactInfo,
     toContactInfoPayload,
-} from "@/features/questionnaire/schemas/contact-info.schema";
-import { defaultEducation } from "@/features/questionnaire/schemas/education.schema";
-import { defaultWorkExperience } from "@/features/questionnaire/schemas/work-experience.schema";
-import { defaultSkills } from "@/features/questionnaire/schemas/skills.schema";
-import { defaultTraining } from "@/features/questionnaire/schemas/training.schema";
-import { defaultAdditionalInfo } from "@/features/questionnaire/schemas/additional-info.schema";
+} from "@/components/person-forms/schemas/contact-info.schema";
+import { defaultEducation } from "@/components/person-forms/schemas/education.schema";
+import { defaultWorkExperience } from "@/components/person-forms/schemas/work-experience.schema";
+import { defaultSkills } from "@/components/person-forms/schemas/skills.schema";
+import { defaultTraining } from "@/components/person-forms/schemas/training.schema";
+import { defaultAdditionalInfo } from "@/components/person-forms/schemas/additional-info.schema";
 import { defaultJobRequest } from "@/features/questionnaire/schemas/job-request.schema";
 
-import { PersonalInfoSection } from "./sections/personal-info-section";
+import { PersonalInfoSection } from "@/components/person-forms/sections/personal-info-section";
 import { ContactInfoSection } from "./sections/contact-info-section";
-import { EducationSection } from "./sections/education-section";
-import { WorkExperienceSection } from "./sections/work-experience-section";
-import { SkillsSection } from "./sections/skills-section";
-import { TrainingSection } from "./sections/training-section";
-import { AdditionalInfoSection } from "./sections/additional-info-section";
+import { EducationSection } from "@/components/person-forms/sections/education-section";
+import { WorkExperienceSection } from "@/components/person-forms/sections/work-experience-section";
+import { SkillsSection } from "@/components/person-forms/sections/skills-section";
+import { TrainingSection } from "@/components/person-forms/sections/training-section";
+import { AdditionalInfoSection } from "@/components/person-forms/sections/additional-info-section";
 import { JobRequestSection } from "./sections/job-request-section";
 import { DocumentsSection } from "./sections/documents-section";
 import { ReviewSection } from "./sections/review-section";
@@ -192,13 +173,13 @@ export function QuestionnaireWizard({
                     errors: () =>
                         questionnaire.email_verified
                             ? []
-                            : ["ایمیل تأیید نشده است."],
+                            : [t("questionnaire.wizard.emailUnverified")],
                 },
                 {
                     errors: () =>
                         questionnaire.mobile_verified
                             ? []
-                            : ["شماره موبایل تأیید نشده است."],
+                            : [t("questionnaire.wizard.mobileUnverified")],
                 },
             ],
             getDocumentErrors: () =>
@@ -208,12 +189,12 @@ export function QuestionnaireWizard({
                           documents,
                           QUESTIONNAIRE_DOC_REQUIREMENTS,
                       ),
-            reviewStepLabel: "خلاصه و تأیید",
+            reviewStepLabel: t("questionnaire.steps.summary"),
             submit: {
                 submitFn: () => submitQuestionnaire(questionnaire.uuid),
-detailQueryKey: () => questionnaireKeys.detail(questionnaire.uuid),
-                successMessage: "پرسشنامه با موفقیت ثبت شد.",
-                errorFallback: "خطا در ثبت پرسشنامه",
+                detailQueryKey: () => questionnaireKeys.detail(questionnaire.uuid),
+                successMessage: t("questionnaire.wizard.submitSuccess"),
+                errorFallback: t("questionnaire.wizard.submitError"),
             },
         });
 
@@ -239,197 +220,82 @@ detailQueryKey: () => questionnaireKeys.detail(questionnaire.uuid),
     };
 
     return (
-        <div className="space-y-6" dir="rtl">
-            <UnsavedChangesDialog
-                isDirty={isDirty}
-                isSubmitting={
-                    saveMutation.isPending || submitMutation.isPending
-                }
-            />
-
-            <Stepper value={currentStep} onValueChange={goToStep}>
-                <StepperNavResponsive
-                    steps={WIZARD_STEPS}
-                    value={currentStep}
-                    onValueChange={goToStep}
-                >
-                    <StepperNav className="mb-4 gap-5">
-                    {WIZARD_STEPS.map((step, index) => (
-                        <StepperItem
-                            key={step.id}
-                            index={index}
-                            className="relative flex-1 items-start"
-                        >
-                            <StepperTrigger className="flex w-full grow flex-col items-start justify-center gap-3.5 cursor-pointer">
-                                <StepperIndicator className="bg-border data-[state=active]:bg-primary data-[state=completed]:bg-primary h-1 w-full rounded-full" />
-                                <div className="flex flex-col items-start text-start">
-                                    <StepperTitle className="group-data-[state=inactive]/step:text-muted-foreground text-start font-semibold">
-                                        {step.label}
-                                    </StepperTitle>
-                                    <StepperDescription className="text-start">
-                                        {step.description}
-                                    </StepperDescription>
-                                </div>
-                            </StepperTrigger>
-                        </StepperItem>
-                    ))}
-                </StepperNav>
-                </StepperNavResponsive>
-
-                <StepperPanel>
-                    <StepperContent index={0}>
-                        <PersonalInfoSection
-                            form={form as unknown as QuestionnaireFormApi}
-                            questionnaire={questionnaire}
-                            uuid={questionnaire.uuid}
-                            onDefaultsSynced={syncDefaults}
-                        />
-                    </StepperContent>
-
-                    <StepperContent index={1}>
-                        <ContactInfoSection form={form as unknown as QuestionnaireFormApi} questionnaire={questionnaire} />
-                    </StepperContent>
-
-                    <StepperContent index={2}>
-                        <EducationSection form={form as unknown as QuestionnaireFormApi} uuid={questionnaire.uuid} onPersist={handlePersist} />
-                    </StepperContent>
-
-                    <StepperContent index={3}>
-                        <WorkExperienceSection form={form as unknown as QuestionnaireFormApi} uuid={questionnaire.uuid} onPersist={handlePersist} />
-                    </StepperContent>
-
-                    <StepperContent index={4}>
-                        <SkillsSection form={form as unknown as QuestionnaireFormApi} uuid={questionnaire.uuid} onPersist={handlePersist} />
-                    </StepperContent>
-
-                    <StepperContent index={5}>
-                        <TrainingSection form={form as unknown as QuestionnaireFormApi} uuid={questionnaire.uuid} onPersist={handlePersist} />
-                    </StepperContent>
-
-                    <StepperContent index={6}>
-                        <AdditionalInfoSection form={form as unknown as QuestionnaireFormApi} onPersist={handlePersist} />
-                    </StepperContent>
-
-                    <StepperContent index={7}>
-                        <JobRequestSection form={form as unknown as QuestionnaireFormApi} />
-                    </StepperContent>
-
-                    <StepperContent index={8}>
-                        <DocumentsSection uuid={questionnaire.uuid} />
-                    </StepperContent>
-
-                    <StepperContent index={9}>
-                        <ReviewSection
-                            form={form as unknown as QuestionnaireFormApi}
-                            questionnaire={questionnaire}
-                            onNavigateToStep={goToStep}
-                        />
-                    </StepperContent>
-                </StepperPanel>
-            </Stepper>
-
-            {saveMutation.error && (
-                <ErrorBanner
-                    message={getApiError(saveMutation.error) ?? "خطای ناشناخته"}
+        <SectionedProfileWizard
+            steps={WIZARD_STEPS}
+            currentStep={currentStep}
+            onStepChange={goToStep}
+            isDirty={isDirty}
+            savePending={saveMutation.isPending}
+            saveError={saveMutation.error}
+            submitPending={submitMutation.isPending}
+            submitErrors={submitErrors}
+            onPersist={handlePersist}
+            onValidate={handleValidateClick}
+            onSubmit={handleSubmit}
+            canSubmit={canSubmit}
+            labels={{
+                prevStep: t("questionnaire.wizard.prevStep"),
+                nextStep: t("questionnaire.wizard.nextStep"),
+                finalSubmit: t("questionnaire.wizard.finalSubmit"),
+            }}
+            submitNote={
+                <p className="text-xs text-muted-foreground">
+                    {!questionnaire.mobile_verified &&
+                        t("questionnaire.wizard.mobileUnverifiedNote")}
+                    {!questionnaire.email_verified &&
+                        t("questionnaire.wizard.emailUnverifiedNote")}
+                    {!validation.success &&
+                        t("questionnaire.wizard.requiredIncomplete")}
+                </p>
+            }
+        >
+            <StepperContent index={0}>
+                <PersonalInfoSection
+                    form={form as unknown as QuestionnaireFormApi}
+                    uuid={questionnaire.uuid}
+                    onDefaultsSynced={syncDefaults}
                 />
-            )}
-            <SubmitErrors errors={submitErrors} />
+            </StepperContent>
 
-            {/* Navigation */}
-            <div className="flex items-center justify-between">
-                <div>
-                    {currentStep > 0 && (
-                        <Button
-                            type="button"
-                            variant="outline"
-                            onClick={() => goToStep(currentStep - 1)}
-                            disabled={
-                                saveMutation.isPending ||
-                                submitMutation.isPending
-                            }
-                        >
-                            <IconArrowRight className="size-4 ms-1 ltr:-scale-x-100" />
-                            مرحله قبل
-                        </Button>
-                    )}
-                </div>
+            <StepperContent index={1}>
+                <ContactInfoSection form={form as unknown as QuestionnaireFormApi} questionnaire={questionnaire} />
+            </StepperContent>
 
-                <div className="flex gap-2">
-                    {currentStep < WIZARD_STEPS.length - 1 && (
-                        <Button
-                            type="button"
-                            variant="outline"
-                            onClick={handlePersist}
-                            disabled={
-                                saveMutation.isPending ||
-                                submitMutation.isPending ||
-                                !isDirty
-                            }
-                        >
-                            {saveMutation.isPending ? (
-                                <IconLoader2 className="size-4 animate-spin" />
-                            ) : (
-                                <IconChecks className="size-4" />
-                            )}
-                            ذخیره
-                        </Button>
-                    )}
+            <StepperContent index={2}>
+                <EducationSection form={form as unknown as QuestionnaireFormApi} uuid={questionnaire.uuid} onPersist={handlePersist} />
+            </StepperContent>
 
-                    {currentStep < WIZARD_STEPS.length - 1 && (
-                        <Button
-                            type="button"
-                            variant="outline"
-                            onClick={handleValidateClick}
-                        >
-                            <IconClipboardCheck className="size-4" />
-                            بررسی اعتبار
-                        </Button>
-                    )}
+            <StepperContent index={3}>
+                <WorkExperienceSection form={form as unknown as QuestionnaireFormApi} uuid={questionnaire.uuid} onPersist={handlePersist} />
+            </StepperContent>
 
-                    {currentStep < WIZARD_STEPS.length - 1 && (
-                        <Button
-                            type="button"
-                            onClick={() => goToStep(currentStep + 1)}
-                            disabled={
-                                saveMutation.isPending ||
-                                submitMutation.isPending
-                            }
-                        >
-                            مرحله بعد
-                            <IconArrowLeft className="size-4 me-1 ltr:-scale-x-100" />
-                        </Button>
-                    )}
+            <StepperContent index={4}>
+                <SkillsSection form={form as unknown as QuestionnaireFormApi} uuid={questionnaire.uuid} onPersist={handlePersist} />
+            </StepperContent>
 
-                    {currentStep === WIZARD_STEPS.length - 1 && (
-                        <div className="flex flex-col items-end gap-1">
-                            <Button
-                                type="button"
-                                onClick={handleSubmit}
-                                disabled={
-                                    submitMutation.isPending || !canSubmit
-                                }
-                            >
-                                {submitMutation.isPending ? (
-                                    <IconLoader2 className="size-4 animate-spin" />
-                                ) : (
-                                    <IconSend className="size-4" />
-                                )}
-                                ثبت نهایی
-                            </Button>
-                            {!canSubmit && (
-                                <p className="text-xs text-muted-foreground">
-                                    {!questionnaire.mobile_verified &&
-                                        "موبایل تأیید نشده • "}
-                                    {!questionnaire.email_verified &&
-                                        "ایمیل تأیید نشده • "}
-                                    {!validation.success &&
-                                        "همه فیلدهای الزامی باید تکمیل شوند"}
-                                </p>
-                            )}
-                        </div>
-                    )}
-                </div>
-            </div>
-        </div>
+            <StepperContent index={5}>
+                <TrainingSection form={form as unknown as QuestionnaireFormApi} uuid={questionnaire.uuid} onPersist={handlePersist} />
+            </StepperContent>
+
+            <StepperContent index={6}>
+                <AdditionalInfoSection form={form as unknown as QuestionnaireFormApi} onPersist={handlePersist} />
+            </StepperContent>
+
+            <StepperContent index={7}>
+                <JobRequestSection form={form as unknown as QuestionnaireFormApi} />
+            </StepperContent>
+
+            <StepperContent index={8}>
+                <DocumentsSection uuid={questionnaire.uuid} />
+            </StepperContent>
+
+            <StepperContent index={9}>
+                <ReviewSection
+                    form={form as unknown as QuestionnaireFormApi}
+                    questionnaire={questionnaire}
+                    onNavigateToStep={goToStep}
+                />
+            </StepperContent>
+        </SectionedProfileWizard>
     );
 }

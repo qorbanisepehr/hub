@@ -4,6 +4,7 @@ import { IconArrowLeft } from "@tabler/icons-react";
 import { cn, } from "@/lib/utils";
 import { toPersianDate } from "@/lib/date-format";
 import { useOptionLabelLookup } from "@/components/section-views/use-option-label";
+import { t } from "@/lib/i18n";
 
 type AuditDiffViewProps = {
     old?: Record<string, unknown> | null;
@@ -33,7 +34,7 @@ function AuditValue({ value }: { value: unknown }) {
     }
 
     if (typeof value === "boolean") {
-        return <span>{value ? "بله" : "خیر"}</span>;
+        return <span>{value ? t("audit.diff.yes") : t("audit.diff.no")}</span>;
     }
 
     if (typeof value === "string") {
@@ -77,7 +78,7 @@ export function AuditDiffView({ old, new: newValues, className }: AuditDiffViewP
     if (keys.length === 0) {
         return (
             <p className={cn("text-sm text-muted-foreground", className)}>
-                تغییری ثبت نشده است.
+                {t("audit.diff.empty")}
             </p>
         );
     }

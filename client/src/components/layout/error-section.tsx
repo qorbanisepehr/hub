@@ -3,6 +3,7 @@ import type { Icon } from "@tabler/icons-react";
 import { IconAlertTriangle } from "@tabler/icons-react";
 
 import { Button } from "@/components/ui/button";
+import { t } from "@/lib/i18n";
 
 interface ErrorSectionProps {
     icon?: Icon;
@@ -15,9 +16,9 @@ interface ErrorSectionProps {
 
 export function ErrorSection({
     icon: Icon = IconAlertTriangle,
-    title = "خطا در بارگذاری اطلاعات",
+    title = t("errors.loadTitle"),
     description,
-    retryLabel = "تلاش مجدد",
+    retryLabel = t("common.retry"),
     onRetry,
     children,
 }: ErrorSectionProps) {

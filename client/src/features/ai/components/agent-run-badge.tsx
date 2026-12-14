@@ -2,7 +2,8 @@ import { useEffect, useState } from "react";
 import { IconClock, IconLoader2 } from "@tabler/icons-react";
 
 import { Badge } from "@/components/ui/badge";
-import type { AgentActivity } from "@/lib/run-activity";
+import { t } from "@/lib/i18n";
+import type { AgentActivity } from "@/lib/realtime/run-activity";
 
 /**
  * «در حال اجرا» beside an agent that is running, with how long it has been.
@@ -29,8 +30,8 @@ export function AgentRunBadge({
             className={className}
             title={
                 activity.model !== null
-                    ? `مدل: ${activity.model}`
-                    : "مدل اجرا ثبت نشده است"
+                    ? t("ai.runBadge.modelTitle", { model: activity.model })
+                    : t("ai.runBadge.noModelTitle")
             }
         >
             {queued ? (
@@ -38,7 +39,7 @@ export function AgentRunBadge({
             ) : (
                 <IconLoader2 className="size-3 animate-spin" />
             )}
-            {queued ? "در صف اجرا" : "در حال اجرا"}
+            {queued ? t("ai.runBadge.queued") : t("ai.running")}
             <Elapsed since={activity.startedAt} />
         </Badge>
     );

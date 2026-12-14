@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import {
     Icon,
     IconClipboardList,
@@ -17,15 +18,15 @@ import {
 import type { AuditCategory } from "./types";
 
 export const AUDIT_CATEGORY_LABELS: Record<AuditCategory, string> = {
-    auth: "احراز هویت",
-    authorization: "مجوزها",
-    employee: "کارمند",
-    document: "مدرک",
-    questionnaire: "پرسشنامه",
-    workflow: "گردش کار",
-    boardmeeting: "هیئت مدیره",
-    ai: "هوش مصنوعی",
-    audit: "حسابرسی",
+    auth: t("audit.categories.auth"),
+    authorization: t("audit.categories.authorization"),
+    employee: t("audit.categories.employee"),
+    document: t("audit.categories.document"),
+    questionnaire: t("audit.categories.questionnaire"),
+    workflow: t("audit.categories.workflow"),
+    boardmeeting: t("audit.categories.boardmeeting"),
+    ai: t("audit.categories.ai"),
+    audit: t("audit.categories.audit"),
 };
 
 /**
@@ -60,33 +61,33 @@ export const AUDIT_CATEGORY_ICONS: Record<AuditCategory, Icon> = {
 
 export const AUDIT_EVENT_LABELS: Record<string, string> = {
     // Auth
-    "auth.login.success": "ورود موفق",
-    "auth.login.failed": "ورود ناموفق",
-    "auth.logout": "خروج",
+    "auth.login.success": t("audit.events.loginSuccess"),
+    "auth.login.failed": t("audit.events.loginFailed"),
+    "auth.logout": t("audit.events.logout"),
     // Authorization
-    "authorization.role.assigned": "نقش اعطا شد",
-    "authorization.role.removed": "نقش حذف شد",
-    "authorization.role.switched": "نقش تغییر کرد",
+    "authorization.role.assigned": t("audit.events.roleAssigned"),
+    "authorization.role.removed": t("audit.events.roleRemoved"),
+    "authorization.role.switched": t("audit.events.roleSwitched"),
     // Employee
-    "employee.created": "کارمند ایجاد شد",
-    "employee.updated": "کارمند بروزرسانی شد",
-    "employee.deleted": "کارمند حذف شد",
+    "employee.created": t("audit.events.employeeCreated"),
+    "employee.updated": t("audit.events.employeeUpdated"),
+    "employee.deleted": t("audit.events.employeeDeleted"),
     // Document
-    "document.uploaded": "مدرک بارگذاری شد",
-    "document.deleted": "مدرک حذف شد",
-    "document.restored": "مدرک بازیابی شد",
-    "document.downloaded": "مدرک دانلود شد",
+    "document.uploaded": t("audit.events.documentUploaded"),
+    "document.deleted": t("audit.events.documentDeleted"),
+    "document.restored": t("audit.events.documentRestored"),
+    "document.downloaded": t("audit.events.documentDownloaded"),
     // Questionnaire
-    "questionnaire.submitted": "پرسشنامه ارسال شد",
+    "questionnaire.submitted": t("audit.events.questionnaireSubmitted"),
     // AI registry
-    "ai.provider.changed": "ارائه‌دهندهٔ هوش مصنوعی تغییر کرد",
-    "ai.model.changed": "مدل هوش مصنوعی تغییر کرد",
-    "ai.agent.bound": "اتصال عامل هوش مصنوعی تغییر کرد",
+    "ai.provider.changed": t("audit.events.aiProviderChanged"),
+    "ai.model.changed": t("audit.events.aiModelChanged"),
+    "ai.agent.bound": t("audit.events.aiAgentBound"),
 };
 
 export const AUDIT_ACTOR_TYPE_LABELS: Record<string, string> = {
-    user: "کاربر",
-    system: "سیستم",
+    user: t("audit.actorTypes.user"),
+    system: t("audit.actorTypes.system"),
 };
 
 export const AUDIT_PER_PAGE_OPTIONS = [15, 25, 50, 100];

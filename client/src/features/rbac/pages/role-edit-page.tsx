@@ -1,43 +1,23 @@
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useNavigate, useParams } from "@tanstack/react-router";
-import { toast } from "sonner";
 
-import { fetchRole, updateRole } from "@/features/rbac/api";
-import type { UpdateRoleData } from "@/features/rbac/types";
+import { t } from "@/lib/i18n";
 import { RoleForm } from "@/features/rbac/components/role-form";
 import { getApiError } from "@/lib/error-utils";
+import { useRole, useUpdateRole } from "@/features/rbac/hooks/use-roles";
 import { PageLayout } from "@/components/layout";
 import { ErrorPage } from "@/components/layout";
 import { PageHeader } from "@/components/layout";
 import { PageSkeleton } from "@/components/layout";
-import { roleKeys } from "@/lib/query-keys";
 
 export function RoleEditPage() {
     const { roleId } = useParams({ from: "/protected/roles/$roleId" });
     const roleIdNum = Number(roleId);
     const navigate = useNavigate();
-    const queryClient = useQueryClient();
 
-    const { data: roleData, isLoading: roleLoading, isError } = useQuery({
-        queryKey: roleKeys.detail(roleIdNum),
-        queryFn: async () => {
-            const { data } = await fetchRole(roleIdNum);
-            return data;
-        },
-    });
+        const { data: roleData, isLoading: roleLoading, isError } =
+        useRole(roleIdNum);
 
-    const updateMutation = useMutation({
-        mutationFn: (data: UpdateRoleData) => updateRole(roleIdNum, data),
-        onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: roleKeys.all });
-            queryClient.invalidateQueries({ queryKey: roleKeys.detail(roleIdNum) });
-            toast.success("نقش با موفقیت به‌روزرسانی شد");
-            navigate({ to: "/roles" });
-        },
-        onError: (err: unknown) => {
-            toast.error(getApiError(err));
-        },
-    });
+    const updateMutation = useUpdateRole(roleIdNum);
 
     if (roleLoading) {
         return <PageSkeleton />;
@@ -46,9 +26,9 @@ export function RoleEditPage() {
     if (isError) {
         return (
             <ErrorPage
-                title="خطا در بارگذاری اطلاعات نقش"
+                title={t("rbac.roles.loadError")}
                 homeTo="/roles"
-                homeLabel="بازگشت به لیست"
+                homeLabel={t("rbac.shared.backToList")}
             />
         );
     }
@@ -59,9 +39,9 @@ export function RoleEditPage() {
         return (
             <ErrorPage
                 status={404}
-                title="نقش مورد نظر یافت نشد"
+                title={t("rbac.roles.notFound")}
                 homeTo="/roles"
-                homeLabel="بازگشت به لیست"
+                homeLabel={t("rbac.shared.backToList")}
             />
         );
     }
@@ -77,8 +57,8 @@ export function RoleEditPage() {
     return (
         <PageLayout>
             <PageHeader
-                title={`ویرایش نقش: ${role?.display_name}`}
-                description="ویرایش اطلاعات نقش و تخصیص مجوزها"
+                title={t("rbac.roles.editTitle", { name: role?.display_name })}
+                description={t("rbac.roles.editDescription")}
                 backTo="/roles"
             />
 
@@ -118,10 +98,14 @@ export function RoleEditPage() {
                             role?.requirements?.description ?? null,
                     },
                 }}
-                onSubmit={(values) => updateMutation.mutate(values)}
+                onSubmit={(values) =>
+                    updateMutation.mutate(values, {
+                        onSuccess: () => navigate({ to: "/roles" }),
+                    })
+                }
                 isPending={updateMutation.isPending}
                 error={getApiError(updateMutation.error)}
-                submitLabel="ذخیره تغییرات"
+                submitLabel={t("rbac.shared.saveChanges")}
                 excludeParentIds={excludedParentIds}
                 inheritedPermissionIds={(() => {
                     if (!role?.parent || !role.inherits_permissions) return [];

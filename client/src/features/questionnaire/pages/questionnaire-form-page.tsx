@@ -11,6 +11,7 @@ import { getQuestionnaire } from "@/features/questionnaire/api";
 import { questionnaireKeys } from "@/lib/query-keys";
 import { QuestionnaireWizard } from "@/features/questionnaire/components/questionnaire-wizard";
 import { QuestionnaireSuccessPage } from "./questionnaire-success-page";
+import { t } from "@/lib/i18n";
 
 export function QuestionnaireFormPage() {
     const { uuid } = useParams({ from: "/public/questionnaire/$uuid" });
@@ -23,7 +24,7 @@ export function QuestionnaireFormPage() {
             entity="questionnaire"
             uuid={uuid}
             purpose="edit"
-            description="برای ادامه تکمیل پرسشنامه، کد تأیید به شماره موبایل صاحب پرسشنامه ارسال می‌شود."
+            description={t("questionnaire.form.accessDescription")}
         >
             <QuestionnaireFormContent uuid={uuid} shareUrl={shareUrl} />
 
@@ -31,8 +32,8 @@ export function QuestionnaireFormPage() {
                 open={shareOpen}
                 onOpenChange={setShareOpen}
                 url={shareUrl}
-                shareTitle="پرسشنامه استخدامی"
-                shareText="لطفاً فرم پرسشنامه را تکمیل کنید."
+                shareTitle={t("questionnaire.title")}
+                shareText={t("questionnaire.form.shareText")}
             />
         </AccessGate>
     );
@@ -66,7 +67,7 @@ function QuestionnaireFormContent({
                     <div className="flex items-start justify-between gap-4">
                         <div className="flex-1 text-start">
                             <h1 className="text-xl font-bold">
-                                پرسشنامه استخدامی
+                                {t("questionnaire.title")}
                             </h1>
                             {questionnaire && (
                                 <p className="text-sm text-muted-foreground mt-0.5">
@@ -94,8 +95,8 @@ function QuestionnaireFormContent({
 
                 {isError && (
                     <ErrorPage
-                        title="خطا در بارگذاری پرسشنامه"
-                        description="پرسشنامه مورد نظر یافت نشد."
+                        title={t("questionnaire.form.loadErrorTitle")}
+                        description={t("questionnaire.form.notFound")}
                         homeTo="/"
                     />
                 )}
@@ -113,8 +114,8 @@ function QuestionnaireFormContent({
                 open={shareOpen}
                 onOpenChange={setShareOpen}
                 url={shareUrl}
-                shareTitle="پرسشنامه استخدامی"
-                shareText="لطفاً فرم پرسشنامه را تکمیل کنید."
+                shareTitle={t("questionnaire.title")}
+                shareText={t("questionnaire.form.shareText")}
             />
         </div>
     );

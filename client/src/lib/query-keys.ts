@@ -13,6 +13,7 @@ export const employeeKeys = {
     detail: (id: number) => [...employeeKeys.details(), id] as const,
     select: (search: string) =>
         [...employeeKeys.all, "select", search] as const,
+    exportFields: () => [...employeeKeys.all, "export-fields"] as const,
 };
 
 export const documentKeys = {
@@ -47,6 +48,7 @@ export const roleKeys = {
         [...roleKeys.all, "select", search] as const,
     filterOptions: () => [...roleKeys.all, "filter-options"] as const,
     chart: () => [...roleKeys.all, "chart"] as const,
+    chartExportFields: () => [...roleKeys.all, "chart-export-fields"] as const,
     options: () => [...roleKeys.all, "options"] as const,
 };
 
@@ -103,6 +105,8 @@ export const cvKeys = {
 export const settingsKeys = {
     all: ["settings"] as const,
     branding: () => [...settingsKeys.all, "branding"] as const,
+    brandingSvg: (url: string) =>
+        [...settingsKeys.branding(), "svg", url] as const,
 };
 
 export const auditKeys = {
@@ -141,6 +145,12 @@ export const boardMeetingKeys = {
     /** The bulk runs still producing, so the table page can offer to stop them. */
     liveSummaryBatches: () =>
         [...boardMeetingKeys.all, "summary-batches"] as const,
+    /** The registry export's column catalogue. */
+    exportFields: () =>
+        [...boardMeetingKeys.all, "export-fields"] as const,
+    /** The bundle's renderable formats, straight from the writer registry. */
+    bundleFormats: () =>
+        [...boardMeetingKeys.all, "bundle-formats"] as const,
 };
 
 export const tagKeys = {
@@ -149,6 +159,8 @@ export const tagKeys = {
     list: (params: Record<string, unknown>) =>
         [...tagKeys.lists(), params] as const,
     options: () => [...tagKeys.all, "options"] as const,
+    /** The near-miss check for a name somebody is about to give a tag. */
+    near: (name: string) => [...tagKeys.all, "near", name] as const,
 };
 
 export const formOptionKeys = {

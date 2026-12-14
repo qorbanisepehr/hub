@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useCallback, useMemo } from "react";
 import { useSelector } from "@tanstack/react-store";
 
 import { toLightboxDocument } from "@/components/documents/document-viewer";
@@ -29,14 +29,24 @@ export function useDocumentPreview(documents: EntityDocument[]) {
     const isPreviewOpen = useSelector(previewStore, (state) => state.open);
     const lightboxIndex = useSelector(previewStore, (state) => state.index);
 
-    const openPreview = (doc: EntityDocument) => {
-        const index = documents.findIndex((d) => d.usage_id === doc.usage_id);
-        if (index !== -1) openPreviewInStore(lightboxDocs, index);
-    };
+    // Stable identities: callers memoize on these callbacks, so they must
+    // only change when the underlying documents actually change.
+    const openPreview = useCallback(
+        (doc: EntityDocument) => {
+            const index = documents.findIndex(
+                (d) => d.usage_id === doc.usage_id,
+            );
+            if (index !== -1) openPreviewInStore(lightboxDocs, index);
+        },
+        [documents, lightboxDocs],
+    );
 
-    const openPreviewAtIndex = (index: number) => {
-        openPreviewInStore(lightboxDocs, index);
-    };
+    const openPreviewAtIndex = useCallback(
+        (index: number) => {
+            openPreviewInStore(lightboxDocs, index);
+        },
+        [lightboxDocs],
+    );
 
     return {
         lightboxDocs,

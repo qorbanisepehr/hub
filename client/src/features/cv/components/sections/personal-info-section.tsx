@@ -11,12 +11,13 @@ import { buildPersonalInfoSchemas } from "@/features/cv/schemas/personal-info.sc
 import {
     GENDER_MALE,
     GENDER_FEMALE,
-} from "@/features/questionnaire/schemas/personal-info.schema";
+} from "@/components/person-forms/schemas/personal-info.schema";
 import { CV_DOC_CATEGORY_SLUGS } from "@/features/cv/constants";
+import { t } from "@/lib/i18n";
 import { zodFieldValidators } from "@/lib/validation-helpers";
 import { useSyncFormDefaults } from "@/hooks";
 import type { Cv, CvFormApi } from "@/features/cv/types";
-import { MilitaryServiceFields } from "@/features/questionnaire/components/sections/military-service-fields";
+import { MilitaryServiceFields } from "@/components/person-forms/sections/military-service-fields";
 
 type SectionProps = {
     form: CvFormApi;
@@ -111,7 +112,7 @@ export function PersonalInfoSection({
         return (
             <Card>
                 <CardHeader>
-                    <CardTitle>مشخصات فردی</CardTitle>
+                    <CardTitle>{t("cv.steps.personal")}</CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-6">
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -162,7 +163,7 @@ export function PersonalInfoSection({
     return (
         <Card>
             <CardHeader>
-                <CardTitle>مشخصات فردی</CardTitle>
+                <CardTitle>{t("cv.steps.personal")}</CardTitle>
             </CardHeader>
             <CardContent className="space-y-6">
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -179,7 +180,7 @@ export function PersonalInfoSection({
                         {(field) => (
                             <FormTextField
                                 field={field}
-                                label="کد ملی"
+                                label={t("cv.fields.nationalId")}
                                 dir="ltr"
                             />
                         )}
@@ -197,7 +198,7 @@ export function PersonalInfoSection({
                         {(field) => (
                             <FormOptionRadioGroup
                                 field={field}
-                                label="جنسیت"
+                                label={t("cv.fields.gender")}
                                 group="gender"
                             />
                         )}
@@ -207,7 +208,7 @@ export function PersonalInfoSection({
                             uuid={uuid}
                             categorySlug={CV_DOC_CATEGORY_SLUGS.PERSONNEL_PHOTO}
                             entity="cv"
-                            label="تصویر پرسنلی"
+                            label={t("cv.docs.personnelPhoto")}
                             fieldKey="photo"
                             variant="avatar"
                             aspectRatio={3 / 4}
@@ -227,7 +228,12 @@ export function PersonalInfoSection({
                                 : undefined
                         }
                     >
-                        {(field) => <FormTextField field={field} label="نام" />}
+                        {(field) => (
+                            <FormTextField
+                                field={field}
+                                label={t("cv.fields.firstName")}
+                            />
+                        )}
                     </form.Field>
                     <form.Field
                         name="last_name"
@@ -240,7 +246,10 @@ export function PersonalInfoSection({
                         }
                     >
                         {(field) => (
-                            <FormTextField field={field} label="نام خانوادگی" />
+                            <FormTextField
+                                field={field}
+                                label={t("cv.fields.lastName")}
+                            />
                         )}
                     </form.Field>
                 </div>
@@ -257,7 +266,10 @@ export function PersonalInfoSection({
                         }
                     >
                         {(field) => (
-                            <FormDatePicker field={field} label="تاریخ تولد" />
+                            <FormDatePicker
+                                field={field}
+                                label={t("cv.fields.birthDate")}
+                            />
                         )}
                     </form.Field>
                     <form.Field
@@ -286,7 +298,7 @@ export function PersonalInfoSection({
                         {(field) => (
                             <FormTextField
                                 field={field}
-                                label="شماره شناسنامه"
+                                label={t("cv.fields.birthCertificateNumber")}
                             />
                         )}
                     </form.Field>
@@ -306,7 +318,7 @@ export function PersonalInfoSection({
                         {(field) => (
                             <FormOptionRadioGroup
                                 field={field}
-                                label="وضعیت تأهل"
+                                label={t("cv.fields.maritalStatus")}
                                 group="marital_status"
                                 filter={(option) =>
                                     option.value === "single" ||

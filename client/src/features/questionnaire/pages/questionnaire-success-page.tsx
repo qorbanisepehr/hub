@@ -3,6 +3,7 @@ import { IconCheck } from "@tabler/icons-react";
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { t } from "@/lib/i18n";
 
 export function QuestionnaireSuccessPage() {
     return (
@@ -14,13 +15,13 @@ export function QuestionnaireSuccessPage() {
                             <div className="mx-auto flex size-16 items-center justify-center rounded-full bg-primary/10">
                                 <IconCheck className="size-8 text-primary" />
                             </div>
-                            <h1 className="text-2xl font-bold">پرسشنامه ثبت شد</h1>
+                            <h1 className="text-2xl font-bold">{t("questionnaire.success.title")}</h1>
                             <p className="text-muted-foreground">
-                                پرسشنامه شما با موفقیت ثبت شد. کارشناسان ما پس از بررسی با شما تماس خواهند گرفت.
+                                {t("questionnaire.success.description")}
                             </p>
                             <div className="flex flex-col items-center justify-center gap-2 sm:flex-row">
                                 <Button render={<Link to="/" />}>
-                                    بازگشت به صفحه اصلی
+                                    {t("questionnaire.success.backHome")}
                                 </Button>
                             </div>
                         </div>

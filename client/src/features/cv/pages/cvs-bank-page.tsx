@@ -31,6 +31,7 @@ import {
     useDataTable,
     useDataTableUrlState,
 } from "@/hooks/use-data-table-page";
+import { t } from "@/lib/i18n";
 import { toPersianDate } from "@/lib/date-format";
 import { cvKeys } from "@/lib/query-keys";
 
@@ -162,16 +163,16 @@ export function CvsBankPage() {
             meta={meta}
             isLoading={isLoading}
             isError={isError}
-            title="لیست رزومه‌ها"
-            totalLabel="رزومه"
+            title={t("cv.bank.listTitle")}
+            totalLabel={t("cv.bank.unit")}
             icon={IconFileCv}
             header={
                 <ListPageHeader
-                    title="بانک رزومه"
-                    description="همه رزومه‌های داوطلبان (قابل فیلتر بر اساس وضعیت، تأیید موبایل/ایمیل و تاریخ)"
+                    title={t("cv.bank.heading")}
+                    description={t("cv.bank.headingDescription")}
                 />
             }
-            searchPlaceholder="جستجوی رزومه..."
+            searchPlaceholder={t("cv.bank.searchPlaceholder")}
             globalFilter={url.globalFilter}
             onGlobalFilterChange={url.onGlobalFilterChange}
             columnFilters={url.columnFilters}
@@ -179,38 +180,38 @@ export function CvsBankPage() {
             filterFields={[
                 {
                     id: "status",
-                    label: "وضعیت",
+                    label: t("cv.fields.status"),
                     type: "select",
                     options: CV_STATUS_OPTIONS,
                     negatable: true,
                 },
                 {
                     id: "mobile_verified",
-                    label: "تأیید موبایل",
+                    label: t("cv.bank.mobileVerified"),
                     type: "select",
                     options: YES_NO_OPTIONS,
                 },
                 {
                     id: "email_verified",
-                    label: "تأیید ایمیل",
+                    label: t("cv.bank.emailVerified"),
                     type: "select",
                     options: YES_NO_OPTIONS,
                 },
                 {
                     id: "date_from",
-                    label: "از تاریخ",
+                    label: t("cv.fields.fromDate"),
                     type: "date",
                 },
                 {
                     id: "date_to",
-                    label: "تا تاریخ",
+                    label: t("cv.fields.toDate"),
                     type: "date",
                 },
             ]}
             actions={[
                 {
                     id: "refresh",
-                    label: "بازخوانی",
+                    label: t("cv.actions.refresh"),
                     icon: IconRefresh,
                     onClick: () =>
                         queryClient.invalidateQueries({
@@ -251,7 +252,7 @@ export function CvsBankPage() {
                                 actions={[
                                     {
                                         icon: <IconEye className="size-4" />,
-                                        label: "مشاهده",
+                                        label: t("cv.actions.view"),
                                         href: `/cvs/${cv.id}`,
                                     },
                                     ...(cv.resume_document?.download_url
@@ -260,7 +261,7 @@ export function CvsBankPage() {
                                                   icon: (
                                                       <IconDownload className="size-4" />
                                                   ),
-                                                  label: "دانلود رزومه",
+                                                  label: t("cv.actions.downloadResume"),
                                                   href: cv.resume_document
                                                       .download_url,
                                                   external: true,
@@ -272,7 +273,9 @@ export function CvsBankPage() {
                                     { icon: IconPhone, label: cv.mobile },
                                     {
                                         icon: IconVersions,
-                                        label: `نسخه ${cv.version.toLocaleString("fa-IR")}`,
+                                        label: t("cv.fields.versionBadge", {
+                                            n: cv.version.toLocaleString("fa-IR"),
+                                        }),
                                     },
                                     {
                                         icon: IconCalendarEvent,

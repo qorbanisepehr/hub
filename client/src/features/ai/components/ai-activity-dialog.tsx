@@ -16,7 +16,8 @@ import {
     DialogTitle,
 } from "@/components/ui/dialog";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import type { AgentActivity } from "@/lib/run-activity";
+import { t } from "@/lib/i18n";
+import type { AgentActivity } from "@/lib/realtime/run-activity";
 import { toPersianRelative } from "@/lib/date-format";
 import type { AiAgentDto } from "../types";
 import { AgentRunBadge } from "./agent-run-badge";
@@ -69,11 +70,10 @@ export function AiActivityDialog({
                 <DialogHeader>
                     <DialogTitle className="flex items-center gap-2">
                         <IconActivity className="size-4" />
-                        اجراهای در جریان
+                        {t("ai.activityDialog.title")}
                     </DialogTitle>
                     <DialogDescription>
-                        کارهای هوش مصنوعی که همین حالا با حساب شما در حال
-                        اجرا هستند — از هر صفحه‌ای که شروع شده باشند.
+                        {t("ai.activityDialog.description")}
                     </DialogDescription>
                 </DialogHeader>
 
@@ -83,7 +83,7 @@ export function AiActivityDialog({
                             <IconSunrise className="size-5" />
                         </span>
                         <p className="text-muted-foreground text-sm">
-                            در این لحظه اجرایی در جریان نیست.
+                            {t("ai.activityDialog.empty")}
                         </p>
                     </div>
                 ) : (
@@ -109,7 +109,7 @@ export function AiActivityDialog({
                                     <div className="text-muted-foreground flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
                                         <span className="inline-flex items-center gap-1">
                                             <IconClock className="size-3.5" />
-                                            از{" "}
+                                            {t("ai.activityDialog.since")}{" "}
                                             {toPersianRelative(run.startedAt)}
                                         </span>
                                         {run.model !== null && (
@@ -160,7 +160,7 @@ function ActivityLink({
                     search={{ tab: "analysis" }}
                     className="text-primary inline-flex w-fit items-center gap-1 text-xs hover:underline"
                 >
-                    رفتن به تحلیل جلسه
+                    {t("ai.activityDialog.goToMeetingAnalysis")}
                     <IconArrowUpRight className="size-3.5" />
                 </Link>
             );
@@ -173,10 +173,30 @@ function ActivityLink({
                 to="/settings/tags"
                 className="text-primary inline-flex w-fit items-center gap-1 text-xs hover:underline"
             >
-                رفتن به برچسب‌ها
+                {t("ai.activityDialog.goToTags")}
                 <IconArrowUpRight className="size-3.5" />
             </Link>
         );
+    }
+
+    if (agent === "tagging.suggest" && run.subject !== null) {
+        const meetingId = Number(run.subject.id);
+
+        if (Number.isFinite(meetingId)) {
+            // The run is about one meeting's tags, so the way back to it is
+            // the meeting itself — its edit dialog is where the suggestions
+            // landed, but the page is where the record is read.
+            return (
+                <Link
+                    to="/board-meetings/$meetingId"
+                    params={{ meetingId: String(meetingId) }}
+                    className="text-primary inline-flex w-fit items-center gap-1 text-xs hover:underline"
+                >
+                    {t("ai.activityDialog.goToMeeting")}
+                    <IconArrowUpRight className="size-3.5" />
+                </Link>
+            );
+        }
     }
 
     return null;

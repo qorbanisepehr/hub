@@ -1,4 +1,5 @@
 import { useForm, useStore } from "@tanstack/react-form";
+import { t } from "@/lib/i18n";
 import { z } from "zod";
 import { IconChecks, IconLoader2 } from "@tabler/icons-react";
 
@@ -29,31 +30,31 @@ const employeeSchema = z.object({
     personnel_code: z
         .string()
         .trim()
-        .min(1, "کد پرسنلی الزامی است")
-        .max(50, "حداکثر ۵۰ کاراکتر"),
+        .min(1, t("employees.validation.personnelCodeRequired"))
+        .max(50, t("employees.validation.maxChars50")),
     first_name: z
         .string()
         .trim()
-        .min(1, "نام الزامی است")
-        .max(255, "حداکثر ۲۵۵ کاراکتر"),
+        .min(1, t("employees.validation.firstNameRequired"))
+        .max(255, t("employees.validation.maxChars255")),
     last_name: z
         .string()
         .trim()
-        .min(1, "نام خانوادگی الزامی است")
-        .max(255, "حداکثر ۲۵۵ کاراکتر"),
-    gender: z.string().trim().min(1, "جنسیت الزامی است"),
+        .min(1, t("employees.validation.lastNameRequired"))
+        .max(255, t("employees.validation.maxChars255")),
+    gender: z.string().trim().min(1, t("employees.validation.genderRequired")),
     employment_type: z
         .enum(["official", "contractual", "project-based"], {
-            message: "نوع استخدام نامعتبر است",
+            message: t("employees.validation.employmentTypeInvalid"),
         })
         .or(z.literal("")),
     hire_date: z
         .string()
-        .regex(dateRegex, "فرمت تاریخ نامعتبر است (YYYY-MM-DD)")
+        .regex(dateRegex, t("employees.validation.invalidDate"))
         .or(z.literal("")),
     employment_status: z
         .enum(["active", "inactive", "suspended"], {
-            message: "وضعیت اشتغال نامعتبر است",
+            message: t("employees.validation.employmentStatusInvalid"),
         })
         .or(z.literal("")),
     user_id: z.number().nullable().or(z.undefined()),
@@ -74,7 +75,7 @@ export function EmployeeForm({
     onSubmit,
     isPending,
     error,
-    submitLabel = "ثبت کارمند",
+    submitLabel = t("employees.form.submit"),
 }: Props) {
     const genderOptions = useFormOptionsByGroup("gender");
     const genderSelectOptions = (genderOptions.data ?? []).map((option) => ({
@@ -108,10 +109,9 @@ export function EmployeeForm({
         <Card>
             <UnsavedChangesDialog isDirty={isDirty} isSubmitting={isPending} />
             <CardHeader>
-                <CardTitle>اطلاعات اولیه</CardTitle>
+                <CardTitle>{t("employees.form.basicInfo")}</CardTitle>
                 <CardDescription>
-                    مشخصات پایه کارمند را ثبت کنید؛ سایر اطلاعات در بخش پروفایل
-                    کارمند تکمیل می‌شود
+                    {t("employees.form.basicInfoHint")}
                 </CardDescription>
             </CardHeader>
             <CardContent>
@@ -128,16 +128,17 @@ export function EmployeeForm({
                             validators={{
                                 onBlur: z
                                     .string()
-                                    .min(1, "کد پرسنلی الزامی است")
-                                    .max(50, "حداکثر ۵۰ کاراکتر"),
+                                    .min(1, t("employees.validation.personnelCodeRequired"))
+                                    .max(50, t("employees.validation.maxChars50")),
                             }}
                         >
                             {(field) => (
                                 <FormTextField
                                     field={field}
-                                    label="کد پرسنلی"
-                                    placeholder="۰۰۰۰۱"
+                                    label={t("employees.fields.personnelCode")}
+                                    placeholder={t("employees.form.personnelCodePlaceholder")}
                                     dir="ltr"
+                                    required
                                 />
                             )}
                         </form.Field>
@@ -147,15 +148,16 @@ export function EmployeeForm({
                             validators={{
                                 onBlur: z
                                     .string()
-                                    .min(1, "نام الزامی است")
-                                    .max(255, "حداکثر ۲۵۵ کاراکتر"),
+                                    .min(1, t("employees.validation.firstNameRequired"))
+                                    .max(255, t("employees.validation.maxChars255")),
                             }}
                         >
                             {(field) => (
                                 <FormTextField
                                     field={field}
-                                    label="نام"
-                                    placeholder="محمدرضا"
+                                    label={t("employees.fields.firstName")}
+                                    placeholder={t("employees.form.firstNamePlaceholder")}
+                                    required
                                 />
                             )}
                         </form.Field>
@@ -165,15 +167,16 @@ export function EmployeeForm({
                             validators={{
                                 onBlur: z
                                     .string()
-                                    .min(1, "نام خانوادگی الزامی است")
-                                    .max(255, "حداکثر ۲۵۵ کاراکتر"),
+                                    .min(1, t("employees.validation.lastNameRequired"))
+                                    .max(255, t("employees.validation.maxChars255")),
                             }}
                         >
                             {(field) => (
                                 <FormTextField
                                     field={field}
-                                    label="نام خانوادگی"
-                                    placeholder="احمدی"
+                                    label={t("employees.fields.lastName")}
+                                    placeholder={t("employees.form.lastNamePlaceholder")}
+                                    required
                                 />
                             )}
                         </form.Field>
@@ -183,14 +186,15 @@ export function EmployeeForm({
                             validators={{
                                 onBlur: z
                                     .string()
-                                    .min(1, "جنسیت الزامی است"),
+                                    .min(1, t("employees.validation.genderRequired")),
                             }}
                         >
                             {(field) => (
                                 <FormSelectField
                                     field={field}
-                                    label="جنسیت"
+                                    label={t("employees.fields.gender")}
                                     options={genderSelectOptions}
+                                    required
                                 />
                             )}
                         </form.Field>
@@ -206,7 +210,7 @@ export function EmployeeForm({
                                             "project-based",
                                         ],
                                         {
-                                            message: "نوع استخدام نامعتبر است",
+                                            message: t("employees.validation.employmentTypeInvalid"),
                                         },
                                     )
                                     .or(z.literal("")),
@@ -215,7 +219,7 @@ export function EmployeeForm({
                             {(field) => (
                                 <FormSelectField
                                     field={field}
-                                    label="نوع استخدام"
+                                    label={t("employees.fields.employmentType")}
                                     options={Object.entries(employmentLabels).map(
                                         ([value, label]) => ({
                                             value,
@@ -233,7 +237,7 @@ export function EmployeeForm({
                                     .string()
                                     .regex(
                                         dateRegex,
-                                        "فرمت تاریخ نامعتبر است (YYYY-MM-DD)",
+                                        t("employees.validation.invalidDate"),
                                     )
                                     .or(z.literal("")),
                             }}
@@ -245,14 +249,14 @@ export function EmployeeForm({
                                 return (
                                     <Field data-invalid={isInvalid}>
                                         <FieldLabel htmlFor={field.name}>
-                                            تاریخ استخدام
+                                            {t("employees.fields.hireDate")}
                                         </FieldLabel>
                                         <DatePicker
                                             value={field.state.value}
                                             onChange={(val) =>
                                                 field.handleChange(val)
                                             }
-                                            placeholder="تاریخ استخدام"
+                                            placeholder={t("employees.fields.hireDate")}
                                         />
                                         {isInvalid && (
                                             <FieldError
@@ -274,7 +278,7 @@ export function EmployeeForm({
                                         ["active", "inactive", "suspended"],
                                         {
                                             message:
-                                                "وضعیت اشتغال نامعتبر است",
+                                                t("employees.validation.employmentStatusInvalid"),
                                         },
                                     )
                                     .or(z.literal("")),
@@ -283,7 +287,7 @@ export function EmployeeForm({
                             {(field) => (
                                 <FormSelectField
                                     field={field}
-                                    label="وضعیت اشتغال"
+                                    label={t("employees.fields.employmentStatus")}
                                     options={Object.entries(statusLabels).map(
                                         ([value, label]) => ({
                                             value,
@@ -297,16 +301,16 @@ export function EmployeeForm({
 
                     <div className="mt-8">
                         <h3 className="text-base font-medium mb-4">
-                            کاربر مرتبط
+                            {t("employees.form.linkedUserTitle")}
                         </h3>
                         <p className="text-sm text-muted-foreground mb-4">
-                            کاربر سیستمی مرتبط با این کارمند را انتخاب کنید
+                            {t("employees.form.linkedUserHint")}
                         </p>
                         <form.Field name="user_id">
                             {(field) => {
                                 return (
                                     <Field>
-                                        <FieldLabel>کاربر</FieldLabel>
+                                        <FieldLabel>{t("employees.form.user")}</FieldLabel>
                                         <UserSearchSelect
                                             value={
                                                 typeof field.state.value ===
@@ -319,7 +323,7 @@ export function EmployeeForm({
                                                     user?.id ?? null,
                                                 )
                                             }
-                                            placeholder="انتخاب کاربر..."
+                                            placeholder={t("employees.form.userPlaceholder")}
                                             hasEmployee={false}
                                         />
                                     </Field>
@@ -335,7 +339,7 @@ export function EmployeeForm({
                             {isPending ? (
                                 <>
                                     <IconLoader2 className="size-4 animate-spin" />
-                                    در حال ثبت...
+                                    {t("employees.form.submitting")}
                                 </>
                             ) : (
                                 <>
@@ -349,7 +353,7 @@ export function EmployeeForm({
                             nativeButton={false}
                             render={<Link to=".." />}
                         >
-                            انصراف
+                            {t("common.cancel")}
                         </Button>
                     </div>
                 </form>

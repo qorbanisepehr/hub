@@ -32,33 +32,37 @@ import { PageLayout } from "@/components/layout";
 import { PageHeader } from "@/components/layout";
 import { PageSkeleton } from "@/components/layout";
 import { ErrorPage } from "@/components/layout";
+import { t } from "@/lib/i18n";
 
 const profileSchema = z.object({
     name: z
         .string()
         .trim()
-        .min(1, "نام الزامی است")
-        .max(255, "حداکثر ۲۵۵ کاراکتر"),
+        .min(1, t("auth.profileEdit.validation.nameRequired"))
+        .max(255, t("auth.profileEdit.validation.nameMax")),
     email: z
         .string()
         .trim()
-        .min(1, "ایمیل الزامی است")
-        .email("ایمیل نامعتبر است"),
+        .min(1, t("auth.profileEdit.validation.emailRequired"))
+        .email(t("auth.profileEdit.validation.emailInvalid")),
     phone: z
         .string()
         .trim()
-        .max(20, "حداکثر ۲۰ کاراکتر")
+        .max(20, t("auth.profileEdit.validation.usernameMax"))
         .or(z.literal("")),
 });
 
 const passwordSchema = z
     .object({
-        current_password: z.string().min(1, "رمز عبور فعلی الزامی است"),
-        password: z.string().min(8, "حداقل ۸ کاراکتر"),
+        current_password: z.string().min(
+            1,
+            t("auth.profileEdit.validation.currentPasswordRequired"),
+        ),
+        password: z.string().min(8, t("auth.profileEdit.validation.passwordMin")),
         password_confirmation: z.string(),
     })
     .refine((data) => data.password === data.password_confirmation, {
-        message: "تکرار رمز عبور مطابقت ندارد.",
+        message: t("auth.profileEdit.validation.passwordMismatch"),
         path: ["password_confirmation"],
     });
 
@@ -85,7 +89,7 @@ export function ProfileEditPage() {
             try {
                 await updateProfile(value);
                 await queryClient.invalidateQueries({ queryKey: authKeys.me() });
-                toast.success("پروفایل با موفقیت به‌روزرسانی شد.");
+                toast.success(t("auth.profile.updated"));
             } catch (err: unknown) {
                 setError(getApiError(err));
             }
@@ -105,7 +109,7 @@ export function ProfileEditPage() {
             try {
                 await changePassword(value);
                 formApi.reset();
-                toast.success("رمز عبور با موفقیت تغییر کرد.");
+                toast.success(t("auth.profile.passwordChanged"));
             } catch (err: unknown) {
                 toast.error(getApiError(err));
             }
@@ -123,7 +127,7 @@ export function ProfileEditPage() {
             try {
                 await uploadAvatar(file);
                 await queryClient.invalidateQueries({ queryKey: authKeys.me() });
-                toast.success("عکس پروفایل با موفقیت آپلود شد.");
+                toast.success(t("auth.profile.avatarUploaded"));
             } catch (err) {
                 toast.error(getApiError(err));
             } finally {
@@ -138,7 +142,7 @@ export function ProfileEditPage() {
         try {
             await deleteAvatar();
             await queryClient.invalidateQueries({ queryKey: authKeys.me() });
-            toast.success("عکس پروفایل حذف شد.");
+            toast.success(t("auth.profile.avatarDeleted"));
         } catch (err) {
             toast.error(getApiError(err));
         } finally {
@@ -153,9 +157,9 @@ export function ProfileEditPage() {
     if (!user) {
         return (
             <ErrorPage
-                title="خطا در بارگذاری پروفایل"
+                title={t("auth.profile.loadError")}
                 homeTo="/dashboard"
-                homeLabel="بازگشت به داشبورد"
+                homeLabel={t("auth.profile.backToDashboard")}
             />
         );
     }
@@ -165,22 +169,22 @@ export function ProfileEditPage() {
     return (
         <PageLayout>
             <UnsavedChangesDialog isDirty={isDirty} isSubmitting={isProfileSubmitting || isPasswordSubmitting} />
-            <PageHeader title="ویرایش پروفایل" backTo="/profile">
+            <PageHeader title={t("auth.profileEdit.title")} backTo="/profile">
                 <Button
                     variant="outline"
                     nativeButton={false}
                     render={<Link to="/profile" />}
                 >
-                    بازگشت به پروفایل
+                    {t("auth.profileEdit.backToProfile")}
                 </Button>
             </PageHeader>
 
             <div className="grid gap-6 md:grid-cols-[280px_1fr]">
                 <Card>
                     <CardHeader>
-                        <CardTitle>عکس پروفایل</CardTitle>
+                        <CardTitle>{t("auth.profileEdit.avatarTitle")}</CardTitle>
                         <CardDescription>
-                            عکسی که در پروفایل نمایش داده می‌شود.
+                            {t("auth.profileEdit.avatarDescription")}
                         </CardDescription>
                     </CardHeader>
                     <CardContent>
@@ -197,9 +201,9 @@ export function ProfileEditPage() {
                 <div className="space-y-6">
                     <Card>
                         <CardHeader>
-                            <CardTitle>اطلاعات شخصی</CardTitle>
+                            <CardTitle>{t("auth.profileEdit.personalInfoTitle")}</CardTitle>
                             <CardDescription>
-                                اطلاعات هویتی خود را به‌روزرسانی کنید.
+                                {t("auth.profileEdit.personalInfoDescription")}
                             </CardDescription>
                         </CardHeader>
                         <CardContent>
@@ -218,15 +222,24 @@ export function ProfileEditPage() {
                                             validators={{
                                                 onBlur: z
                                                     .string()
-                                                    .min(1, "نام الزامی است")
-                                                    .max(255, "حداکثر ۲۵۵ کاراکتر"),
+                                                    .min(
+                                                        1,
+                                                        t("auth.profileEdit.validation.nameRequired"),
+                                                    )
+                                                    .max(
+                                                        255,
+                                                        t("auth.profileEdit.validation.nameMax"),
+                                                    ),
                                             }}
                                         >
                                             {(field) => (
                                                 <FormTextField
                                                     field={field}
-                                                    label="نام"
-                                                    placeholder="نام کاربر"
+                                                    label={t("auth.profile.name")}
+                                                    placeholder={t(
+                                                        "auth.profileEdit.namePlaceholder",
+                                                    )}
+                                                    required
                                                 />
                                             )}
                                         </profileForm.Field>
@@ -236,16 +249,24 @@ export function ProfileEditPage() {
                                             validators={{
                                                 onBlur: z
                                                     .string()
-                                                    .min(1, "ایمیل الزامی است")
-                                                    .email("ایمیل نامعتبر است"),
+                                                    .min(
+                                                        1,
+                                                        t("auth.profileEdit.validation.emailRequired"),
+                                                    )
+                                                    .email(
+                                                        t("auth.profileEdit.validation.emailInvalid"),
+                                                    ),
                                             }}
                                         >
                                             {(field) => (
                                                 <FormTextField
                                                     field={field}
-                                                    label="ایمیل"
-                                                    placeholder="user@example.com"
+                                                    label={t("auth.profile.email")}
+                                                    placeholder={t(
+                                                        "auth.profileEdit.emailPlaceholder",
+                                                    )}
                                                     dir="ltr"
+                                                    required
                                                 />
                                             )}
                                         </profileForm.Field>
@@ -255,14 +276,19 @@ export function ProfileEditPage() {
                                             validators={{
                                                 onBlur: z
                                                     .string()
-                                                    .max(20, "حداکثر ۲۰ کاراکتر"),
+                                                    .max(
+                                                        20,
+                                                        t("auth.profileEdit.validation.usernameMax"),
+                                                    ),
                                             }}
                                         >
                                             {(field) => (
                                                 <FormTextField
                                                     field={field}
-                                                    label="تلفن"
-                                                    placeholder="۰۹۱۲۱۲۳۴۵۶۷"
+                                                    label={t("auth.profile.phone")}
+                                                    placeholder={t(
+                                                        "auth.profileEdit.phonePlaceholder",
+                                                    )}
                                                     dir="ltr"
                                                 />
                                             )}
@@ -274,12 +300,12 @@ export function ProfileEditPage() {
                                             {isProfileSubmitting ? (
                                                 <>
                                                     <IconLoader2 className="size-4 animate-spin" />
-                                                    در حال ذخیره...
+                                                    {t("auth.profileEdit.saving")}
                                                 </>
                                             ) : (
                                                 <>
                                                     <IconChecks className="size-4" />
-                                                    ذخیره تغییرات
+                                                    {t("auth.profileEdit.saveChanges")}
                                                 </>
                                             )}
                                         </Button>
@@ -292,10 +318,10 @@ export function ProfileEditPage() {
                         <CardHeader>
                             <CardTitle className="flex items-center gap-2">
                                 <IconLock className="size-5" />
-                                تغییر رمز عبور
+                                {t("auth.profileEdit.changePassword")}
                             </CardTitle>
                             <CardDescription>
-                                رمز عبور خود را به‌روزرسانی کنید.
+                                {t("auth.profileEdit.changePasswordDescription")}
                             </CardDescription>
                         </CardHeader>
                         <CardContent>
@@ -311,8 +337,10 @@ export function ProfileEditPage() {
                                             {(field) => (
                                                 <PasswordField
                                                     field={field}
-                                                    label="رمز عبور فعلی"
-                                                    placeholder="رمز عبور فعلی"
+                                                    label={t("auth.profileEdit.currentPassword")}
+                                                    placeholder={t(
+                                                        "auth.profileEdit.currentPassword",
+                                                    )}
                                                     autoComplete="current-password"
                                                 />
                                             )}
@@ -324,8 +352,10 @@ export function ProfileEditPage() {
                                             {(field) => (
                                                 <PasswordField
                                                     field={field}
-                                                    label="رمز عبور جدید"
-                                                    placeholder="حداقل ۸ کاراکتر"
+                                                    label={t("auth.profileEdit.newPassword")}
+                                                    placeholder={t(
+                                                        "auth.profileEdit.newPasswordPlaceholder",
+                                                    )}
                                                     showStrength
                                                 />
                                             )}
@@ -335,8 +365,10 @@ export function ProfileEditPage() {
                                             {(field) => (
                                                 <PasswordField
                                                     field={field}
-                                                    label="تکرار رمز عبور جدید"
-                                                    placeholder="تکرار رمز عبور"
+                                                    label={t("auth.profileEdit.confirmNewPassword")}
+                                                    placeholder={t(
+                                                        "auth.profileEdit.confirmPlaceholder",
+                                                    )}
                                                 />
                                             )}
                                         </passwordForm.Field>
@@ -347,12 +379,12 @@ export function ProfileEditPage() {
                                             {isPasswordSubmitting ? (
                                                 <>
                                                     <IconLoader2 className="size-4 animate-spin" />
-                                                    در حال ذخیره...
+                                                    {t("auth.profileEdit.saving")}
                                                 </>
                                             ) : (
                                                 <>
                                                     <IconChecks className="size-4" />
-                                                    تغییر رمز عبور
+                                                    {t("auth.profileEdit.changePassword")}
                                                 </>
                                             )}
                                         </Button>

@@ -21,6 +21,7 @@ import {
     TableRow,
 } from "@/components/ui/table";
 import { cn } from "@/lib/utils";
+import { t } from "@/lib/i18n";
 import { ConfirmDeleteButton } from "@/components/ui/confirm-delete-button";
 import { RepeaterEmptyState } from "@/components/shared/repeater-empty-state";
 import { toPersianDate } from "@/lib/date-format";
@@ -61,7 +62,7 @@ export function FormRepeater({
     getSummary,
     renderHeader,
     maxItems,
-    emptyMessage = "آیتمی اضافه نشده است.",
+    emptyMessage = t("forms.emptyItems"),
     defaultMode = "table",
     onPersist,
 }: FormRepeaterProps) {
@@ -83,7 +84,11 @@ export function FormRepeater({
             variant="ghost"
             size="icon-sm"
             onClick={handleToggle}
-            title={effectiveMode === "table" ? "نمایش کارتی" : "نمایش جدولی"}
+            title={
+                effectiveMode === "table"
+                    ? t("forms.cardView")
+                    : t("forms.tableView")
+            }
         >
             {effectiveMode === "table" ? (
                 <IconLayoutGrid className="size-4" />
@@ -114,7 +119,16 @@ export function FormRepeater({
             field={field}
             label={label}
             renderItem={renderItem}
-            renderHeader={renderHeader ?? ((_, i) => <span>آیتم {i + 1}</span>)}
+            renderHeader={
+                renderHeader ??
+                ((_, i) => (
+                    <span>
+                        {t("forms.itemHeader", {
+                            n: (i + 1).toLocaleString("fa-IR"),
+                        })}
+                    </span>
+                ))
+            }
             maxItems={maxItems}
             emptyMessage={emptyMessage}
             toggleButton={toggleButton}
@@ -243,7 +257,7 @@ function TableRepeaterInner({
                             onClick={handleStartAdd}
                         >
                             <IconPlus className="size-4 ms-1" />
-                            افزودن
+                            {t("forms.addItem")}
                         </Button>
                     )}
                 </div>
@@ -301,7 +315,9 @@ function TableRepeaterInner({
                                                 </Button>
                                             </TableCell>
                                             <TableCell className="font-medium">
-                                                {index + 1}
+                                                {(index + 1).toLocaleString(
+                                                    "fa-IR",
+                                                )}
                                             </TableCell>
                                             {columns.map((col) => (
                                                 <TableCell key={col.key}>
@@ -348,8 +364,10 @@ function TableRepeaterInner({
                                                     <div className="p-4 space-y-4">
                                                         <span className="text-sm font-medium text-muted-foreground">
                                                             {isAddMode
-                                                                ? "آیتم جدید"
-                                                                : `جزئیات آیتم ${index + 1}`}
+                                                                ? t("forms.newItem")
+                                                                : t("forms.itemDetails", {
+                                                                      n: (index + 1).toLocaleString("fa-IR"),
+                                                                  })}
                                                         </span>
 
                                                         {renderItem(index)}
@@ -364,8 +382,8 @@ function TableRepeaterInner({
                                                             >
                                                                 <IconCheck className="size-4 ms-1" />
                                                                 {isAddMode
-                                                                    ? "تایید"
-                                                                    : "ذخیره"}
+                                                                    ? t("common.confirm")
+                                                                    : t("common.save")}
                                                             </Button>
                                                             <Button
                                                                 type="button"
@@ -376,7 +394,7 @@ function TableRepeaterInner({
                                                                 }
                                                             >
                                                                 <IconX className="size-4 ms-1" />
-                                                                انصراف
+                                                                {t("common.cancel")}
                                                             </Button>
                                                         </div>
                                                     </div>
@@ -471,7 +489,7 @@ function CardRepeaterInner({
                             onClick={handleAdd}
                         >
                             <IconPlus className="size-4 ms-1" />
-                            افزودن
+                            {t("forms.addItem")}
                         </Button>
                     )}
                 </div>

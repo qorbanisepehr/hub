@@ -1,12 +1,17 @@
 import type { AnyFieldApi } from "@tanstack/react-form";
 
-import { Field, FieldError, FieldLabel } from "@/components/ui/field";
+import { Field, FieldError, FieldLabel, RequiredMark } from "@/components/ui/field";
+import { t } from "@/lib/i18n";
 import {
     InputOTP,
     InputOTPGroup,
     InputOTPSlot,
 } from "@/components/ui/input-otp";
 
+/**
+ * Login OTP code field — always required, so the label carries the required
+ * marker and the OTP group announces aria-required.
+ */
 type Props = {
     field: AnyFieldApi;
 };
@@ -16,7 +21,10 @@ export function CodeField({ field }: Props) {
 
     return (
         <Field data-invalid={isInvalid}>
-            <FieldLabel htmlFor={field.name}>کد تایید</FieldLabel>
+            <FieldLabel htmlFor={field.name}>
+                {t("auth.login.otpCodeLabel")}
+                <RequiredMark />
+            </FieldLabel>
             <div className="flex justify-center">
                 <InputOTP
                     maxLength={6}
@@ -24,6 +32,7 @@ export function CodeField({ field }: Props) {
                     onBlur={field.handleBlur}
                     onChange={(val) => field.handleChange(val)}
                     dir="ltr"
+                    aria-required
                     autoFocus
                 >
                     <InputOTPGroup dir="ltr">

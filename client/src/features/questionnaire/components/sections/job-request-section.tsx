@@ -18,11 +18,14 @@ import {
     YES_NO_OPTIONS,
     CURRENTLY_EMPLOYED_OPTIONS,
     parseBoolean,
-} from "@/features/questionnaire/constants";
+} from "@/components/person-forms/constants";
 import { useFormOptionsByGroup } from "@/features/form-options/hooks/use-form-options";
 import { buildJobRequestSchemas } from "@/features/questionnaire/schemas/job-request.schema";
 import { zodFieldValidators } from "@/lib/validation-helpers";
-import type { QuestionnaireFormApi } from "@/features/questionnaire/types";
+import type {
+    QuestionnaireFormApi,
+} from "@/features/questionnaire/types";
+import { t } from "@/lib/i18n";
 
 type SectionProps = {
     form: QuestionnaireFormApi;
@@ -46,7 +49,7 @@ export function JobRequestSection({ form }: SectionProps) {
     return (
         <Card>
             <CardHeader>
-                <CardTitle>نوع درخواست همکاری</CardTitle>
+                <CardTitle>{t("questionnaire.steps.jobRequest")}</CardTitle>
             </CardHeader>
             <CardContent className="space-y-6">
                 <form.Field
@@ -60,7 +63,7 @@ export function JobRequestSection({ form }: SectionProps) {
                     {(field) => (
                         <FormOptionRadioGroup
                             field={field}
-                            label="نوع اشتغال"
+                            label={t("questionnaire.fields.employmentKind")}
                             group="employment_type"
                         />
                     )}
@@ -68,15 +71,15 @@ export function JobRequestSection({ form }: SectionProps) {
 
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                     <form.Field name="job_request.expected_monthly_salary">
-                        {(field) => <FormNumberField field={field} label="حقوق ماهانه مورد انتظار" />}
+                        {(field) => <FormNumberField field={field} label={t("questionnaire.fields.expectedMonthlySalary")} />}
                     </form.Field>
                     <form.Field name="job_request.minimum_hours_per_month">
                         {(field) => (
-                            <FormCountField field={field} label="حداقل ساعات کاری در ماه" />
+                            <FormCountField field={field} label={t("questionnaire.fields.minimumHoursPerMonth")} />
                         )}
                     </form.Field>
                     <form.Field name="job_request.expected_hourly_salary">
-                        {(field) => <FormNumberField field={field} label="حقوق ساعتی مورد انتظار" />}
+                        {(field) => <FormNumberField field={field} label={t("questionnaire.fields.expectedHourlySalary")} />}
                     </form.Field>
                 </div>
 
@@ -85,7 +88,7 @@ export function JobRequestSection({ form }: SectionProps) {
                         {(field) => (
                             <FormRadioGroup
                                 field={field}
-                                label="آیا قبلاً رزومه ارسال کرده‌اید؟"
+                                label={t("questionnaire.jobRequest.submittedResumeBefore")}
                                 options={YES_NO_OPTIONS}
                                 parseValue={parseBoolean}
                             />
@@ -95,7 +98,7 @@ export function JobRequestSection({ form }: SectionProps) {
                         {(field) => (
                             <FormRadioGroup
                                 field={field}
-                                label="آیا قبلاً مصاحبه داشته‌اید؟"
+                                label={t("questionnaire.jobRequest.interviewedBefore")}
                                 options={YES_NO_OPTIONS}
                                 parseValue={parseBoolean}
                             />
@@ -104,7 +107,7 @@ export function JobRequestSection({ form }: SectionProps) {
                 </div>
 
                 <form.Field name="job_request.other_information">
-                    {(field) => <FormTextarea field={field} label="سایر اطلاعات" />}
+                    {(field) => <FormTextarea field={field} label={t("questionnaire.fields.otherInformation")} />}
                 </form.Field>
 
                 <form.Field
@@ -124,7 +127,7 @@ export function JobRequestSection({ form }: SectionProps) {
                                     onCheckedChange={(checked) => field.handleChange(!!checked)}
                                 />
                                 <FieldLabel htmlFor={field.name}>
-                                    اطلاعات وارد شده را تأیید می‌کنم
+                                    {t("questionnaire.jobRequest.acceptInformation")}
                                 </FieldLabel>
                             </div>
                         </Field>
@@ -135,7 +138,7 @@ export function JobRequestSection({ form }: SectionProps) {
                     {(field) => (
                         <FormOptionCheckboxGroup
                             field={field}
-                            label="محل کار مورد نظر"
+                            label={t("questionnaire.fields.preferredWorkplace")}
                             group="preferred_workplace"
                         />
                     )}
@@ -150,10 +153,10 @@ export function JobRequestSection({ form }: SectionProps) {
                                 : undefined
                         }
                     >
-                        {(field) => <FormTextField field={field} label="اولویت شغلی ۱" />}
+                        {(field) => <FormTextField field={field} label={t("questionnaire.fields.jobPriority1")} />}
                     </form.Field>
                     <form.Field name="job_request.job_priority_2">
-                        {(field) => <FormTextField field={field} label="اولویت شغلی ۲" />}
+                        {(field) => <FormTextField field={field} label={t("questionnaire.fields.jobPriority2")} />}
                     </form.Field>
                 </div>
 
@@ -162,7 +165,7 @@ export function JobRequestSection({ form }: SectionProps) {
                         {(field) => (
                             <FormRadioGroup
                                 field={field}
-                                label="آیا در حال حاضر شاغل هستید؟"
+                                label={t("questionnaire.jobRequest.currentlyEmployed")}
                                 options={CURRENTLY_EMPLOYED_OPTIONS}
                                 parseValue={parseBoolean}
                             />
@@ -176,7 +179,7 @@ export function JobRequestSection({ form }: SectionProps) {
                                 : undefined
                         }
                     >
-                        {(field) => <FormDatePicker field={field} label="تاریخ شروع به کار" />}
+                        {(field) => <FormDatePicker field={field} label={t("questionnaire.fields.availableStartDate")} />}
                     </form.Field>
                 </div>
             </CardContent>

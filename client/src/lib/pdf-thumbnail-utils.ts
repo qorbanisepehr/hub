@@ -1,19 +1,23 @@
-import * as pdfjsLib from "pdfjs-dist";
-
 const workerUrl = new URL(
     "pdfjs-dist/build/pdf.worker.min.mjs",
     import.meta.url,
 ).toString();
 
-let initialized = false;
+type PdfjsModule = typeof import("pdfjs-dist");
 
-function ensurePdfjs() {
-    if (initialized) {
-        return;
-    }
+// pdfjs is a megabyte of parser the entry route never needs: it is loaded on
+// the first PDF thumbnail render and shared by every later one. The dynamic
+// import keeps it out of the entry/shared chunks entirely.
+let pdfjsPromise: Promise<PdfjsModule> | null = null;
 
-    pdfjsLib.GlobalWorkerOptions.workerSrc = workerUrl;
-    initialized = true;
+function loadPdfjs(): Promise<PdfjsModule> {
+    return (pdfjsPromise ??= (async () => {
+        const pdfjs = await import("pdfjs-dist");
+
+        pdfjs.GlobalWorkerOptions.workerSrc = workerUrl;
+
+        return pdfjs;
+    })());
 }
 
 export async function renderPdfThumbnailUrl({
@@ -26,7 +30,7 @@ export async function renderPdfThumbnailUrl({
     width: number;
 }): Promise<string | null> {
     try {
-        ensurePdfjs();
+        const pdfjsLib = await loadPdfjs();
 
         const loadingTask = pdfjsLib.getDocument({
             url,

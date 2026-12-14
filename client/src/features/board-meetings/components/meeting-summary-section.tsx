@@ -1,124 +1,40 @@
-import { useState } from "react";
 import {
     IconAlertCircle,
-    IconChevronDown,
     IconRobot,
-    IconSparkles,
     IconTextScanAi,
 } from "@tabler/icons-react";
 
 import { Badge } from "@/components/ui/badge";
+import { t } from "@/lib/i18n";
 import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
-import { ResponsiveDialog } from "@/components/ui/responsive-dialog";
-import {
-    Field,
-    FieldDescription,
-    FieldLabel,
-    FieldLegend,
-    FieldSet,
-} from "@/components/ui/field";
-import {
-    Select,
-    SelectContent,
-    SelectGroup,
-    SelectItem,
-    SelectTrigger,
-    SelectValue,
-} from "@/components/ui/select";
-import { Spinner } from "@/components/ui/spinner";
-import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { Separator } from "@/components/ui/separator";
 import { EmptyState } from "@/components/layout";
 import { usePermission } from "@/features/auth/components/permission-guard";
 import { PERMISSIONS } from "@/lib/permissions";
-import { useAiModels } from "@/features/ai/hooks";
 import type {
     RunProgress,
     RunState,
     RunStep,
-} from "@/features/realtime/types";
+} from "@/lib/realtime/types";
 import { RunStatus } from "./run-status";
 import {
     SUMMARY_FIELDS,
     SUMMARY_STATUS_VARIANTS,
-    fieldLabel,
     reasonText,
     statusText,
 } from "../summary-copy";
 import { hasContent, isRunInFlight, readFields, runStartedAt } from "../summary-read";
 import { SummaryDecision, SummaryValueText } from "./summary-decision";
+import { RunControls, type SummaryRunPayload } from "./run-controls";
+import {
+    LiveFieldSkeleton,
+    LiveFieldState,
+    SummaryLiveFields,
+} from "./summary-live-fields";
 import type {
     MeetingSummaryArtifact,
     MeetingSummaryFieldName,
-    SummaryWriteMode,
 } from "../types";
-
-/**
- * The value the model picker stores for "whatever the agent is bound to".
- *
- * Starts with a `|`, which no provider or model name can: a provider name must
- * begin with a letter or digit, and neither name pattern allows `|` at all. So
- * the sentinel cannot collide with a real pair however the registry is filled —
- * which matters now that the picker's values *are* names, where the old numeric
- * ids could never collide with anything.
- */
-const AGENT_DEFAULT = "|inherit";
-
-/**
- * The picker's value for one model: `provider|model`.
- *
- * Both halves, because a model name is unique only within a provider and a
- * picker that offered two gateways' identically-named models under one value
- * could not tell them apart. `|` is not legal in either name, so the pair is
- * unambiguous rather than merely conventional.
- */
-function modelValue(model: {
-    provider_name?: string | null;
-    model_name: string;
-}): string {
-    return `${model.provider_name ?? ""}|${model.model_name}`;
-}
-
-/**
- * Option labels keyed by the value that goes on the wire — and handed to
- * `SelectValue` as its `items` map, which is the point rather than redundancy.
- * Base UI resolves a select's displayed label from the items its `SelectItem`s
- * have registered, and the popup is not mounted until the menu opens, so on a
- * closed trigger nothing is registered and it falls back to printing the raw
- * value. The picker was showing `review` and `5` where it should have shown
- * «پیشنهاد بده» and the model's name.
- */
-const MODE_LABELS: Record<SummaryWriteMode, string> = {
-    review: "پیشنهاد بده",
-    apply: "مستقیم بنویس",
-};
-
-const MODEL_DEFAULT_LABEL = "مدل پیش‌فرضِ ایجنت";
-
-/** `provider/model` — the shape a run's attribution reads like. */
-function modelLabel(model: {
-    provider_name?: string | null;
-    display_label: string;
-}): string {
-    return model.provider_name
-        ? `${model.provider_name}/${model.display_label}`
-        : model.display_label;
-}
-
-export interface SummaryRunPayload {
-    fields?: MeetingSummaryFieldName[];
-    mode?: SummaryWriteMode;
-    /**
-     * The gateway and model for this one run, as names. The pair is what the
-     * server needs: a model name says nothing without a provider, and the two
-     * are sent separately so a model with no provider is expressible.
-     */
-    provider?: string | null;
-    model?: string | null;
-    /** Reconcile with the stored record rather than writing the fields fresh. */
-    merge?: boolean;
-}
 
 /**
  * The smart-analysis tab: what a run of the model produced for this meeting,
@@ -224,6 +140,32 @@ export function MeetingSummarySection({
         reasonText(candidate?.error ?? null) ??
         reasonText(summary?.error ?? null);
 
+    /**
+     * The live half of the tab, read only from the run's own events.
+     *
+     * Which fields a run is writing comes from the events' context (`fields`
+     * travels with every step), and which of them the answer carried comes
+     * from the storing step's `filled_fields`. Both are scratch state by
+     * design: the terminal event invalidates the row's query and the real
+     * values replace whatever the placeholders were saying.
+     */
+    const liveRequested = isInFlight ? runFieldsOf(run) : null;
+    const liveFilled = new Set(isInFlight ? runFilledFieldsOf(run) : []);
+
+    /**
+     * Whether one field is being written by the run under way.
+     *
+     * Null or empty from the events means "everything" — a full run names no
+     * fields, and a page loaded mid-run has heard no events yet, which on
+     * that screen is the same honest answer. A named subset narrows the
+     * placeholders to what was actually asked for, which is D26's whole
+     * point made visible.
+     */
+    const isBeingWritten = (name: MeetingSummaryFieldName): boolean =>
+        liveRequested === null ||
+        liveRequested.length === 0 ||
+        liveRequested.includes(name);
+
     return (
         <div className="flex flex-col gap-4">
             <div className="flex flex-wrap items-start justify-between gap-2">
@@ -271,11 +213,24 @@ export function MeetingSummarySection({
                         icon={IconRobot}
                         message={
                             summary === null
-                                ? "هنوز خلاصه‌ای برای این جلسه تولید نشده است."
-                                : "این جلسه خلاصهٔ پذیرفته‌شده‌ای ندارد."
+                                ? t("boardMeetings.summary.emptyNotGenerated")
+                                : t("boardMeetings.summary.emptyNotAccepted")
                         }
                     />
                 )}
+
+            {/* The live half for a record that holds nothing yet: while the
+                first run is under way, the fields it is writing take the place
+                of the reading sections, one placeholder per requested field.
+                A record that already has values keeps them below and swaps the
+                rewritten fields in place instead, so a regenerate of one field
+                never blanks the other four. */}
+            {isInFlight && !hasSummary && (
+                <SummaryLiveFields
+                    requested={runFieldsOf(run)}
+                    filled={runFilledFieldsOf(run)}
+                />
+            )}
 
             {hasSummary && (
                 <div className="flex flex-col gap-5">
@@ -299,12 +254,22 @@ export function MeetingSummarySection({
                                 return null;
                             }
 
+                            // A field this run is rewriting is shown as being
+                            // written — placeholder and settle state — rather
+                            // than as its soon-to-be-replaced stored value.
+                            const writing =
+                                isInFlight && isBeingWritten(reading.name);
+
                             const Icon = config.icon;
                             // A field whose state says `ok` but whose timestamp
                             // is null is a value a later run could not replace,
                             // so what is on screen is older than the run that
-                            // last reported. Worth saying rather than hiding.
+                            // last reported. Worth saying rather than hiding —
+                            // unless the field is being rewritten right now, when
+                            // the "older" value is a third answer nobody needs
+                            // next to the placeholder replacing it.
                             const isStale =
+                                !writing &&
                                 reading.state?.status === "ok" &&
                                 reading.state.generated_at === null;
 
@@ -319,18 +284,24 @@ export function MeetingSummarySection({
                                             {config.label}
                                         </h4>
 
-                                        {reading.state?.status === "failed" && (
+                                        {reading.state?.status === "failed" && !writing && (
                                             <Badge variant="outline">
                                                 {reasonText(
                                                     reading.state.error,
-                                                ) ?? "تولید نشد"}
+                                                ) ?? t("boardMeetings.summary.fieldStatuses.failed")}
                                             </Badge>
+                                        )}
+
+                                        {writing && (
+                                            <LiveFieldState
+                                                ready={liveFilled.has(reading.name)}
+                                            />
                                         )}
 
                                         {isStale && (
                                             <Badge variant="warning">
                                                 <IconAlertCircle data-icon="inline-start" />
-                                                از اجرای بعدی به‌روز نشده
+                                                {t("boardMeetings.summary.stale")}
                                             </Badge>
                                         )}
 
@@ -342,7 +313,9 @@ export function MeetingSummarySection({
                                                 disabled={
                                                     isGenerating || isInFlight
                                                 }
-                                                title={`بازتولید ${config.label}`}
+                                                title={t("boardMeetings.summary.regenerateField", {
+                                                      label: config.label,
+                                                  })}
                                                 onClick={() =>
                                                     onGenerate({
                                                         fields: [
@@ -358,7 +331,9 @@ export function MeetingSummarySection({
                                     </div>
 
                                     <div className="ps-6">
-                                        {reading.isFilled ? (
+                                        {writing ? (
+                                            <LiveFieldSkeleton isList={config.isList} />
+                                        ) : reading.isFilled ? (
                                             <SummaryValueText
                                                 value={reading.value}
                                                 isList={config.isList}
@@ -366,8 +341,8 @@ export function MeetingSummarySection({
                                         ) : (
                                             <p className="text-muted-foreground text-sm">
                                                 {reading.state === null
-                                                    ? "هنوز تولید نشده است."
-                                                    : "این اجرا چیزی برای این بخش ننوشت."}
+                                                    ? t("boardMeetings.summary.fieldNotGenerated")
+                                                    : t("boardMeetings.summary.fieldWroteNothing")}
                                             </p>
                                         )}
                                     </div>
@@ -379,8 +354,11 @@ export function MeetingSummarySection({
 
                     <p className="text-muted-foreground text-xs">
                         {summary?.provider && summary.model
-                            ? `مدل: ${summary.provider}/${summary.model}`
-                            : "مدل اجرا مشخص نیست"}
+                            ? t("boardMeetings.summary.modelLine", {
+                                  provider: summary.provider,
+                                  model: summary.model,
+                              })
+                            : t("boardMeetings.summary.modelUnknown")}
                         {summary?.generated_at
                             ? ` · ${summary.generated_at}`
                             : ""}
@@ -392,291 +370,31 @@ export function MeetingSummarySection({
 }
 
 /**
- * Mode, model, and the two ways to ask for a run.
+ * The fields this run was asked for, from the live event's own context.
  *
- * The mode is a two-way choice, so it is a segmented `ToggleGroup` rather than
- * a dropdown: both answers are short, they are the difference between "I will
- * read this" and "overwrite it", and a menu that hides two options behind a
- * click is the wrong control for a decision somebody should be able to see
- * they are making.
- *
- * The model stays a `Select` because it can be twenty rows. It is only offered
- * to a user who may read the registry at all — the endpoint is behind
- * `ai.provider.view`, and a picker that appears and then fails is worse than no
- * picker.
- *
- * Both ways to ask for a run are held while one is under way, and the row is
- * what says so rather than this component's own memory of having been clicked.
- * Two runs of one meeting fight over one `summary` column and the second to
- * land takes the first one's proposal with it, so the disable is not a
- * convenience — it is the visible half of a rule the endpoint refuses on its
- * own, and reading it from the row means a second tab is stopped too.
+ * Null rather than "all five" when the event named none, because a full run
+ * and a not-yet-heard-from run look different in the payload and the
+ * placeholder block should not have to guess which case an absent key means.
  */
-function RunControls({
-    canRun,
-    isGenerating,
-    isRunning,
-    onGenerate,
-}: {
-    canRun: boolean;
-    isGenerating: boolean;
-    isRunning: boolean;
-    onGenerate: (payload: SummaryRunPayload) => void;
-}) {
-    const [mode, setMode] = useState<SummaryWriteMode[]>(["review"]);
-    const [modelId, setModelId] = useState<string>(AGENT_DEFAULT);
+function runFieldsOf(run: RunProgress | null): readonly string[] | null {
+    const fields = run?.context?.["fields"];
 
-    const canPickModel = usePermission([PERMISSIONS.AI_PROVIDER_VIEW]);
-    const { data: models } = useAiModels(canPickModel);
+    if (run === null || !Array.isArray(fields)) {
+        return null;
+    }
 
-    const modelLabels: Record<string, string> = {
-        [AGENT_DEFAULT]: MODEL_DEFAULT_LABEL,
-        ...Object.fromEntries(
-            (models?.data ?? []).map((model) => [
-                modelValue(model),
-                modelLabel(model),
-            ]),
-        ),
-    };
-
-    const selectedMode = (mode[0] ?? "review") as SummaryWriteMode;
-
-    return (
-        <div className="flex flex-wrap items-center gap-2">
-            <ToggleGroup
-                variant="outline"
-                size="sm"
-                value={mode}
-                onValueChange={(value) => {
-                    // Deselecting the only selected item would leave no mode at
-                    // all, and the request requires one; keeping the last choice
-                    // is the only reading that still means something.
-                    if (value.length > 0) {
-                        setMode(value as SummaryWriteMode[]);
-                    }
-                }}
-            >
-                {(["review", "apply"] as const).map((value) => (
-                    <ToggleGroupItem
-                        key={value}
-                        value={value}
-                        aria-label={MODE_LABELS[value]}
-                    >
-                        {MODE_LABELS[value]}
-                    </ToggleGroupItem>
-                ))}
-            </ToggleGroup>
-
-            {canPickModel && (
-                <Select
-                    value={modelId}
-                    // On the root, not on `SelectValue`: this is what tells
-                    // Base UI to print the item label rather than its raw
-                    // value. Without it a closed trigger shows `5`, because
-                    // the popup items are not registered until it opens.
-                    items={modelLabels}
-                    onValueChange={(value) => {
-                        if (value !== null) {
-                            setModelId(value);
-                        }
-                    }}
-                >
-                    <SelectTrigger size="sm" className="w-64">
-                        <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                        <SelectGroup>
-                            <SelectItem value={AGENT_DEFAULT}>
-                                {MODEL_DEFAULT_LABEL}
-                            </SelectItem>
-                            {(models?.data ?? []).map((model) => (
-                                <SelectItem
-                                    key={modelValue(model)}
-                                    value={modelValue(model)}
-                                >
-                                    {modelLabel(model)}
-                                </SelectItem>
-                            ))}
-                        </SelectGroup>
-                    </SelectContent>
-                </Select>
-            )}
-
-            <Button
-                onClick={() =>
-                    onGenerate({
-                        mode: selectedMode,
-                        // Split back into the two names the server takes. Both
-                        // go null together for "inherit": the picker's value is
-                        // the pair, and sending half of it would ask for a model
-                        // on a gateway the person did not choose.
-                        ...(modelId === AGENT_DEFAULT
-                            ? { provider: null, model: null }
-                            : {
-                                  provider: modelId.slice(
-                                      0,
-                                      modelId.indexOf("|"),
-                                  ),
-                                  model: modelId.slice(
-                                      modelId.indexOf("|") + 1,
-                                  ),
-                              }),
-                    })
-                }
-                disabled={!canRun || isGenerating || isRunning}
-            >
-                {isGenerating || isRunning ? (
-                    <Spinner data-icon="inline-start" />
-                ) : (
-                    <IconSparkles data-icon="inline-start" />
-                )}
-                تولید خلاصه
-            </Button>
-
-            <RegenerateFields
-                canRun={canRun}
-                isRunning={isRunning}
-                onGenerate={onGenerate}
-            />
-        </div>
-    );
+    return fields.map(String);
 }
 
 /**
- * D26's multi-field regeneration: pick the fields that came out wrong, pay for
- * those, leave the rest alone.
+ * The fields the storing step said the answer carried, if it has said yet.
  *
- * Which is the point of the whole per-field design — a bad `key_decisions`
- * with a good `executive_summary` is an ordinary outcome, and re-running the
- * whole summary to fix it would throw away the part that was right. A full
- * regeneration is the separate button next to it, and this one starts empty
- * every time: a remembered selection would silently re-run fields the person
- * has since stopped caring about.
+ * Read off the *latest* event rather than the trail: `filled_fields` travels
+ * with the storing step only, and any later event is the terminal one whose
+ * refetch replaces the placeholders anyway.
  */
-function RegenerateFields({
-    canRun,
-    isRunning,
-    onGenerate,
-}: {
-    canRun: boolean;
-    isRunning: boolean;
-    onGenerate: (payload: SummaryRunPayload) => void;
-}) {
-    const [open, setOpen] = useState(false);
-    const [picked, setPicked] = useState<MeetingSummaryFieldName[]>([]);
-    const [merge, setMerge] = useState(false);
+function runFilledFieldsOf(run: RunProgress | null): readonly string[] {
+    const filled = run?.context?.["filled_fields"];
 
-    function submit() {
-        if (picked.length === 0) {
-            return;
-        }
-
-        // Always a proposal. This button is usually pressed *because* somebody
-        // is reading the tab, and replacing the value under their cursor is the
-        // one outcome that cannot be reviewed.
-        onGenerate({ fields: picked, mode: "review", merge });
-        setPicked([]);
-        setMerge(false);
-        setOpen(false);
-    }
-
-    return (
-        <ResponsiveDialog
-            open={open}
-            onOpenChange={(next) => {
-                setOpen(next);
-
-                if (!next) {
-                    setPicked([]);
-                }
-            }}
-            title="بازتولید بخش‌های انتخابی"
-            description="فقط همین بخش‌ها دوباره ساخته می‌شوند و به‌صورت پیشنهاد ثبت می‌شوند؛ بقیهٔ خلاصه دست‌نخورده می‌ماند."
-            trigger={
-                <Button variant="outline" disabled={!canRun || isRunning}>
-                    <IconChevronDown data-icon="inline-end" />
-                    بازتولید بخش‌ها
-                </Button>
-            }
-            footer={
-                <>
-                    <Button variant="outline" onClick={() => setOpen(false)}>
-                        انصراف
-                    </Button>
-                    <Button
-                        onClick={submit}
-                        disabled={picked.length === 0 || isRunning}
-                    >
-                        بازتولید
-                        {picked.length > 0 &&
-                            ` (${picked.length.toLocaleString("fa-IR")})`}
-                    </Button>
-                </>
-            }
-        >
-            <FieldSet>
-                <FieldLegend variant="label">بخش‌ها</FieldLegend>
-                <div className="flex flex-col gap-2">
-                    {SUMMARY_FIELDS.map((field) => {
-                        const Icon = field.icon;
-
-                        return (
-                            <Field key={field.name} orientation="horizontal">
-                                <Checkbox
-                                    checked={picked.includes(field.name)}
-                                    onCheckedChange={(checked) =>
-                                        setPicked((prev) =>
-                                            checked === true
-                                                ? [...prev, field.name]
-                                                : prev.filter(
-                                                      (f) => f !== field.name,
-                                                  ),
-                                        )
-                                    }
-                                />
-                                <FieldLabel className="font-normal">
-                                    <span className="flex items-center gap-2">
-                                        <Icon />
-                                        {fieldLabel(field.name)}
-                                    </span>
-                                </FieldLabel>
-                            </Field>
-                        );
-                    })}
-                </div>
-                {picked.length === 0 && (
-                    <FieldDescription>
-                        دست‌کم یک بخش را انتخاب کنید.
-                    </FieldDescription>
-                )}
-
-                {/*
-                    The two ways to re-run a field are different requests, not
-                    a difficulty setting, so they are two named choices rather
-                    than a checkbox whose meaning depends on what is ticked
-                    above. Merging is the one that needs the record to already
-                    hold something, so it is offered anyway and the server
-                    simply reconciles against nothing on a first run.
-                */}
-                <Field orientation="horizontal">
-                    <Checkbox
-                        checked={merge}
-                        onCheckedChange={(checked) =>
-                            setMerge(checked === true)
-                        }
-                    />
-                    <FieldLabel className="font-normal">
-                        <span className="flex flex-col gap-0.5">
-                            <span>ترکیب با نسخهٔ فعلی</span>
-                            <FieldDescription>
-                                {merge
-                                    ? "مدل نسخهٔ پذیرفته‌شده را هم می‌بیند و آن را با صورتجلسه تطبیق می‌دهد."
-                                    : "فیلدهای انتخابی از نو و فقط از روی صورتجلسه نوشته می‌شوند."}
-                            </FieldDescription>
-                        </span>
-                    </FieldLabel>
-                </Field>
-            </FieldSet>
-        </ResponsiveDialog>
-    );
+    return Array.isArray(filled) ? filled.map(String) : [];
 }

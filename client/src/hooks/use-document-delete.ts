@@ -6,6 +6,7 @@ import { publicApi } from "@/lib/public-api";
 import { getApiError } from "@/lib/error-utils";
 import { documentKeys } from "@/lib/query-keys";
 import { isAuthedDocumentEntity } from "@/hooks/use-entity-documents";
+import { t } from "@/lib/i18n";
 
 type UseDocumentDeleteOptions = {
     entity: string;
@@ -17,8 +18,8 @@ type UseDocumentDeleteOptions = {
 export function useDocumentDelete({
     entity,
     uuid,
-    successMessage = "فایل حذف شد",
-    errorMessage = "خطا در حذف فایل",
+    successMessage = t("uploads.fileDeleted"),
+    errorMessage = t("uploads.fileDeleteError"),
 }: UseDocumentDeleteOptions) {
     const queryClient = useQueryClient();
     const authed = isAuthedDocumentEntity(entity);

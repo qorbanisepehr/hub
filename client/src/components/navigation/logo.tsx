@@ -1,6 +1,9 @@
 import { useMemo } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { cn } from "@/lib/utils";
+import { t } from "@/lib/i18n";
 import { useBranding } from "@/features/settings/hooks/use-branding";
+import { settingsKeys } from "@/lib/query-keys";
 import type { SVGAttributes } from "react";
 
 export const LOGO_VIEWBOX = "0 0 750 750";
@@ -23,10 +26,10 @@ const JAVASCRIPT_URL_RE =
     /\s(?:href|xlink:href)\s*=\s*(["'])\s*javascript:[^"']*\1/gi;
 
 /**
- * Remove executable content from an uploaded SVG before it is injected with
- * dangerouslySetInnerHTML: <script> elements (React never runs them and logs
- * a warning when inline HTML carries a script tag), inline event-handler
- * attributes, and javascript: URLs.
+ * Second line of defense for inlined SVG markup. The server already
+ * sanitizes SVG uploads with a real allowlist at upload time; this regex
+ * pass only guards files stored before that gate existed (or hand-placed on
+ * disk). Never treat it as the primary sanitizer.
  */
 export function sanitizeSvgContent(svg: string): string {
     return svg
@@ -79,41 +82,64 @@ export function recolorSvgContent(svg: string): string {
         );
 }
 
+async function fetchSvgMarkup(url: string): Promise<string> {
+    const response = await fetch(url, { headers: { Accept: "image/svg+xml" } });
+
+    if (!response.ok) {
+        throw new Error(`Failed to load the brand mark (${response.status})`);
+    }
+
+    return response.text();
+}
+
 export type BrandImage = { kind: "svg"; content: string } | { kind: "img" };
 
 /**
- * Resolve an uploaded brand image synchronously. SVG uploads arrive inline in
- * the injected `__BRANDING__` payload (`logo_svg` / `logotype_svg`) and are
- * rewritten to `currentColor` so they follow the live brand color — no client
- * fetch, so there is no default-logo flash on load. Raster uploads are
- * returned as-is to be rendered with an `<img>` tag.
+ * Resolve an uploaded brand image. The server tells the SPA whether an
+ * upload is an SVG (`logo_is_svg` / `logotype_is_svg`); SVG markup is then
+ * fetched from the immutable, preloaded versioned URL and rewritten to
+ * `currentColor` so it follows the live brand color. The public payload
+ * never carries the markup itself. While the (cached) markup loads, callers
+ * render their default mark — the default is shown on a cold cache for a
+ * moment instead of nothing. Raster uploads render with an `<img>` tag.
  */
 export function useBrandImage(
     url: string | null | undefined,
-    injectedSvg?: string | null,
+    isSvg?: boolean | null,
 ): BrandImage | null {
+    const svgQuery = useQuery({
+        queryKey: settingsKeys.brandingSvg(url ?? ""),
+        queryFn: () => fetchSvgMarkup(url!),
+        enabled: Boolean(url) && Boolean(isSvg),
+        staleTime: Infinity,
+        gcTime: Infinity,
+        retry: 1,
+    });
+
     return useMemo(() => {
         if (!url) {
             return null;
         }
 
-        if (injectedSvg) {
-            return {
-                kind: "svg",
-                content: recolorSvgContent(
-                    sanitizeSvgContent(injectedSvg),
-                ),
-            };
+        if (isSvg) {
+            return svgQuery.data
+                ? {
+                      kind: "svg",
+                      content: recolorSvgContent(
+                          sanitizeSvgContent(svgQuery.data),
+                      ),
+                  }
+                : null;
         }
 
         return { kind: "img" };
-    }, [url, injectedSvg]);
+    }, [url, isSvg, svgQuery.data]);
 }
 
 export function Logo({ className, ...props }: SVGAttributes<SVGSVGElement>) {
     const { data } = useBranding();
     const url = data?.logo_url ?? null;
-    const image = useBrandImage(url, data?.logo_svg);
+    const image = useBrandImage(url, data?.logo_is_svg);
 
     if (image?.kind === "img") {
         return (
@@ -129,7 +155,7 @@ export function Logo({ className, ...props }: SVGAttributes<SVGSVGElement>) {
         return (
             <span
                 role="img"
-                aria-label="logo"
+                aria-label={t("a11y.logo")}
                 className={cn(
                     "brand-svg text-brand w-full h-full [&>svg]:w-full [&>svg]:h-full",
                     className,
@@ -157,7 +183,7 @@ export function LogoType({
 }: SVGAttributes<SVGSVGElement>) {
     const { data } = useBranding();
     const url = data?.logotype_url ?? null;
-    const image = useBrandImage(url, data?.logotype_svg);
+    const image = useBrandImage(url, data?.logotype_is_svg);
 
     if (image?.kind === "img") {
         return (
@@ -173,7 +199,7 @@ export function LogoType({
         return (
             <span
                 role="img"
-                aria-label="logotype"
+                aria-label={t("a11y.logotype")}
                 className={cn(
                     "brand-svg text-primary w-full h-full [&>svg]:w-full [&>svg]:h-full",
                     className,

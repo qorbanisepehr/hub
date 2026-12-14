@@ -1,5 +1,5 @@
 import { useEffect, useMemo } from "react";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQueryClient } from "@tanstack/react-query";
 import { Link, getRouteApi } from "@tanstack/react-router";
 import {
     IconPlus,
@@ -9,7 +9,7 @@ import {
 } from "@tabler/icons-react";
 
 import { Button } from "@/components/ui/button";
-import { fetchUsers, fetchRoleOptions } from "@/features/rbac/api";
+import { t } from "@/lib/i18n";
 import { UserRowActionsCell, getUserColumns } from "@/features/rbac/user-columns";
 import {
     DataTablePage,
@@ -25,7 +25,10 @@ import {
 } from "@/hooks/use-data-table-page";
 import { PERMISSIONS } from "@/lib/permissions";
 import { getUserDisplayName } from "@/lib/user-display";
-import { roleKeys, userKeys } from "@/lib/query-keys";
+import { userKeys } from "@/lib/query-keys";
+import { useRoleFilterOptions } from "@/features/rbac/hooks/use-roles";
+import { useUsers } from "@/features/rbac/hooks/use-users";
+import type { UserListParams } from "@/features/rbac/api";
 
 const route = getRouteApi("/protected/users");
 
@@ -67,42 +70,24 @@ export function UsersPage() {
     const activeIsActive = url.activeValue("is_active");
     const { ensurePageInRange } = url;
 
-    const { data, isLoading, isError, isFetching } = useQuery({
-        queryKey: userKeys.list({
-            page: url.pagination.pageIndex + 1,
-            per_page: url.pagination.pageSize,
-            sort: url.activeSort?.id,
-            order: url.activeSort?.desc ? "desc" : "asc",
-            filter: url.globalFilter,
-            role: activeRole,
-            is_active: activeIsActive,
-        }),
-        queryFn: async () => {
-            const { data: response } = await fetchUsers({
-                page: url.pagination.pageIndex + 1,
-                per_page: url.pagination.pageSize,
-                sort: url.activeSort?.id,
-                order: url.activeSort?.desc ? "desc" : "asc",
-                filter: url.globalFilter || undefined,
-                role: activeRole || undefined,
-                is_active:
-                    activeIsActive === "true"
-                        ? true
-                        : activeIsActive === "false"
-                          ? false
-                          : undefined,
-            });
-            return response;
-        },
-    });
+    const listParams: UserListParams = {
+        page: url.pagination.pageIndex + 1,
+        per_page: url.pagination.pageSize,
+        sort: url.activeSort?.id,
+        order: url.activeSort?.desc ? "desc" : "asc",
+        filter: url.globalFilter || undefined,
+        role: activeRole || undefined,
+        is_active:
+            activeIsActive === "true"
+                ? true
+                : activeIsActive === "false"
+                  ? false
+                  : undefined,
+    };
 
-    const { data: rolesData } = useQuery({
-        queryKey: roleKeys.filterOptions(),
-        queryFn: async () => {
-            const { data: response } = await fetchRoleOptions();
-            return response.data;
-        },
-    });
+    const { data, isLoading, isError, isFetching } = useUsers(listParams);
+
+    const { data: rolesData } = useRoleFilterOptions();
 
     const tableData = data?.data ?? [];
     const meta = data?.meta;
@@ -137,16 +122,16 @@ export function UsersPage() {
             meta={meta}
             isLoading={isLoading}
             isError={isError}
-            title="لیست کاربران"
-            totalLabel="کاربر"
+            title={t("rbac.users.listTitle")}
+            totalLabel={t("rbac.users.unit")}
             icon={IconUsers}
             header={
                 <ListPageHeader
-                    title="کاربران"
-                    description="مدیریت نقش‌های کاربران"
+                    title={t("rbac.users.heading")}
+                    description={t("rbac.users.headingDescription")}
                     actions={[
                         {
-                            label: "کاربر جدید",
+                            label: t("rbac.users.newUser"),
                             icon: <IconPlus className="size-4" />,
                             href: "/users/create",
                             permission: PERMISSIONS.USER_CREATE,
@@ -154,7 +139,7 @@ export function UsersPage() {
                     ]}
                 />
             }
-            searchPlaceholder="جستجوی کاربر..."
+            searchPlaceholder={t("rbac.users.searchPlaceholder")}
             globalFilter={url.globalFilter}
             onGlobalFilterChange={url.onGlobalFilterChange}
             columnFilters={url.columnFilters}
@@ -164,7 +149,7 @@ export function UsersPage() {
                     ? [
                           {
                               id: "roles",
-                              label: "نقش",
+                              label: t("rbac.fields.role"),
                               type: "select" as const,
                               options: roleFilterOptions,
                           },
@@ -172,18 +157,18 @@ export function UsersPage() {
                     : []),
                 {
                     id: "is_active",
-                    label: "وضعیت",
+                    label: t("rbac.fields.status"),
                     type: "select",
                     options: [
-                        { label: "فعال", value: "true" },
-                        { label: "غیرفعال", value: "false" },
+                        { label: t("common.active"), value: "true" },
+                        { label: t("common.inactive"), value: "false" },
                     ],
                 },
             ]}
             actions={[
                 {
                     id: "refresh",
-                    label: "بازخوانی",
+                    label: t("rbac.shared.refresh"),
                     icon: IconRefresh,
                     onClick: () =>
                         queryClient.invalidateQueries({
@@ -199,7 +184,7 @@ export function UsersPage() {
                     nativeButton={false}
                     render={<Link to="/users/create" />}
                 >
-                    اولین کاربر را ایجاد کنید
+                    {t("rbac.users.emptyAction")}
                 </Button>
             }
             onRetry={() =>
@@ -230,8 +215,8 @@ export function UsersPage() {
                                 badges={[
                                     {
                                         label: user.is_active
-                                            ? "فعال"
-                                            : "غیرفعال",
+                                            ? t("common.active")
+                                            : t("common.inactive"),
                                         tone: user.is_active
                                             ? "success"
                                             : "secondary",

@@ -1,4 +1,5 @@
 import { isAxiosError } from "axios";
+import { t } from "@/lib/i18n";
 
 /**
  * Extract a human-readable error message from any error.
@@ -16,7 +17,7 @@ export function getApiError(e: unknown): string | null {
                 .filter((m): m is string => typeof m === "string");
 
             if (messages.length > 0) {
-                return messages[0].replace(/files\.\d+/g, "فایل");
+                return messages[0].replace(/files\.\d+/g, t("validation.fileShorthand"));
             }
         }
 
@@ -29,7 +30,7 @@ export function getApiError(e: unknown): string | null {
         return e.message;
     }
 
-    return e ? "خطای ناشناخته" : null;
+    return e ? t("errors.unknownTitle") : null;
 }
 
 /**

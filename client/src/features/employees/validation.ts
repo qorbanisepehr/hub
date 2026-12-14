@@ -3,20 +3,21 @@ import { z } from "zod";
 import {
     buildPersonalInfoSchemas,
     type PersonalInfoOptions,
-} from "@/features/questionnaire/schemas/personal-info.schema";
-import { contactInfoFieldSchema } from "@/features/questionnaire/schemas/contact-info.schema";
-import { employmentFieldSchema } from "@/features/questionnaire/schemas/employment.schema";
-import { educationFieldSchema } from "@/features/questionnaire/schemas/education.schema";
-import { workExperienceFieldSchema } from "@/features/questionnaire/schemas/work-experience.schema";
-import { skillsFieldSchema } from "@/features/questionnaire/schemas/skills.schema";
-import { trainingFieldSchema } from "@/features/questionnaire/schemas/training.schema";
-import { additionalInfoFieldSchema } from "@/features/questionnaire/schemas/additional-info.schema";
+} from "@/components/person-forms/schemas/personal-info.schema";
+import { contactInfoFieldSchema } from "@/components/person-forms/schemas/contact-info.schema";
+import { employmentFieldSchema } from "@/components/person-forms/schemas/employment.schema";
+import { educationFieldSchema } from "@/components/person-forms/schemas/education.schema";
+import { workExperienceFieldSchema } from "@/components/person-forms/schemas/work-experience.schema";
+import { skillsFieldSchema } from "@/components/person-forms/schemas/skills.schema";
+import { trainingFieldSchema } from "@/components/person-forms/schemas/training.schema";
+import { additionalInfoFieldSchema } from "@/components/person-forms/schemas/additional-info.schema";
 import { email, mobile } from "@/lib/field-rules";
 import {
     buildValidateSubmitData,
     type SubmitValidationResult,
 } from "@/lib/submit-validation";
 import { requiredText } from "@/lib/zod-primitives";
+import { t } from "@/lib/i18n";
 import { socialInsuranceSubmitSchema } from "./schemas/social-insurance.schema";
 import { dependentsSubmitSchema } from "./schemas/dependents.schema";
 import { documentInquiriesSubmitSchema } from "./schemas/document-inquiries.schema";
@@ -32,7 +33,7 @@ export type SubmitOptions = {
 // personnel code is the one employment field that must survive a completed
 // profile (NOT NULL, unique column), so it is required here at submit time.
 const employeeEmploymentSchema = employmentFieldSchema.extend({
-    personnel_code: requiredText("کد پرسنلی الزامی است.", 50),
+    personnel_code: requiredText(t("employees.validation.personnelCodeRequiredOnSubmit"), 50),
 });
 
 export function buildSubmitSchema(options: SubmitOptions) {
@@ -41,8 +42,8 @@ export function buildSubmitSchema(options: SubmitOptions) {
     );
 
     return z.object({
-        first_name: requiredText("نام الزامی است.", 100),
-        last_name: requiredText("نام خانوادگی الزامی است.", 100),
+        first_name: requiredText(t("employees.validation.firstNameRequiredOnSubmit"), 100),
+        last_name: requiredText(t("employees.validation.lastNameRequiredOnSubmit"), 100),
         // Unlike the CV, the employee's contact info is not OTP-gated, so the
         // email is a plain required field at submit time (structural saves are
         // draft-safe and allow leaving it empty).

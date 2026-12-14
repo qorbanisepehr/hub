@@ -1,38 +1,26 @@
 import { api } from "@/lib/api";
 import { publicApi } from "@/lib/public-api";
 import type { PaginatedResponse, PaginatedListParams } from "@/lib/types";
-import type { GrantPurpose } from "@/lib/grant";
 import type {
     Questionnaire,
     InitQuestionnaireResponse,
     SaveQuestionnaireResponse,
-    RequestAccessResponse,
-    VerifyAccessResponse,
 } from "./types";
 
+// The grant/OTP access trio shared with the CV bank lives in the shared
+// person-forms module; re-exported here so questionnaire pages keep one api
+// entry point.
+export {
+    requestAccess,
+    checkAccess,
+    verifyAccessOtp,
+} from "@/components/person-forms/access-api";
+export type {
+    RequestAccessResponse,
+    VerifyAccessResponse,
+} from "@/components/person-forms/access-api";
+
 const QUESTIONNAIRE_ENTITY = "questionnaire";
-
-export function requestAccess(entity: string, uuid: string) {
-    return publicApi.post<RequestAccessResponse>(
-        `/${entity}/${uuid}/request-access`,
-    );
-}
-
-export function checkAccess(entity: string, uuid: string) {
-    return publicApi.get(`/${entity}/${uuid}/exists`);
-}
-
-export function verifyAccessOtp(
-    entity: string,
-    uuid: string,
-    otp: string,
-    purpose: GrantPurpose = "view",
-) {
-    return publicApi.post<VerifyAccessResponse>(
-        `/${entity}/${uuid}/verify-access-otp`,
-        { otp, purpose },
-    );
-}
 
 export function initQuestionnaire(data: {
     first_name: string;
@@ -82,16 +70,20 @@ export function saveQuestionnaireSection(
 }
 
 export function sendMobileOtp(uuid: string, mobile: string) {
-    return api.post<{ message: string; expires_in: number; code_sent?: boolean }>(
+    // The grant header authorizes contact changes; plain re-verification
+    // of the stored mobile works without it.
+    return publicApi.post<{ message: string; expires_in: number; code_sent?: boolean }>(
         `/questionnaire/${uuid}/send-mobile-otp`,
         { mobile },
+        { grant: { entity: QUESTIONNAIRE_ENTITY, uuid, purpose: "edit" } },
     );
 }
 
 export function sendEmailOtp(uuid: string, email: string) {
-    return api.post<{ message: string; expires_in: number; code_sent?: boolean }>(
+    return publicApi.post<{ message: string; expires_in: number; code_sent?: boolean }>(
         `/questionnaire/${uuid}/send-email-otp`,
         { email },
+        { grant: { entity: QUESTIONNAIRE_ENTITY, uuid, purpose: "edit" } },
     );
 }
 

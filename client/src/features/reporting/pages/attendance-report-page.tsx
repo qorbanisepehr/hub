@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { getRouteApi } from "@tanstack/react-router";
 import {
@@ -20,6 +20,7 @@ import {
 import { ListPageHeader } from "@/components/layout";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { t } from "@/lib/i18n";
 import { Link } from "@tanstack/react-router";
 import {
     useDataTable,
@@ -34,10 +35,10 @@ import type { AttendanceListParams } from "../types";
 const route = getRouteApi("/protected/reports/attendance");
 
 const FRESHNESS_LABELS: Record<string, string> = {
-    live: "زنده",
-    cached: "کش‌شده",
-    snapshot: "اسنپ‌شات",
-    synchronized: "همگام‌شده",
+    live: t("reporting.freshness.live"),
+    cached: t("reporting.freshness.cached"),
+    snapshot: t("reporting.freshness.snapshot"),
+    synchronized: t("reporting.freshness.synchronized"),
 };
 
 /** Local-time `yyyy-MM-dd` (matches what DatePicker emits). */
@@ -48,9 +49,9 @@ function localIso(date: Date): string {
     return `${year}-${month}-${day}`;
 }
 
-/** Default window: the last 7 days (the API caps the range at 92 days). */
-export function defaultFrom(): string {
-    const date = new Date();
+/** Default window start: the last 7 days before `todayIso` (pure). */
+export function defaultFrom(todayIso: string): string {
+    const date = new Date(`${todayIso}T00:00:00`);
     date.setDate(date.getDate() - 6);
     return localIso(date);
 }
@@ -85,11 +86,16 @@ export function AttendanceReportPage() {
 
     const { ensurePageInRange } = url;
 
+    // "Today" is read once per mount: reading the clock during render is
+    // impure (results would drift between renders), and the default window
+    // is only a fallback until the URL carries one.
+    const [todayIso] = useState(() => localIso(new Date()));
+
     // The window is required (historical report): when the URL carries no
     // window yet, default to the last 7 days. The FilterBar's Jalali
     // date pickers write straight into the URL state.
-    const dateFrom = url.activeValue("date_from") ?? defaultFrom();
-    const dateTo = url.activeValue("date_to") ?? localIso(new Date());
+    const dateFrom = url.activeValue("date_from") ?? defaultFrom(todayIso);
+    const dateTo = url.activeValue("date_to") ?? todayIso;
 
     const params: AttendanceListParams = {
         date_from: dateFrom,
@@ -136,39 +142,39 @@ export function AttendanceReportPage() {
             meta={meta}
             isLoading={isLoading}
             isError={isError}
-            title="حضور و غیاب"
-            totalLabel="روز"
+            title={t("reporting.attendanceTitle")}
+            totalLabel={t("reporting.dayUnit")}
             icon={IconCalendarStats}
             header={
                 <div className="flex flex-wrap items-start justify-between gap-3">
                     <ListPageHeader
-                        title="حضور و غیاب"
-                        description="گزارش ورود و خروج شما از سیستم منبع خارجی"
+                        title={t("reporting.attendanceTitle")}
+                        description={t("reporting.attendanceDescription")}
                     />
                     {data && (
                         <FreshnessBadge freshness={String(data.freshness)} />
                     )}
                 </div>
             }
-            searchPlaceholder="جستجو در تاریخ..."
+            searchPlaceholder={t("reporting.attendanceSearchPlaceholder")}
             globalFilter={url.globalFilter}
             onGlobalFilterChange={url.onGlobalFilterChange}
             columnFilters={url.columnFilters}
             onColumnFiltersChange={url.onColumnFiltersChange}
             filterFields={[
-                { id: "date_from", label: "از تاریخ", type: "date" },
-                { id: "date_to", label: "تا تاریخ", type: "date" },
+                { id: "date_from", label: t("reporting.fromDate"), type: "date" },
+                { id: "date_to", label: t("reporting.toDate"), type: "date" },
             ]}
             actions={[
                 {
                     id: "refresh",
-                    label: "تازه‌سازی",
+                    label: t("reporting.refresh"),
                     icon: IconRefresh,
                     onClick: refresh,
                     disabled: isFetching,
                 },
             ]}
-            emptyMessage="برای این بازه سابقه‌ای ثبت نشده است"
+            emptyMessage={t("reporting.attendanceEmpty")}
             emptyAction={
                 noLinkedEmployee ? (
                     <Button
@@ -177,7 +183,7 @@ export function AttendanceReportPage() {
                         nativeButton={false}
                         render={<Link to="/profile" />}
                     >
-                        به حساب شما پروفایل کارمندی متصل نیست
+                        {t("reporting.noLinkedEmployee")}
                     </Button>
                 ) : undefined
             }
@@ -203,17 +209,25 @@ export function AttendanceReportPage() {
                                 items={[
                                     {
                                         icon: IconLogin2,
-                                        label: `ورود ${toPersianTime(record.entry_at)}`,
+                                        label: t("reporting.entryAt", {
+                                            time: toPersianTime(
+                                                record.entry_at,
+                                            ),
+                                        }),
                                     },
                                     {
                                         icon: IconLogout2,
-                                        label: `خروج ${toPersianTime(record.exit_at)}`,
+                                        label: t("reporting.exitAt", {
+                                            time: toPersianTime(
+                                                record.exit_at,
+                                            ),
+                                        }),
                                     },
                                     {
                                         icon: IconClock,
                                         label: record.worked_minutes
                                             ? `${Math.floor(record.worked_minutes / 60).toLocaleString("fa-IR")}:${String(record.worked_minutes % 60).padStart(2, "0")}`
-                                            : "بدون کارکرد",
+                                            : t("reporting.noWorkedTime"),
                                     },
                                 ]}
                             />

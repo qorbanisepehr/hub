@@ -5,6 +5,7 @@ export {
     type PageHeaderAction,
 } from './page-header-actions';
 export { AppBreadcrumb } from './app-breadcrumb';
+export { DocumentTitle } from './document-title';
 export { PageLayout } from './page-layout';
 export { PageSkeleton } from './page-skeleton';
 export { ViewSkeleton } from './view-skeleton';

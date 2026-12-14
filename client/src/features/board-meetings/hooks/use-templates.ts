@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 
 import { exportTemplateKeys } from "@/lib/query-keys";
+import { t } from "@/lib/i18n";
 import { getApiError } from "@/lib/error-utils";
 import {
     deleteTemplate,
@@ -21,8 +22,8 @@ export function inspectionToast(
     kind: "frame" | "detail" | undefined,
 ): string {
     return kind === "frame"
-        ? "سند تولیدی در جای نشان‌داده‌شده نوشته می‌شود."
-        : "فقط نام‌های داخل آن پر می‌شوند و سندی ساخته نمی‌شود.";
+        ? t("boardMeetings.toasts.inspectionFrame")
+        : t("boardMeetings.toasts.inspectionDetail");
 }
 
 /**
@@ -121,7 +122,7 @@ export function useUploadTemplate(domain = "boardmeeting") {
             const inspection = response.data.inspection;
 
             toast.success(
-                `قالب بارگذاری شد — ${inspectionToast(inspection?.kind)}`,
+                `${t("boardMeetings.toasts.templateUploaded")} — ${inspectionToast(inspection?.kind)}`,
             );
         },
         // The server's own reason, verbatim: it knows which part of the archive
@@ -148,7 +149,7 @@ export function useUpdateTemplate(
                 queryKey: exportTemplateKeys.lists(domain),
             });
 
-            toast.success("قالب به‌روزرسانی شد.");
+            toast.success(t("boardMeetings.toasts.templateUpdated"));
         },
         onError: (error) => toast.error(getApiError(error)),
     });
@@ -167,7 +168,7 @@ export function useDeleteTemplate(
                 queryKey: exportTemplateKeys.lists(domain),
             });
 
-            toast.success("قالب حذف شد.");
+            toast.success(t("boardMeetings.toasts.templateDeleted"));
         },
         onError: (error) => toast.error(getApiError(error)),
     });
@@ -201,7 +202,7 @@ export function useReplaceTemplate(
             const inspection = response.data.inspection;
 
             toast.success(
-                `فایل قالب جایگزین شد — ${inspectionToast(inspection?.kind)}`,
+                `${t("boardMeetings.toasts.templateFileReplaced")} — ${inspectionToast(inspection?.kind)}`,
             );
         },
         onError: (error) => toast.error(getApiError(error)),

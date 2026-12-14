@@ -7,9 +7,14 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ErrorPage } from "@/components/layout";
 import { OtpVerificationForm } from "@/components/forms";
 import { onGrantUnauthorized } from "@/lib/public-api";
+import { t } from "@/lib/i18n";
 import { hasGrant, setGrantToken } from "@/lib/grant";
 import type { GrantPurpose } from "@/lib/grant";
-import { checkAccess, requestAccess, verifyAccessOtp } from "@/features/questionnaire/api";
+import {
+    checkAccess,
+    requestAccess,
+    verifyAccessOtp,
+} from "@/components/person-forms/access-api";
 import type { OtpVerifyPayload } from "@/hooks/use-otp-verification";
 
 type AccessGateProps = {
@@ -29,7 +34,7 @@ export function AccessGate({
     uuid,
     purpose,
     children,
-    title = "دسترسی محافظت‌شده",
+    title = t("access.protectedTitle"),
     description,
     cooldownSeconds = 120,
 }: AccessGateProps) {
@@ -97,8 +102,8 @@ export function AccessGate({
     if (status === "error") {
         return (
             <ErrorPage
-                title="خطا در بررسی دسترسی"
-                description="خطایی در بررسی دسترسی رخ داده است. لطفاً بعداً دوباره تلاش کنید."
+                title={t("access.checkErrorTitle")}
+                description={t("access.checkErrorDescription")}
                 homeTo="/"
             />
         );
@@ -138,7 +143,7 @@ export function AccessGate({
                             verifyAccessOtp(entity, uuid, otp, purpose)
                         }
                         onVerified={handleVerified}
-                        label="کد تأیید"
+                        label={t("access.otpLabel")}
                         cooldownSeconds={cooldownSeconds}
                         autoSend
                     />

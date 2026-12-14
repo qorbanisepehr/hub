@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, getRouteApi } from "@tanstack/react-router";
 import {
     IconBriefcase,
@@ -13,13 +12,13 @@ import {
 } from "@tabler/icons-react";
 
 import { Button } from "@/components/ui/button";
+import { useQueryClient } from "@tanstack/react-query";
 import { ExportDialog, type ExportFormat } from "@/components/shared";
 import {
     exportEmployees,
-    fetchEmployeeExportFields,
     fetchEmployeeExportTemplate,
-    fetchEmployees,
 } from "@/features/employees/api";
+import type { EmployeeListParams } from "@/features/employees/api";
 import { employeeColumns } from "@/features/employees/columns";
 import {
     employmentLabels,
@@ -41,7 +40,12 @@ import {
 } from "@/hooks/use-data-table-page";
 import { PERMISSIONS } from "@/lib/permissions";
 import { toPersianDate } from "@/lib/date-format";
+import { t } from "@/lib/i18n";
 import { employeeKeys } from "@/lib/query-keys";
+import {
+    useEmployeeExportFields,
+    useEmployeesList,
+} from "@/features/employees/hooks/use-employees";
 import {
     saveBlobResponse,
     exportDateStamp,
@@ -124,9 +128,9 @@ export function EmployeesPage() {
     const { ensurePageInRange } = url;
 
     const statusFilterOptions = [
-        { label: "فعال", value: "active" },
-        { label: "غیرفعال", value: "inactive" },
-        { label: "تعلیق", value: "suspended" },
+        { label: t("common.active"), value: "active" },
+        { label: t("common.inactive"), value: "inactive" },
+        { label: t("employees.status.suspended"), value: "suspended" },
     ];
 
     const employmentTypeFilterOptions = Object.entries(employmentLabels).map(
@@ -139,15 +143,8 @@ export function EmployeesPage() {
         label: option.label,
     }));
 
-    const { data: exportFields, isLoading: exportFieldsLoading } = useQuery({
-        queryKey: ["employee-export-fields"],
-        queryFn: async () => {
-            const { data } = await fetchEmployeeExportFields();
-            return data.data;
-        },
-        enabled: isExportOpen,
-        staleTime: 5 * 60 * 1000,
-    });
+        const { data: exportFields, isLoading: exportFieldsLoading } =
+        useEmployeeExportFields(isExportOpen);
 
     const activeStatusLabel =
         statusFilterOptions.find((o) => o.value === activeStatus)?.label;
@@ -155,42 +152,26 @@ export function EmployeesPage() {
         (o) => o.value === activeStatusNot,
     )?.label;
     const exportFilterSummary = [
-        url.globalFilter ? `جستجو: ${url.globalFilter}` : null,
-        activeStatusLabel ? `وضعیت: ${activeStatusLabel}` : null,
-        activeStatusNotLabel ? `به‌جز وضعیت: ${activeStatusNotLabel}` : null,
+        url.globalFilter ? t("employees.list.filterSearch", { value: url.globalFilter }) : null,
+        activeStatusLabel ? t("employees.list.filterStatus", { value: activeStatusLabel }) : null,
+        activeStatusNotLabel ? t("employees.list.filterStatusNot", { value: activeStatusNotLabel }) : null,
     ].filter((f): f is string => f !== null);
 
-    const { data, isLoading, isError, isFetching } = useQuery({
-        queryKey: employeeKeys.list({
-            page: url.pagination.pageIndex + 1,
-            per_page: url.pagination.pageSize,
-            sort: url.activeSort?.id,
-            order: url.activeSort?.desc ? "desc" : "asc",
-            filter: url.globalFilter,
-            status: activeStatus,
-            status_not: activeStatusNot,
-            employment_type: activeEmploymentType,
-            gender: activeGender,
-            hire_date_from: activeHireDateFrom,
-            hire_date_to: activeHireDateTo,
-        }),
-        queryFn: async () => {
-            const { data: response } = await fetchEmployees({
-                page: url.pagination.pageIndex + 1,
-                per_page: url.pagination.pageSize,
-                sort: url.activeSort?.id,
-                order: url.activeSort?.desc ? "desc" : "asc",
-                filter: url.globalFilter || undefined,
-                status: activeStatus || undefined,
-                status_not: activeStatusNot || undefined,
-                employment_type: activeEmploymentType || undefined,
-                gender: activeGender || undefined,
-                hire_date_from: activeHireDateFrom || undefined,
-                hire_date_to: activeHireDateTo || undefined,
-            });
-            return response;
-        },
-    });
+        const listParams: EmployeeListParams = {
+        page: url.pagination.pageIndex + 1,
+        per_page: url.pagination.pageSize,
+        sort: url.activeSort?.id,
+        order: url.activeSort?.desc ? "desc" : "asc",
+        filter: url.globalFilter || undefined,
+        status: activeStatus || undefined,
+        status_not: activeStatusNot || undefined,
+        employment_type: activeEmploymentType || undefined,
+        gender: activeGender || undefined,
+        hire_date_from: activeHireDateFrom || undefined,
+        hire_date_to: activeHireDateTo || undefined,
+    };
+
+    const { data, isLoading, isError, isFetching } = useEmployeesList(listParams);
 
     const tableData = data?.data ?? [];
     const meta = data?.meta;
@@ -239,16 +220,16 @@ export function EmployeesPage() {
                 meta={meta}
                 isLoading={isLoading}
                 isError={isError}
-                title="لیست کارمندان"
-                totalLabel="کارمند"
+                title={t("employees.list.title")}
+                totalLabel={t("employees.list.unit")}
                 icon={IconUsers}
                 header={
                     <ListPageHeader
-                        title="کارمندان"
-                        description="مدیریت اطلاعات کارمندان شرکت"
+                        title={t("employees.list.heading")}
+                        description={t("employees.list.headingDescription")}
                         actions={[
                             {
-                                label: "کارمند جدید",
+                                label: t("employees.list.newEmployee"),
                                 icon: <IconPlus className="size-4" />,
                                 href: "/employees/create",
                                 permission: PERMISSIONS.EMPLOYEE_CREATE,
@@ -256,7 +237,7 @@ export function EmployeesPage() {
                         ]}
                     />
                 }
-                searchPlaceholder="جستجوی کارمند..."
+                searchPlaceholder={t("employees.list.searchPlaceholder")}
                 globalFilter={url.globalFilter}
                 onGlobalFilterChange={url.onGlobalFilterChange}
                 columnFilters={url.columnFilters}
@@ -264,45 +245,45 @@ export function EmployeesPage() {
                 filterFields={[
                     {
                         id: "employment_status",
-                        label: "وضعیت اشتغال",
+                        label: t("employees.fields.employmentStatus"),
                         type: "select",
                         options: statusFilterOptions,
                         negatable: true,
                     },
                     {
                         id: "employment_type",
-                        label: "نوع استخدام",
+                        label: t("employees.fields.employmentType"),
                         type: "select",
                         options: employmentTypeFilterOptions,
                     },
                     {
                         id: "gender",
-                        label: "جنسیت",
+                        label: t("employees.fields.gender"),
                         type: "select",
                         options: genderFilterOptions,
                     },
                     {
                         id: "hire_date_from",
-                        label: "از تاریخ استخدام",
+                        label: t("employees.list.hireFrom"),
                         type: "date",
                     },
                     {
                         id: "hire_date_to",
-                        label: "تا تاریخ استخدام",
+                        label: t("employees.list.hireTo"),
                         type: "date",
                     },
                 ]}
                 actions={[
                     {
                         id: "export",
-                        label: "خروجی",
+                        label: t("employees.list.export"),
                         icon: IconDownload,
                         onClick: () => setIsExportOpen(true),
                         permission: PERMISSIONS.EMPLOYEE_EXPORT,
                     },
                     {
                         id: "refresh",
-                        label: "بازخوانی",
+                        label: t("employees.list.refresh"),
                         icon: IconRefresh,
                         onClick: () =>
                             queryClient.invalidateQueries({
@@ -318,7 +299,7 @@ export function EmployeesPage() {
                         nativeButton={false}
                         render={<Link to="/employees/create" />}
                     >
-                        اولین کارمند را ثبت کنید
+                        {t("employees.list.emptyAction")}
                     </Button>
                 }
                 onRetry={() =>
@@ -352,14 +333,14 @@ export function EmployeesPage() {
                                     actions={[
                                         {
                                             icon: <IconEye className="size-4" />,
-                                            label: "مشاهده",
+                                            label: t("employees.list.view"),
                                             href: `/employees/${employee.id}`,
                                         },
                                         {
                                             icon: (
                                                 <IconPencil className="size-4" />
                                             ),
-                                            label: "ویرایش",
+                                            label: t("common.edit"),
                                             href: `/employees/${employee.id}/edit`,
                                             permission:
                                                 PERMISSIONS.EMPLOYEE_UPDATE,
@@ -405,22 +386,22 @@ export function EmployeesPage() {
             <ExportDialog
                 open={isExportOpen}
                 onOpenChange={setIsExportOpen}
-                title="خروجی کارمندان"
-                description="خروجی اکسل، CSV یا سند چاپی (PDF/Word) از پروفایل کارمندان"
+                title={t("employees.list.exportTitle")}
+                description={t("employees.list.exportDescription")}
                 fields={exportFields ?? []}
                 fieldsLoading={exportFieldsLoading}
                 formats={[
-                    { value: "xlsx", label: "اکسل (xlsx)" },
-                    { value: "csv", label: "CSV (سازگار با Excel)" },
-                    { value: "pdf", label: "سند PDF" },
-                    { value: "docx", label: "سند Word" },
+                    { value: "xlsx", label: t("employees.list.exportXlsx") },
+                    { value: "csv", label: t("export.formatCsv") },
+                    { value: "pdf", label: t("employees.list.exportPdf") },
+                    { value: "docx", label: t("employees.list.exportDocx") },
                 ]}
                 activeFilters={exportFilterSummary}
                 showPresentation
                 showDetailSheets
                 onExport={handleExport}
                 onTemplate={downloadEmployeeExportTemplate}
-                successMessage="خروجی کارمندان با موفقیت ایجاد شد."
+                successMessage={t("employees.list.exportSuccess")}
             />
         </>
     );

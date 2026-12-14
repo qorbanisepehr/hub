@@ -113,6 +113,24 @@ function FieldLabel({
   )
 }
 
+/**
+ * Decorative required-field asterisk. Pair it with `aria-required` on the
+ * actual control so screen readers announce requiredness; the mark itself is
+ * hidden from assistive tech to avoid reading «ستاره» aloud.
+ */
+function RequiredMark({ className, ...props }: React.ComponentProps<"span">) {
+  return (
+    <span
+      data-slot="field-required"
+      aria-hidden="true"
+      className={cn("text-destructive me-0.5", className)}
+      {...props}
+    >
+      *
+    </span>
+  )
+}
+
 function FieldTitle({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
@@ -233,4 +251,5 @@ export {
   FieldSet,
   FieldContent,
   FieldTitle,
+  RequiredMark,
 }

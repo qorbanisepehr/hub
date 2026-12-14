@@ -2,6 +2,7 @@ import { type ColumnDef, type StockFeatures } from "@tanstack/react-table";
 import { Badge } from "@/components/ui/badge";
 import { DataTableColumnHeader } from "@/components/data-table";
 import { toPersianDate, toPersianTime } from "@/lib/date-format";
+import { t } from "@/lib/i18n";
 import {
     Tooltip,
     TooltipContent,
@@ -36,7 +37,11 @@ export const unifiedInboxColumns: ColumnDef<
         accessorKey: "status",
         // Not a whitelisted backend sort — header stays a plain title.
         enableSorting: false,
-        header: () => <span className="text-sm font-medium">وضعیت</span>,
+        header: () => (
+            <span className="text-sm font-medium">
+                {t("reporting.fields.status")}
+            </span>
+        ),
         cell: ({ row, column }) => {
             const status = row.original.status;
             const variant: StatusVariant =
@@ -70,56 +75,79 @@ export const unifiedInboxColumns: ColumnDef<
                 </Badge>
             );
         },
-        meta: { displayName: "وضعیت", statusDisplay: "badge" },
+        meta: { displayName: t("reporting.fields.status"), statusDisplay: "badge" },
     },
     {
         accessorKey: "source",
-        header: () => <span className="text-sm font-medium">سامانه</span>,
+        header: () => (
+            <span className="text-sm font-medium">
+                {t("reporting.fields.source")}
+            </span>
+        ),
         cell: ({ row }) => (
             <Badge variant="outline">{sourceLabel(row.original.source)}</Badge>
         ),
-        meta: { displayName: "سامانه" },
+        meta: { displayName: t("reporting.fields.source") },
     },
     {
         id: "sender",
-        header: () => <span className="text-sm font-medium">فرستنده</span>,
+        header: () => (
+            <span className="text-sm font-medium">
+                {t("reporting.fields.sender")}
+            </span>
+        ),
         cell: ({ row }) => <SenderCell item={row.original} />,
-        meta: { displayName: "فرستنده" },
+        meta: { displayName: t("reporting.fields.sender") },
     },
     {
         accessorKey: "document_number",
-        header: () => <span className="text-sm font-medium">شماره مدرک</span>,
+        header: () => (
+            <span className="text-sm font-medium">
+                {t("reporting.fields.documentNumber")}
+            </span>
+        ),
         cell: ({ row }) => (
             <span dir="ltr" className="text-sm font-medium">
                 {row.original.document_number}
             </span>
         ),
-        meta: { displayName: "شماره مدرک" },
+        meta: { displayName: t("reporting.fields.documentNumber") },
     },
     {
         accessorKey: "title",
-        header: () => <span className="text-sm font-medium">عنوان</span>,
+        header: () => (
+            <span className="text-sm font-medium">
+                {t("reporting.fields.title")}
+            </span>
+        ),
         cell: ({ row }) => (
             <span className="block max-w-64 truncate text-sm">
                 {row.original.title}
             </span>
         ),
-        meta: { displayName: "عنوان" },
+        meta: { displayName: t("reporting.fields.title") },
     },
     {
         accessorKey: "document_type",
-        header: () => <span className="text-sm font-medium">نوع مدرک</span>,
+        header: () => (
+            <span className="text-sm font-medium">
+                {t("reporting.fields.documentType")}
+            </span>
+        ),
         cell: ({ row }) => (
             <Badge variant="secondary">
                 {documentTypeLabel(row.original.document_type)}
             </Badge>
         ),
-        meta: { displayName: "نوع مدرک" },
+        meta: { displayName: t("reporting.fields.documentType") },
     },
     {
         accessorKey: "received_at",
         header: ({ column }) => (
-            <DataTableColumnHeader column={column} title="تاریخ دریافت" />
+            <DataTableColumnHeader
+                column={column}
+                title={t("reporting.fields.receivedAt")}
+            />
         ),
         cell: ({ row }) => (
             <span
@@ -130,17 +158,21 @@ export const unifiedInboxColumns: ColumnDef<
                 {toPersianTime(row.original.received_at)}
             </span>
         ),
-        meta: { displayName: "تاریخ دریافت" },
+        meta: { displayName: t("reporting.fields.receivedAt") },
     },
     {
         accessorKey: "cartable_action",
-        header: () => <span className="text-sm font-medium">کارتابل</span>,
+        header: () => (
+            <span className="text-sm font-medium">
+                {t("reporting.fields.cartable")}
+            </span>
+        ),
         cell: ({ row }) => (
             <Badge variant="outline">
                 {CARTABLE_ACTION_LABELS[row.original.cartable_action] ??
                     row.original.cartable_action}
             </Badge>
         ),
-        meta: { displayName: "کارتابل" },
+        meta: { displayName: t("reporting.fields.cartable") },
     },
 ];

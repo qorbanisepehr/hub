@@ -24,10 +24,12 @@ import {
     EMPLOYMENT_TYPE_OPTIONS,
     GENDER_OPTIONS,
     MARITAL_STATUS_OPTIONS,
+    YES_NO_OPTIONS,
+} from "@/components/person-forms/constants";
+import {
     QUESTIONNAIRE_STATUS_BADGE_VARIANTS,
     QUESTIONNAIRE_STATUS_LABELS,
     QUESTIONNAIRE_STATUS_OPTIONS,
-    YES_NO_OPTIONS,
 } from "@/features/questionnaire/constants";
 import {
     useDataTable,
@@ -35,6 +37,7 @@ import {
 } from "@/hooks/use-data-table-page";
 import { toPersianDate } from "@/lib/date-format";
 import { questionnaireKeys } from "@/lib/query-keys";
+import { t } from "@/lib/i18n";
 
 const route = getRouteApi("/protected/questionnaires");
 
@@ -205,16 +208,16 @@ export function QuestionnairesBankPage() {
             meta={meta}
             isLoading={isLoading}
             isError={isError}
-            title="لیست پرسشنامه‌ها"
-            totalLabel="پرسشنامه"
+            title={t("questionnaire.bank.listTitle")}
+            totalLabel={t("questionnaire.bank.unit")}
             icon={IconClipboardText}
             header={
                 <ListPageHeader
-                    title="پرسشنامه‌ها"
-                    description="پرسشنامه‌های داوطلبان در همه وضعیت‌ها (قابل فیلتر بر اساس وضعیت، جنسیت، نوع استخدام و تاریخ)"
+                    title={t("questionnaire.bank.heading")}
+                    description={t("questionnaire.bank.headingDescription")}
                 />
             }
-            searchPlaceholder="جستجوی پرسشنامه..."
+            searchPlaceholder={t("questionnaire.bank.searchPlaceholder")}
             globalFilter={url.globalFilter}
             onGlobalFilterChange={url.onGlobalFilterChange}
             columnFilters={url.columnFilters}
@@ -222,62 +225,62 @@ export function QuestionnairesBankPage() {
             filterFields={[
                 {
                     id: "status",
-                    label: "وضعیت",
+                    label: t("questionnaire.fields.status"),
                     type: "select",
                     options: QUESTIONNAIRE_STATUS_OPTIONS,
                     negatable: true,
                 },
                 {
                     id: "gender",
-                    label: "جنسیت",
+                    label: t("questionnaire.fields.gender"),
                     type: "select",
                     options: GENDER_OPTIONS,
                 },
                 {
                     id: "marital_status",
-                    label: "وضعیت تأهل",
+                    label: t("questionnaire.fields.maritalStatus"),
                     type: "select",
                     options: MARITAL_STATUS_OPTIONS,
                 },
                 {
                     id: "employment_type",
-                    label: "نوع استخدام",
+                    label: t("questionnaire.fields.employmentType"),
                     type: "select",
                     options: EMPLOYMENT_TYPE_OPTIONS,
                 },
                 {
                     id: "currently_employed",
-                    label: "شاغل فعلی",
+                    label: t("questionnaire.bank.currentlyEmployedFilter"),
                     type: "select",
                     options: YES_NO_OPTIONS,
                 },
                 {
                     id: "mobile_verified",
-                    label: "تأیید موبایل",
+                    label: t("questionnaire.bank.mobileVerified"),
                     type: "select",
                     options: YES_NO_OPTIONS,
                 },
                 {
                     id: "email_verified",
-                    label: "تأیید ایمیل",
+                    label: t("questionnaire.bank.emailVerified"),
                     type: "select",
                     options: YES_NO_OPTIONS,
                 },
                 {
                     id: "date_from",
-                    label: "از تاریخ",
+                    label: t("questionnaire.fields.fromDate"),
                     type: "date",
                 },
                 {
                     id: "date_to",
-                    label: "تا تاریخ",
+                    label: t("questionnaire.fields.toDate"),
                     type: "date",
                 },
             ]}
             actions={[
                 {
                     id: "refresh",
-                    label: "بازخوانی",
+                    label: t("questionnaire.bank.refresh"),
                     icon: IconRefresh,
                     onClick: () =>
                         queryClient.invalidateQueries({
@@ -325,7 +328,7 @@ export function QuestionnairesBankPage() {
                                 actions={[
                                     {
                                         icon: <IconEye className="size-4" />,
-                                        label: "مشاهده",
+                                        label: t("questionnaire.fields.view"),
                                         href: `/questionnaires/${questionnaire.id}`,
                                     },
                                 ]}
@@ -336,7 +339,7 @@ export function QuestionnairesBankPage() {
                                     },
                                     {
                                         icon: IconVersions,
-                                        label: `نسخه ${questionnaire.version.toLocaleString("fa-IR")}`,
+                                        label: t("questionnaire.fields.versionBadge", { n: questionnaire.version.toLocaleString("fa-IR") }),
                                     },
                                     {
                                         icon: IconCalendarEvent,

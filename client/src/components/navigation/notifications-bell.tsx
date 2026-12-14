@@ -29,6 +29,7 @@ import { notificationHref } from "@/features/notifications/notification-href";
 import type { AppNotification } from "@/features/notifications/types";
 import { toPersianRelative } from "@/lib/date-format";
 import { cn } from "@/lib/utils";
+import { t } from "@/lib/i18n";
 
 /** Recent notifications shown in the dropdown panel. */
 const RECENT_PAGE_SIZE = 6;
@@ -97,8 +98,10 @@ export function NotificationsBell() {
                         className="relative"
                         aria-label={
                             count > 0
-                                ? `اعلان‌ها (${count.toLocaleString("fa-IR")} خوانده‌نشده)`
-                                : "اعلان‌ها"
+                                ? t("notifications.bell.titleWithUnread", {
+                                      count: count.toLocaleString("fa-IR"),
+                                  })
+                                : t("notifications.title")
                         }
                     />
                 }
@@ -106,7 +109,9 @@ export function NotificationsBell() {
                 <IconBell className="size-5" />
                 {count > 0 ? (
                     <span className="bg-destructive pointer-events-none absolute -top-1 -end-1 grid min-w-4 place-items-center rounded-full px-1 text-[10px] leading-4 text-white tabular-nums">
-                        {count > 99 ? "۹۹+" : count.toLocaleString("fa-IR")}
+                        {count > 99
+                            ? t("notifications.bell.badgeMax")
+                            : count.toLocaleString("fa-IR")}
                     </span>
                 ) : null}
             </DropdownMenuTrigger>
@@ -120,11 +125,13 @@ export function NotificationsBell() {
                     <DropdownMenuLabel className="flex items-center justify-between px-3 py-2.5">
                         <span className="flex items-center gap-1.5">
                             <span className="text-foreground text-sm font-medium">
-                                اعلان‌ها
+                                {t("notifications.title")}
                             </span>
                             {count > 0 && (
                                 <span className="bg-primary/10 text-primary rounded-full px-1.5 text-[11px] font-medium tabular-nums">
-                                    {count.toLocaleString("fa-IR")} جدید
+                                    {t("notifications.bell.newCount", {
+                                        count: count.toLocaleString("fa-IR"),
+                                    })}
                                 </span>
                             )}
                         </span>
@@ -137,8 +144,8 @@ export function NotificationsBell() {
                             >
                                 <IconChecklist className="size-3.5" />
                                 {markAll.isPending
-                                    ? "در حال ثبت…"
-                                    : "خواندن همه"}
+                                    ? t("notifications.bell.marking")
+                                    : t("notifications.readAll")}
                             </button>
                         )}
                     </DropdownMenuLabel>
@@ -163,7 +170,7 @@ export function NotificationsBell() {
                     ) : (
                         <EmptyState
                             icon={IconBellOff}
-                            message="اعلانی ندارید"
+                            message={t("notifications.bell.empty")}
                             variant="compact"
                             className="py-6"
                         />
@@ -178,7 +185,7 @@ export function NotificationsBell() {
                         void navigate({ to: "/notifications" });
                     }}
                 >
-                    مشاهده همه
+                    {t("notifications.bell.viewAll")}
                     <IconChevronLeft className="size-3.5" />
                 </DropdownMenuItem>
             </DropdownMenuContent>
@@ -235,7 +242,9 @@ function NotificationRow({
                         {toPersianRelative(notification.created_at)}
                     </time>
                     {notificationHref(notification) !== null && (
-                        <span className="text-primary/80">· ادامه</span>
+                        <span className="text-primary/80">
+                            · {t("notifications.bell.continue")}
+                        </span>
                     )}
                 </span>
             </span>

@@ -4,6 +4,8 @@ import type {
     AcceptTagMergeResponse,
     AttachTagsPayload,
     AttachTagsResponse,
+    MeetingTagSuggestionResult,
+    NearTagDto,
     TagDto,
     TagListParams,
     TagListResponse,
@@ -24,12 +26,37 @@ export function fetchTagOptions(search?: string, perPage?: number) {
     return api.get<{ data: TagDto[] }>("/tags/options", { params });
 }
 
-export function createTag(payload: { name: string; slug: string }) {
+/**
+ * The near-miss check behind an inline create field and the editor dialog:
+ * which existing tags a name would collide with or sit beside, ranked
+ * worst match first. Read-only — the person writing the tag still decides.
+ */
+export function fetchNearTags(name: string, limit = 5) {
+    return api.get<{ data: NearTagDto[] }>("/tags/near", {
+        params: { name, limit },
+    });
+}
+
+export function createTag(payload: {
+    name: string;
+    slug: string;
+    color?: string | null;
+    description?: string | null;
+}) {
     return api.post<{ data: TagDto }>("/tags", payload);
 }
 
-/** Rename / re-slug — both halves are editable on update. */
-export function updateTag(id: number, payload: { name: string; slug: string }) {
+/** Rename / re-slug — both halves are editable on update. Color and
+ * description are replace semantics: omitted means cleared. */
+export function updateTag(
+    id: number,
+    payload: {
+        name: string;
+        slug: string;
+        color?: string | null;
+        description?: string | null;
+    },
+) {
     return api.put<{ data: TagDto }>(`/tags/${id}`, payload);
 }
 
@@ -68,6 +95,25 @@ export function fetchTagMergeProposal(runId: string) {
 /** Apply the chosen groups: attachments move to the canonical tag, duplicates go. */
 export function acceptTagMerges(payload: AcceptTagMergePayload) {
     return api.post<AcceptTagMergeResponse>("/tags/consolidate/accept", payload);
+}
+
+/**
+ * Start a suggestion run for a meeting (202): the model call happens on a
+ * worker, so this only says the run was accepted — the answer is read back
+ * with `fetchMeetingTagSuggestion` when the run's events say it settled.
+ */
+export function suggestMeetingTags(meetingId: number | string) {
+    return api.post<{ data: { run_id: string } }>("/tags/suggest", {
+        taggable_type: "board-meeting",
+        taggable_id: meetingId,
+    });
+}
+
+/** Read a run's suggestion. A cache read on the server, never a second model call. */
+export function fetchMeetingTagSuggestion(runId: string) {
+    return api.get<{ data: MeetingTagSuggestionResult }>("/tags/suggest", {
+        params: { run_id: runId },
+    });
 }
 
 export function uploadMeetingDocument(meetingId: number | string, formData: FormData) {

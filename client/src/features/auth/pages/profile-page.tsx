@@ -24,6 +24,7 @@ import { PageLayout } from "@/components/layout";
 import { ErrorPage } from "@/components/layout";
 import { PageHeader } from "@/components/layout";
 import { PageSkeleton } from "@/components/layout";
+import { t } from "@/lib/i18n";
 
 export function ProfilePage() {
     const { user, isLoading } = useAuth();
@@ -36,7 +37,7 @@ export function ProfilePage() {
             try {
                 await uploadAvatar(file);
                 await queryClient.invalidateQueries({ queryKey: authKeys.me() });
-                toast.success("عکس پروفایل با موفقیت آپلود شد.");
+                toast.success(t("auth.profile.avatarUploaded"));
             } catch (err) {
                 toast.error(getApiError(err));
             } finally {
@@ -51,7 +52,7 @@ export function ProfilePage() {
         try {
             await deleteAvatar();
             await queryClient.invalidateQueries({ queryKey: authKeys.me() });
-            toast.success("عکس پروفایل حذف شد.");
+            toast.success(t("auth.profile.avatarDeleted"));
         } catch (err) {
             toast.error(getApiError(err));
         } finally {
@@ -66,23 +67,26 @@ export function ProfilePage() {
     if (!user) {
         return (
             <ErrorPage
-                title="خطا در بارگذاری پروفایل"
+                title={t("auth.profile.loadError")}
                 homeTo="/dashboard"
-                homeLabel="بازگشت به داشبورد"
+                homeLabel={t("auth.profile.backToDashboard")}
             />
         );
     }
 
     return (
         <PageLayout>
-            <PageHeader title="حساب کاربری" description="مشاهده و مدیریت اطلاعات پروفایل">
+            <PageHeader
+                title={t("auth.profile.title")}
+                description={t("auth.profile.description")}
+            >
                 <Button
                     variant="outline"
                     nativeButton={false}
                     render={<Link to="/profile/edit" />}
                 >
                     <IconPencil className="size-4" />
-                    ویرایش پروفایل
+                    {t("auth.profile.editButton")}
                 </Button>
             </PageHeader>
 
@@ -105,22 +109,30 @@ export function ProfilePage() {
 
                 <Card>
                     <CardHeader>
-                        <CardTitle>اطلاعات شخصی</CardTitle>
-                        <CardDescription>اطلاعات هویتی حساب کاربری</CardDescription>
+                        <CardTitle>{t("auth.profile.personalInfo")}</CardTitle>
+                        <CardDescription>
+                            {t("auth.profile.personalInfoDescription")}
+                        </CardDescription>
                     </CardHeader>
                     <CardContent className="divide-y">
-                        <SectionRow label="نام" value={user.name} />
                         <SectionRow
-                            label="ایمیل"
+                            label={t("auth.profile.name")}
+                            value={user.name}
+                        />
+                        <SectionRow
+                            label={t("auth.profile.email")}
                             value={<span dir="ltr">{user.email}</span>}
                         />
                         <SectionRow
-                            label="تلفن"
+                            label={t("auth.profile.phone")}
                             value={user.phone ? <span dir="ltr">{user.phone}</span> : "—"}
                         />
-                        <SectionRow label="نام کاربری" value={user.username ?? "—"} />
                         <SectionRow
-                            label="وضعیت"
+                            label={t("auth.profile.username")}
+                            value={user.username ?? "—"}
+                        />
+                        <SectionRow
+                            label={t("auth.profile.status")}
                             value={<ActiveBadge isActive={user.is_active} />}
                         />
                     </CardContent>

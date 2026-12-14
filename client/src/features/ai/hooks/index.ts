@@ -12,3 +12,4 @@ export {
     useUpdateAiModel,
     useUpdateAiProvider,
 } from "./use-ai";
+export { useProviderTestRun } from "./use-provider-test-run";

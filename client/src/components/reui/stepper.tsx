@@ -1,3 +1,16 @@
+/**
+ * Vendored from ReUI (reui.io) — copied into this tree, never installed
+ * from npm. It will never update itself: upstream fixes are hand-ported,
+ * and each port gets a note appended to this block.
+ *
+ * In-tree since: e755f543 (2026-07-22, questionnaire stepper/OTP era).
+ * Upstream version at copy time: not recorded — treat as an untagged
+ * snapshot and diff against a fresh ReUI export before porting.
+ * Known local touches: none recorded on this path; never exhaustively
+ * diffed against upstream.
+ * Fate: stays in-tree — drives the three profile wizards (SectionedProfileWizard shells).
+ */
+
 import * as React from "react"
 
 import { cn } from "@/lib/utils"

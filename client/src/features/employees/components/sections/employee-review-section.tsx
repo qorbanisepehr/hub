@@ -14,24 +14,27 @@ import {
 } from "@/features/employees/constants";
 import { useEmployeeDocuments } from "@/features/employees/hooks/use-employee-documents";
 import { useEmployeeSubmitOptions } from "@/features/employees/hooks/use-employee-submit-options";
+import { t } from "@/lib/i18n";
 import { buildSubmitValidator } from "@/features/employees/validation";
 import {
     groupFieldErrorsBySection,
     validateDocumentRequirements,
 } from "@/lib/validation-helpers";
-import { toPersonalInfoPayload } from "@/features/questionnaire/schemas/personal-info.schema";
-import { toContactInfoPayload } from "@/features/questionnaire/schemas/contact-info.schema";
+import { toPersonalInfoPayload } from "@/components/person-forms/schemas/personal-info.schema";
+import { toContactInfoPayload } from "@/components/person-forms/schemas/contact-info.schema";
 import { toEmploymentPayload } from "@/features/employees/schemas/employment.schema";
 import { toSocialInsurancePayload } from "@/features/employees/schemas/social-insurance.schema";
 import { toDependentsPayload } from "@/features/employees/schemas/dependents.schema";
 import type { DependentRow } from "@/features/employees/schemas/dependents.schema";
-import { DOC_CATEGORY_SLUGS } from "@/features/questionnaire/constants";
+import {
+    DOC_CATEGORY_SLUGS,
+} from "@/components/documents/constants";
 import { useDependentDocsFeedback } from "@/features/employees/hooks/use-dependent-docs-feedback";
 import { useRowDocsFeedback } from "@/features/documents/hooks/use-row-docs-feedback";
 import {
     educationRowLabel,
     EDUCATION_ROW_DOC_CATEGORIES,
-} from "@/features/questionnaire/education-docs";
+} from "@/components/person-forms/education-docs";
 import { PersonalInfoView } from "@/components/section-views/personal-info-view";
 import { ContactInfoView } from "@/components/section-views/contact-info-view";
 import { EmploymentInfoView } from "@/features/employees/components/views/employment-info-view";
@@ -347,7 +350,7 @@ data={sectionValue(values, "work_experience")}
             {hasAnyDoc && (
                 <Card>
                     <CardHeader>
-                        <CardTitle>همه مدارک بارگذاری شده</CardTitle>
+                        <CardTitle>{t("employees.profile.allDocs")}</CardTitle>
                     </CardHeader>
                     <CardContent>
                         <DocumentViewer documents={documents} />

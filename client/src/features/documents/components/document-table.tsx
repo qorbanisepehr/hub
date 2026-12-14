@@ -7,12 +7,13 @@ import {
     type RowSelectionState,
     type StockFeatures,
 } from "@tanstack/react-table";
-import { IconDownload, IconLoader2, IconTrash } from "@tabler/icons-react";
+import { IconDownload } from "@tabler/icons-react";
 
 import { Button } from "@/components/ui/button";
+import { ConfirmDeleteButton } from "@/components/ui/confirm-delete-button";
+import { t } from "@/lib/i18n";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Table, TableHeader, TableBody, TableHead, TableRow, TableCell } from "@/components/ui/table";
-import { ConfirmDeleteActions } from "./confirm-delete-actions";
 import { DocumentFileCell } from "./document-file-cell";
 import { toPersianDate } from "@/lib/date-format";
 import { buildParentPath, getExactCategoryName, getDocFileSizeFormatted, getDocOriginalName } from "@/features/documents/types";
@@ -23,11 +24,8 @@ type DocumentTableProps = {
     categories?: DocumentCategory[];
     onPreview: (doc: Document) => void;
     onDownload: (doc: Document) => void;
-    confirmingDeleteId: number | null;
     deletingIds: Set<number>;
-    onStartDelete: (id: number) => void;
     onConfirmDelete: (id: number) => void;
-    onCancelDelete: () => void;
     selectedIds: number[];
     onSelectionChange: (ids: number[]) => void;
 };
@@ -37,11 +35,8 @@ export function DocumentTable({
     categories,
     onPreview,
     onDownload,
-    confirmingDeleteId,
     deletingIds,
-    onStartDelete,
     onConfirmDelete,
-    onCancelDelete,
     selectedIds,
     onSelectionChange,
 }: DocumentTableProps) {
@@ -93,7 +88,7 @@ export function DocumentTable({
                         onCheckedChange={(value) =>
                             table.toggleAllPageRowsSelected(!!value)
                         }
-                        aria-label="Select all"
+                        aria-label={t("dataTable.selectAllPageRows")}
                     />
                 ),
                 cell: ({ row }) => (
@@ -101,18 +96,18 @@ export function DocumentTable({
                         checked={row.getIsSelected()}
                         onCheckedChange={(value) => row.toggleSelected(!!value)}
                         onClick={(e) => e.stopPropagation()}
-                        aria-label="Select row"
+                        aria-label={t("dataTable.selectRow")}
                     />
                 ),
                 size: 40,
             },
             {
                 accessorKey: "category.name",
-                header: "دسته‌بندی",
+                header: t("documents.fields.category"),
                 cell: ({ row }) => {
                     const exactName = categories
                         ? getExactCategoryName(categories, row.original.document_category_id)
-                        : row.original.category?.name ?? "سایر";
+                        : row.original.category?.name ?? t("documents.otherCategory");
                     const parentPath = categories
                         ? buildParentPath(categories, row.original.document_category_id)
                         : "";
@@ -130,12 +125,12 @@ export function DocumentTable({
             },
             {
                 accessorKey: "structure_name",
-                header: "فایل",
+                header: t("documents.fields.file"),
                 cell: ({ row }) => <DocumentFileCell doc={row.original} />,
             },
             {
                 id: "file_size",
-                header: "اندازه",
+                header: t("documents.fields.size"),
                 cell: ({ row }) => {
                     const formatted = getDocFileSizeFormatted(row.original);
                     const parts = formatted.split(" ");
@@ -153,7 +148,7 @@ export function DocumentTable({
             },
             {
                 accessorKey: "created_at",
-                header: "تاریخ",
+                header: t("documents.fields.date"),
                 cell: ({ row }) => (
                     <span className="text-sm text-muted-foreground whitespace-nowrap">
                         {toPersianDate(row.original.created_at)}
@@ -162,7 +157,7 @@ export function DocumentTable({
             },
             {
                 accessorKey: "uploaded_by",
-                header: "آپلود توسط",
+                header: t("documents.fields.uploadedBy"),
                 cell: ({ row }) => (
                     <span className="text-sm text-muted-foreground">
                         {row.original.uploaded_by ?? "—"}
@@ -175,7 +170,6 @@ export function DocumentTable({
                 cell: ({ row }) => {
                     const doc = row.original;
                     const isDeleting = deletingIds.has(doc.id);
-                    const isConfirming = confirmingDeleteId === doc.id;
 
                     return (
                         <div className="flex items-center justify-end gap-1">
@@ -187,35 +181,19 @@ export function DocumentTable({
                                     onDownload(doc);
                                 }}
                                 disabled={!doc.download_url && !doc.url}
-                                aria-label={`Download ${getDocOriginalName(doc)}`}
+                                aria-label={t("documents.downloadFile", { name: getDocOriginalName(doc) })}
                             >
                                 <IconDownload className="size-3.5" />
                             </Button>
-                            {isConfirming ? (
-                                <ConfirmDeleteActions
-                                    docId={doc.id}
-                                    isPending={isDeleting}
-                                    onConfirm={onConfirmDelete}
-                                    onCancel={onCancelDelete}
-                                />
-                            ) : (
-                                <Button
-                                    variant="ghost"
-                                    size="icon-xs"
-                                    onClick={(e) => {
-                                        e.stopPropagation();
-                                        onStartDelete(doc.id);
-                                    }}
-                                    disabled={isDeleting}
-                                    aria-label={`Delete ${getDocOriginalName(doc)}`}
-                                >
-                                    {isDeleting ? (
-                                        <IconLoader2 className="size-3.5 animate-spin" />
-                                    ) : (
-                                        <IconTrash className="size-3.5" />
-                                    )}
-                                </Button>
-                            )}
+                            <ConfirmDeleteButton
+                                iconOnly
+                                size="icon-xs"
+                                stopPropagation
+                                ariaLabel={t("documents.deleteFile", { name: getDocOriginalName(doc) })}
+                                message={t("documents.deleteConfirmMessage", { name: getDocOriginalName(doc) })}
+                                onConfirm={() => onConfirmDelete(doc.id)}
+                                isPending={isDeleting}
+                            />
                         </div>
                     );
                 },
@@ -223,12 +201,9 @@ export function DocumentTable({
         ],
         [
             categories,
-            confirmingDeleteId,
             deletingIds,
             onDownload,
-            onStartDelete,
             onConfirmDelete,
-            onCancelDelete,
         ],
     );
 

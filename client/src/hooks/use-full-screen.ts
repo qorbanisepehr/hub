@@ -27,7 +27,7 @@ export function useFullscreen<T extends HTMLElement>(
         try {
             await el.requestFullscreen();
         } catch (error) {
-            console.error("خطا در ورود به حالت تمام‌صفحه:", error);
+            console.error("Failed to enter full-screen mode:", error);
         }
     }, [ref]);
 

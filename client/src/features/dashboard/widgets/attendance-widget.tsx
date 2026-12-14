@@ -14,6 +14,7 @@ import {
 import { Skeleton } from "@/components/ui/skeleton";
 import { EmptyState } from "@/components/layout";
 import { toPersianDate, toPersianTime } from "@/lib/date-format";
+import { t } from "@/lib/i18n";
 import { PERMISSIONS } from "@/lib/permissions";
 import { usePermission } from "@/features/auth";
 import { useAttendanceReport } from "@/features/reporting/hooks";
@@ -69,17 +70,17 @@ export function AttendanceWidget() {
         data.metadata.reason === "no_linked_employee";
 
     return (
-        <Card>
+        <Card className="h-full">
             <CardHeader className="flex-row items-center justify-between">
                 <CardTitle className="flex items-center gap-2">
                     <IconCalendarStats className="size-5" />
-                    حضور و غیاب
+                    {t("dashboard.nav.attendance")}
                 </CardTitle>
                 <Link
                     to="/reports/attendance"
                     className="flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
                 >
-                    گزارش کامل
+                    {t("dashboard.fullReport")}
                     <IconArrowLeft className="size-4" />
                 </Link>
             </CardHeader>
@@ -93,21 +94,21 @@ export function AttendanceWidget() {
                 ) : noLinkedEmployee ? (
                     <EmptyState
                         icon={IconCalendarStats}
-                        message="به حساب شما پروفایل کارمندی متصل نیست"
+                        message={t("reporting.noLinkedEmployee")}
                     />
                 ) : records.length === 0 ? (
                     <EmptyState
                         icon={IconCalendarStats}
-                        message="برای این بازه سابقه‌ای ثبت نشده است"
+                        message={t("reporting.attendanceEmpty")}
                     />
                 ) : (
                     <Table>
                         <TableHeader>
                             <TableRow>
-                                <TableHead>تاریخ</TableHead>
-                                <TableHead>ورود</TableHead>
-                                <TableHead>خروج</TableHead>
-                                <TableHead>کارکرد</TableHead>
+                                <TableHead>{t("reporting.fields.date")}</TableHead>
+                                <TableHead>{t("reporting.fields.entry")}</TableHead>
+                                <TableHead>{t("reporting.fields.exit")}</TableHead>
+                                <TableHead>{t("reporting.fields.worked")}</TableHead>
                             </TableRow>
                         </TableHeader>
                         <TableBody>

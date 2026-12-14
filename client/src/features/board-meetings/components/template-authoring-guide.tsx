@@ -18,6 +18,7 @@ import {
     CardTitle,
 } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { t } from "@/lib/i18n";
 import { CopyButton } from "@/components/ui/copy-button";
 import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -71,15 +72,15 @@ export function TemplateAuthoringGuide({ format }: { format?: string }) {
             <TabsList className="w-full justify-start sm:w-fit">
                 <TabsTrigger value="tester">
                     <IconCheck className="size-4" />
-                    بررسی
+                    {t("boardMeetings.guide.tabs.test")}
                 </TabsTrigger>
                 <TabsTrigger value="shapes">
                     <IconInfoCircle className="size-4" />
-                    شکل‌ها
+                    {t("boardMeetings.guide.tabs.shapes")}
                 </TabsTrigger>
                 <TabsTrigger value="names">
                     <IconBraces className="size-4" />
-                    نام‌ها
+                    {t("boardMeetings.guide.tabs.names")}
                 </TabsTrigger>
             </TabsList>
 
@@ -137,18 +138,17 @@ function TemplateTester({
     const placeholder =
         format === "json"
             ? `{\n  "title": "${open}title${close}",\n  "meeting": ${open}content${close}\n}`
-            : `مثلا:\n${open}held_on${close}  /  ${open}held_on@jalali${close}\n${open}#attendee${close}\n${open}attendee.name${close}\n${open}/attendee${close}\n${open}«|tag.name|» ${close}`;
+            : `${t("boardMeetings.guide.placeholderLead")}:\n${open}held_on${close}  /  ${open}held_on@jalali${close}\n${open}#attendee${close}\n${open}attendee.name${close}\n${open}/attendee${close}\n${open}«|tag.name|» ${close}`;
 
     return (
         <Card>
             <CardHeader>
                 <CardTitle className="flex items-center gap-2">
                     <IconCheck className="flex size-5 text-emerald-600" />
-                    قالب خود را اینجا بچسبانید
+                    {t("boardMeetings.guide.testerTitle")}
                 </CardTitle>
                 <CardDescription>
-                    هرچه بنویسید همین‌جا بررسی می‌شود — بدون اینکه چیزی ذخیره شود و
-                    بدون اینکه به جلسه‌ای نیاز باشد. نامی که شناخته نشود قرمز می‌شود.
+                    {t("boardMeetings.guide.testerDescription")}
                 </CardDescription>
             </CardHeader>
 
@@ -164,12 +164,12 @@ function TemplateTester({
 
                 {text.trim() === "" ? (
                     <p className="text-xs text-muted-foreground">
-                        خالی است — هرچه بنویسید بررسی می‌شود.
+                        {t("boardMeetings.guide.testerEmpty")}
                     </p>
                 ) : issues.length === 0 ? (
                     <p className="flex items-center gap-1.5 text-sm text-emerald-700">
                         <IconCheck className="size-4" />
-                        همهٔ نام‌ها شناخته شدند.
+                        {t("boardMeetings.guide.testerValid")}
                     </p>
                 ) : (
                     <IssueList issues={issues} open={open} close={close} />
@@ -209,7 +209,7 @@ function IssueList({
 
                     {issue.suggestion && (
                         <p className="mt-1 text-xs text-muted-foreground">
-                            شاید:{" "}
+                            {t("boardMeetings.guide.testerSuggestion")}{" "}
                             <code dir="ltr" className="font-medium">
                                 {issue.suggestion}
                             </code>
@@ -241,49 +241,51 @@ function SyntaxGuide({ syntax }: { syntax: { open: string; close: string } }) {
             <CardHeader>
                 <CardTitle className="flex items-center gap-2">
                     <IconInfoCircle className="size-5" />
-                    چهار شکل، با یک نشانه
+                    {t("boardMeetings.guide.shapesTitle")}
                 </CardTitle>
                 <CardDescription>
-                    همه از یک نشانه می‌آیند. آنچه میان دو نشانه بنویسید به تعداد
-                    رکورد تکرار می‌شود، و شکل خروجی از همان بستگی دارد — نه از خودِ
-                    نشانه.
+                    {t("boardMeetings.guide.shapesDescription")}
                 </CardDescription>
             </CardHeader>
 
             <CardContent className="grid gap-3">
                 <Shape
                     icon={<IconLayoutRows className="size-4" />}
-                    title="سطر جدول"
-                    note="نشانه‌ها داخل یک سطر جدول بنشینند؛ آن سطر به تعداد رکورد تکرار می‌شود."
+                    title={t("boardMeetings.guide.shapeTableTitle")}
+                    note={t("boardMeetings.guide.shapeTableNote")}
                     lines={[group, value, groupEnd]}
                 />
 
                 <Shape
                     icon={<IconList className="size-4" />}
-                    title="فهرست گلوله‌ای"
-                    note="یک بند فهرست‌دار در Word بنویسید و آن را میان دو نشانه بگذارید؛ گلوله را خود Word می‌کشد."
+                    title={t("boardMeetings.guide.shapeBulletsTitle")}
+                    note={t("boardMeetings.guide.shapeBulletsNote")}
                     lines={[group, value, groupEnd]}
                 />
 
                 <Shape
                     icon={<IconNumber className="size-4" />}
-                    title="فهرست شماره‌دار"
-                    note="مانند قبلی، با بند شماره‌دار. شماره‌ها را Word می‌گذارد، پس با حذف یک بند خودش جابه‌جا می‌شوند."
+                    title={t("boardMeetings.guide.shapeNumbersTitle")}
+                    note={t("boardMeetings.guide.shapeNumbersNote")}
                     lines={[group, value, groupEnd]}
                 />
 
                 <Shape
                     icon={<IconBraces className="size-4" />}
-                    title="درون یک جمله"
-                    note="وقتی فهرست داخل جمله می‌خواهید، نشانه‌ها را بردارید و جداکننده را بعد از خط عمودی بگذارید."
+                    title={t("boardMeetings.guide.shapeInlineTitle")}
+                    note={t("boardMeetings.guide.shapeInlineNote")}
                     lines={[`${open}attendee.name|؛ ${close}`]}
                 />
 
                 <Shape
                     icon={<IconBraces className="size-4" />}
-                    title="با نشانه‌گذاری دور هر مورد"
-                    note="جداکننده میانِ موارد می‌نشیند و نمی‌تواند بگوید یک مورد کجا تمام شد — این شکل هر مورد را جدا می‌کند. دو بخش بیرونی هرچه می‌خواهید بنویسید؛ اگر خالی باشند همان جداکنندهٔ ساده است."
-                    lines={[`${open}«|tag.name|» ${close}   →   «بودجه» «مالی»`]}
+                    title={t("boardMeetings.guide.shapeWrappedTitle")}
+                    note={t("boardMeetings.guide.shapeWrappedNote")}
+                    lines={[
+                        `${open}«|tag.name|» ${close}   →   ${t(
+                            "boardMeetings.guide.shapeWrappedExample",
+                        )}`,
+                    ]}
                 />
             </CardContent>
         </Card>
@@ -371,12 +373,10 @@ function PlaceholderCatalogue({
             <CardHeader>
                 <CardTitle className="flex items-center gap-2">
                     <IconBraces className="size-5" />
-                    همهٔ نام‌ها، یک‌جا
+                    {t("boardMeetings.guide.namesTitle")}
                 </CardTitle>
                 <CardDescription>
-                    هر نام یک بار، و کنارش آنچه می‌تواند بکند. نامی که در فایل نباشد
-                    دست‌نخورده چاپ می‌شود، پس غلط املایی در خروجی می‌بینید — و در
-                    جعبهٔ بالا زودتر پیدایش می‌کنید.
+                    {t("boardMeetings.guide.namesDescription")}
                 </CardDescription>
             </CardHeader>
 
@@ -388,16 +388,16 @@ function PlaceholderCatalogue({
                             value={filter}
                             onChange={(event) => setFilter(event.target.value)}
                             className="w-56 pl-8"
-                            placeholder="جست‌وجوی نام یا برچسب"
+                            placeholder={t("boardMeetings.guide.namesSearchPlaceholder")}
                         />
                     </div>
 
                     {(
                         [
-                            ["all", "همه"],
-                            ["single", "تکی"],
-                            ["repeat", "تکرارشونده"],
-                            ["list", "فهرست"],
+                            ["all", t("boardMeetings.guide.kinds.all")],
+                            ["single", t("boardMeetings.guide.kinds.single")],
+                            ["repeat", t("boardMeetings.guide.kinds.repeat")],
+                            ["list", t("boardMeetings.guide.kinds.list")],
                         ] as const
                     ).map(([key, label]) => (
                         <Buttonish
@@ -439,9 +439,12 @@ function PlaceholderCatalogue({
                             </span>
 
                             <Badge variant={badgeVariant(row.kind)}>
-                                {row.kind === "single" && "تکی"}
-                                {row.kind === "repeat" && "تکرارشونده"}
-                                {row.kind === "list" && "فهرست"}
+                                {row.kind === "single" &&
+                                    t("boardMeetings.guide.kinds.single")}
+                                {row.kind === "repeat" &&
+                                    t("boardMeetings.guide.kinds.repeat")}
+                                {row.kind === "list" &&
+                                    t("boardMeetings.guide.kinds.list")}
                             </Badge>
 
                             {row.isDate && (
@@ -460,7 +463,7 @@ function PlaceholderCatalogue({
 
                     {shown.length === 0 && (
                         <li className="py-6 text-center text-sm text-muted-foreground">
-                            نامی با این نشانه پیدا نشد.
+                            {t("boardMeetings.guide.nameNotFound")}
                         </li>
                     )}
                 </ul>

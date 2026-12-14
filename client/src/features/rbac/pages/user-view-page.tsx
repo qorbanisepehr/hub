@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { useParams } from "@tanstack/react-router";
-import { useQuery } from "@tanstack/react-query";
 import {
     IconPencil,
     IconMasksTheater,
@@ -17,7 +16,8 @@ import {
 } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
-import { fetchUser } from "@/features/rbac/api";
+import { t } from "@/lib/i18n";
+import { useUser } from "@/features/rbac/hooks/use-users";
 import { getApiError } from "@/lib/error-utils";
 import { RoleBadge } from "@/features/rbac/components/role-badge";
 import { UserRoleManager } from "@/features/rbac/components/user-role-manager";
@@ -31,7 +31,6 @@ import { SectionRow } from "@/components/shared/section-row";
 import { PageLayout } from "@/components/layout";
 import { ErrorPage } from "@/components/layout";
 import { PageHeader } from "@/components/layout";
-import { userKeys } from "@/lib/query-keys";
 
 export function UserViewPage() {
     const { userId } = useParams({ from: "/protected/users/$userId" });
@@ -43,13 +42,7 @@ export function UserViewPage() {
         isError,
         error,
         refetch,
-    } = useQuery({
-        queryKey: userKeys.detail(Number(userId)),
-        queryFn: async () => {
-            const { data } = await fetchUser(Number(userId));
-            return data.data;
-        },
-    });
+    } = useUser(Number(userId));
 
     if (isLoading) {
         return <ViewSkeleton leftRows={4} rightRows={2} />;
@@ -63,7 +56,7 @@ export function UserViewPage() {
                 status={status}
                 title={getApiError(error) ?? undefined}
                 homeTo="/users"
-                homeLabel="بازگشت به لیست"
+                homeLabel={t("rbac.shared.backToList")}
             />
         );
     }
@@ -72,9 +65,9 @@ export function UserViewPage() {
         return (
             <ErrorPage
                 status={404}
-                title="کاربر مورد نظر یافت نشد"
+                title={t("rbac.users.notFound")}
                 homeTo="/users"
-                homeLabel="بازگشت به لیست"
+                homeLabel={t("rbac.shared.backToList")}
             />
         );
     }
@@ -89,13 +82,13 @@ export function UserViewPage() {
                 backTo="/users"
                 actions={[
                     {
-                        label: "ویرایش",
+                        label: t("common.edit"),
                         icon: <IconPencil className="size-4" />,
                         href: `/users/${user.id}/edit`,
                         permission: [PERMISSIONS.USER_UPDATE],
                     },
                     {
-                        label: "مدیریت نقش‌ها",
+                        label: t("rbac.users.manageRoles"),
                         icon: <IconMasksTheater className="size-4" />,
                         onClick: () => setRolesOpen(true),
                         permission: PERMISSIONS.USER_ASSIGN_ROLES,
@@ -117,30 +110,28 @@ export function UserViewPage() {
                                 <CardTitle>{displayName}</CardTitle>
                                 <div className="flex items-center gap-2">
                                     {user.employee && (
-                                        <Badge variant="outline">
-                                            کارمند
-                                        </Badge>
+                                        <Badge variant="outline">{t("rbac.users.employeeBadge")}</Badge>
                                     )}
                                     <ActiveBadge isActive={user.is_active} />
                                 </div>
                             </div>
                         </div>
-                        <CardDescription>اطلاعات هویتی کاربر</CardDescription>
+                        <CardDescription>{t("rbac.users.identityDescription")}</CardDescription>
                     </CardHeader>
                     <CardContent className="divide-y">
-                        <SectionRow label="نام" value={displayName} />
+                        <SectionRow label={t("rbac.fields.name")} value={displayName} />
                         {user.employee?.personnel_code && (
                             <SectionRow
-                                label="کد پرسنلی"
+                                label={t("rbac.fields.personnelCode")}
                                 value={<span dir="ltr">{user.employee.personnel_code}</span>}
                             />
                         )}
                         <SectionRow
-                            label="ایمیل"
+                            label={t("rbac.fields.email")}
                             value={<span dir="ltr">{user.email}</span>}
                         />
-                        <SectionRow label="تلفن" value={user.phone ?? "—"} />
-                        <SectionRow label="نام کاربری" value={user.username ?? "—"} />
+                        <SectionRow label={t("rbac.fields.phone")} value={user.phone ?? "—"} />
+                        <SectionRow label={t("rbac.fields.username")} value={user.username ?? "—"} />
                     </CardContent>
                 </Card>
 
@@ -148,9 +139,9 @@ export function UserViewPage() {
                     <CardHeader>
                         <CardTitle className="flex items-center gap-2">
                             <IconMasksTheater className="size-5" />
-                            نقش‌ها
+                            {t("rbac.fields.roles")}
                         </CardTitle>
-                        <CardDescription>نقش‌های تخصیص داده شده</CardDescription>
+                        <CardDescription>{t("rbac.users.rolesCardDescription")}</CardDescription>
                     </CardHeader>
                     <CardContent>
                         {user.roles?.length ? (
@@ -167,7 +158,7 @@ export function UserViewPage() {
                         ) : (
                             <EmptyState
                                 icon={IconMasksTheater}
-                                message="هیچ نقشی تخصیص داده نشده است"
+                                message={t("rbac.shared.noRoleAssigned")}
                                 variant="compact"
                             />
                         )}
@@ -179,10 +170,10 @@ export function UserViewPage() {
                 <CardHeader>
                     <CardTitle className="flex items-center gap-2">
                         <IconShieldCheck className="size-5" />
-                        مجوزهای مؤثر
+                        {t("rbac.effectivePermissions.title")}
                     </CardTitle>
                     <CardDescription>
-                        دسترسی‌های نهایی نقش فعال کاربر
+                        {t("rbac.effectivePermissions.description")}
                     </CardDescription>
                 </CardHeader>
                 <CardContent>
@@ -193,8 +184,8 @@ export function UserViewPage() {
             <ResponsiveDialog
                 open={rolesOpen}
                 onOpenChange={setRolesOpen}
-                title="مدیریت نقش کاربر"
-                description={`تخصیص و مدیریت نقش‌های ${displayName}`}
+                title={t("rbac.users.manageRolesTitle")}
+                description={t("rbac.users.manageRolesDialogDescription", { name: displayName })}
             >
                 <UserRoleManager
                     userId={user.id}

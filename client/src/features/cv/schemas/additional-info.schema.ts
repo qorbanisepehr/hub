@@ -1,16 +1,19 @@
 import { z } from "zod";
 
+import { t } from "@/lib/i18n";
 import { requiredText, text } from "@/lib/zod-primitives";
 import {
     optionEnumOptional,
     type OptionSource,
 } from "@/features/form-options/schema";
-import { DISABLED_PHYSICAL_CONDITIONS } from "@/features/questionnaire/constants";
+import {
+    DISABLED_PHYSICAL_CONDITIONS,
+} from "@/components/person-forms/constants";
 
 export const referenceSchema = z.object({
-    full_name: requiredText("نام و نام خانوادگی الزامی است.", 100),
-    relationship: requiredText("رابطه الزامی است.", 50),
-    workplace_phone: requiredText("تلفن محل کار الزامی است.", 15),
+    full_name: requiredText(t("cv.validation.fullNameRequired"), 100),
+    relationship: requiredText(t("cv.validation.relationshipRequired"), 50),
+    workplace_phone: requiredText(t("cv.validation.workplacePhoneRequired"), 15),
 });
 
 export type ReferenceFormData = z.infer<typeof referenceSchema>;
@@ -31,7 +34,7 @@ export const additionalInfoFieldSchema = z
         ) {
             ctx.addIssue({
                 code: z.ZodIssueCode.custom,
-                message: "نوع معلولیت الزامی است.",
+                message: t("cv.validation.disabilityTypeRequired"),
                 path: ["disability_type"],
             });
         }
@@ -40,8 +43,8 @@ export const additionalInfoFieldSchema = z
 export type AdditionalInfoFormData = z.infer<typeof additionalInfoFieldSchema>;
 
 export const fieldSchemas = {
-    hobbies: text(1000, "حداکثر ۱۰۰۰ کاراکتر."),
-    strengths_and_improvements: text(1000, "حداکثر ۱۰۰۰ کاراکتر."),
+    hobbies: text(1000, t("cv.validation.maxChars1000")),
+    strengths_and_improvements: text(1000, t("cv.validation.maxChars1000")),
     references: z.array(referenceSchema).optional(),
     reference_item: referenceSchema,
 } as const;
@@ -59,11 +62,11 @@ export type AdditionalInfoOptions = {
 export function buildAdditionalInfoSchemas(options: AdditionalInfoOptions) {
     const physicalCondition = optionEnumOptional(
         options.physical_condition,
-        "وضعیت جسمانی انتخاب‌شده معتبر نیست.",
+        t("cv.validation.physicalConditionInvalid"),
     );
     const disabilityType = optionEnumOptional(
         options.disability_type,
-        "نوع معلولیت انتخاب‌شده معتبر نیست.",
+        t("cv.validation.disabilityTypeInvalid"),
     );
 
     return {

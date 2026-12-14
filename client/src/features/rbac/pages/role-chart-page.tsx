@@ -10,6 +10,7 @@ import {
     IconUsers,
 } from "@tabler/icons-react";
 import { PageLayout, PageHeader } from "@/components/layout";
+import { t } from "@/lib/i18n";
 import { useRoleChart } from "@/features/rbac/hooks/use-roles";
 import { RoleOrgChart } from "@/features/rbac/components/org-chart";
 import { Button } from "@/components/ui/button";
@@ -30,8 +31,8 @@ export function RoleChartPage() {
     return (
         <PageLayout>
             <PageHeader
-                title="نقشه سازمانی نقش‌ها"
-                description="ساختار سلسله‌مراتبی و روابط ماتریسی بین نقش‌ها"
+                title={t("rbac.chart.title")}
+                description={t("rbac.chart.description")}
             >
                 <div className="flex flex-wrap items-center gap-2">
                     <div className="flex items-center gap-1 rounded-lg border bg-background p-1 shadow-sm">
@@ -42,7 +43,7 @@ export function RoleChartPage() {
                             className="gap-1.5"
                         >
                             <IconUsers className="size-3.5" />
-                            کاربران
+                            {t("rbac.chart.usersView")}
                         </Button>
                         <Button
                             variant={viewMode === "roles" ? "default" : "ghost"}
@@ -51,7 +52,7 @@ export function RoleChartPage() {
                             className="gap-1.5"
                         >
                             <IconHierarchy2 className="size-3.5" />
-                            فقط نقش‌ها
+                            {t("rbac.chart.rolesOnlyView")}
                         </Button>
                     </div>
                     <div className="flex items-center gap-1 rounded-lg border bg-background p-1 shadow-sm">
@@ -59,19 +60,19 @@ export function RoleChartPage() {
                             [
                                 {
                                     value: "all",
-                                    label: "همه",
+                                    label: t("rbac.shared.all"),
                                     icon: <IconUsers className="size-3.5" />,
                                 },
                                 {
                                     value: "with",
-                                    label: "دارای کاربر",
+                                    label: t("rbac.chart.withUsers"),
                                     icon: (
                                         <IconUserCheck className="size-3.5" />
                                     ),
                                 },
                                 {
                                     value: "without",
-                                    label: "بدون کاربر",
+                                    label: t("rbac.chart.noUser"),
                                     icon: <IconUserOff className="size-3.5" />,
                                 },
                             ] as const
@@ -97,19 +98,19 @@ export function RoleChartPage() {
                             [
                                 {
                                     value: "all",
-                                    label: "همه",
+                                    label: t("rbac.shared.all"),
                                     icon: <IconCheck className="size-3.5" />,
                                 },
                                 {
                                     value: "active",
-                                    label: "فعال",
+                                    label: t("common.active"),
                                     icon: (
                                         <IconCircleCheck className="size-3.5" />
                                     ),
                                 },
                                 {
                                     value: "inactive",
-                                    label: "غیرفعال",
+                                    label: t("common.inactive"),
                                     icon: <IconBan className="size-3.5" />,
                                 },
                             ] as const
@@ -135,7 +136,7 @@ export function RoleChartPage() {
                         onClick={() => setExportOpen(true)}
                     >
                         <IconDownload className="size-4" />
-                        خروجی
+                        {t("rbac.chart.exportAction")}
                     </Button>
                 </div>
             </PageHeader>

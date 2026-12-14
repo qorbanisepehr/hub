@@ -1,17 +1,14 @@
 /** Labels/variants for the unified inbox (کارتابل) vocabulary. */
 
-import {
-    Icon,
-    IconMail,
-    IconMailCheck,
-    IconMailOpened,
-} from "@tabler/icons-react";
+import { Icon, IconMail, IconMailCheck, IconMailOpened } from "@tabler/icons-react";
+
+import { t } from "@/lib/i18n";
 
 /** Known source keys; unknown keys fall back to the raw key. */
 export const SOURCE_LABELS: Record<string, string> = {
-    automation: "اتوماسیون اداری",
-    rahkaran: "راهکاران",
-    bizagi: "بیزاجی",
+    automation: t("reporting.sources.automation"),
+    rahkaran: t("reporting.sources.rahkaran"),
+    bizagi: t("reporting.sources.bizagi"),
 };
 
 export const ALL_SOURCES = Object.keys(SOURCE_LABELS);
@@ -22,9 +19,9 @@ export function sourceLabel(key: string): string {
 
 /** Unified cartable buckets (mirrors the external mappers' translation). */
 export const CARTABLE_ACTION_LABELS: Record<string, string> = {
-    action_required: "جهت اقدام",
-    signature: "جهت امضا",
-    information: "جهت اطلاع",
+    action_required: t("reporting.cartableActions.actionRequired"),
+    signature: t("reporting.cartableActions.signature"),
+    information: t("reporting.cartableActions.information"),
 };
 
 export type StatusVariant = "secondary" | "default" | "success";
@@ -33,9 +30,21 @@ export const STATUS_CONFIG: Record<
     string,
     { label: string; variant: StatusVariant; icon: Icon }
 > = {
-    unseen: { label: "دیده نشده", variant: "default", icon: IconMail },
-    seen: { label: "دیده شده", variant: "secondary", icon: IconMailOpened },
-    done: { label: "انجام شده", variant: "success", icon: IconMailCheck },
+    unseen: {
+        label: t("reporting.status.unseen"),
+        variant: "default",
+        icon: IconMail,
+    },
+    seen: {
+        label: t("reporting.status.seen"),
+        variant: "secondary",
+        icon: IconMailOpened,
+    },
+    done: {
+        label: t("reporting.status.done"),
+        variant: "success",
+        icon: IconMailCheck,
+    },
 };
 
 /** Label for a status key, falling back to the raw key when unknown. */
@@ -50,9 +59,9 @@ export function statusIcon(key: string): Icon {
 
 /** Known unified document types; the list grows as real drivers arrive. */
 export const DOCUMENT_TYPE_LABELS: Record<string, string> = {
-    letter: "نامه",
-    request: "درخواست",
-    task: "تسک",
+    letter: t("reporting.documentTypes.letter"),
+    request: t("reporting.documentTypes.request"),
+    task: t("reporting.documentTypes.task"),
 };
 
 export const DOCUMENT_TYPES = Object.keys(DOCUMENT_TYPE_LABELS);

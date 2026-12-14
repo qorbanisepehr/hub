@@ -8,6 +8,7 @@ import type {
     FilterQuery,
 } from "@/components/reui/filters/filters-types";
 import { toPersianDate } from "@/lib/date-format";
+import { t } from "@/lib/i18n";
 import {
     columnFiltersToQuery,
     columnFiltersEqual,
@@ -67,14 +68,14 @@ export function TableFilterBar({
                     ...(field.type === "date"
                         ? ({
                               editor: FilterDateEditor,
-                              placeholder: "انتخاب تاریخ",
+                              placeholder: t("dataTable.datePlaceholder"),
                               valueText: ({ value }) => {
                                   const raw = Array.isArray(value)
                                       ? value[0]
                                       : value;
                                   return typeof raw === "string" && raw
                                       ? toPersianDate(new Date(raw))
-                                      : "انتخاب تاریخ";
+                                      : t("dataTable.datePlaceholder");
                               },
                           } as Partial<FilterField>)
                         : {}),
@@ -93,8 +94,9 @@ export function TableFilterBar({
 
     useEffect(() => {
         if (columnFiltersEqual(columnFilters, lastWrittenRef.current)) return;
-        setQuery(columnFiltersToQuery(columnFilters, fields, query));
-        // eslint-disable-next-line react-hooks/exhaustive-deps
+        // Functional update keeps `query` out of the closure (and the dep
+        // list) while still merging with the freshest query at commit time.
+        setQuery((prev) => columnFiltersToQuery(columnFilters, fields, prev));
     }, [columnFilters, fields]);
 
     return (

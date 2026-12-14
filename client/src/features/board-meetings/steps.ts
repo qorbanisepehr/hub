@@ -1,3 +1,5 @@
+import { t } from "@/lib/i18n";
+
 /**
  * The summary run's step vocabulary, and this feature's copy of it.
  *
@@ -13,11 +15,11 @@
  * narration that skips a phase looks like a run that jumped a step.
  */
 export const SUMMARY_STEP_LABELS: Readonly<Record<string, string>> = {
-    preparing: "در حال آماده‌سازی درخواست",
-    prompting: "در حال نوشتن دستور به مدل",
-    calling_model: "مدل در حال پاسخ دادن است",
-    parsing: "در حال بررسی پاسخ مدل",
-    storing: "در حال ثبت نتیجه روی جلسه",
+    preparing: t("boardMeetings.run.steps.active.preparing"),
+    prompting: t("boardMeetings.run.steps.active.prompting"),
+    calling_model: t("boardMeetings.run.steps.active.callingModel"),
+    parsing: t("boardMeetings.run.steps.active.parsing"),
+    storing: t("boardMeetings.run.steps.active.storing"),
 };
 
 /** One step's Persian label, falling back to the key it was given. */
@@ -34,11 +36,11 @@ export function summaryStepLabel(step: string): string {
  * the trail read as a list of statuses rather than of things that happened.
  */
 export const SUMMARY_STEP_DONE_LABELS: Readonly<Record<string, string>> = {
-    preparing: "درخواست آماده شد",
-    prompting: "دستور مدل نوشته شد",
-    calling_model: "پاسخ مدل رسید",
-    parsing: "پاسخ بررسی شد",
-    storing: "نتیجه روی جلسه ثبت شد",
+    preparing: t("boardMeetings.run.steps.done.preparing"),
+    prompting: t("boardMeetings.run.steps.done.prompting"),
+    calling_model: t("boardMeetings.run.steps.done.callingModel"),
+    parsing: t("boardMeetings.run.steps.done.parsing"),
+    storing: t("boardMeetings.run.steps.done.storing"),
 };
 
 export function summaryStepDoneLabel(step: string): string {
@@ -53,12 +55,11 @@ export function summaryStepDoneLabel(step: string): string {
  * slow model is the thing in front of them.
  */
 export const SUMMARY_STEP_HINTS: Readonly<Record<string, string>> = {
-    preparing: "صورتجلسه و تنظیمات خوانده می‌شود؛ اتصالی به مدل هنوز باز نشده است.",
-    prompting: "درخواست به ارائه‌دهنده فرستاده می‌شود.",
-    calling_model:
-        "پاسخ مدل معمولاً چند ده ثانیه طول می‌کشد؛ چیزی از دست نمی‌رود اگر این برگه را ببندید.",
-    parsing: "پاسخ مدل به بخش‌های خلاصه تبدیل می‌شود.",
-    storing: "خلاصه در حال ذخیره است؛ نتیجه به‌صورت پیشنهاد ثبت می‌شود.",
+    preparing: t("boardMeetings.run.steps.hints.preparing"),
+    prompting: t("boardMeetings.run.steps.hints.prompting"),
+    calling_model: t("boardMeetings.run.steps.hints.callingModel"),
+    parsing: t("boardMeetings.run.steps.hints.parsing"),
+    storing: t("boardMeetings.run.steps.hints.storing"),
 };
 
 export function summaryStepHint(step: string): string | null {

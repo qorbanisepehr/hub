@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { t } from "@/lib/i18n";
 
 const insuranceDependentRowSchema = z.object({
     first_name: z.string().max(100).or(z.literal("")).default(""),
@@ -39,9 +40,9 @@ export const supplementaryInsuranceSubmitSchema =
                 }
             };
 
-            require("first_name", "نام بیمه‌شده الزامی است.");
-            require("last_name", "نام خانوادگی بیمه‌شده الزامی است.");
-            require("relationship", "نسبت بیمه‌شده الزامی است.");
+            require("first_name", t("employees.validation.insuredFirstNameRequired"));
+            require("last_name", t("employees.validation.insuredLastNameRequired"));
+            require("relationship", t("employees.validation.insuredRelationshipRequired"));
         });
     });
 

@@ -16,12 +16,12 @@ import {
     IconShield,
     IconTag,
     IconUsers,
-    IconCalendarStats,
     IconGavel,
     IconRobot,
 } from "@tabler/icons-react";
 
 import { PERMISSIONS } from "@/lib/permissions";
+import { t } from "@/lib/i18n";
 
 export interface NavItem {
     title: string;
@@ -39,46 +39,50 @@ export interface NavItem {
  * always agree on section names and paths.
  */
 export const NAV_ITEMS: NavItem[] = [
-    { title: "داشبورد", url: "/dashboard", icon: <IconDashboard /> },
+    { title: t("common.dashboard"), url: "/dashboard", icon: <IconDashboard /> },
     {
-        title: "کارمندان",
+        title: t("dashboard.nav.employees"),
         url: "/employees",
         icon: <IconIdBadge2 />,
         permission: PERMISSIONS.EMPLOYEE_LIST,
     },
     {
-        title: "کاربران",
+        title: t("dashboard.nav.users"),
         url: "/users",
         icon: <IconUsers />,
         permission: PERMISSIONS.USER_VIEW,
     },
     {
-        title: "نقش‌ها",
+        title: t("dashboard.nav.roles"),
         icon: <IconMasksTheater />,
         permission: PERMISSIONS.ROLE_VIEW,
         children: [
-            { title: "فهرست نقش‌ها", url: "/roles", icon: <IconListDetails /> },
             {
-                title: "نقشه سازمانی",
+                title: t("dashboard.nav.rolesList"),
+                url: "/roles",
+                icon: <IconListDetails />,
+            },
+            {
+                title: t("dashboard.nav.orgChart"),
                 url: "/roles/chart",
                 icon: <IconHierarchy2 />,
             },
         ],
     },
     {
-        title: "بانک رزومه",
+        title: t("dashboard.nav.cvBank"),
         url: "/cvs",
         icon: <IconFileCv />,
         permission: PERMISSIONS.CV_VIEW,
     },
     {
-        title: "پرسشنامه‌ها",
+        title: t("dashboard.nav.questionnaires"),
         url: "/questionnaires",
         icon: <IconClipboardText />,
         permission: PERMISSIONS.QUESTIONNAIRE_VIEW,
     },
     {
-        title: "تنظیمات",
+        title: t("dashboard.nav.settings"),
         icon: <IconSettings />,
         permission: [
             PERMISSIONS.DOCUMENT_CATEGORY_VIEW,
@@ -95,37 +99,37 @@ export const NAV_ITEMS: NavItem[] = [
         ],
         children: [
             {
-                title: "برندینگ",
+                title: t("dashboard.nav.branding"),
                 url: "/settings/branding",
                 icon: <IconPalette />,
                 permission: [PERMISSIONS.BRANDING_VIEW, PERMISSIONS.BRANDING_MANAGE],
             },
             {
-                title: "مجوزها",
+                title: t("dashboard.nav.permissions"),
                 url: "/settings/permissions",
                 icon: <IconShield />,
                 permission: [PERMISSIONS.DOCUMENT_CATEGORY_VIEW, PERMISSIONS.DOCUMENT_CATEGORY_MANAGE],
             },
             {
-                title: "گزینه‌های فرم",
+                title: t("dashboard.nav.formOptions"),
                 url: "/settings/form-options",
                 icon: <IconListDetails />,
                 permission: [PERMISSIONS.FORM_OPTIONS_VIEW, PERMISSIONS.FORM_OPTIONS_MANAGE],
             },
             {
-                title: "ورود اطلاعات",
+                title: t("dashboard.nav.imports"),
                 url: "/settings/imports",
                 icon: <IconFileImport />,
                 permission: PERMISSIONS.EMPLOYEE_IMPORT,
             },
             {
-                title: "برچسب‌ها",
+                title: t("dashboard.nav.tags"),
                 url: "/settings/tags",
                 icon: <IconTag />,
                 permission: [PERMISSIONS.TAG_VIEW, PERMISSIONS.TAG_MANAGE],
             },
             {
-                title: "هوش مصنوعی",
+                title: t("dashboard.nav.ai"),
                 url: "/settings/ai",
                 icon: <IconRobot />,
                 permission: [PERMISSIONS.AI_PROVIDER_VIEW, PERMISSIONS.AI_PROVIDER_MANAGE],
@@ -134,7 +138,7 @@ export const NAV_ITEMS: NavItem[] = [
                 // Beside AI rather than under a document heading: this is a
                 // cross-domain setting like the AI registry, not part of the
                 // board-meeting feature it happens to be used by first.
-                title: "قالب خروجی",
+                title: t("dashboard.nav.exportTemplates"),
                 url: "/settings/templates",
                 icon: <IconFileText />,
                 permission: [
@@ -145,25 +149,25 @@ export const NAV_ITEMS: NavItem[] = [
         ],
     },
     {
-        title: "لاگ فعالیت",
+        title: t("dashboard.nav.auditLog"),
         url: "/audit",
         icon: <IconClipboardList />,
         permission: PERMISSIONS.AUDIT_VIEW,
     },
+    // The attendance report stays out of the menu on purpose: it renders
+    // the fake Rahkaran gateway (a presentation mockup), so pointing daily
+    // users at it would advertise a feature that does not exist yet. The
+    // route, its permission and its breadcrumb remain — the page stays
+    // reachable by URL for demos, and it rejoins this list once a real
+    // attendance integration is chosen.
     {
-        title: "حضور و غیاب",
-        url: "/reports/attendance",
-        icon: <IconCalendarStats />,
-        permission: PERMISSIONS.REPORT_ATTENDANCE_VIEW,
-    },
-    {
-        title: "کارتابل",
+        title: t("dashboard.nav.cartable"),
         url: "/reports/unified-inbox",
         icon: <IconInbox />,
         permission: PERMISSIONS.REPORT_UNIFIED_INBOX_VIEW,
     },
     {
-        title: "جلسات هیئت مدیره",
+        title: t("dashboard.nav.boardMeetings"),
         url: "/board-meetings",
         icon: <IconGavel />,
         permission: PERMISSIONS.BOARD_MEETING_VIEW,

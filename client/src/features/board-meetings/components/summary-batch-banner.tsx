@@ -8,6 +8,7 @@ import {
     AlertTitle,
 } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import { t } from "@/lib/i18n";
 import { Spinner } from "@/components/ui/spinner";
 import { useCan } from "@/features/auth";
 import { PERMISSIONS } from "@/lib/permissions";
@@ -67,14 +68,14 @@ export function SummaryBatchBanner() {
         <Alert variant="default">
             <IconRobot />
 
-            <AlertTitle>تولید خلاصه در جریان است</AlertTitle>
+            <AlertTitle>{t("boardMeetings.batch.title")}</AlertTitle>
 
             <AlertAction>
                 <Button
                     size="icon-xs"
                     disabled={isStopping}
                     onClick={() => void stopAll()}
-                    aria-label="توقف اجرا"
+                    aria-label={t("boardMeetings.run.stop")}
                     className="me-1"
                 >
                     {isStopping ? (
@@ -86,9 +87,9 @@ export function SummaryBatchBanner() {
             </AlertAction>
 
             <AlertDescription>
-                {remaining.toLocaleString("fa-IR")} جلسه در انتظار اجرا است. با
-                توقف، اجراهای باقی‌مانده پیش از آنکه مدل فراخوانی شود کنار
-                گذاشته می‌شوند.
+                {t("boardMeetings.batch.description", {
+                    count: remaining.toLocaleString("fa-IR"),
+                })}
             </AlertDescription>
         </Alert>
     );

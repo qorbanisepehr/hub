@@ -13,6 +13,7 @@ import {
 } from "@/components/ui/avatar";
 import { cn } from "@/lib/utils";
 import { getUserDisplayName } from "@/lib/user-display";
+import { t } from "@/lib/i18n";
 import type { RoleChartRole } from "@/features/rbac/types";
 import { getInitials, stopPropagation } from "./utils";
 import { NodeToolbarActions } from "./node-toolbar-actions";
@@ -98,7 +99,7 @@ export default function CustomNode({ data, selected }: NodeProps<RoleNode>) {
                                     : "border-border bg-muted text-muted-foreground",
                             )}
                         >
-                            {role.is_active ? "فعال" : "غیرفعال"}
+                            {role.is_active ? t("common.active") : t("common.inactive")}
                         </span>
                         <div className="flex items-center gap-1.5 text-[10px] text-muted-foreground">
                             <span className="inline-flex items-center gap-1">
@@ -107,7 +108,9 @@ export default function CustomNode({ data, selected }: NodeProps<RoleNode>) {
                             </span>
                             {matrixManagerCount > 0 && (
                                 <span className="inline-flex items-center gap-1 rounded border border-dashed px-1 py-0.5 text-[10px]">
-                                    {matrixManagerCount} مدیر ماتریسی
+                                    {t("rbac.chart.matrixManagerCount", {
+                                        n: matrixManagerCount,
+                                    })}
                                 </span>
                             )}
                         </div>
@@ -151,7 +154,13 @@ export default function CustomNode({ data, selected }: NodeProps<RoleNode>) {
                                 collapsed && "rotate-180",
                             )}
                         />
-                        <span>{collapsed ? `نمایش زیرمجموعه (${childCount})` : "جمع‌کردن"}</span>
+                        <span>
+                            {collapsed
+                                ? t("rbac.chart.showChildren", {
+                                      n: childCount,
+                                  })
+                                : t("rbac.chart.collapse")}
+                        </span>
                     </div>
                 )}
             </div>
