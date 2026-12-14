@@ -2,13 +2,13 @@
 
 use App\Domains\BoardMeeting\Enums\SummaryWriteMode;
 use App\Domains\BoardMeeting\Events\MeetingSummaryGenerated;
+use App\Domains\BoardMeeting\Listeners\NotifySummaryRequesterOfRun;
 use App\Domains\BoardMeeting\Models\BoardMeeting;
 use App\Domains\BoardMeeting\Notifications\BoardmeetingSummaryBatchFinishedNotification;
 use App\Domains\BoardMeeting\Notifications\BoardmeetingSummaryFailedNotification;
 use App\Domains\BoardMeeting\Notifications\BoardmeetingSummaryReadyNotification;
 use App\Domains\BoardMeeting\Services\MeetingSummaryBatchTracker;
 use App\Domains\BoardMeeting\Value\MeetingSummary;
-use App\Domains\Notification\Listeners\NotifySummaryRequesterOfRun;
 use App\Domains\Notification\Support\NotificationType;
 use Illuminate\Contracts\Events\ShouldHandleEventsAfterCommit;
 use Illuminate\Support\Facades\Event;

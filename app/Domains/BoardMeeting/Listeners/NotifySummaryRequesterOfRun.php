@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Domains\Notification\Listeners;
+namespace App\Domains\BoardMeeting\Listeners;
 
 use App\Domains\BoardMeeting\Events\MeetingSummaryGenerated;
 use App\Domains\BoardMeeting\Notifications\BoardmeetingSummaryBatchFinishedNotification;

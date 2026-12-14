@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Domains\Notification\Mail;
+namespace App\Domains\Questionnaire\Mail;
 
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;

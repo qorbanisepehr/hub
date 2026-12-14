@@ -3,7 +3,7 @@
 use App\Domains\Authorization\Models\Permission;
 use App\Domains\Authorization\Models\PermissionGroup;
 use App\Domains\Authorization\Models\Role;
-use App\Domains\Notification\Listeners\NotifyQuestionnaireViewers;
+use App\Domains\Questionnaire\Listeners\NotifyQuestionnaireViewers;
 use App\Domains\Questionnaire\Events\QuestionnaireSubmitted;
 use App\Domains\Questionnaire\Models\Questionnaire;
 use App\Domains\Questionnaire\Notifications\QuestionnaireSubmittedNotification;

@@ -2,7 +2,7 @@
 
 use App\Domains\Auth\Events\LoginFailed;
 use App\Domains\Auth\Notifications\AuthLoginFailedNotification;
-use App\Domains\Notification\Listeners\NotifyAccountOwnerOfFailedLogin;
+use App\Domains\Auth\Listeners\NotifyAccountOwnerOfFailedLogin;
 use App\Domains\Notification\Support\NotificationType;
 use App\Models\User;
 use Illuminate\Contracts\Events\ShouldHandleEventsAfterCommit;

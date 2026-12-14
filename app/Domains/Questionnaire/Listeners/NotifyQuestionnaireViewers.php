@@ -1,11 +1,11 @@
 <?php
 
-namespace App\Domains\Notification\Listeners;
+namespace App\Domains\Questionnaire\Listeners;
 
-use App\Domains\Notification\Mail\QuestionnaireSubmittedMail;
-use App\Domains\Notification\Services\QuestionnaireSubmittedRecipientResolver;
 use App\Domains\Questionnaire\Events\QuestionnaireSubmitted;
+use App\Domains\Questionnaire\Mail\QuestionnaireSubmittedMail;
 use App\Domains\Questionnaire\Notifications\QuestionnaireSubmittedNotification;
+use App\Domains\Questionnaire\Services\QuestionnaireSubmittedRecipients;
 use App\Models\User;
 use Illuminate\Contracts\Events\ShouldHandleEventsAfterCommit;
 use Illuminate\Support\Facades\Mail;
@@ -23,12 +23,12 @@ use Illuminate\Support\Facades\Notification;
 final class NotifyQuestionnaireViewers implements ShouldHandleEventsAfterCommit
 {
     public function __construct(
-        private readonly QuestionnaireSubmittedRecipientResolver $resolver,
+        private readonly QuestionnaireSubmittedRecipients $recipients,
     ) {}
 
     public function handle(QuestionnaireSubmitted $event): void
     {
-        $recipients = $this->resolver->resolve($event);
+        $recipients = $this->recipients->resolve();
 
         if ($recipients->isEmpty()) {
             return;

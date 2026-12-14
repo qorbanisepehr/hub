@@ -1,10 +1,10 @@
 <?php
 
-namespace App\Domains\Notification\Listeners;
+namespace App\Domains\Auth\Listeners;
 
 use App\Domains\Auth\Events\LoginFailed;
 use App\Domains\Auth\Notifications\AuthLoginFailedNotification;
-use App\Domains\Notification\Services\AuthLoginFailedRecipientResolver;
+use App\Domains\Auth\Services\LoginFailedRecipients;
 use Illuminate\Contracts\Events\ShouldHandleEventsAfterCommit;
 use Illuminate\Support\Facades\Notification;
 
@@ -25,12 +25,12 @@ use Illuminate\Support\Facades\Notification;
 final class NotifyAccountOwnerOfFailedLogin implements ShouldHandleEventsAfterCommit
 {
     public function __construct(
-        private readonly AuthLoginFailedRecipientResolver $resolver,
+        private readonly LoginFailedRecipients $recipients,
     ) {}
 
     public function handle(LoginFailed $event): void
     {
-        $recipients = $this->resolver->resolve($event);
+        $recipients = $this->recipients->resolve($event);
 
         if ($recipients->isEmpty()) {
             return;

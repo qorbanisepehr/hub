@@ -1,42 +1,41 @@
 <?php
 
-namespace App\Domains\Notification\Services;
+namespace App\Domains\Authorization\Services;
 
 use App\Domains\Authorization\Enums\AccessRuleEffect;
 use App\Domains\Authorization\Models\AccessRule;
 use App\Domains\Authorization\Models\Permission;
 use App\Domains\Authorization\Models\Role;
-use App\Domains\Questionnaire\Events\QuestionnaireSubmitted;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 
 /**
- * Resolves who should receive questionnaire.submitted notifications.
+ * The users who effectively hold a permission, as the engine evaluates it.
  *
- * Eligibility mirrors the Authorization engine's list-level semantics (see
- * AuthorizationEngine::rulesFor): a user qualifies when their active role's
- * inherited chain contains an active allow rule for `questionnaire.view` and
- * no deny rule overrides it (§41 — recipients must respect Authorization, so
- * notifications can never become an information-leak channel).
+ * Eligibility mirrors AuthorizationEngine::rulesFor: a user qualifies when
+ * their active role's inherited chain contains an active allow rule and no
+ * deny rule overrides it. The engine answers this for one actor; an audience
+ * needs the answer for everybody, so the question lives here rather than in
+ * whichever domain happens to be sending something.
  */
-final class QuestionnaireSubmittedRecipientResolver
+final class PermissionAudience
 {
     /**
      * @return Collection<int, User>
      */
-    public function resolve(QuestionnaireSubmitted $event): Collection
+    public function usersWith(string $permission): Collection
     {
-        $permission = Permission::query()
-            ->where('name', 'questionnaire.view')
+        $permissionId = Permission::query()
+            ->where('name', $permission)
             ->where('is_active', true)
-            ->first();
+            ->value('id');
 
-        if ($permission === null) {
+        if ($permissionId === null) {
             return collect();
         }
 
-        $grantingRoleIds = $this->grantingRoleIds($permission->id);
+        $grantingRoleIds = $this->grantingRoleIds($permissionId);
 
         if ($grantingRoleIds === []) {
             return collect();
@@ -95,7 +94,7 @@ final class QuestionnaireSubmittedRecipientResolver
         }
 
         // Pre-load the whole (small) role tree once; walk parent pointers in
-        // memory instead of one query per role (avoids N+1, §74).
+        // memory instead of one query per role (avoids N+1, 74).
         $parents = Role::query()->pluck('parent_id', 'id')->all();
 
         $granting = [];

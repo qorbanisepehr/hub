@@ -17,10 +17,12 @@ uses(TestCase::class);
  * naming and Authorization-aware recipient resolution.
  *
  * Three things are therefore violations:
- *   1. the Notification domain owning content (a Notifications/ folder there);
+ *   1. the Notification domain owning content (a Notifications/, Listeners/,
+ *      Mail/ or Services/ folder there);
  *   2. one domain's notifications depending on another domain's notifications;
- *   3. the mechanism depending on content at all - it subscribes to business
- *      events, never to a domain's notification classes.
+ *   3. the mechanism importing a business domain at all - it exposes the
+ *      contract and the channels; the owning domain's own Listener turns its
+ *      event into a dispatch.
  */
 
 /**
@@ -85,8 +87,14 @@ function sampleNotification(string $class): InAppNotification
     return new $class(...$arguments);
 }
 
-test('the Notification domain owns no notification content of its own', function () {
-    expect(glob(app_path('Domains/Notification/Notifications')))->toBe([]);
+test('the Notification domain owns no content of its own', function () {
+    $content = [];
+
+    foreach (['Notifications', 'Listeners', 'Mail', 'Services'] as $folder) {
+        $content = [...$content, ...(glob(app_path('Domains/Notification/'.$folder)) ?: [])];
+    }
+
+    expect($content)->toBe([]);
 });
 
 // Declared at file scope like the other arch tests, so Pest counts the
@@ -99,12 +107,11 @@ arch("Questionnaire notifications never depend on another domain's notifications
     ->expect('App\Domains\Questionnaire\Notifications')
     ->not->toUse(['App\Domains\Auth\Notifications']);
 
-// The mechanism must stay ignorant of content: contracts, channels, services
-// and support know nothing about any domain's notification classes. The one
-// sanctioned bridge is Listeners - it turns a business event into a dispatch
-// and owns the channel-selection policy (rule 11), so that is where the two
-// halves meet.
-foreach (['Contracts', 'Channels', 'Services', 'Support'] as $mechanism) {
+// The mechanism must stay ignorant of content: contracts, channels and support
+// know nothing about any domain's notification classes, and there is no
+// Listener left here to bridge them - each domain owns the listener that turns
+// its event into a dispatch (rule 11 meets content where the content lives).
+foreach (['Contracts', 'Channels', 'Support'] as $mechanism) {
     arch("the Notification {$mechanism} never reaches into a domain notification class")
         ->expect('App\Domains\Notification\\'.$mechanism)
         ->not->toUse([
@@ -112,6 +119,33 @@ foreach (['Contracts', 'Channels', 'Services', 'Support'] as $mechanism) {
             'App\Domains\Questionnaire\Notifications',
         ]);
 }
+
+/*
+ * Knowing a domain's notification class is not the same as knowing its
+ * business: the mechanism must not import an event, a model, a service or a
+ * permission name either. Recipient policy belongs to the owning domain
+ * (Authorization for "who holds a permission", Questionnaire/Auth for whose
+ * audience it is), so a business import here is a leak the class-name rule
+ * above cannot see.
+ */
+test('the Notification mechanism never imports a business domain', function () {
+    $offenders = [];
+
+    foreach (['Contracts', 'Channels', 'Support'] as $mechanism) {
+        foreach (glob(app_path('Domains/Notification/'.$mechanism.'/*.php')) ?: [] as $file) {
+            // Single-quoted PHP: each pair of backslashes is one literal one.
+            preg_match_all('/^use App\\\\Domains\\\\([A-Za-z]+)\\\\/m', (string) file_get_contents($file), $matches);
+
+            foreach ($matches[1] as $domain) {
+                if ($domain !== 'Notification') {
+                    $offenders[] = basename($file).' uses App\\Domains\\'.$domain;
+                }
+            }
+        }
+    }
+
+    expect($offenders)->toBe([]);
+});
 
 test('every notification class satisfies the published in-app contract', function () {
     $classes = discoveredNotificationClasses();

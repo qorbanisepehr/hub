@@ -1,7 +1,7 @@
 <?php
 
-use App\Domains\Notification\Listeners\NotifyQuestionnaireViewers;
-use App\Domains\Notification\Mail\QuestionnaireSubmittedMail;
+use App\Domains\Questionnaire\Listeners\NotifyQuestionnaireViewers;
+use App\Domains\Questionnaire\Mail\QuestionnaireSubmittedMail;
 use App\Domains\Questionnaire\Events\QuestionnaireSubmitted;
 use App\Domains\Questionnaire\Models\Questionnaire;
 use Illuminate\Contracts\Queue\ShouldQueue;
