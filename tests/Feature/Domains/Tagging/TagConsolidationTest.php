@@ -74,6 +74,21 @@ describe('POST /api/tags/consolidate', function () {
                 && $job->runId === $response->json('data.run_id'),
         );
     });
+
+    it('queues every press instead of handing back a run nobody starts', function () {
+        // The run used to be `ShouldBeUnique`: a second press was skipped by
+        // the lock while the response still named a fresh run id, so the
+        // client waited on events that could never arrive. Each press is its
+        // own run now.
+        Queue::fake();
+
+        $user = createUserWithPermissions(['tag.manage']);
+
+        actingAs($user)->postJson('/api/tags/consolidate')->assertStatus(202);
+        actingAs($user)->postJson('/api/tags/consolidate')->assertStatus(202);
+
+        Queue::assertPushed(ProposeTagMergesJob::class, 2);
+    });
 });
 
 /*
@@ -128,16 +143,21 @@ describe('GET /api/tags/consolidate', function () {
             ->assertJsonPath('data.state', RunState::Queued->value);
     });
 
-    it('reads back a failed run as its state, without touching the model', function () {
+    it('reads back a failed run as its state and reason, without touching the model', function () {
         Cache::put(TagConsolidationController::cacheKey('run-failed'), [
             'state' => RunState::Failed->value,
             'reason' => 'timed_out',
+            'message' => 'پاسخ مدل دیر رسید.',
         ], 3600);
 
         actingAs(createUserWithPermissions(['tag.manage']))
             ->getJson('/api/tags/consolidate?run_id=run-failed')
             ->assertStatus(202)
-            ->assertJsonPath('data.state', RunState::Failed->value);
+            ->assertJsonPath('data.state', RunState::Failed->value)
+            // A client that polls instead of listening needs the same reason
+            // and sentence the event would have carried.
+            ->assertJsonPath('data.reason', 'timed_out')
+            ->assertJsonPath('data.message', 'پاسخ مدل دیر رسید.');
 
         TagConsolidationAgent::assertNeverPrompted();
     });

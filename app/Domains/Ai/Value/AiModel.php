@@ -47,6 +47,30 @@ final readonly class AiModel
     }
 
     /**
+     * Whether this model can serve every capability an agent requires.
+     *
+     * An empty capability list means the administrator has not said; refusing
+     * on that would make every existing row unusable. Only a model that has
+     * been described and is missing something is refused.
+     *
+     * @param  list<AiCapability>  $required
+     */
+    public function supports(array $required): bool
+    {
+        if ($this->capabilities === []) {
+            return true;
+        }
+
+        foreach ($required as $capability) {
+            if (! in_array($capability, $this->capabilities, true)) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /**
      * @return array{label: ?string, capabilities: list<string>, is_active: bool}
      */
     public function toArray(): array

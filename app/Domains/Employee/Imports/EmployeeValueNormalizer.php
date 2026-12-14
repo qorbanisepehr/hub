@@ -2,7 +2,7 @@
 
 namespace App\Domains\Employee\Imports;
 
-use App\Domains\Employee\Exports\EmployeeExporter;
+use App\Domains\Employee\Exports\EmployeeExportLabels;
 use App\Domains\FormOptions\Services\FormOptionService;
 use App\Support\Imports\Contract\NormalizesValues;
 use App\Support\PersianText;
@@ -56,7 +56,7 @@ final class EmployeeValueNormalizer implements NormalizesValues
         // Option columns: label → stable value via the group map. The
         // service folds both sides, so any Unicode variant of the label
         // (Arabic ي/ك, ZWNJ, decomposed NFC) matches.
-        $group = EmployeeExporter::OPTION_GROUPS[$columnKey] ?? null;
+        $group = EmployeeExportLabels::OPTION_GROUPS[$columnKey] ?? null;
 
         if ($group !== null) {
             $resolved = $this->formOptions->labelToValue($group, $folded);

@@ -3,14 +3,15 @@
 namespace App\Domains\Questionnaire\Controllers;
 
 use App\Contracts\Authorization;
+use App\Domains\Auth\Concerns\InitiatesCandidate;
+use App\Domains\Auth\Concerns\OtpResponder;
+use App\Domains\Auth\Requests\Candidate\SubmitSectionRequest;
+use App\Domains\Auth\Services\GrantResolver;
+use App\Domains\Auth\Services\OtpService;
+use App\Domains\Auth\Services\SessionGrantStore;
 use App\Domains\Questionnaire\Models\Questionnaire;
 use App\Domains\Questionnaire\Resources\QuestionnaireResource;
 use App\Domains\Questionnaire\Services\QuestionnaireService;
-use App\Http\Concerns\InitiatesCandidate;
-use App\Http\Requests\Candidate\SubmitSectionRequest;
-use App\Http\Responses\OtpResponder;
-use App\Services\OtpService;
-use App\Services\SessionGrantStore;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
@@ -25,6 +26,7 @@ class QuestionnaireController extends Controller
         private OtpService $otpService,
         private Authorization $authorization,
         private SessionGrantStore $sessionGrants,
+        private GrantResolver $grantResolver,
     ) {}
 
     protected function candidateType(): string

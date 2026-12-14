@@ -27,7 +27,16 @@ final readonly class Attendee
         public bool $isPresent = true,
     ) {}
 
-    /** @param array<string, mixed> $data */
+    /**
+     * An omitted `is_present` records presence — the contract PUT has
+     * asserted since the export lifecycle and the manual POST shares
+     * ("validated exactly like PUT"). The client never depends on it:
+     * every attendance row it sends carries the flag, so the default
+     * only speaks for API-only callers. The import's حاضرین-list
+     * semantics live on the constructor default, not here.
+     *
+     * @param array<string, mixed> $data
+     */
     public static function fromArray(array $data): self
     {
         return new self(

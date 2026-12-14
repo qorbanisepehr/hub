@@ -119,12 +119,21 @@ class EmployeeService extends SectionService
      */
     public function create(array $baseData, array $sections = []): Employee
     {
-        $employee = Employee::create($baseData);
+        $employee = DB::transaction(function () use ($baseData, $sections): Employee {
+            $employee = Employee::create($baseData);
 
-        foreach ($sections as $key => $data) {
-            $this->saveSection($employee, $key, $data);
-        }
+            foreach ($sections as $key => $data) {
+                $this->saveSection($employee, $key, $data);
+            }
 
+            return $employee;
+        });
+
+        // The creation event (and its audit trail) is dispatched only after
+        // the employee and every section are durable; saveSection's own
+        // transactions become savepoints inside this one, so a failing
+        // section rolls the whole employee back instead of leaving a
+        // half-sectioned record behind.
         event(new EmployeeCreated($employee));
 
         return $employee;

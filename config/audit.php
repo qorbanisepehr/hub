@@ -136,9 +136,39 @@ return [
         'ai.model.changed' => ['category' => 'ai', 'sensitivity' => 'medium'],
         'ai.provider.changed' => ['category' => 'ai', 'sensitivity' => 'high'],
 
+        // CV lifecycle — a CV is a candidate's personal dossier; the three
+        // review decisions are the same weight class as the questionnaire
+        // review events.
+        'cv.submitted' => ['category' => 'cv', 'sensitivity' => 'medium'],
+        'cv.approved' => ['category' => 'cv', 'sensitivity' => 'medium'],
+        'cv.rejected' => ['category' => 'cv', 'sensitivity' => 'medium'],
+
+        // Form options — shared vocabulary every form renders from. Creating
+        // a row adds a choice nothing depends on yet; updating or deleting one
+        // reshapes (or removes) a choice every form using it already shows.
+        'formoptions.option.created' => ['category' => 'form-options', 'sensitivity' => 'low'],
+        'formoptions.option.updated' => ['category' => 'form-options', 'sensitivity' => 'medium'],
+        'formoptions.option.deleted' => ['category' => 'form-options', 'sensitivity' => 'medium'],
+
+        // Imports — one aggregate per finished run; the payload is counts and
+        // outcome flags, never row-level personal data.
+        'import.completed' => ['category' => 'import', 'sensitivity' => 'low'],
+
+        // Settings & branding — org-facing configuration; an image deletion
+        // is reversible by re-uploading, the config and upload writes are not
+        // observable as one action from anywhere else.
+        'settings.branding_updated' => ['category' => 'settings', 'sensitivity' => 'medium'],
+        'settings.branding_image_uploaded' => ['category' => 'settings', 'sensitivity' => 'medium'],
+        'settings.branding_image_deleted' => ['category' => 'settings', 'sensitivity' => 'low'],
+
         // Board meetings
         'boardmeeting.updated' => ['category' => 'boardmeeting', 'sensitivity' => 'high'],
         'boardmeeting.synced' => ['category' => 'boardmeeting', 'sensitivity' => 'low'],
+        // A manual meeting is born human-owned, but nothing existed to be
+        // rewritten: the row enters the registry rather than changing it,
+        // so it sits a step below `updated` and a step above a vocabulary
+        // label — it carries real board content from its first save.
+        'boardmeeting.created' => ['category' => 'boardmeeting', 'sensitivity' => 'medium'],
         // A run is the model's act and may have changed nothing; a decision
         // about one is a person changing a board record, like `updated`.
         'boardmeeting.summary_generated' => ['category' => 'boardmeeting', 'sensitivity' => 'medium'],
@@ -157,6 +187,12 @@ return [
         // Tagging — a merge is a person collapsing vocabulary rows, content
         // change with a diff, same weight class as the other content events.
         'tagging.merged' => ['category' => 'tagging', 'sensitivity' => 'medium'],
+        // Plain vocabulary CRUD follows the same scale: creating a tag adds a
+        // row nothing depends on yet, while updating or deleting one reshapes
+        // (or removes) a label existing attachments already carry.
+        'tagging.tag.created' => ['category' => 'tagging', 'sensitivity' => 'low'],
+        'tagging.tag.updated' => ['category' => 'tagging', 'sensitivity' => 'medium'],
+        'tagging.tag.deleted' => ['category' => 'tagging', 'sensitivity' => 'medium'],
     ],
 
 ];

@@ -3,8 +3,12 @@
 namespace App\Domains\Ai\Services;
 
 use App\Contracts\Ai\FieldedAgent;
+use App\Contracts\Ai\FocusableAgent;
+use App\Contracts\Ai\ReconcilingAgent;
+use App\Contracts\Ai\StoppableAgent;
 use App\Domains\Ai\Exceptions\AiAgentNotRegistered;
 use App\Domains\Ai\Exceptions\AiAgentStopped;
+use App\Domains\Ai\Exceptions\AiCapabilityMismatch;
 use App\Domains\Ai\Exceptions\AiNotConfigured;
 use App\Domains\Ai\Value\AiAgent;
 use App\Domains\Ai\Value\AiRegistryKey;
@@ -72,6 +76,7 @@ class AiAgentRunner
      *
      * @throws AiNotConfigured when no active provider can be resolved
      * @throws AiAgentNotRegistered when the binding names a class that is not an agent
+     * @throws AiCapabilityMismatch when the resolved model cannot do what the agent needs
      */
     public function run(
         string $key,
@@ -91,6 +96,15 @@ class AiAgentRunner
 
         if ($resolved === null) {
             throw AiNotConfigured::forAgent($key);
+        }
+
+        // The runtime backstop for a binding the write path never saw: an
+        // agent inheriting the provider's default, or a model described after
+        // the binding was written. Checked before the call, not after it.
+        $chosen = $resolvedModel === null ? null : $resolved->model($resolvedModel);
+
+        if ($chosen !== null && ! $chosen->supports($agent->requiredCapabilities())) {
+            throw AiCapabilityMismatch::forModel($key, $resolved->name(), $chosen->name, $agent->requiredCapabilities());
         }
 
         $instance = $this->instantiate($agent, $agentClass);
@@ -263,7 +277,7 @@ class AiAgentRunner
             return $instance;
         }
 
-        if (! method_exists($instance, 'withPrevious')) {
+        if (! $instance instanceof ReconcilingAgent) {
             return $instance;
         }
 
@@ -284,7 +298,7 @@ class AiAgentRunner
      */
     private function focusOn(Agent $instance, array $settings): Agent
     {
-        if (! isset($settings['strategy']) || ! method_exists($instance, 'withFocus')) {
+        if (! isset($settings['strategy']) || ! $instance instanceof FocusableAgent) {
             return $instance;
         }
 
@@ -347,7 +361,7 @@ class AiAgentRunner
     {
         $stop = $settings['stop'] ?? null;
 
-        if (! $stop instanceof Closure || ! method_exists($instance, 'stopping')) {
+        if (! $stop instanceof Closure || ! $instance instanceof StoppableAgent) {
             return $instance;
         }
 

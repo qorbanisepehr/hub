@@ -1,14 +1,14 @@
 <?php
 
+use App\Domains\Auth\Enums\OtpContext;
+use App\Domains\Auth\Models\PendingVerification;
+use App\Domains\Auth\Services\OtpService;
 use App\Domains\Document\Models\Document;
 use App\Domains\Document\Models\DocumentCategory;
 use App\Domains\Document\Models\DocumentUsage;
 use App\Domains\Document\Services\DocumentService;
 use App\Domains\Questionnaire\Models\Questionnaire;
 use App\Domains\Questionnaire\Services\QuestionnaireService;
-use App\Enums\OtpContext;
-use App\Models\PendingVerification;
-use App\Services\OtpService;
 use App\Support\Mail\OtpMail;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Http\UploadedFile;
@@ -422,6 +422,40 @@ describe('Questionnaire validation', function () {
             ]);
 
             $this->assertNotNull(Questionnaire::where('uuid', $uuid)->value('mobile_verified_at'));
+        });
+
+        it('rejects a staged mobile change without an edit grant', function () {
+            $questionnaire = Questionnaire::create([
+                'first_name' => 'Test',
+                'last_name' => 'User',
+                'email' => 'test@example.com',
+                'mobile' => '09121234567',
+                'status' => 'draft',
+            ]);
+
+            // A bare uuid must never be enough to rebind the record's
+            // contact channels.
+            $this->postJson("/api/questionnaire/{$questionnaire->uuid}/send-mobile-otp", [
+                'mobile' => '09999999999',
+            ])->assertUnauthorized();
+        });
+
+        it('rejects a staged email change without an edit grant', function () {
+            $questionnaire = Questionnaire::create([
+                'first_name' => 'Test',
+                'last_name' => 'User',
+                'email' => 'test@example.com',
+                'mobile' => '09121234567',
+                'status' => 'draft',
+            ]);
+
+            Mail::fake();
+
+            $this->postJson("/api/questionnaire/{$questionnaire->uuid}/send-email-otp", [
+                'email' => 'attacker@example.com',
+            ])->assertUnauthorized();
+
+            Mail::assertNothingQueued();
         });
     });
 

@@ -261,8 +261,11 @@ describe('employee export endpoints', function () {
         $user = createUserWithPermissions(['employee.list']);
         grantEmployeeExportPermission($user);
 
+        // "json" is a registered document renderer since B4 and legitimately
+        // answers 200 — "xml" is in no registry, so it is the honest probe
+        // for the unsupported-format rejection.
         $this->actingAs($user)
-            ->get('/api/employees/export?format=json')
+            ->get('/api/employees/export?format=xml')
             ->assertStatus(422);
     });
 
@@ -490,14 +493,20 @@ describe('employee export endpoints', function () {
 
         file_put_contents($path, $content);
 
-        // Internal hyperlinks are stored as relationships with a '#' target:
-        // the base row of the employee WITH dependents targets dependents!A2.
+        // Internal hyperlinks are not relationships: OpenSpout writes a "#"
+        // target as a `location` on the sheet itself. C is the dependents
+        // count column (A/B are the parent anchors), so row 2 carries the
+        // link to dependents!A2 and row 3 - no dependents - carries none.
         $zip = new ZipArchive;
         $zip->open($path);
-        $rels = (string) $zip->getFromName('xl/worksheets/_rels/sheet1.xml.rels');
+        $sheet = (string) $zip->getFromName('xl/worksheets/sheet1.xml');
         $zip->close();
 
-        $this->assertStringContainsString("Target=\"#'dependents'!A2\"", $rels);
+        $this->assertStringContainsString(
+            '<hyperlink ref="C2" location="\'dependents\'!A2"/>',
+            $sheet,
+        );
+        $this->assertSame(1, substr_count($sheet, '<hyperlink '));
     });
 
     it('exports every repeater shape: flat, nested, scalar and hierarchical with carry fields', function () {
@@ -591,5 +600,113 @@ describe('employee export endpoints', function () {
         $this->assertSame('1403-02', $monthly[2][7]);
         $this->assertSame($employee->personnel_code, $monthly[1][0]);
         $this->assertSame('11,000,000', (string) $monthly[2][9]); // wage
+    });
+
+    /*
+     * The parent anchors' triple role (review B6): the catalog leads with
+     * them, every base row carries them even when deselected, and every
+     * detail sheet is addressed by them. Selecting NEITHER and reading the
+     * detail rows back is the one walk that exercises all three at once —
+     * exactly the seams the 997-line exporter's split into catalog, sheets
+     * and labels could have let drift apart.
+     */
+    it('keeps detail rows addressable when both parent anchors are deselected', function () {
+        $user = createUserWithPermissions(['employee.list']);
+        grantEmployeeExportPermission($user);
+
+        $employee = Employee::factory()->create([
+            'first_name' => 'Ali',
+            'id_number' => '1234567890',
+        ]);
+        $employee->forceFill([
+            'section_dependents' => [
+                'dependents' => [
+                    ['first_name' => 'مریم'],
+                ],
+            ],
+        ])->save();
+
+        $path = exportTempPath();
+
+        $content = $this->actingAs($user)
+            ->get('/api/employees/export?format=xlsx&details=1&fields=personal_info.first_name')
+            ->assertStatus(200)
+            ->streamedContent();
+
+        file_put_contents($path, $content);
+
+        // Base sheet: the writer prepends the anchors from the detail
+        // sheets' parent keys (labels, not keys), then the one selected
+        // machine-keyed column — deselection removed nothing the detail
+        // writer needs.
+        $base = readXlsxSheet($path);
+        $this->assertSame('کد پرسنلی', $base[0][0]);
+        $this->assertSame('کد ملی', $base[0][1]);
+        $this->assertSame('personal_info.first_name', $base[0][2]);
+        $this->assertSame($employee->personnel_code, $base[1][0]);
+        $this->assertSame('1234567890', $base[1][1]);
+        $this->assertSame('Ali', $base[1][2]);
+
+        // The detail rows stay addressed by the row-carried anchors the
+        // user deselected — the ??= carry in the row stream, not the
+        // column selection, is what addresses them.
+        $dependents = readXlsxSheet($path, 'dependents');
+        $this->assertCount(2, $dependents); // header + one row
+        $this->assertSame($employee->personnel_code, $dependents[1][0]);
+        $this->assertSame('1234567890', $dependents[1][1]);
+        $this->assertSame('مریم', $dependents[1][4]); // first_name leaf
+    });
+
+    /*
+     * B7 regression: the export reads the SAME scope as the list —
+     * EmployeeListQuery::scoped() — instead of the second, narrower copy
+     * (status pair only) it used to build. Gender, the hire-date window
+     * and the free-text search must narrow the exported rows exactly as
+     * they narrow the list, or the file quietly disagrees with the
+     * screen it came from.
+     */
+    it('exports the rows the list shows — the shared scope, not a narrower copy', function () {
+        $user = createUserWithPermissions(['employee.list']);
+        grantEmployeeExportPermission($user);
+
+        $kept = Employee::factory()->create([
+            'first_name' => 'Sara',
+            'gender' => 'female',
+            'hire_date' => now()->subDays(2)->toDateString(),
+        ]);
+        Employee::factory()->create([
+            'first_name' => 'Ali',
+            'gender' => 'male',
+            'hire_date' => now()->subDays(30)->toDateString(),
+        ]);
+
+        // The list each filter narrows to the one kept row.
+        $this->actingAs($user)->getJson('/api/employees?gender=female')
+            ->assertOk()
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.id', $kept->id);
+
+        $exportNames = function (string $query) use ($user): array {
+            $content = $this->actingAs($user)
+                ->get('/api/employees/export?format=csv&fields=personal_info.first_name&'.$query)
+                ->assertStatus(200)
+                ->streamedContent();
+
+            // csv with a BOM and \r\n rows; the first line is the header.
+            $lines = explode("\r\n", substr($content, 3));
+
+            return array_map(
+                fn (string $line) => str_getcsv($line)[0],
+                array_slice($lines, 1, count($lines) - 2),
+            );
+        };
+
+        // The export narrows the same way — through the same scope.
+        $this->assertSame(['Sara'], $exportNames('gender=female'));
+        $this->assertSame(
+            ['Sara'],
+            $exportNames('hire_date_from='.now()->subDays(5)->toDateString()),
+        );
+        $this->assertSame(['Sara'], $exportNames('filter=Sara'));
     });
 });

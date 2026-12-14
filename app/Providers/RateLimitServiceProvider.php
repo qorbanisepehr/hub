@@ -74,6 +74,34 @@ class RateLimitServiceProvider extends ServiceProvider
                 ->by('user:'.($request->user()?->getKey() ?? $request->ip()))
                 ->response($this->tooManyAttemptsResponse());
         });
+
+        /*
+         | The public init endpoint of the candidate flows (questionnaire +
+         | cv). Per IP: the caller is anonymous, and init both writes a
+         | pending record and dispatches an OTP, so this is the expensive
+         | unauthenticated write in the system.
+         */
+        RateLimiter::for('candidate-init', function (Request $request) {
+            $config = config('rate-limits.candidate-init');
+
+            return Limit::perSecond($config['limit'], $config['period'])
+                ->by('ip:'.$request->ip())
+                ->response($this->tooManyAttemptsResponse());
+        });
+
+        /*
+         | Every route that writes document bytes (candidate document stores,
+         | employee store/replace). Per user when authenticated, per IP for
+         | grant-token candidates. The per-entity max-files cap is enforced
+         | separately inside DocumentService::upload()'s transaction.
+         */
+        RateLimiter::for('document-upload', function (Request $request) {
+            $config = config('rate-limits.document-upload');
+
+            return Limit::perSecond($config['limit'], $config['period'])
+                ->by('user:'.($request->user()?->getKey() ?? $request->ip()))
+                ->response($this->tooManyAttemptsResponse());
+        });
     }
 
     /**

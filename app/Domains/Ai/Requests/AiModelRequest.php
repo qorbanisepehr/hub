@@ -40,7 +40,7 @@ class AiModelRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'model_name' => ['required', 'string', 'max:150', 'regex:'.AiRegistryKey::MODEL_PATTERN],
+            'model_name' => ['required', 'string', 'max:150'],
             'label' => ['nullable', 'string', 'max:150'],
             'capabilities' => ['nullable', 'array'],
             'capabilities.*' => ['required', 'string', Rule::enum(AiCapability::class)],

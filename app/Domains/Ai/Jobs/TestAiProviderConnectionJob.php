@@ -23,9 +23,10 @@ use Illuminate\Foundation\Queue\Queueable;
  * arrives the way every other AI run's does: as a progress event on the
  * per-user run channel, followed by a re-read.
  *
- * Uniqueness is per provider, not per user: two administrators testing the same
- * gateway at the same time is one question, and the second press should join
- * the first answer rather than pay for a second probe.
+ * Uniqueness is per (provider, model, person): a second press by the same person
+ * joins the run already under way, while two administrators probing the same
+ * pair at once each get a run - the answer is delivered on the requester's own
+ * private channel, so one run cannot report to both.
  *
  * No report on failure is swallowed by this class. `AiProviderUnreachable`
  * reaches the person as a `failed` event carrying the vendor's own reason —
@@ -61,7 +62,7 @@ class TestAiProviderConnectionJob implements ShouldBeUnique, ShouldQueue
     ) {
         $this->reportProgressTo(
             $requestedBy,
-            self::runId($provider, $model),
+            self::runId($provider, $model, $requestedBy),
             'ai',
             RunSubject::of('ai-provider', $provider),
         );
@@ -73,21 +74,24 @@ class TestAiProviderConnectionJob implements ShouldBeUnique, ShouldQueue
      * Built from the pair rather than the provider alone: a test of
      * `local`/`llama3` and a test of `local`/`qwen` are two questions, and a
      * client that matched on the provider name alone would file the second
-     * answer under the first.
+     * answer under the first. The requester is appended because each run is
+     * delivered on that person's channel.
      */
-    public static function runId(string $provider, ?string $model): string
+    public static function runId(string $provider, ?string $model, ?int $requestedBy = null): string
     {
-        return 'ai-test|'.$provider.'|'.($model ?? '');
+        return 'ai-test|'.$provider.'|'.($model ?? '').'|'.($requestedBy ?? '');
     }
 
     /**
-     * What a second press on the same pair is a duplicate of: the provider and
-     * the model, and nothing else — a slower first press is not a different
-     * question just because a second person asked it.
+     * What a second press on the same pair is a duplicate of: the provider, the
+     * model, and the person. The person is part of it because the answer is
+     * delivered on that person's private channel - two administrators probing
+     * the same pair at once are two listeners, and one run can only report to
+     * the requester it was queued for.
      */
     public function uniqueId(): string
     {
-        return 'ai-test|'.$this->provider.'|'.($this->model ?? '');
+        return self::runId($this->provider, $this->model, $this->requestedBy);
     }
 
     public function handle(AiConnectionTester $tester, AiProviderService $providers): void

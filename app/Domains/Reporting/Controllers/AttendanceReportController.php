@@ -2,7 +2,7 @@
 
 namespace App\Domains\Reporting\Controllers;
 
-use App\Domains\Reporting\ReportRequest;
+use App\Domains\Reporting\Reports\ReportRequest;
 use App\Domains\Reporting\Reports\Attendance\AttendanceQuery;
 use App\Domains\Reporting\Reports\Attendance\AttendanceReport;
 use App\Domains\Reporting\Requests\AttendanceReportRequest;

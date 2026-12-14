@@ -1,5 +1,9 @@
 <?php
 
+use App\Domains\Auth\Enums\GrantPurpose;
+use App\Domains\Auth\Enums\OtpContext;
+use App\Domains\Auth\Models\PendingVerification;
+use App\Domains\Auth\Services\OtpService;
 use App\Domains\Cv\Models\Cv;
 use App\Domains\Cv\Services\CvService;
 use App\Domains\Document\Models\Document;
@@ -7,10 +11,7 @@ use App\Domains\Document\Models\DocumentCategory;
 use App\Domains\Document\Models\DocumentUsage;
 use App\Domains\Employee\Models\Employee;
 use App\Domains\Questionnaire\Models\Questionnaire;
-use App\Enums\GrantPurpose;
-use App\Enums\OtpContext;
-use App\Models\PendingVerification;
-use App\Services\OtpService;
+use App\Domains\Questionnaire\Repositories\QuestionnaireRepositoryInterface;
 use App\Support\Mail\OtpMail;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Http\UploadedFile;
@@ -475,11 +476,50 @@ describe('CV OTP endpoints (existing record)', function () {
 
         Mail::fake();
 
+        // Without a staged change the code travels to the STORED address —
+        // this is the plain "verify my current email" path.
         $this->postJson("/api/cv/{$uuid}/send-email-otp")
             ->assertOk()
             ->assertJsonPath('code_sent', true);
 
+        Mail::assertQueued(
+            OtpMail::class,
+            fn (OtpMail $mail): bool => $mail->hasTo('test@example.com'),
+        );
+    });
+
+    it('rejects a staged email change without an edit grant', function () {
+        $cv = Cv::create([
+            'first_name' => 'Test',
+            'last_name' => 'User',
+            'email' => 'test@example.com',
+            'mobile' => '09121234567',
+            'status' => 'draft',
+        ]);
+
+        Mail::fake();
+
+        // A bare uuid must never be enough to point the OTP — and the
+        // later commit — at an arbitrary inbox.
+        $this->postJson("/api/cv/{$cv->uuid}/send-email-otp", [
+            'email' => 'attacker@example.com',
+        ])->assertUnauthorized();
+
         Mail::assertNothingQueued();
+    });
+
+    it('rejects a staged mobile change without an edit grant', function () {
+        $cv = Cv::create([
+            'first_name' => 'Test',
+            'last_name' => 'User',
+            'email' => 'test@example.com',
+            'mobile' => '09121234567',
+            'status' => 'draft',
+        ]);
+
+        $this->postJson("/api/cv/{$cv->uuid}/send-mobile-otp", [
+            'mobile' => '09999999999',
+        ])->assertUnauthorized();
     });
 });
 
@@ -1131,6 +1171,35 @@ describe('CV bank', function () {
             ->postJson("/api/cv/bank/{$uuid}/questionnaire")
             ->assertStatus(422)
             ->assertJsonPath('message', __('cv.only_submitted_creatable'));
+    });
+
+    it('rolls back the approval when questionnaire creation fails', function () {
+        $user = createUserWithPermissions(['cv.create-questionnaire']);
+        $cv = Cv::create([
+            'first_name' => 'Test',
+            'last_name' => 'User',
+            'email' => 'test@example.com',
+            'mobile' => '09121234567',
+            'status' => 'submitted',
+        ]);
+
+        // The whole approve-then-create sequence must be atomic: a failure
+        // while creating the questionnaire must not leave an approved CV
+        // behind.
+        $this->mock(QuestionnaireRepositoryInterface::class)
+            ->shouldReceive('create')
+            ->andThrow(new RuntimeException('creation failed'));
+
+        try {
+            $this->actingAs($user)
+                ->postJson("/api/cv/bank/{$cv->uuid}/questionnaire");
+        } catch (RuntimeException) {
+            // Laravel converts exceptions to 500 responses; either way the
+            // assertion below is the point.
+        }
+
+        $this->assertSame('submitted', $cv->fresh()->status->value);
+        $this->assertDatabaseMissing('questionnaires', ['cv_id' => $cv->id]);
     });
 });
 

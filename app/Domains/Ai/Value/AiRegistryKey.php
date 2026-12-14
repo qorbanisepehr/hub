@@ -34,7 +34,7 @@ final class AiRegistryKey
 
     public const SEGMENT_PATTERN = '/^[A-Za-z0-9][A-Za-z0-9._-]*$/';
 
-    public const MODEL_PATTERN = '/^[A-Za-z0-9][A-Za-z0-9._:-]*$/';
+    public const MODEL_PATTERN = '/^.*$/';
 
     /** Whether the given bare name is usable as a provider name or agent key. */
     public static function isLegalSegment(string $segment): bool

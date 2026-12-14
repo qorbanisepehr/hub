@@ -238,10 +238,23 @@ class AiProviderService
         // legitimate "prefer this model, on whatever provider I resolve to"
         // binding, and refusing it here would make the two halves impossible to
         // set independently.
-        if ($target !== null && $model !== null && ! $target->hasModel($model)) {
-            throw ValidationException::withMessages([
-                'model' => __('ai.model_provider_mismatch'),
-            ]);
+        if ($target !== null && $model !== null) {
+            $chosen = $target->model($model);
+
+            if ($chosen === null) {
+                throw ValidationException::withMessages([
+                    'model' => __('ai.model_provider_mismatch'),
+                ]);
+            }
+
+            // The write path is the one place an administrator can be told
+            // before a paid run: a summary agent bound to a text-only model
+            // would otherwise fail only after the queue waited on it.
+            if (! $chosen->supports($agent->requiredCapabilities())) {
+                throw ValidationException::withMessages([
+                    'model' => __('ai.model_capability_mismatch', ['model' => $chosen->displayLabel()]),
+                ]);
+            }
         }
 
         $before = $agent;

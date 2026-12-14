@@ -3,8 +3,8 @@
 namespace App\Domains\Reporting\Reports\Attendance;
 
 use App\Contracts\External\AttendanceGateway;
-use App\Domains\Reporting\Report;
-use App\Domains\Reporting\ReportRequest;
+use App\Domains\Reporting\Reports\Report;
+use App\Domains\Reporting\Reports\ReportRequest;
 use InvalidArgumentException;
 
 /**

@@ -2,6 +2,7 @@
 
 namespace App\Domains\Tagging\Jobs;
 
+use App\Domains\Ai\Concerns\ExplainsAiFailure;
 use App\Domains\Ai\Exceptions\AiNotConfigured;
 use App\Domains\Tagging\Controllers\TagConsolidationController;
 use App\Domains\Tagging\Services\TagConsolidator;
@@ -9,7 +10,6 @@ use App\Domains\Tagging\Value\ConsolidationFocus;
 use App\Support\Realtime\Concerns\ReportsRunProgress;
 use App\Support\Realtime\RunState;
 use App\Support\Realtime\Value\RunSubject;
-use Illuminate\Contracts\Queue\ShouldBeUnique;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 use Illuminate\Support\Facades\Cache;
@@ -26,13 +26,15 @@ use Throwable;
  * the run's answer, in the run's cache, so the re-read after the event does not
  * ask the model again.
  *
- * Uniqueness is per person: two administrators asking independently should each
- * get their own proposal, because the answer is about a vocabulary that may
- * have moved between the two presses. The same person pressing twice, before
- * the first answers, is a duplicate.
+ * Deliberately not unique. A skipped dispatch hands the caller a run id no
+ * worker will ever write, so the client waits on an event that cannot come -
+ * the exact "no feedback" failure this flow is meant to avoid. The proposal
+ * writes nothing, so a second press is at worst one extra model call, and the
+ * button is already disabled while a run is pending.
  */
-class ProposeTagMergesJob implements ShouldBeUnique, ShouldQueue
+class ProposeTagMergesJob implements ShouldQueue
 {
+    use ExplainsAiFailure;
     use Queueable;
     use ReportsRunProgress;
 
@@ -45,13 +47,6 @@ class ProposeTagMergesJob implements ShouldBeUnique, ShouldQueue
     public int $timeout = 1200;
 
     public int $tries = 1;
-
-    /**
-     * Only as long as the run can plausibly last. Unlike the summary's lock,
-     * this one is not protecting a row from a competing write: it only stops a
-     * double press, so it can be dropped soon after the answer.
-     */
-    public int $uniqueFor = 1250;
 
     public function __construct(
         public readonly ?int $requestedBy = null,
@@ -145,45 +140,12 @@ class ProposeTagMergesJob implements ShouldBeUnique, ShouldQueue
     }
 
     /**
-     * What a failure is, in the client's vocabulary: a stable reason where one
-     * exists, the vendor's own words otherwise.
-     *
-     * @return array{state: string, reason: string, message: ?string}
-     */
-    private function failureOf(Throwable $e): array
-    {
-        if ($e instanceof AiNotConfigured) {
-            return ['state' => RunState::Failed->value, 'reason' => 'not_configured', 'message' => __('ai.not_configured')];
-        }
-
-        if ($this->timedOut($e)) {
-            return ['state' => RunState::Failed->value, 'reason' => 'timed_out', 'message' => __('ai.model_timed_out')];
-        }
-
-        return ['state' => RunState::Failed->value, 'reason' => $e->getMessage(), 'message' => null];
-    }
-
-    /**
-     * A cURL timeout is a `ConnectException`, which the runner does not
-     * translate: the client already says "the provider could not be reached",
-     * which is the wrong sentence for "it was reachable and took too long".
-     * Any other failure keeps the vendor's own words, the way the connection
-     * tester does, because they name which of URL, key or model is at fault.
-     */
-    private function timedOut(Throwable $e): bool
-    {
-        return str_contains($e->getMessage(), 'timed out') || $e->getCode() === 28;
-    }
-
-    /**
      * The worker gave up. Reported so a person watching is not left with a
      * spinner and no answer.
      */
     public function failed(?Throwable $e): void
     {
-        $context = $e === null
-            ? ['state' => RunState::Failed->value, 'reason' => __('ai.connection_failed'), 'message' => null]
-            : $this->failureOf($e);
+        $context = $this->failureOf($e);
 
         $this->remember($context);
 

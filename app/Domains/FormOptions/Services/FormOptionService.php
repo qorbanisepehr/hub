@@ -2,6 +2,9 @@
 
 namespace App\Domains\FormOptions\Services;
 
+use App\Domains\FormOptions\Events\FormOptionCreated;
+use App\Domains\FormOptions\Events\FormOptionDeleted;
+use App\Domains\FormOptions\Events\FormOptionUpdated;
 use App\Domains\FormOptions\Models\FormOption;
 use App\Support\PersianText;
 use Illuminate\Database\Eloquent\Builder;
@@ -274,9 +277,12 @@ class FormOptionService
     }
 
     /**
-     * Whether every given value is an active option of the group.
+     * Whether every given value is an active option of the group. Repeated
+     * values are the caller's business — a duplicated but valid value must
+     * not fail the check — so the comparison runs against the distinct
+     * value list, not the raw array length.
      *
-     * @param  string[]  $values
+     * @param  list<string>  $values
      */
     public function areValid(string $group, array $values): bool
     {
@@ -284,13 +290,15 @@ class FormOptionService
             return true;
         }
 
+        $distinctValues = array_values(array_unique($values));
+
         $validCount = FormOption::query()
             ->ofGroup($group)
-            ->whereIn('value', $values)
+            ->whereIn('value', $distinctValues)
             ->active()
             ->count();
 
-        return $validCount === count($values);
+        return $validCount === count($distinctValues);
     }
 
     public function create(array $data): FormOption
@@ -298,17 +306,26 @@ class FormOptionService
         $option = FormOption::create($data);
         $this->flush($option->group);
 
+        event(new FormOptionCreated($option));
+
         return $option->fresh();
     }
 
     public function update(FormOption $option, array $data): FormOption
     {
         $oldGroup = $option->group;
+        $old = $option->only(['group', 'value', 'label', 'parent_value', 'group_label', 'sort_order', 'is_active']);
 
         $option->update($data);
 
         $this->flush($oldGroup);
         $this->flush($option->group);
+
+        event(new FormOptionUpdated(
+            $option,
+            $old,
+            $option->only(['group', 'value', 'label', 'parent_value', 'group_label', 'sort_order', 'is_active']),
+        ));
 
         return $option->fresh();
     }
@@ -316,9 +333,14 @@ class FormOptionService
     public function delete(FormOption $option): void
     {
         $group = $option->group;
+        $id = $option->getKey();
+        $value = (string) $option->value;
+
         $option->delete();
 
         $this->flush($group);
+
+        event(new FormOptionDeleted($group, $id, $value));
     }
 
     /**
@@ -355,9 +377,17 @@ class FormOptionService
 
     public function toggleActive(FormOption $option): FormOption
     {
+        $old = $option->only(['group', 'value', 'label', 'is_active']);
+
         $option->update(['is_active' => ! $option->is_active]);
 
         $this->flush($option->group);
+
+        event(new FormOptionUpdated(
+            $option,
+            $old,
+            $option->only(['group', 'value', 'label', 'is_active']),
+        ));
 
         return $option->fresh();
     }

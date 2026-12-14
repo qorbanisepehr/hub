@@ -2,7 +2,7 @@
 
 namespace App\Domains\BoardMeeting\Events;
 
-use App\Events\BaseAuditEvent;
+use App\Support\Audit\BaseAuditEvent;
 
 /**
  * A registry import ran and the result landed: `created` new meetings,

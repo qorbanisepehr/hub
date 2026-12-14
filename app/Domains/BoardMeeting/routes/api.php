@@ -1,9 +1,12 @@
 <?php
 
+use App\Domains\BoardMeeting\Controllers\BoardMeetingBundleController;
 use App\Domains\BoardMeeting\Controllers\BoardMeetingController;
 use App\Domains\BoardMeeting\Controllers\BoardMeetingDocumentController;
+use App\Domains\BoardMeeting\Controllers\BoardMeetingExportController;
+use App\Domains\BoardMeeting\Controllers\BoardMeetingSheetController;
+use App\Domains\BoardMeeting\Controllers\BoardMeetingTemplateAuthoringController;
 use App\Domains\BoardMeeting\Controllers\BoardMeetingTemplateController;
-use App\Domains\BoardMeeting\Controllers\FileTemplateController;
 use App\Domains\BoardMeeting\Controllers\MeetingSummaryController;
 use Illuminate\Support\Facades\Route;
 
@@ -11,6 +14,16 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('board-meetings', [BoardMeetingController::class, 'index'])
         ->name('board-meetings.index')
         ->middleware('permission:board-meeting.view');
+
+    // Filing a meeting by hand (table 7.2). On `board-meeting.update` rather
+    // than a permission of its own: a manual row is born human-owned, so
+    // creating one is the same capability as curating one — a person allowed
+    // to write the human columns of a meeting is allowed to start a meeting
+    // that has them. The sync permission stays the registry's bulk writer,
+    // and this stays a single row.
+    Route::post('board-meetings', [BoardMeetingController::class, 'store'])
+        ->name('board-meetings.store')
+        ->middleware('permission:board-meeting.update');
 
     // The source behind the sync is the integration's business, so the
     // route is declared before `{meeting}` and needs no source knowledge.
@@ -20,25 +33,25 @@ Route::middleware('auth:sanctum')->group(function () {
 
     // Export: also declared before `{meeting}` (a literal path must never
     // be captured by the parameter).
-    Route::get('board-meetings/export/fields', [BoardMeetingController::class, 'exportFields'])
+    Route::get('board-meetings/export/fields', [BoardMeetingExportController::class, 'exportFields'])
         ->name('board-meetings.export-fields')
         ->middleware('permission:board-meeting.export');
 
-    Route::get('board-meetings/export', [BoardMeetingController::class, 'export'])
+    Route::get('board-meetings/export', [BoardMeetingExportController::class, 'export'])
         ->name('board-meetings.export')
         ->middleware('permission:board-meeting.export');
 
     // One meeting as a printable PDF, on `board-meeting.export` like the
     // registry export above: taking a copy of a meeting away is that
     // permission's job, whether the copy is a table of many or one sheet.
-    Route::get('board-meetings/{meeting}/export/pdf', [BoardMeetingController::class, 'exportPdf'])
+    Route::get('board-meetings/{meeting}/export/pdf', [BoardMeetingSheetController::class, 'exportPdf'])
         ->name('board-meetings.export.pdf')
         ->middleware('permission:board-meeting.export');
 
     // The same sheet as Word. A separate action rather than a `?format=` on the
     // PDF one: the route then says what it returns, and a .docx is editable —
     // "print this" and "hand me something I can change" are different requests.
-    Route::get('board-meetings/{meeting}/export/docx', [BoardMeetingController::class, 'exportDocx'])
+    Route::get('board-meetings/{meeting}/export/docx', [BoardMeetingSheetController::class, 'exportDocx'])
         ->name('board-meetings.export.docx')
         ->middleware('permission:board-meeting.export');
 
@@ -47,21 +60,21 @@ Route::middleware('auth:sanctum')->group(function () {
     // board-meeting.documents.download inside the action — deny-all, because a
     // bundle that quietly contained a file the user may not download would be a
     // way around that permission rather than a use of it.
-    Route::get('board-meetings/{meeting}/export/zip', [BoardMeetingController::class, 'exportBundle'])
+    Route::get('board-meetings/{meeting}/export/zip', [BoardMeetingBundleController::class, 'exportBundle'])
         ->name('board-meetings.export.zip')
         ->middleware('permission:board-meeting.export');
 
     // The sheet as Markdown — diffable, greppable, and readable by an agent
     // with no parser in between. Free in the kernel: a registered renderer and
     // one line through the same streamMeetingSheet the other formats use.
-    Route::get('board-meetings/{meeting}/export/md', [BoardMeetingController::class, 'exportMarkdown'])
+    Route::get('board-meetings/{meeting}/export/md', [BoardMeetingSheetController::class, 'exportMarkdown'])
         ->name('board-meetings.export.md')
         ->middleware('permission:board-meeting.export');
 
     // The same sheet as JSON, for a system on the other end rather than for a
     // person. No button on purpose: an interchange surface is API-first, and the
     // hub's whole purpose is that another system can read what this one holds.
-    Route::get('board-meetings/{meeting}/export/json', [BoardMeetingController::class, 'exportJson'])
+    Route::get('board-meetings/{meeting}/export/json', [BoardMeetingSheetController::class, 'exportJson'])
         ->name('board-meetings.export.json')
         ->middleware('permission:board-meeting.export');
 
@@ -70,22 +83,22 @@ Route::middleware('auth:sanctum')->group(function () {
     // comfortably — the same reason the document bundle is POST.
     // The formats a bundle can be rendered in. Read from the renderer registry so
     // the dialog cannot offer a stale list — a hardcoded one fails by omission.
-    Route::get('board-meetings/export/bundle/formats', [BoardMeetingController::class, 'bundleFormats'])
+    Route::get('board-meetings/export/bundle/formats', [BoardMeetingBundleController::class, 'bundleFormats'])
         ->name('board-meetings.export.bundle-formats')
         ->middleware('permission:board-meeting.export');
 
-    Route::post('board-meetings/export/bundle', [BoardMeetingController::class, 'exportBundleBulk'])
+    Route::post('board-meetings/export/bundle', [BoardMeetingBundleController::class, 'exportBundleBulk'])
         ->name('board-meetings.export.bundle')
         ->middleware('permission:board-meeting.export');
 
     // A queued bundle is downloaded with the same permission that queued it: the
     // token is the primary key, so this is not a back door around the route
     // above — it is the same gate reached by a different route.
-    Route::get('board-meetings/export/bundle/{token}', [BoardMeetingController::class, 'downloadBundle'])
+    Route::get('board-meetings/export/bundle/{token}', [BoardMeetingBundleController::class, 'downloadBundle'])
         ->name('board-meetings.export.bundle-download')
         ->middleware('permission:board-meeting.export');
 
-    Route::post('board-meetings/export/bundle/{token}/cancel', [BoardMeetingController::class, 'cancelBundle'])
+    Route::post('board-meetings/export/bundle/{token}/cancel', [BoardMeetingBundleController::class, 'cancelBundle'])
         ->name('board-meetings.export.bundle-cancel')
         ->middleware('permission:board-meeting.export');
 
@@ -130,65 +143,33 @@ Route::middleware('auth:sanctum')->group(function () {
     });
 
     /*
-     * TEMPLATE FILES a meeting can be exported with.
+     * TEMPLATE AUTHORING for board meetings — the two endpoints of the
+     * templates group that are genuinely of this domain: the fields cheat
+     * sheet (the meeting's own names) and the preview (a template filled
+     * with a real meeting). The library's own CRUD lives in
+     * app/Domains/Templates/routes/api.php now (review B8), under the same
+     * `templates/` prefix and the same `templates.*` names.
      *
      * Above `{meeting}` for the same reason the other literal paths are: a
      * parameter declared first would capture `word-templates` as a meeting id.
      */
     Route::prefix('templates')->group(function (): void {
-        Route::get('/', [FileTemplateController::class, 'index'])
-            ->name('templates.index')
-            ->middleware('permission:export-template.view');
-
         // The cheat sheet. A separate path from the library because it is the
         // answer to a different question — what may a template contain — and the
         // export button needs only the list.
-        Route::get('fields', [FileTemplateController::class, 'fields'])
+        Route::get('fields', [BoardMeetingTemplateAuthoringController::class, 'fields'])
             ->name('templates.fields')
             ->middleware('permission:export-template.view');
-
-        Route::post('/', [FileTemplateController::class, 'store'])
-            ->name('templates.store')
-            ->middleware('permission:export-template.manage');
 
         // The authoring loop: fill the stored template with the newest meeting
         // so a person can see the layout instead of guessing from the syntax
         // checker. It reads a real meeting, so it needs both permissions.
-        Route::post('{slug}/preview', [FileTemplateController::class, 'preview'])
+        Route::post('{slug}/preview', [BoardMeetingTemplateAuthoringController::class, 'preview'])
             ->name('templates.preview')
             ->middleware([
                 'permission:export-template.manage',
                 'permission:board-meeting.export',
             ])
-            ->where('slug', '[A-Za-z0-9][A-Za-z0-9._-]*');
-
-        // The raw bytes of a template's file, for the download-edit-replace
-        // loop. GET because it is a pure read; no meeting is filled into the
-        // bytes, so it asks for template management alone and not the
-        // meeting-export permission the preview needs.
-        Route::get('{slug}/file', [FileTemplateController::class, 'download'])
-            ->name('templates.download')
-            ->middleware('permission:export-template.manage')
-            ->where('slug', '[A-Za-z0-9][A-Za-z0-9._-]*');
-
-        // The replacement of a template's FILE. A POST rather than the PUT the
-        // review suggested: PHP does not populate `$_FILES` for a PUT multipart
-        // request, and a replacement that works only in tests is worse than no
-        // endpoint. The slug, name, format and default flag stay; only the bytes
-        // and the size/mime that describe them change.
-        Route::post('{slug}/file', [FileTemplateController::class, 'replace'])
-            ->name('templates.replace')
-            ->middleware('permission:export-template.manage')
-            ->where('slug', '[A-Za-z0-9][A-Za-z0-9._-]*');
-
-        Route::put('{slug}', [FileTemplateController::class, 'update'])
-            ->name('templates.update')
-            ->middleware('permission:export-template.manage')
-            ->where('slug', '[A-Za-z0-9][A-Za-z0-9._-]*');
-
-        Route::delete('{slug}', [FileTemplateController::class, 'destroy'])
-            ->name('templates.destroy')
-            ->middleware('permission:export-template.manage')
             ->where('slug', '[A-Za-z0-9][A-Za-z0-9._-]*');
     });
 
@@ -214,6 +195,15 @@ Route::middleware('auth:sanctum')->group(function () {
     // as the usage parameter of the delete route below.
     Route::post('board-meetings/{meeting}/documents/bulk', [BoardMeetingDocumentController::class, 'bulkStore'])
         ->name('board-meetings.documents.bulk')
+        ->middleware('permission:board-meeting.documents.upload');
+
+    // The quick edit of a filing (review table 7.3): the registry number and
+    // title a resolution was filed under, re-stated on the same usage. On the
+    // upload permission rather than a new one — correcting a filing is the
+    // filing capability one step later, and a permission nothing has been
+    // granted yet would hide the edit from every role that can file.
+    Route::patch('board-meetings/{meeting}/documents/{usage}', [BoardMeetingDocumentController::class, 'update'])
+        ->name('board-meetings.documents.update')
         ->middleware('permission:board-meeting.documents.upload');
 
     Route::delete('board-meetings/{meeting}/documents/{usage}', [BoardMeetingDocumentController::class, 'destroy'])

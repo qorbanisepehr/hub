@@ -3,8 +3,10 @@
 namespace App\Domains\Ai\Value;
 
 use App\Contracts\Settings\Setting;
+use App\Domains\Ai\Enums\AiCapability;
 use App\Domains\Settings\Exceptions\InvalidSetting;
 use Laravel\Ai\Contracts\Agent;
+use Laravel\Ai\Contracts\HasStructuredOutput;
 
 /**
  * The registry row that binds a domain's agent to a provider and a model
@@ -70,6 +72,27 @@ final class AiAgent implements Setting
     public function agentClass(): string
     {
         return $this->agentClass;
+    }
+
+    /**
+     * What a model must be able to do to run this agent.
+     *
+     * Inferred from the class rather than stored: a second `requires` field
+     * would be a second place to keep in step with the interface the class
+     * already implements. Text is always required; a structured agent also
+     * needs the model to answer a schema.
+     *
+     * @return list<AiCapability>
+     */
+    public function requiredCapabilities(): array
+    {
+        $required = [AiCapability::Text];
+
+        if (is_subclass_of($this->agentClass, HasStructuredOutput::class)) {
+            $required[] = AiCapability::StructuredOutput;
+        }
+
+        return $required;
     }
 
     public function provider(): ?string

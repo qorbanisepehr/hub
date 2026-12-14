@@ -133,3 +133,16 @@ test('only the two terminal states are terminal', function () {
         ->and(RunState::Finished->isTerminal())->toBeTrue()
         ->and(RunState::Failed->isTerminal())->toBeTrue();
 });
+
+test('the app shell gives Echo a csrf cookie', function () {
+    // Echo's private-channel authorization is a stateful POST to
+    // `/api/broadcasting/auth`, and the client sends the token from this
+    // cookie. Without it the POST answers 419 and every run event is lost
+    // before it reaches the browser - the socket looks connected and simply
+    // never hears anything.
+    $this->withoutVite();
+
+    $this->get('/')
+        ->assertOk()
+        ->assertCookie('XSRF-TOKEN');
+});

@@ -161,13 +161,16 @@ final class FileTemplateLibrary
      * The slug, name, format and default flag ARE the template: a replacement is
      * the same template with a new file, not a second template. The extension
      * has to match that identity — a Word template cannot become a Markdown one
-     * without changing its key — and the new file is inspected before the old
-     * bytes are overwritten, so a refused file leaves the stored template
-     * untouched.
+     * without changing its key — and the new file is inspected ONCE, before the
+     * old bytes are overwritten, so a refused file leaves the stored template
+     * untouched and the caller that reported the inspection (the write response)
+     * does not have to open the same archive a second time.
+     *
+     * @return array{template: FileTemplate, inspected: array{size: int, kind: string, placeholders: list<string>}}
      *
      * @throws InvalidFileTemplate
      */
-    public function replace(FileTemplate $template, UploadedFile $file, ?int $updatedBy = null): FileTemplate
+    public function replace(FileTemplate $template, UploadedFile $file, ?int $updatedBy = null): array
     {
         $extension = strtolower(pathinfo($file->getClientOriginalName(), PATHINFO_EXTENSION));
 
@@ -201,7 +204,7 @@ final class FileTemplateLibrary
             $this->settings->put($replacement, $updatedBy);
         });
 
-        return $replacement;
+        return ['template' => $replacement, 'inspected' => $inspected];
     }
 
     /**

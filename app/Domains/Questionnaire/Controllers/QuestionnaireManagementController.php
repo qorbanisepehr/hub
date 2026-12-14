@@ -7,8 +7,10 @@ use App\Domains\FormOptions\Services\FormOptionService;
 use App\Domains\Questionnaire\Exports\QuestionnaireDocument;
 use App\Domains\Questionnaire\Models\Questionnaire;
 use App\Domains\Questionnaire\Resources\QuestionnaireResource;
+use App\Domains\Questionnaire\Services\QuestionnaireListQuery;
 use App\Domains\Questionnaire\Services\QuestionnaireService;
 use App\Support\Exports\DocumentExportService;
+use App\Support\Exports\StreamedFile;
 use App\Support\ListQuery;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\JsonResponse;
@@ -28,15 +30,9 @@ class QuestionnaireManagementController extends Controller
         'status',
     ];
 
-    private const SEARCHABLE = [
-        'first_name',
-        'last_name',
-        'email',
-        'mobile',
-    ];
-
     public function __construct(
         private Authorization $authorization,
+        private QuestionnaireListQuery $listQuery,
         private QuestionnaireService $questionnaireService,
         private DocumentExportService $documents,
         private FormOptionService $formOptions,
@@ -44,62 +40,7 @@ class QuestionnaireManagementController extends Controller
 
     public function index(Request $request): AnonymousResourceCollection
     {
-        // Every status surfaces in the management list; the status filter
-        // (and its negated counterpart) narrows the scope on demand.
-        $query = Questionnaire::query();
-
-        $this->authorization->scope($request->user(), 'questionnaire.view', $query);
-
-        ListQuery::search($query, ListQuery::filter($request), self::SEARCHABLE);
-
-        ListQuery::validateDateFilters($request);
-
-        if ($request->filled('status')) {
-            $query->where('status', $request->input('status'));
-        }
-
-        if ($request->filled('status_not')) {
-            $query->where('status', '!=', $request->input('status_not'));
-        }
-
-        if ($request->filled('gender')) {
-            $query->where('gender', $request->input('gender'));
-        }
-
-        if ($request->filled('marital_status')) {
-            $query->where('marital_status', $request->input('marital_status'));
-        }
-
-        if ($request->filled('employment_type')) {
-            $query->where('employment_type', $request->input('employment_type'));
-        }
-
-        if ($request->has('currently_employed')) {
-            $query->where(
-                'currently_employed',
-                filter_var($request->input('currently_employed'), FILTER_VALIDATE_BOOLEAN),
-            );
-        }
-
-        foreach (['mobile_verified' => 'mobile_verified_at', 'email_verified' => 'email_verified_at'] as $param => $column) {
-            if (! $request->has($param)) {
-                continue;
-            }
-
-            if (filter_var($request->input($param), FILTER_VALIDATE_BOOLEAN)) {
-                $query->whereNotNull($column);
-            } else {
-                $query->whereNull($column);
-            }
-        }
-
-        if ($request->filled('date_from')) {
-            $query->where('created_at', '>=', $request->input('date_from'));
-        }
-
-        if ($request->filled('date_to')) {
-            $query->where('created_at', '<=', $request->input('date_to'));
-        }
+        $query = $this->listQuery->scoped($request);
 
         $query->orderBy(
             ListQuery::sort($request, self::SORTABLE, 'created_at'),
@@ -134,7 +75,7 @@ class QuestionnaireManagementController extends Controller
 
         $format = $request->query('format', 'pdf');
 
-        if (! in_array($format, ['pdf', 'docx'], true)) {
+        if (! in_array($format, $this->documents->formats(), true)) {
             return response()->json(['message' => __('authorization.format_not_supported')], 422);
         }
 
@@ -144,13 +85,7 @@ class QuestionnaireManagementController extends Controller
             $format,
         );
 
-        return response()->streamDownload(function () use ($file): void {
-            $stream = fopen('php://output', 'w');
-            $file->copyTo($stream);
-        }, $this->documents->dispositionFilename($file), [
-            'Content-Type' => $file->mimeType,
-            'Cache-Control' => 'no-store',
-        ]);
+        return StreamedFile::export($file, $this->documents->dispositionFilename($file))->download();
     }
 
     /**

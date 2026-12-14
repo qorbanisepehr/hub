@@ -2,6 +2,7 @@
 
 namespace App\Domains\Import\Controllers;
 
+use App\Domains\Import\Events\ImportCompleted;
 use App\Domains\Import\Requests\StoreDocumentBundleImportRequest;
 use App\Support\Exports\Contract\TabularExporter;
 use App\Support\Exports\ExportService;
@@ -27,6 +28,7 @@ use InvalidArgumentException;
 use LogicException;
 use RuntimeException;
 use Symfony\Component\HttpFoundation\StreamedResponse as SymfonyStreamedResponse;
+use App\Support\Exports\StreamedFile;
 
 /**
  * The import surface: catalog (what can be imported), template download,
@@ -112,6 +114,16 @@ final class ImportController
             abort(422, $e->getMessage());
         }
 
+        event(new ImportCompleted(
+            entity: $definition->name(),
+            kind: 'document',
+            counts: [
+                'imported' => count($outcome['imported']),
+                'skipped' => count($outcome['skipped']),
+                'failed' => count($outcome['failed']),
+            ],
+        ));
+
         return response()->json([
             'data' => $outcome,
             'message' => __('import.document_bundle_imported', ['count' => count($outcome['imported'])]),
@@ -158,6 +170,17 @@ final class ImportController
         $plan = $this->planFor($request, $definition);
 
         $outcome = $definition->persister()->persist($plan);
+
+        event(new ImportCompleted(
+            entity: $definition->name(),
+            kind: 'tabular',
+            counts: [
+                'created' => $outcome->created,
+                'updated' => $outcome->updated,
+                'rejected' => count($outcome->rejected),
+            ],
+            file: $plan->source['file'] ?? null,
+        ));
 
         return response()->json(['data' => $outcome->toArray()]);
     }
@@ -249,25 +272,18 @@ final class ImportController
     }
 
     /**
-     * Stream an ExportFile as a download response (the same pattern the
-     * export endpoints use — streamDownload so tests and HTTP both work).
+     * Stream an ExportFile as a download response through the shared
+     * StreamedFile kernel, so headers and cleanup stay uniform.
      */
     private function stream(ExportFile $file): SymfonyStreamedResponse
     {
-        return response()->streamDownload(function () use ($file): void {
-            $out = fopen('php://output', 'w');
-            $file->copyTo($out);
-            fclose($out);
-        }, $this->exports->dispositionFilename($file), [
-            'Content-Type' => $file->mimeType,
-            'Cache-Control' => 'no-store',
-        ]);
+        return StreamedFile::export($file, $this->exports->dispositionFilename($file))->download();
     }
 
     private function formatFrom(Request $request, string $default): string
     {
         $format = $request->query('format', $request->input('format', $default));
 
-        return in_array($format, ['xlsx', 'csv'], true) ? $format : $default;
+        return in_array($format, $this->imports->templateFormats(), true) ? $format : $default;
     }
 }

@@ -182,7 +182,7 @@ class AiProviderController
         );
 
         return response()->json([
-            'data' => ['run_id' => TestAiProviderConnectionJob::runId($provider, $model)],
+            'data' => ['run_id' => TestAiProviderConnectionJob::runId($provider, $model, $request->user()?->getKey())],
         ], Response::HTTP_ACCEPTED);
     }
 

@@ -25,6 +25,14 @@ use Laravel\Ai\Contracts\HasMiddleware;
  */
 interface StoppableAgent extends Agent
 {
+    /**
+     * Copy the agent with the condition that ends its run early.
+     *
+     * The runner, not the domain, owns when to ask; this is the channel it
+     * hands the question through.
+     */
+    public function stopping(\Closure $stopWhen): static;
+
     /** Whether the run should be abandoned before its next model step. */
     public function stopWhen(): bool;
 }

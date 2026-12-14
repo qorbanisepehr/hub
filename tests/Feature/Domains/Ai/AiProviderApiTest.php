@@ -28,6 +28,7 @@ use Laravel\Ai\Contracts\Agent;
 use Laravel\Ai\Responses\Data\Meta;
 use Laravel\Ai\Responses\Data\TextUsage;
 use Laravel\Ai\Responses\TextResponse;
+use Tests\Fixtures\Ai\StructuredEchoAgent;
 
 use function Pest\Laravel\actingAs;
 
@@ -666,6 +667,27 @@ describe('PUT /api/ai/agents/{agent}', function () {
             ->assertUnprocessable();
     });
 
+    it('refuses a binding whose model lacks the capability the agent needs', function () {
+        storeProvider('local', models: ['text-only' => new AiModel('text-only', 'Text only', [AiCapability::Text], true)]);
+        stored()->put(new AiAgent('board-meeting.summary', 'Moulid khalase', StructuredEchoAgent::class));
+
+        actingAs(createUserWithPermissions(['ai.provider.manage']))
+            ->putJson('/api/ai/agents/board-meeting.summary', ['provider' => 'local', 'model' => 'text-only'])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('model');
+    });
+
+    it('accepts a binding when the model carries every capability the agent needs', function () {
+        storeProvider('local', models: [
+            'structured' => new AiModel('structured', null, [AiCapability::Text, AiCapability::StructuredOutput], true),
+        ]);
+        stored()->put(new AiAgent('board-meeting.summary', 'Moulid khalase', StructuredEchoAgent::class));
+
+        actingAs(createUserWithPermissions(['ai.provider.manage']))
+            ->putJson('/api/ai/agents/board-meeting.summary', ['provider' => 'local', 'model' => 'structured'])
+            ->assertOk();
+    });
+
     it('rejects a provider that is not there', function () {
         storeAgent();
 
@@ -708,11 +730,11 @@ describe('POST /api/ai/providers/{provider}/test', function () {
 
         storeProvider('local');
 
-        $response = actingAs(createUserWithPermissions(['ai.provider.manage']))
+        $response = actingAs($user = createUserWithPermissions(['ai.provider.manage']))
             ->postJson('/api/ai/providers/local/test')
             ->assertStatus(202);
 
-        expect($response->json('data.run_id'))->toBe(TestAiProviderConnectionJob::runId('local', null));
+        expect($response->json('data.run_id'))->toBe(TestAiProviderConnectionJob::runId('local', null, $user->getKey()));
 
         Queue::assertPushed(
             TestAiProviderConnectionJob::class,

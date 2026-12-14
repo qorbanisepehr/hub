@@ -701,7 +701,45 @@ describe('run progress', function () {
         // run can name the fields being written without re-reading the request.
         expect($events[2]->context['fields'])->toBe(['executive_summary']);
 
+        // The storing step settles the run for a screen that is watching it:
+        // which of the requested fields the answer actually carried, so a
+        // "being written" placeholder can end as written rather than waiting
+        // for the whole row to re-read — and the request's own list again, so
+        // the settle step never sends the screen back to its "all five"
+        // fallback. A field the model honestly left blank is settled as such
+        // by its absence here, which is a different answer from "still going".
+        expect($events[4]->context['fields'])->toBe(['executive_summary'])
+            ->and($events[4]->context['filled_fields'])->toBe(['executive_summary']);
+
         expect($events[5]->context)->toBe(['status' => MeetingSummary::STATUS_OK]);
+    });
+
+    it('settles a field the model left blank by its absence from filled_fields', function () {
+        // The honest-gap half of the storing step's settle. A field the model
+        // was told to leave blank rather than invent is a *settled* answer, not
+        // a missing one, and the wire says so the only way a list can: the
+        // field stays in `fields` (it was asked for) and drops out of
+        // `filled_fields` (the answer did not carry it) — so a watching screen
+        // ends that placeholder as settled-empty rather than spinning it for
+        // ever, without the two lists ever disagreeing about what was asked.
+        Event::fake([RunProgressed::class]);
+
+        MeetingSummaryAgent::fake([[
+            'executive_summary' => 'خلاصه',
+            'topics' => [],
+        ]]);
+
+        runSummaryJob($this->meeting->id, ['executive_summary', 'topics'], requestedBy: 4242);
+
+        $events = Event::dispatched(RunProgressed::class)->collapse()->all();
+
+        $storing = collect($events)->first(
+            fn (RunProgressed $event): bool => ($event->context['step'] ?? null) === MeetingSummaryStep::Storing->value,
+        );
+
+        expect($storing)->not->toBeNull()
+            ->and($storing->context['fields'])->toBe(['executive_summary', 'topics'])
+            ->and($storing->context['filled_fields'])->toBe(['executive_summary']);
     });
 
     it('reports a permanent failure as failed rather than finished', function () {

@@ -8,7 +8,7 @@ use App\Domains\Ai\Value\AiDefaultProvider;
 use App\Domains\Ai\Value\AiModel;
 use App\Domains\Ai\Value\AiProvider;
 use App\Domains\Ai\Value\AiRegistryKey;
-use App\Domains\BoardMeeting\Agents\BoardMeetingSummaryAgent;
+use App\Domains\BoardMeeting\Ai\MeetingSummaryAgent;
 use App\Domains\Settings\Exceptions\InvalidSetting;
 use App\Domains\Settings\Models\SystemSetting;
 use App\Domains\Settings\Repositories\SystemSettingsRepositoryInterface;
@@ -353,7 +353,7 @@ describe('the other two settings', function () {
         $agent = new AiAgent(
             key: 'board-meeting.summary',
             label: 'Moulid khalase',
-            agentClass: BoardMeetingSummaryAgent::class,
+            agentClass: MeetingSummaryAgent::class,
             model: 'gemma3:latest',
             settings: ['timeout' => 180],
         );

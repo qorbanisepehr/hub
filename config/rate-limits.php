@@ -62,6 +62,40 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Candidate Init Rate Limiter
+    |--------------------------------------------------------------------------
+    |
+    | The public init endpoint of the candidate flows (questionnaire + cv):
+    | per-IP, default 10 per minute. Init writes a pending record and sends an
+    | OTP, so an unauthenticated loop is the expensive scenario this caps.
+    |
+    */
+
+    'candidate-init' => [
+        'limit' => (int) env('CANDIDATE_INIT_LIMIT', 10),
+        'period' => (int) env('CANDIDATE_INIT_PERIOD', 60),
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Document Upload Rate Limiter
+    |--------------------------------------------------------------------------
+    |
+    | Every route that writes document bytes (candidate document stores,
+    | employee store/replace): per user when authenticated, per IP for
+    | grant-token candidates (default: 30 per minute). The route-level cap is
+    | a guard against runaway scripts, not the per-entity limit — that one
+    | lives inside DocumentService::upload() behind the entity row lock.
+    |
+    */
+
+    'document-upload' => [
+        'limit' => (int) env('DOCUMENT_UPLOAD_LIMIT', 30),
+        'period' => (int) env('DOCUMENT_UPLOAD_PERIOD', 60),
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | AI Rate Limiters
     |--------------------------------------------------------------------------
     |

@@ -3,13 +3,14 @@
 /*
  * The board meeting registry is a leaf: it knows what a meeting is, and
  * nothing about where meetings come from. The import direction is
- * Integrations → BoardMeeting, so a snapshot in and a write out is the
+ * Ingest → BoardMeeting — the whole Farzin integration lives in the
+ * Ingest domain now (B14) — so a snapshot in and a write out is the
  * whole contract. The old design inverted this — the domain imported the
  * gateway and read the ingest table's JSONB — which is what these rules
  * now make impossible.
  */
 
-arch('board meeting domain never depends on integrations, ingest, or the external contracts')
+arch('board meeting domain never depends on ingest, the integrations, or the external contracts')
     ->expect('App\Domains\BoardMeeting')
     ->not->toUse([
         'App\Integrations',
@@ -20,11 +21,21 @@ arch('board meeting domain never depends on integrations, ingest, or the externa
 
 arch('board meeting domain never names a source')
     ->expect('App\Domains\BoardMeeting')
-    ->not->toUse('App\Contracts\External\FarzinGateway');
+    ->not->toUse('App\Domains\Ingest\Contracts\FarzinGateway');
 
 arch('the Farzin source port never borrows types from a business domain')
-    ->expect('App\Contracts\External\FarzinGateway')
-    ->not->toUse('App\Domains');
+    // The port lives inside the Ingest domain now, so the blanket `not
+    // App\Domains` ban is impossible — the rule keeps its original teeth:
+    // the gateway speaks raw rows and nothing a consuming domain owns.
+    ->expect('App\Domains\Ingest\Contracts\FarzinGateway')
+    ->not->toUse([
+        'App\Domains\BoardMeeting',
+        'App\Domains\Employee',
+        'App\Domains\Document',
+        'App\Domains\Questionnaire',
+        'App\Domains\Cv',
+        'App\Domains\Reporting',
+    ]);
 
 /*
  * `App\Contracts\Ai` is the one thing a business domain's agent and the Ai

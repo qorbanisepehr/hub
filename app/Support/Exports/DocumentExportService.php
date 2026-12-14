@@ -21,6 +21,17 @@ final class DocumentExportService
     ) {}
 
     /**
+     * The formats this service can render — the registry's truth, so
+     * controllers validate against the kernel instead of a copied list.
+     *
+     * @return list<string>
+     */
+    public function formats(): array
+    {
+        return $this->renderers->allFormats();
+    }
+
+    /**
      * @param  resource|null  $stream
      * @param  list<string>|null  $sections  the parts to print, for THIS export
      *                                       only. Null asks the source for its own

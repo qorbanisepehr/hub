@@ -10,6 +10,7 @@ use App\Domains\BoardMeeting\Services\BoardMeetingSummarizer;
 use App\Domains\BoardMeeting\Services\MeetingSummaryApplier;
 use App\Domains\BoardMeeting\Services\MeetingSummaryCanceller;
 use App\Domains\BoardMeeting\Value\MeetingSummary;
+use App\Domains\BoardMeeting\Value\MeetingSummaryDecision;
 use App\Domains\Tagging\Services\TagService;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Event;
@@ -149,7 +150,9 @@ describe('POST /api/board-meetings/{meeting}/summary', function () {
         // candidate is never written. Both placements, or one of the two modes
         // would be unguarded.
         $this->meeting->forceFill([
-            'summary' => MeetingSummary::pending()->mergedOver(MeetingSummary::none())->toArray(),
+            'summary' => (new MeetingSummaryDecision(MeetingSummary::pending()))
+                ->mergedOver(MeetingSummary::none())
+                ->toArray(),
         ])->save();
 
         expect($this->meeting->fresh()->summary['status'])->toBe(MeetingSummary::STATUS_PENDING)

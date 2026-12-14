@@ -104,6 +104,74 @@ readonly class TagService
     }
 
     /**
+     * How many characters of vocabulary one model call may carry.
+     *
+     * Sized for the slow local provider this hub runs on. The prompt tokens on
+     * a 12B model are re-read for every generated token, so the time to answer
+     * is roughly linear in prompt size: the same question over a quarter of the
+     * list answers in about a quarter of the time, which is what turns a run
+     * that timed out at five minutes into several runs that finish. It is a
+     * segment budget, not a truncation point - every tag is still read.
+     */
+    public const SEGMENT_CHAR_BUDGET = 6000;
+
+    /**
+     * One tag as both vocabulary-reading agents write it: count, name, slug.
+     *
+     * The count is what lets the model choose the canonical tag a person would
+     * search for; the slug is what the answer must echo.
+     */
+    public static function line(Tag $tag): string
+    {
+        return sprintf('%d | %s | %s', (int) $tag->taggables_count, $tag->name, $tag->slug);
+    }
+
+    /**
+     * What one tag costs the prompt: its line plus its newline. Measured from
+     * the same template {@see line()} writes, so the plan and the text cannot
+     * disagree about how large a segment is.
+     */
+    public static function cost(Tag $tag): int
+    {
+        return mb_strlen(self::line($tag)) + 1;
+    }
+
+    /**
+     * Split the priced inventory into spans that fit one call.
+     *
+     * Greedy by characters rather than by tag count: the cost of a tag is its
+     * name, slug and count, and fifty long project names are not fifty short
+     * ones. Every span keeps at least one tag, so a tag whose line alone
+     * exceeds the budget is asked about in its own call rather than skipped -
+     * odd, but still read, which is the whole promise of not truncating.
+     *
+     * @param  list<array{tag: Tag, cost: int}>  $priced
+     * @return list<array{index: int, count: int}>
+     */
+    public static function spans(array $priced): array
+    {
+        $spans = [];
+        $start = 0;
+        $length = 0;
+
+        foreach ($priced as $index => $entry) {
+            if ($length > 0 && $length + $entry['cost'] > self::SEGMENT_CHAR_BUDGET) {
+                $spans[] = ['index' => $start, 'count' => $index - $start];
+                $start = $index;
+                $length = 0;
+            }
+
+            $length += $entry['cost'];
+        }
+
+        if ($priced !== []) {
+            $spans[] = ['index' => $start, 'count' => count($priced) - $start];
+        }
+
+        return $spans;
+    }
+
+    /**
      * Snap proposed tags onto the hub's own vocabulary.
      *
      * A model asked for a label it cannot verify invents one, and an invented
@@ -163,6 +231,66 @@ readonly class TagService
         }
 
         return array_values($canonical);
+    }
+
+    /**
+     * The existing tags a name somebody is about to give a tag would collide
+     * with or near-miss.
+     *
+     * "The same tag" here is exactly what the rest of the service means by
+     * it: the folding rule is {@see matchKey}'s, so an Arabic yeh, a
+     * zero-width joiner or a doubled space does not make a new tag out of an
+     * old one. Below the exact fold, two forgivable accidents are named for
+     * what they are — a `variant` is one name carrying the other's words plus
+     * a qualifier (`پروژه سونگون` beside `سونگون`), a `similar` is the same
+     * words in a different order (`سونگون پروژه` beside `پروژه سونگون`).
+     * A name that shares a word but not a subject stays silent: a hint that
+     * fired `شرکت سونگون` for `پروژه سونگون` would be noise wearing the
+     * costume of help.
+     *
+     * Ranked worst match first (same, then variant, then similar), then by
+     * usage within a relation — the tag a person most likely means is the
+     * one most in use.
+     *
+     * @return list<array{tag: Tag, relation: string}>
+     */
+    public function near(string $query, int $limit = 5): array
+    {
+        $key = $this->matchKey($query);
+
+        if ($key === '') {
+            return [];
+        }
+
+        $queryTokens = $this->tokens($key);
+
+        $matches = [];
+
+        foreach (Tag::query()->withCount('taggables')->orderBy('name')->get() as $tag) {
+            $relation = null;
+
+            // The name and the slug are two spellings of one tag, so the
+            // stronger of the two relations wins: a person typing a tag's
+            // own slug deserves the "same" answer a person typing its name
+            // already gets.
+            foreach ([$this->matchKey($tag->name), $this->matchKey($tag->slug)] as $candidate) {
+                if ($candidate === '') {
+                    continue;
+                }
+
+                $relation = $this->relation($key, $queryTokens, $candidate);
+
+                if ($relation !== null) {
+                    break;
+                }
+            }
+
+            if ($relation !== null) {
+                $matches[] = ['tag' => $tag, 'relation' => $relation];
+            }
+        }
+
+        return array_slice($this->rankNear($matches), 0, max(1, $limit));
     }
 
     /**
@@ -226,11 +354,118 @@ readonly class TagService
     {
         $value = mb_strtolower(trim($value));
         $value = str_replace(['ي', 'ك', 'ى'], ['ی', 'ک', 'ی'], $value);
-        $value = str_replace(["\u{200c}", "\u{0640}"], '', $value);
+        // Tatweel stretches a letter, so it deletes; the joiner sits where
+        // the other spelling has a space (نیم‌فاصله), so it becomes one.
+        // Deleting it instead glued `تصمیم‌گیری` into a word its spaced
+        // twin `تصمیم گیری` could never match — the one gap the fold had.
+        $value = str_replace("\u{0640}", '', $value);
+        $value = str_replace("\u{200c}", ' ', $value);
         $value = preg_replace('/[\x{064B}-\x{065F}\x{0670}]/u', '', $value) ?? $value;
         $value = preg_replace('/[\s\-_]+/u', ' ', $value) ?? $value;
 
         return trim($value);
+    }
+
+    /**
+     * What one folded key is to another: `same`, `variant`, `similar`, or
+     * nothing.
+     *
+     * The two weaker relations are whole-word statements, not edit-distance
+     * guesses: a `variant` is one key's word set contained in the other's, a
+     * `similar` is the same word set in a different order. A shared word
+     * without either of those is two subjects that happen to overlap, and
+     * the answer to that is silence.
+     *
+     * @param  list<string>  $queryTokens
+     */
+    private function relation(string $queryKey, array $queryTokens, string $candidateKey): ?string
+    {
+        if ($candidateKey === $queryKey) {
+            return 'same';
+        }
+
+        $candidateTokens = $this->tokens($candidateKey);
+
+        if ($candidateTokens === [] || $queryTokens === []) {
+            return null;
+        }
+
+        $querySet = array_values(array_unique($queryTokens));
+        $candidateSet = array_values(array_unique($candidateTokens));
+
+        // The same words, whatever order they were written in — a set
+        // comparison, so `سونگون پروژه` and `پروژه سونگون` agree.
+        if ($this->sameWords($querySet, $candidateSet)) {
+            return 'similar';
+        }
+
+        $queryExtra = array_diff($querySet, $candidateSet) === [];
+        $candidateExtra = array_diff($candidateSet, $querySet) === [];
+
+        // Strict subset either way: one name is the other plus (or minus) a
+        // qualifier — the phase, the full form, the bare subject.
+        if ($queryExtra !== $candidateExtra) {
+            return 'variant';
+        }
+
+        return null;
+    }
+
+    /**
+     * The words of a folded key, in order.
+     *
+     * @return list<string>
+     */
+    private function tokens(string $key): array
+    {
+        return array_values(array_filter(
+            preg_split('/\s+/u', $key) ?: [],
+            static fn (string $token): bool => $token !== '',
+        ));
+    }
+
+    /**
+     * Order-insensitive word-set equality.
+     *
+     * @param  list<string>  $left
+     * @param  list<string>  $right
+     */
+    private function sameWords(array $left, array $right): bool
+    {
+        sort($left);
+        sort($right);
+
+        return $left === $right;
+    }
+
+    /**
+     * Worst match first, then most-used, then alphabetical — a deterministic
+     * order for a list a person scans.
+     *
+     * @param  list<array{tag: Tag, relation: string}>  $matches
+     * @return list<array{tag: Tag, relation: string}>
+     */
+    private function rankNear(array $matches): array
+    {
+        $severity = ['same' => 0, 'variant' => 1, 'similar' => 2];
+
+        usort($matches, function (array $a, array $b) use ($severity): int {
+            $byRelation = $severity[$a['relation']] <=> $severity[$b['relation']];
+
+            if ($byRelation !== 0) {
+                return $byRelation;
+            }
+
+            $byUsage = $b['tag']->taggables_count <=> $a['tag']->taggables_count;
+
+            if ($byUsage !== 0) {
+                return $byUsage;
+            }
+
+            return strcmp(mb_strtolower($a['tag']->name), mb_strtolower($b['tag']->name));
+        });
+
+        return $matches;
     }
 
     /**

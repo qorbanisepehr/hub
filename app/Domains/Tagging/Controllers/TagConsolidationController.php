@@ -104,7 +104,14 @@ class TagConsolidationController
         $state = (string) ($entry['state'] ?? RunState::Queued->value);
 
         if ($state !== RunState::Finished->value) {
-            return response()->json(['data' => ['state' => $state]], Response::HTTP_ACCEPTED);
+            // The reason and message travel with the state so a client polling
+            // instead of listening can settle the same way an event would:
+            // "failed" with nothing to say is a spinner with extra steps.
+            return response()->json(['data' => [
+                'state' => $state,
+                'reason' => isset($entry['reason']) ? (string) $entry['reason'] : null,
+                'message' => isset($entry['message']) ? (string) $entry['message'] : null,
+            ]], Response::HTTP_ACCEPTED);
         }
 
         $proposal = new TagMergeProposal(

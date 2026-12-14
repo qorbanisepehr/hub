@@ -60,18 +60,6 @@ final class TagConsolidator
     private const TIMEOUT_SECONDS = 240;
 
     /**
-     * How many characters of vocabulary one call may carry.
-     *
-     * Sized for the slow local provider this hub runs on. The prompt tokens on
-     * a 12B model are re-read for every generated token, so the time to answer
-     * is roughly linear in prompt size: the same question over a quarter of the
-     * list answers in about a quarter of the time, which is what turns a run
-     * that timed out at five minutes into several runs that finish. It is a
-     * segment budget now, not a truncation point — every tag is still read.
-     */
-    private const SEGMENT_CHAR_BUDGET = 6000;
-
-    /**
      * How much of the registry a segment sees before its own slice.
      *
      * Only sent when the segments would be incomplete on their own: a slice
@@ -142,12 +130,12 @@ final class TagConsolidator
         }
 
         $priced = array_map(
-            fn (Tag $tag): array => ['tag' => $tag, 'cost' => self::cost($tag)],
+            fn (Tag $tag): array => ['tag' => $tag, 'cost' => TagService::cost($tag)],
             $inventory,
         );
 
         /** @var list<array{index: int, count: int}> $spans */
-        $spans = $this->spans($priced);
+        $spans = TagService::spans($priced);
 
         if (count($spans) === 1) {
             // The common case, unchanged: a registry that fits one call is
@@ -348,8 +336,8 @@ final class TagConsolidator
         $length = 0;
 
         foreach ($inventory as $tag) {
-            $line = self::line($tag);
-            $cost = mb_strlen($line) + 1;
+            $line = TagService::line($tag);
+            $cost = TagService::cost($tag);
 
             if ($length + $cost > self::REFERENCE_CHAR_BUDGET) {
                 break;
@@ -360,41 +348,6 @@ final class TagConsolidator
         }
 
         return implode("\n", $lines);
-    }
-
-    /**
-     * Split the priced inventory into spans that fit one call.
-     *
-     * Greedy by characters rather than by tag count: the cost of a tag is its
-     * name, slug and count, and fifty long project names are not fifty short
-     * ones. Every span keeps at least one tag, so a tag whose line alone
-     * exceeds the budget is asked about in its own call rather than skipped —
-     * odd, but still read, which is the whole promise of not truncating.
-     *
-     * @param  list<array{tag: Tag, cost: int}>  $priced
-     * @return list<array{index: int, count: int}>
-     */
-    private function spans(array $priced): array
-    {
-        $spans = [];
-        $start = 0;
-        $length = 0;
-
-        foreach ($priced as $index => $entry) {
-            if ($length > 0 && $length + $entry['cost'] > self::SEGMENT_CHAR_BUDGET) {
-                $spans[] = ['index' => $start, 'count' => $index - $start];
-                $start = $index;
-                $length = 0;
-            }
-
-            $length += $entry['cost'];
-        }
-
-        if ($priced !== []) {
-            $spans[] = ['index' => $start, 'count' => count($priced) - $start];
-        }
-
-        return $spans;
     }
 
     /**
@@ -412,16 +365,6 @@ final class TagConsolidator
                 'term' => $focus->term,
             ],
         );
-    }
-
-    /**
-     * What one tag costs the prompt: the line it is written as, plus its
-     * newline. Measured from the same template {@see prompt()} uses, so the
-     * plan and the text cannot disagree about how large a segment is.
-     */
-    private static function cost(Tag $tag): int
-    {
-        return mb_strlen(self::line($tag)) + 1;
     }
 
     /**
@@ -521,7 +464,7 @@ final class TagConsolidator
         ];
 
         foreach ($inventory as $tag) {
-            $lines[] = self::line($tag);
+            $lines[] = TagService::line($tag);
         }
 
         if ($reference !== null) {
@@ -540,17 +483,12 @@ final class TagConsolidator
      *
      * @param  list<TagMergeGroup>  $groups
      */
-    private static function line(Tag $tag): string
-    {
-        return sprintf('%d | %s | %s', (int) $tag->taggables_count, $tag->name, $tag->slug);
-    }
-
     private function reconcilePrompt(array $groups): string
     {
         $lines = ['CANONICAL TAGS CHOSEN BY SEPARATE SEGMENTS (count | name | slug). Each row is a canonical tag from one segment:'];
 
         foreach ($groups as $group) {
-            $lines[] = self::line($group->canonical);
+            $lines[] = TagService::line($group->canonical);
         }
 
         return implode("\n", $lines);

@@ -10,6 +10,7 @@ use App\Domains\BoardMeeting\Services\MeetingSummaryApplier;
 use App\Domains\BoardMeeting\Services\MeetingSummaryBatchTracker;
 use App\Domains\BoardMeeting\Services\MeetingSummaryCanceller;
 use App\Domains\BoardMeeting\Value\MeetingSummary;
+use App\Domains\BoardMeeting\Value\MeetingSummaryDecision;
 use App\Domains\Tagging\Services\TagService;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Queue;
@@ -52,7 +53,9 @@ function cancelReviewStamp(): array
  */
 function cancelApplyStamp(): array
 {
-    return MeetingSummary::pending()->mergedOver(MeetingSummary::none())->toArray();
+    return (new MeetingSummaryDecision(MeetingSummary::pending()))
+        ->mergedOver(MeetingSummary::none())
+        ->toArray();
 }
 
 /**

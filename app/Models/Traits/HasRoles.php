@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 
 trait HasRoles
 {
@@ -27,24 +28,31 @@ trait HasRoles
 
     public function assignRole(int $roleId, bool $active = false): void
     {
-        $this->roles()->syncWithoutDetaching($roleId);
+        DB::transaction(function () use ($roleId, $active): void {
+            $this->roles()->syncWithoutDetaching($roleId);
 
-        if ($active) {
-            $this->setActiveRole($roleId);
-        }
+            if ($active) {
+                $this->setActiveRole($roleId);
+            }
+        });
 
+        // Cache refresh only after the pivot + active-role writes are
+        // durable: inside the transaction it would read and cache uncommitted
+        // state that a rollback would then leave behind as stale grants.
         $this->refreshPermissionCache();
     }
 
     public function removeRole(int $roleId): void
     {
-        $this->roles()->detach($roleId);
+        DB::transaction(function () use ($roleId): void {
+            $this->roles()->detach($roleId);
 
-        if ($this->active_role_id === $roleId) {
-            $this->active_role_id = null;
-            $this->save();
-            $this->unsetRelation('activeRole');
-        }
+            if ($this->active_role_id === $roleId) {
+                $this->active_role_id = null;
+                $this->save();
+                $this->unsetRelation('activeRole');
+            }
+        });
 
         $this->refreshPermissionCache();
     }
@@ -109,7 +117,7 @@ trait HasRoles
 
         $cached = $store->remember(
             $cacheKey,
-            now()->addHour(),
+            now()->addDay(),
             fn () => $this->loadPermissionsFromDatabase()
                 ->map(fn (Permission $p) => $p->only(['id', 'name', 'display_name', 'group_id']))
                 ->values()

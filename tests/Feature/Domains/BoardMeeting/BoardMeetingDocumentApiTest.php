@@ -1,13 +1,20 @@
 <?php
 
+use App\Domains\Authorization\Enums\AccessRuleEffect;
+use App\Domains\Authorization\Models\Permission;
+use App\Domains\Authorization\Models\PermissionGroup;
+use App\Domains\Authorization\Models\Role;
 use App\Domains\BoardMeeting\Models\BoardMeeting;
 use App\Domains\Document\Models\Document;
 use App\Domains\Document\Models\DocumentCategory;
+use App\Domains\Document\Models\DocumentUsage;
 use App\Domains\Document\Services\DocumentService;
 use App\Domains\Employee\Models\Employee;
+use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 
 use function Pest\Laravel\actingAs;
@@ -257,6 +264,259 @@ describe('GET /api/board-meetings/documents/{uuid}/serve', function () {
 
         actingAs($user)
             ->getJson("/api/board-meetings/documents/{$document->uuid}/serve")
+            ->assertNotFound();
+    });
+});
+
+/*
+ * The row-level serve guard (review table 3, row 5): the route's
+ * `board-meeting.documents.download` permission only proves the capability —
+ * the document policy (owner, sensitivity, conditional rules) is enforced
+ * against the served document's usage, the same way Employee and Document
+ * serve already were. Before the guard, a user who held the capability got
+ * every meeting document no matter what a policy said about it.
+ */
+describe('GET /api/board-meetings/documents/{uuid}/serve row-level policy', function () {
+    function meetingScopedDownloadRole(User $user, int $allowedMeetingId): Role
+    {
+        $group = PermissionGroup::updateOrCreate(
+            ['slug' => 'board-meeting.documents'],
+            ['name' => 'Board Meeting Documents'],
+        );
+
+        $permission = Permission::updateOrCreate(
+            ['name' => 'board-meeting.documents.download'],
+            ['display_name' => 'board-meeting.documents.download', 'group_id' => $group->id],
+        );
+
+        $role = Role::create([
+            'name' => 'meeting-scoped-'.uniqid(),
+            'display_name' => 'Meeting Scoped',
+            'is_active' => true,
+        ]);
+
+        $role->accessRules()->create([
+            'permission_id' => $permission->id,
+            'effect' => AccessRuleEffect::Allow,
+            'policy' => [
+                'all' => [
+                    ['attribute' => 'document_usage.entity_id', 'operator' => 'equals', 'value_source' => 'literal', 'value' => $allowedMeetingId],
+                ],
+            ],
+        ]);
+
+        $user->assignRole($role->id, true);
+
+        return $role;
+    }
+
+    /**
+     * A meeting document served through the guard twice: once for the
+     * meeting the policy allows, once for the one it does not. The two
+     * documents are identical except for the meeting they hang on, so the
+     * only thing that can turn the answer from 200 to 403 is the policy.
+     */
+    it('refuses a download the usage policy denies and serves the one it allows', function () {
+        Storage::fake('local');
+
+        $user = User::factory()->create();
+        meetingScopedDownloadRole($user, allowedMeetingId: 1);
+
+        $allowed = BoardMeeting::factory()->create(['id' => 1]);
+        $denied = BoardMeeting::factory()->create();
+        $category = meetingDocumentCategory();
+
+        $allowedDocument = app(DocumentService::class)->upload(
+            $allowed,
+            UploadedFile::fake()->createWithContent('allowed.pdf', 'allowed-body'),
+            $category,
+        );
+
+        $deniedDocument = app(DocumentService::class)->upload(
+            $denied,
+            UploadedFile::fake()->createWithContent('denied.pdf', 'denied-body'),
+            $category,
+        );
+
+        // The route gate passes for both: the capability is held. The policy
+        // passes for one document and refuses the other — the row-level
+        // answer the meeting surface used to skip entirely.
+        actingAs($user)
+            ->getJson("/api/board-meetings/documents/{$allowedDocument->uuid}/serve")
+            ->assertOk();
+
+        actingAs($user)
+            ->getJson("/api/board-meetings/documents/{$deniedDocument->uuid}/serve")
+            ->assertStatus(403);
+    });
+
+    it('records the download in the audit trail when it serves', function () {
+        Storage::fake('local');
+
+        $user = createUserWithPermissions(['board-meeting.documents.download']);
+        $meeting = BoardMeeting::factory()->create();
+        $category = meetingDocumentCategory();
+
+        $document = app(DocumentService::class)->upload(
+            $meeting,
+            UploadedFile::fake()->createWithContent('a.pdf', 'file-body'),
+            $category,
+        );
+
+        actingAs($user)
+            ->getJson("/api/board-meetings/documents/{$document->uuid}/serve")
+            ->assertOk();
+
+        // The same `document.downloaded` trail Employee and Document serve
+        // leave — a meeting scan is a document too, and its downloads are
+        // worth as much to the audit as anybody else's.
+        expect(
+            DB::table('audit_logs')
+                ->where('event', 'document.downloaded')
+                ->where('subject_type', 'document')
+                ->where('subject_id', $document->id)
+                ->exists(),
+        )->toBeTrue();
+    });
+});
+
+describe('PATCH /api/board-meetings/{meeting}/documents/{usage}', function () {
+    it('forbids a user without board-meeting.documents.upload', function () {
+        Storage::fake('local');
+        $meeting = BoardMeeting::factory()->create();
+        $uploader = createUserWithPermissions(['board-meeting.documents.upload']);
+        $category = meetingDocumentCategory();
+
+        $document = app(DocumentService::class)->upload(
+            $meeting,
+            UploadedFile::fake()->createWithContent('approval.pdf', 'pdf-content'),
+            $category,
+            null,
+            null,
+            ['registry_number' => '1001/ص/1404'],
+        );
+
+        $usageId = DocumentUsage::query()
+            ->where('document_id', $document->id)
+            ->where('entity_type', BoardMeeting::class)
+            ->value('id');
+
+        $viewer = createUserWithPermissions(['board-meeting.documents.view']);
+
+        actingAs($viewer)
+            ->patchJson("/api/board-meetings/{$meeting->id}/documents/{$usageId}", [
+                'registry_number' => '1002/ص/1404',
+            ])
+            ->assertForbidden();
+    });
+
+    it('updates the registry number and title while other metadata keys survive', function () {
+        Storage::fake('local');
+        $meeting = BoardMeeting::factory()->create();
+        $user = createUserWithPermissions(['board-meeting.documents.upload']);
+        $category = meetingDocumentCategory();
+
+        $document = app(DocumentService::class)->upload(
+            $meeting,
+            UploadedFile::fake()->createWithContent('approval.pdf', 'pdf-content'),
+            $category,
+            null,
+            null,
+            ['registry_number' => '1001/ص/1404', 'title' => 'مصوبهٔ بودجه', 'notes' => 'صورتجلسه امضاشده'],
+        );
+
+        $usage = DocumentUsage::query()->where('document_id', $document->id)->firstOrFail();
+
+        $response = actingAs($user)
+            ->patchJson("/api/board-meetings/{$meeting->id}/documents/{$usage->id}", [
+                'registry_number' => '1002/ص/1404',
+                'title' => 'مصوبهٔ بودجهٔ تکمیلی',
+            ])
+            ->assertOk();
+
+        expect($response->json('data.metadata.registry_number'))->toBe('1002/ص/1404')
+            ->and($response->json('data.metadata.title'))->toBe('مصوبهٔ بودجهٔ تکمیلی')
+            ->and($response->json('data.metadata.notes'))->toBe('صورتجلسه امضاشده');
+
+        // The sheet export and the archive import read the same keys off the
+        // same row — the re-statement has to reach the database, not just the
+        // response.
+        expect($usage->refresh()->metadata['registry_number'])->toBe('1002/ص/1404');
+    });
+
+    it('clears the title when the edit omits it', function () {
+        Storage::fake('local');
+        $meeting = BoardMeeting::factory()->create();
+        $user = createUserWithPermissions(['board-meeting.documents.upload']);
+        $category = meetingDocumentCategory();
+
+        $document = app(DocumentService::class)->upload(
+            $meeting,
+            UploadedFile::fake()->createWithContent('approval.pdf', 'pdf-content'),
+            $category,
+            null,
+            null,
+            ['registry_number' => '1001/ص/1404', 'title' => 'مصوبهٔ بودجه'],
+        );
+
+        $usage = DocumentUsage::query()->where('document_id', $document->id)->firstOrFail();
+
+        actingAs($user)
+            ->patchJson("/api/board-meetings/{$meeting->id}/documents/{$usage->id}", [
+                'registry_number' => '1002/ص/1404',
+            ])
+            ->assertOk();
+
+        expect($usage->refresh()->metadata)->not->toHaveKey('title');
+    });
+
+    it('requires the registry number', function () {
+        Storage::fake('local');
+        $meeting = BoardMeeting::factory()->create();
+        $user = createUserWithPermissions(['board-meeting.documents.upload']);
+        $category = meetingDocumentCategory();
+
+        $document = app(DocumentService::class)->upload(
+            $meeting,
+            UploadedFile::fake()->createWithContent('approval.pdf', 'pdf-content'),
+            $category,
+            null,
+            null,
+            ['registry_number' => '1001/ص/1404'],
+        );
+
+        $usage = DocumentUsage::query()->where('document_id', $document->id)->firstOrFail();
+
+        actingAs($user)
+            ->patchJson("/api/board-meetings/{$meeting->id}/documents/{$usage->id}", [
+                'title' => 'بدون شماره',
+            ])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['registry_number']);
+    });
+
+    it('answers 404 when the usage belongs to another meeting', function () {
+        Storage::fake('local');
+        $meeting = BoardMeeting::factory()->create();
+        $other = BoardMeeting::factory()->create();
+        $user = createUserWithPermissions(['board-meeting.documents.upload']);
+        $category = meetingDocumentCategory();
+
+        $document = app(DocumentService::class)->upload(
+            $other,
+            UploadedFile::fake()->createWithContent('approval.pdf', 'pdf-content'),
+            $category,
+            null,
+            null,
+            ['registry_number' => '1001/ص/1404'],
+        );
+
+        $usage = DocumentUsage::query()->where('document_id', $document->id)->firstOrFail();
+
+        actingAs($user)
+            ->patchJson("/api/board-meetings/{$meeting->id}/documents/{$usage->id}", [
+                'registry_number' => '1002/ص/1404',
+            ])
             ->assertNotFound();
     });
 });

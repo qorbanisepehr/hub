@@ -318,7 +318,21 @@ class GenerateBoardMeetingSummaryJob implements ShouldBeUnique, ShouldQueue
         // and the terminal event follows it, so a client that renders the trail
         // in order ends on "finished" rather than on a step that happened after
         // the run was already over.
-        $this->reportProgress(RunState::Running, ['step' => MeetingSummaryStep::Storing->value]);
+        //
+        // What the answer actually carried travels with it, because this is the
+        // moment it becomes a fact. A screen watching the run has been showing a
+        // "being written" placeholder per requested field since the model call
+        // began; this is that placeholder's one honest settle — written (the
+        // answer carried the field) or settled-as-empty (the model was told to
+        // leave a blank rather than invent one) — and neither half of that
+        // outcome is the same as "still going". The request's own field list
+        // rides along too, so the settle step never sends the screen back to
+        // its "all five" fallback on the very step it has been waiting for.
+        $this->reportProgress(RunState::Running, [
+            'step' => MeetingSummaryStep::Storing->value,
+            'fields' => $this->fields,
+            'filled_fields' => $this->filledFieldNames($run),
+        ]);
 
         $applier->applyRun($meeting, $run, $this->mode);
 
@@ -387,6 +401,36 @@ class GenerateBoardMeetingSummaryJob implements ShouldBeUnique, ShouldQueue
         $run = MeetingSummary::failure(MeetingSummary::REASON_UNAVAILABLE);
         app(MeetingSummaryApplier::class)->applyRun($meeting, $run, $this->mode);
         $this->report($meeting, $run);
+    }
+
+    /**
+     * The fields this run's answer actually carried, as wire names.
+     *
+     * Read from the run's own field states rather than from the request: the
+     * request says what was *asked for* and already travels with every step,
+     * while this answers what the model actually wrote — the difference is
+     * exactly the honest-gap case the agent is instructed to leave blank
+     * rather than invent, and a screen settling a "being written" field wants
+     * the second answer, not the first twice.
+     *
+     * The same filter the domain event's audit metadata uses
+     * ({@see MeetingSummaryGenerated::metadata()}), so a live screen, the
+     * audit trail and any future reader of the notification payload all agree
+     * on which fields one run wrote.
+     *
+     * @return list<string>
+     */
+    private function filledFieldNames(MeetingSummary $run): array
+    {
+        $filled = [];
+
+        foreach ($run->fields as $name => $state) {
+            if (($state['status'] ?? null) === MeetingSummary::FIELD_OK) {
+                $filled[] = $name;
+            }
+        }
+
+        return $filled;
     }
 
     /**

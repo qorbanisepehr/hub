@@ -10,7 +10,7 @@ use Illuminate\Database\Eloquent\Builder;
 /**
  * Authorization contract consumed by the Document domain. The Document domain
  * only ever sees actions + context; it never touches roles, permissions, or RBAC
- * tables. The concrete implementation (App\Services\DocumentAuthorizationService)
+ * tables. The concrete implementation (App\Domains\Document\Auth\DocumentAuthorizationService)
  * adapts the current Role-based permissions and can be swapped or extended by the
  * future RBAC phase without changing Document code.
  */

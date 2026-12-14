@@ -3,15 +3,11 @@
 namespace App\Domains\Document\Services;
 
 use App\Contracts\Documentable;
-use App\Domains\Document\Events\DocumentDeleted;
-use App\Domains\Document\Events\DocumentPlaced;
-use App\Domains\Document\Events\DocumentRestored;
-use App\Domains\Document\Events\DocumentUploaded;
-use App\Domains\Document\Jobs\GenerateDocumentThumbnail;
 use App\Domains\Document\Models\Document;
 use App\Domains\Document\Models\DocumentCategory;
 use App\Domains\Document\Models\DocumentUsage;
 use App\Domains\Document\Repositories\DocumentRepositoryInterface;
+use App\Rules\DocumentImageDimensions;
 use App\Support\Sections\SectionDefinition;
 use App\Support\Sections\SectionRegistryLocator;
 use Illuminate\Database\Eloquent\Collection;
@@ -21,13 +17,36 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Symfony\Component\HttpFoundation\StreamedResponse;
-use Throwable;
 
+/**
+ * The document domain's public face and its read side (review B11): what a
+ * caller can ask about documents that already exist — their two names, the
+ * bytes behind them, the list on an entity — behind the one class callers
+ * have always resolved.
+ *
+ * The three write-side seams that made this a 780-line service now belong
+ * to their own classes, and the methods below forward to them:
+ *
+ * - {@see DocumentUploader} — getting files onto entities (upload, bulk
+ *   import, library copy) and the pipeline's read-after-write queries;
+ * - {@see DocumentUsageLifecycle} — the removal verbs (delete, trash,
+ *   restore, force-delete) and their locking discipline;
+ * - {@see DocumentRequirementValidator} — the completeness and
+ *   per-placement file judgments, whose image-dimension half is the
+ *   {@see DocumentImageDimensions} rule a FormRequest can
+ *   declare directly.
+ *
+ * Callers (controllers, traits, resources, importers) keep resolving this
+ * class, so no signature moved; the work behind each signature has.
+ */
 class DocumentService
 {
     public function __construct(
         private DocumentRepositoryInterface $repository,
         private SectionRegistryLocator $sectionRegistries,
+        private DocumentUploader $uploader,
+        private DocumentUsageLifecycle $usageLifecycle,
+        private DocumentRequirementValidator $requirementValidator,
     ) {}
 
     /**
@@ -143,7 +162,7 @@ class DocumentService
     }
 
     /**
-     * Upload and attach a document to an entity.
+     * @see DocumentUploader::upload()
      */
     public function upload(
         Documentable $entity,
@@ -153,59 +172,11 @@ class DocumentService
         ?string $fieldKey = null,
         ?array $metadata = null,
     ): Document {
-        $disk = config('documents.storage_disk', 'local');
-        $hash = hash_file('sha256', $file->getRealPath());
-
-        $prefix = $entity->getDocumentRouteType();
-        $identifier = $this->getIdentifier($entity);
-        $storedPath = $file->storeAs(
-            "{$prefix}/{$identifier}/documents/{$category->slug}",
-            $this->buildStorageName($sectionKey, $fieldKey, $hash, $file),
-            $disk,
-        );
-
-        $document = $this->repository->create([
-            'category_id' => $category->id,
-            'original_name' => $file->getClientOriginalName(),
-            'mime_type' => $file->getMimeType(),
-            'size' => $file->getSize(),
-            'disk' => $disk,
-            'path' => $storedPath,
-            'hash' => $hash,
-        ]);
-
-        // Generate thumbnail for images in the background
-        if (str_starts_with($document->mime_type, 'image/')) {
-            GenerateDocumentThumbnail::dispatch($document);
-        }
-
-        $this->repository->attachUsage($document, $entity, $sectionKey, $fieldKey, $metadata);
-
-        $document = $document->load('usages');
-
-        event(new DocumentUploaded($document, $entity, $category->name));
-
-        return $document;
+        return $this->uploader->upload($entity, $file, $category, $sectionKey, $fieldKey, $metadata);
     }
 
     /**
-     * Import several files onto one entity in a single pass, reporting each
-     * file's outcome instead of failing the batch (web bulk upload). Request
-     * validation already happened; here the batch is written. An entry whose
-     * dedupe key already exists on the entity is reported as skipped rather
-     * than duplicated, and a file that fails mid-write is reported rather
-     * than silently dropped — an import that mostly landed is a normal result,
-     * not an error the caller has to guess about.
-     *
-     * `imported` carries the same payloads the entity's document list does,
-     * so a client can render the report with what it already knows.
-     *
-     * @param  list<array{file: UploadedFile, metadata?: array<string, mixed>}>  $entries
-     * @return array{
-     *     imported: list<array<string, mixed>>,
-     *     skipped: list<array{file: string, metadata: array<string, mixed>, reason: string}>,
-     *     failed: list<array{file: string, metadata: array<string, mixed>, reason: string}>,
-     * }
+     * @see DocumentUploader::bulkUpload()
      */
     public function bulkUpload(
         Documentable $entity,
@@ -214,159 +185,112 @@ class DocumentService
         string $dedupeKey,
         string $serveRouteName,
     ): array {
-        $imported = [];
-        $skipped = [];
-        $failed = [];
-
-        foreach ($entries as $entry) {
-            $file = $entry['file'];
-            $metadata = $entry['metadata'] ?? [];
-
-            if ($this->usageExistsWithMetadata($entity, $dedupeKey, $metadata[$dedupeKey] ?? null)) {
-                $skipped[] = [
-                    'file' => $file->getClientOriginalName(),
-                    'metadata' => $metadata,
-                    'reason' => 'duplicate',
-                ];
-
-                continue;
-            }
-
-            try {
-                $document = $this->upload($entity, $file, $category, metadata: $metadata);
-                $usage = $this->newestUsageFor($entity, $document->id);
-                $imported[] = $this->documentPayload($document, $usage, $serveRouteName);
-            } catch (Throwable $exception) {
-                $failed[] = [
-                    'file' => $file->getClientOriginalName(),
-                    'metadata' => $metadata,
-                    'reason' => $exception->getMessage(),
-                ];
-            }
-        }
-
-        return compact('imported', 'skipped', 'failed');
+        return $this->uploader->bulkUpload($entity, $category, $entries, $dedupeKey, $serveRouteName);
     }
 
     /**
-     * Whether the entity already carries a usage with this metadata value —
-     * the dedupe check behind bulk upload (registry numbers are unique per
-     * meeting). Blank values never match, so a missing key can never claim
-     * "everything is a duplicate".
+     * @see DocumentUploader::uploadFromLibrary()
      */
-    private function usageExistsWithMetadata(Documentable $entity, string $key, mixed $value): bool
-    {
-        if ($value === null || $value === '') {
-            return false;
-        }
-
-        return DocumentUsage::query()
-            ->where('entity_type', get_class($entity))
-            ->where('entity_id', $entity->getKey())
-            ->where("metadata->{$key}", $value)
-            ->exists();
+    public function uploadFromLibrary(
+        Documentable $entity,
+        Document $source,
+        ?string $sectionKey = null,
+        ?string $fieldKey = null,
+        ?array $metadata = null,
+    ): Document {
+        return $this->uploader->uploadFromLibrary($entity, $source, $sectionKey, $fieldKey, $metadata);
     }
 
     /**
-     * Remove a single document usage (unlink from one category/record),
-     * keeping the file when the document is shared elsewhere. When the
-     * last usage goes, the file and the document record are removed.
+     * @see DocumentUploader::newestUsageFor()
+     */
+    public function newestUsageFor(Documentable $entity, int $documentId, ?string $fieldKey = null, ?string $notes = null): DocumentUsage
+    {
+        return $this->uploader->newestUsageFor($entity, $documentId, $fieldKey, $notes);
+    }
+
+    /**
+     * @see DocumentUploader::documentPayload()
+     *
+     * @return array<string, mixed>
+     */
+    public function documentPayload(Document $document, DocumentUsage $usage, string $serveRouteName): array
+    {
+        return $this->uploader->documentPayload($document, $usage, $serveRouteName);
+    }
+
+    /**
+     * @see DocumentUploader::usageCountForPlacement()
+     */
+    public function usageCountForPlacement(Documentable $entity, int $categoryId, ?string $fieldKey = null, ?string $notes = null): int
+    {
+        return $this->uploader->usageCountForPlacement($entity, $categoryId, $fieldKey, $notes);
+    }
+
+    /**
+     * @see DocumentUsageLifecycle::deleteUsage()
      */
     public function deleteUsage(int $usageId, Documentable $entity): bool
     {
-        $usage = DocumentUsage::query()
-            ->whereKey($usageId)
-            ->where('entity_type', get_class($entity))
-            ->where('entity_id', $entity->getKey())
-            ->first();
-
-        if (! $usage) {
-            return false;
-        }
-
-        $document = $usage->document;
-
-        $this->repository->deleteUsageById($usageId, get_class($entity), $entity->getKey());
-
-        if ($document && $document->usages()->count() === 0) {
-            $this->repository->deleteDocument($document);
-        }
-
-        return true;
+        return $this->usageLifecycle->deleteUsage($usageId, $entity);
     }
 
     /**
-     * Soft-delete a single usage (move it to the trash). The file and the
-     * document record are kept so the usage can be restored later.
+     * @see DocumentUsageLifecycle::trashUsage()
      */
     public function trashUsage(int $usageId, Documentable $entity): bool
     {
-        $usage = DocumentUsage::query()
-            ->whereKey($usageId)
-            ->where('entity_type', get_class($entity))
-            ->where('entity_id', $entity->getKey())
-            ->first();
-
-        if (! $usage) {
-            return false;
-        }
-
-        $usage->delete();
-
-        event(new DocumentDeleted($usageId, get_class($entity), $entity->getKey()));
-
-        return true;
+        return $this->usageLifecycle->trashUsage($usageId, $entity);
     }
 
     /**
-     * Restore a soft-deleted usage so it appears again on the entity.
+     * @see DocumentUsageLifecycle::restoreUsage()
      */
     public function restoreUsage(int $usageId, Documentable $entity): bool
     {
-        $usage = DocumentUsage::query()
-            ->withTrashed()
-            ->whereKey($usageId)
-            ->where('entity_type', get_class($entity))
-            ->where('entity_id', $entity->getKey())
-            ->first();
-
-        if (! $usage) {
-            return false;
-        }
-
-        $usage->restore();
-
-        event(new DocumentRestored($usageId, get_class($entity), $entity->getKey()));
-
-        return true;
+        return $this->usageLifecycle->restoreUsage($usageId, $entity);
     }
 
     /**
-     * Permanently delete a trashed usage (file + record when nothing shares
-     * the document anymore).
+     * @see DocumentUsageLifecycle::forceDeleteUsage()
      */
     public function forceDeleteUsage(int $usageId, Documentable $entity): bool
     {
-        $usage = DocumentUsage::query()
-            ->withTrashed()
-            ->whereKey($usageId)
-            ->where('entity_type', get_class($entity))
-            ->where('entity_id', $entity->getKey())
-            ->first();
+        return $this->usageLifecycle->forceDeleteUsage($usageId, $entity);
+    }
 
-        if (! $usage) {
-            return false;
-        }
+    /**
+     * @see DocumentUsageLifecycle::updateUsageMetadata()
+     *
+     * @param  array<string, mixed>  $metadata
+     */
+    public function updateUsageMetadata(DocumentUsage $usage, array $metadata): DocumentUsage
+    {
+        return $this->usageLifecycle->updateUsageMetadata($usage, $metadata);
+    }
 
-        $document = $usage->document;
+    /**
+     * @see DocumentRequirementValidator::validateRequirements()
+     *
+     * @param  array<string, array<string, mixed>>  $requirements
+     * @return array<string, array<int, string>>
+     */
+    public function validateRequirements(Documentable $entity, array $requirements = []): array
+    {
+        return $this->requirementValidator->validateRequirements($entity, $requirements);
+    }
 
-        $usage->forceDelete();
-
-        if ($document && $document->usages()->count() === 0) {
-            $this->repository->deleteDocument($document);
-        }
-
-        return true;
+    /**
+     * @see DocumentRequirementValidator::validateDocument()
+     *
+     * @param  array<string, mixed>  $requirements
+     * @return list<string>
+     */
+    public function validateDocument(
+        UploadedFile $file,
+        array $requirements,
+    ): array {
+        return $this->requirementValidator->validateDocument($file, $requirements);
     }
 
     /**
@@ -377,161 +301,6 @@ class DocumentService
     public function getForEntity(Documentable $entity, ?string $sectionKey = null)
     {
         return $this->repository->getForEntity($entity, $sectionKey);
-    }
-
-    /**
-     * Attach a copy of a library document to an entity. The source document
-     * keeps its own identity and stays untouched; the new document points at
-     * the same physical file and gains a fresh usage.
-     */
-    public function uploadFromLibrary(
-        Documentable $entity,
-        Document $source,
-        ?string $sectionKey = null,
-        ?string $fieldKey = null,
-        ?array $metadata = null,
-    ): Document {
-        $document = $this->repository->create([
-            'category_id' => $source->category_id,
-            'original_name' => $source->original_name,
-            'mime_type' => $source->mime_type,
-            'size' => $source->size,
-            'disk' => $source->disk,
-            'path' => $source->path,
-            'hash' => $source->hash,
-        ]);
-
-        $this->repository->attachUsage($document, $entity, $sectionKey, $fieldKey, $metadata);
-
-        $document = $document->load('usages');
-
-        event(new DocumentPlaced($document));
-
-        return $document;
-    }
-
-    /**
-     * Validate that all required documents are present for an entity.
-     *
-     * @param  array<string, array<string, mixed>>  $requirements  Per-category requirements (from section definitions)
-     * @return array<string, array<int, string>>
-     */
-    public function validateRequirements(Documentable $entity, array $requirements = []): array
-    {
-        $requiredSlugs = array_keys(array_filter(
-            $requirements,
-            static fn (array $config) => (bool) ($config['required'] ?? false),
-        ));
-
-        if (empty($requiredSlugs)) {
-            return [];
-        }
-
-        $present = $this->repository->getForEntity($entity)
-            ->flatMap(fn (Document $document) => $document->category?->slug ? [$document->category->slug] : [])
-            ->unique()
-            ->values()
-            ->all();
-
-        $missing = array_values(array_diff($requiredSlugs, $present));
-
-        if (empty($missing)) {
-            return [];
-        }
-
-        $names = DocumentCategory::whereIn('slug', $missing)->pluck('name', 'slug')->all();
-
-        $errors = [];
-        foreach ($missing as $slug) {
-            $errors["documents.{$slug}"] = [
-                __('questionnaire.documents.missing', ['document' => $names[$slug] ?? $slug]),
-            ];
-        }
-
-        return $errors;
-    }
-
-    public function validateDocument(
-        UploadedFile $file,
-        array $requirements,
-    ): array {
-        $errors = [];
-
-        // ── File Size Validation ──
-        $fileSize = $file->getSize();
-
-        if (isset($requirements['min_file_size']) && $fileSize < $requirements['min_file_size']) {
-            $minSize = $this->formatFileSize($requirements['min_file_size']);
-            $errors[] = __('validation.min_file_size', ['size' => $minSize]);
-        }
-
-        if (isset($requirements['max_file_size']) && $fileSize > $requirements['max_file_size']) {
-            $maxSize = $this->formatFileSize($requirements['max_file_size']);
-            $errors[] = __('validation.max_file_size', ['size' => $maxSize]);
-        }
-
-        // ── MIME Type Validation ──
-        if (isset($requirements['mime_types'])) {
-            $mimeType = $file->getMimeType();
-            if (! in_array($mimeType, $requirements['mime_types'])) {
-                $allowed = implode(', ', $requirements['mime_types']);
-                $errors[] = __('validation.invalid_mime_type', ['allowed' => $allowed]);
-            }
-        }
-
-        // ── Image Dimensions Validation ──
-        if (isset($requirements['dimensions']) && str_starts_with($file->getMimeType(), 'image/')) {
-            $imageInfo = getimagesize($file->getRealPath());
-
-            if ($imageInfo === false) {
-                $errors[] = __('validation.invalid_image');
-            } else {
-                [$width, $height] = $imageInfo;
-                $dims = $requirements['dimensions'];
-
-                if (isset($dims['min_width']) && $width < $dims['min_width']) {
-                    $errors[] = __('validation.min_width', ['width' => $dims['min_width']]);
-                }
-
-                if (isset($dims['min_height']) && $height < $dims['min_height']) {
-                    $errors[] = __('validation.min_height', ['height' => $dims['min_height']]);
-                }
-
-                if (isset($dims['max_width']) && $width > $dims['max_width']) {
-                    $errors[] = __('validation.max_width', ['width' => $dims['max_width']]);
-                }
-
-                if (isset($dims['max_height']) && $height > $dims['max_height']) {
-                    $errors[] = __('validation.max_height', ['height' => $dims['max_height']]);
-                }
-
-                if (isset($dims['aspect_ratio'])) {
-                    $actualRatio = $width / $height;
-                    $expectedRatio = $dims['aspect_ratio'];
-                    $tolerance = 0.05; // 5% tolerance
-
-                    if (abs($actualRatio - $expectedRatio) > $tolerance) {
-                        $errors[] = __('validation.aspect_ratio', [
-                            'ratio' => number_format($expectedRatio, 2),
-                        ]);
-                    }
-                }
-            }
-        }
-
-        return $errors;
-    }
-
-    private function formatFileSize(int $bytes): string
-    {
-        if ($bytes >= 1048576) {
-            return round($bytes / 1048576, 1).' MB';
-        }
-        if ($bytes >= 1024) {
-            return round($bytes / 1024, 1).' KB';
-        }
-
-        return $bytes.' bytes';
     }
 
     /**
@@ -548,92 +317,6 @@ class DocumentService
         $decoded = json_decode($value, true);
 
         return is_array($decoded) ? $decoded : null;
-    }
-
-    /**
-     * Shared document payload used by every entity document endpoint. The
-     * superset carries the lifecycle keys (document_id, deleted_at) as
-     * additive fields; consumers read the keys they know.
-     */
-    public function documentPayload(Document $document, DocumentUsage $usage, string $serveRouteName): array
-    {
-        $names = $this->structureNames($document, $usage);
-
-        return [
-            'id' => $document->id,
-            'usage_id' => $usage->id,
-            'document_id' => $document->id,
-            'uuid' => $document->uuid,
-            'mime_type' => $document->mime_type,
-            'size' => $document->size,
-            'category' => $document->category ? [
-                'id' => $document->category->id,
-                'name' => $document->category->name,
-                'slug' => $document->category->slug,
-            ] : null,
-            'structure_name' => $names['name'],
-            'structure_name_slug' => $names['slug'],
-            'section_key' => $usage->section_key,
-            'field_key' => $usage->field_key,
-            'notes' => $usage->metadata['notes'] ?? null,
-            'metadata' => $usage->metadata ?? [],
-            'deleted_at' => $usage->deleted_at?->toIso8601String(),
-            'url' => route($serveRouteName, ['uuid' => $document->uuid], false),
-            'download_url' => route($serveRouteName, ['uuid' => $document->uuid, 'download' => 1], false),
-        ];
-    }
-
-    /**
-     * Count active usages matching a category (and optional placement) on an
-     * entity, for per-category max-files enforcement.
-     */
-    public function usageCountForPlacement(Documentable $entity, int $categoryId, ?string $fieldKey = null, ?string $notes = null): int
-    {
-        return DocumentUsage::query()
-            ->where('entity_type', $entity::class)
-            ->where('entity_id', $entity->getKey())
-            ->whereHas('document', fn ($query) => $query->where('category_id', $categoryId))
-            ->when($fieldKey !== null, fn ($query) => $query->where('field_key', $fieldKey))
-            ->when($notes !== null, fn ($query) => $query->where('metadata->notes', $notes))
-            ->count();
-    }
-
-    /**
-     * Total active usages across all categories on an entity.
-     */
-    public function totalUsageCount(Documentable $entity): int
-    {
-        return DocumentUsage::query()
-            ->where('entity_type', $entity::class)
-            ->where('entity_id', $entity->getKey())
-            ->count();
-    }
-
-    /**
-     * Total-cap per entity type. The config key falls back to the document
-     * route type so every Documentable resolves its own limit.
-     */
-    public function maxFilesFor(Documentable $entity): int
-    {
-        $configKey = $entity->getDocumentConfigKey() ?? $entity->getDocumentRouteType();
-
-        return (int) config("documents.{$configKey}.max_files", 20);
-    }
-
-    /**
-     * Re-query the usage for a freshly uploaded document (optional placement
-     * filters preserved from the upload call).
-     */
-    public function newestUsageFor(Documentable $entity, int $documentId, ?string $fieldKey = null, ?string $notes = null): DocumentUsage
-    {
-        return DocumentUsage::query()
-            ->where('document_id', $documentId)
-            ->where('entity_type', $entity::class)
-            ->where('entity_id', $entity->getKey())
-            ->when($fieldKey !== null, fn ($query) => $query->where('field_key', $fieldKey))
-            ->when($notes !== null, fn ($query) => $query->where('metadata->notes', $notes))
-            ->latest('id')
-            ->firstOrFail();
     }
 
     /**
@@ -661,31 +344,5 @@ class DocumentService
         }
 
         return Storage::disk($disk)->response($path);
-    }
-
-    private function getIdentifier(Documentable $entity): string
-    {
-        return $entity->uuid ?? (string) $entity->getKey();
-    }
-
-    /**
-     * Build a meaningful storage name for an uploaded file.
-     *
-     * The name reflects the document's place in the entity (section and field
-     * placement, e.g. `personal-info-front`) so the file is identifiable from
-     * its name alone, and appends a short content fingerprint to guarantee
-     * uniqueness. The original file name is preserved on the record for
-     * display purposes.
-     */
-    private function buildStorageName(?string $sectionKey, ?string $fieldKey, string $hash, UploadedFile $file): string
-    {
-        $slug = str($fieldKey ?? $sectionKey)->slug();
-        $name = $slug->isNotEmpty() ? (string) $slug : 'document';
-        $fingerprint = substr($hash, 0, 8);
-        $extension = mb_strtolower($file->getClientOriginalExtension());
-
-        return $extension !== ''
-            ? "{$name}-{$fingerprint}.{$extension}"
-            : "{$name}-{$fingerprint}";
     }
 }

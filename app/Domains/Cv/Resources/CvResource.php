@@ -7,7 +7,7 @@ use App\Domains\Cv\Enums\CvStatus;
 use App\Domains\Cv\Models\Cv;
 use App\Domains\Document\Models\Document;
 use App\Domains\Document\Models\DocumentUsage;
-use App\Domains\Document\Services\DocumentService;
+use App\Domains\Document\Resources\DocumentUsageResource;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -241,37 +241,15 @@ class CvResource extends JsonResource
     }
 
     /**
-     * @return array<string, mixed>
+     * The shared usage payload (DocumentUsageResource) on the CV's own serve
+     * route — the hand-built copy here was two keys short of the superset,
+     * which is exactly how two builders for one concept drift apart. The
+     * lifecycle keys (`document_id`, `deleted_at`) ride along as additive
+     * fields the bank pages can now read too.
      */
     private function documentPayload(DocumentUsage $usage): array
     {
-        $document = $usage->document;
-        $names = app(DocumentService::class)->structureNames($document, $usage);
-
-        return [
-            'id' => $document->id,
-            'usage_id' => $usage->id,
-            'uuid' => $document->uuid,
-            'structure_name' => $names['name'],
-            'structure_name_slug' => $names['slug'],
-            'mime_type' => $document->mime_type,
-            'size' => $document->size,
-            'category' => $document->category ? [
-                'id' => $document->category->id,
-                'name' => $document->category->name,
-                'slug' => $document->category->slug,
-            ] : null,
-            'section_key' => $usage->section_key,
-            'field_key' => $usage->field_key,
-            'notes' => $usage->metadata['notes'] ?? null,
-            'metadata' => $usage->metadata ?? [],
-            'url' => route('cv.documents.serve', ['uuid' => $document->uuid], false),
-            'download_url' => route(
-                'cv.documents.serve',
-                ['uuid' => $document->uuid, 'download' => 1],
-                false,
-            ),
-        ];
+        return (new DocumentUsageResource($usage, $usage->document, 'cv.documents.serve'))->resolve();
     }
 
     /**

@@ -2,7 +2,7 @@
 
 namespace App\Domains\Reporting\Controllers;
 
-use App\Domains\Reporting\ReportRequest;
+use App\Domains\Reporting\Reports\ReportRequest;
 use App\Domains\Reporting\Reports\UnifiedInbox\InboxQuery;
 use App\Domains\Reporting\Reports\UnifiedInbox\UnifiedInboxReport;
 use App\Domains\Reporting\Requests\UnifiedInboxReportRequest;

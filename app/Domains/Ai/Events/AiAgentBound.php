@@ -3,7 +3,7 @@
 namespace App\Domains\Ai\Events;
 
 use App\Domains\Ai\Value\AiAgent;
-use App\Events\BaseAuditEvent;
+use App\Support\Audit\BaseAuditEvent;
 
 /**
  * An agent was pointed at a provider and model, or released to inherit.

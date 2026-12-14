@@ -2,6 +2,8 @@
 
 namespace App\Domains\Tagging\Ai;
 
+use App\Contracts\Ai\FocusableAgent;
+use App\Domains\Ai\Concerns\UsesOllamaOptions;
 use App\Domains\BoardMeeting\Ai\MeetingSummaryAgent;
 use App\Domains\Tagging\Enums\ConsolidationStrategy;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
@@ -9,7 +11,6 @@ use Illuminate\JsonSchema\Types\Type;
 use Laravel\Ai\Contracts\Agent;
 use Laravel\Ai\Contracts\HasProviderOptions;
 use Laravel\Ai\Contracts\HasStructuredOutput;
-use Laravel\Ai\Enums\Lab;
 use Laravel\Ai\Promptable;
 
 /**
@@ -32,9 +33,10 @@ use Laravel\Ai\Promptable;
  * No `#[Model]` here either (D28): the bridle comes from the registry row, so
  * swapping models for this capability is a click in Settings, not a deploy.
  */
-final class TagConsolidationAgent implements Agent, HasProviderOptions, HasStructuredOutput
+final class TagConsolidationAgent implements Agent, FocusableAgent, HasProviderOptions, HasStructuredOutput
 {
     use Promptable;
+    use UsesOllamaOptions;
 
     /** This agent's stable registry identity (D28). */
     public const REGISTRY_KEY = 'tagging.consolidate';
@@ -134,31 +136,6 @@ final class TagConsolidationAgent implements Agent, HasProviderOptions, HasStruc
                         ->description('one short Persian sentence explaining why these tags mean the same subject'),
                 ]),
             )->required(),
-        ];
-    }
-
-    /**
-     * {@inheritDoc}
-     *
-     * The same two Ollama knobs the summarizer carries, and the same reason:
-     * `prompt()` has no options parameter, so an agent is the only place they
-     * can live. Empty for every other provider — `num_ctx` is the vocabulary of
-     * one local runtime, and a cloud gateway given it would either reject it or
-     * ignore it.
-     *
-     * @return array<string, mixed>
-     */
-    public function providerOptions(Lab|string $provider): array
-    {
-        $driver = $provider instanceof Lab ? $provider : Lab::tryFrom($provider);
-
-        if ($driver !== Lab::Ollama) {
-            return [];
-        }
-
-        return [
-            'num_ctx' => self::CONTEXT_TOKENS,
-            'keep_alive' => self::KEEP_ALIVE,
         ];
     }
 }

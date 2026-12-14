@@ -2,11 +2,12 @@
 
 namespace App\Domains\Reporting\Reports\UnifiedInbox;
 
-use App\Domains\Reporting\Report;
-use App\Domains\Reporting\ReportRequest;
+use App\Domains\Reporting\Reports\Report;
+use App\Domains\Reporting\Reports\ReportRequest;
 use App\Domains\Reporting\Reports\UnifiedInbox\Sources\InboxSource;
 use App\Domains\Reporting\Reports\UnifiedInbox\Sources\InboxSourceRegistry;
 use Carbon\CarbonImmutable;
+use Illuminate\Contracts\Debug\ExceptionHandler;
 use InvalidArgumentException;
 use Throwable;
 
@@ -120,8 +121,21 @@ final class UnifiedInboxReport implements Report
     {
         try {
             return $source->fetch($query->from, $query->to);
-        } catch (Throwable) {
+        } catch (Throwable $e) {
+            // Same contract as GatewayInboxSource: the failure is contained,
+            // but the cause is reported so it never disappears silently —
+            // unless no handler is bound (the app-less unit runs), where
+            // reporting would take the partial-result contract down with it.
+            $this->reportIfHandlerIsBound($e);
+
             return InboxSourceResult::unavailable($source->key());
+        }
+    }
+
+    private function reportIfHandlerIsBound(Throwable $e): void
+    {
+        if (app()->bound(ExceptionHandler::class)) {
+            report($e);
         }
     }
 

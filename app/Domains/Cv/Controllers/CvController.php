@@ -3,15 +3,16 @@
 namespace App\Domains\Cv\Controllers;
 
 use App\Contracts\Authorization;
+use App\Domains\Auth\Concerns\InitiatesCandidate;
+use App\Domains\Auth\Concerns\OtpResponder;
+use App\Domains\Auth\Requests\Candidate\SubmitSectionRequest;
+use App\Domains\Auth\Services\GrantResolver;
+use App\Domains\Auth\Services\OtpService;
+use App\Domains\Auth\Services\SessionGrantStore;
 use App\Domains\Cv\Models\Cv;
 use App\Domains\Cv\Requests\RejectCvRequest;
 use App\Domains\Cv\Resources\CvResource;
 use App\Domains\Cv\Services\CvService;
-use App\Http\Concerns\InitiatesCandidate;
-use App\Http\Requests\Candidate\SubmitSectionRequest;
-use App\Http\Responses\OtpResponder;
-use App\Services\OtpService;
-use App\Services\SessionGrantStore;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
@@ -26,6 +27,7 @@ class CvController extends Controller
         private CvService $cvService,
         private OtpService $otpService,
         private SessionGrantStore $sessionGrants,
+        private GrantResolver $grantResolver,
     ) {}
 
     protected function candidateType(): string

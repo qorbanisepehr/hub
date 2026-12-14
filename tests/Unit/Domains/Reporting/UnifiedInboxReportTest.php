@@ -1,7 +1,7 @@
 <?php
 
 use App\Contracts\External\InboxGateway;
-use App\Domains\Reporting\ReportRequest;
+use App\Domains\Reporting\Reports\ReportRequest;
 use App\Domains\Reporting\Reports\UnifiedInbox\InboxQuery;
 use App\Domains\Reporting\Reports\UnifiedInbox\SenderIdentityResolver;
 use App\Domains\Reporting\Reports\UnifiedInbox\Sources\GatewayInboxSource;

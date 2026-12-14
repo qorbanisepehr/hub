@@ -2,7 +2,7 @@
 
 namespace App\Domains\Audit\Events;
 
-use App\Events\BaseAuditEvent;
+use App\Support\Audit\BaseAuditEvent;
 
 /**
  * Self-audit record written after a retention (archive + prune) run,

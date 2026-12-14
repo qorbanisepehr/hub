@@ -1,11 +1,12 @@
 <?php
 
+use App\Domains\Auth\Middleware\VerifyGrantAccess;
+use App\Domains\Auth\Middleware\VerifyServeGrant;
 use App\Domains\Authorization\Middleware\CheckPermission;
 use App\Domains\Authorization\Middleware\CheckRole;
+use App\Domains\Document\Exceptions\DocumentLimitExceeded;
 use App\Domains\Document\Exceptions\DocumentZipLimitExceeded;
-use App\Http\Middleware\VerifyGrantAccess;
-use App\Http\Middleware\VerifyServeGrant;
-use App\Integrations\Farzin\FarzinUnavailableException;
+use App\Domains\Ingest\Integrations\Farzin\FarzinUnavailableException;
 use App\Integrations\Rahkaran\Exceptions\RahkaranException;
 use App\Support\Exports\BundleTooLarge;
 use App\Support\Exports\DocumentRowLimitExceeded;
@@ -83,6 +84,17 @@ return Application::configure(basePath: dirname(__DIR__))
         $exceptions->render(function (DocumentZipLimitExceeded $e, Request $request) {
             return response()->json([
                 'message' => __('document.zip_limit_exceeded'),
+            ], 422);
+        });
+
+        // The per-entity document cap is enforced inside the upload's write
+        // transaction (entity row locked, count re-checked), so every upload
+        // path — employee, CV, questionnaire, board meeting, bulk import —
+        // refuses with the same 422 instead of only the flows that remember
+        // to pre-check.
+        $exceptions->render(function (DocumentLimitExceeded $e, Request $request) {
+            return response()->json([
+                'message' => __('document.total_max_files_reached', ['count' => $e->limit]),
             ], 422);
         });
 

@@ -19,6 +19,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Symfony\Component\HttpFoundation\StreamedResponse;
+use App\Support\Exports\StreamedFile;
 
 class RoleController
 {
@@ -245,7 +246,7 @@ class RoleController
         // The chart is an edge/adjacency dataset: csv feeds Visio's import,
         // xlsx the spreadsheet readers. PDF/Word stay out — a tree printed as
         // a table is the deferred org-chart-PDF item on the TODO.
-        if (! in_array($format, ['csv', 'xlsx'], true)) {
+        if (! in_array($format, $this->exports->tabularFormats(), true)) {
             return response()->json(['message' => __('authorization.format_not_supported')], 422);
         }
 
@@ -274,13 +275,7 @@ class RoleController
             ),
         );
 
-        return response()->streamDownload(function () use ($file): void {
-            $stream = fopen('php://output', 'w');
-            $file->copyTo($stream);
-        }, $file->filename, [
-            'Content-Type' => $file->mimeType,
-            'Cache-Control' => 'no-store',
-        ]);
+        return StreamedFile::export($file, $this->exports->dispositionFilename($file))->download();
     }
 
     public function exportFields(): JsonResponse

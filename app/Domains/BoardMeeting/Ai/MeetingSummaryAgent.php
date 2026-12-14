@@ -3,13 +3,14 @@
 namespace App\Domains\BoardMeeting\Ai;
 
 use App\Contracts\Ai\FieldedAgent;
+use App\Contracts\Ai\ReconcilingAgent;
 use App\Contracts\Ai\StoppableAgent;
+use App\Domains\Ai\Concerns\UsesOllamaOptions;
 use App\Domains\BoardMeeting\Ai\Fields\SummaryFieldContext;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Illuminate\JsonSchema\Types\Type;
 use Laravel\Ai\Contracts\HasMiddleware;
 use Laravel\Ai\Contracts\HasProviderOptions;
-use Laravel\Ai\Enums\Lab;
 use Laravel\Ai\Middleware\Stop;
 use Laravel\Ai\Promptable;
 
@@ -29,9 +30,10 @@ use Laravel\Ai\Promptable;
  * from the registry row, so swapping models is a click in Settings rather
  * than a deploy, and nothing here can pin one by accident.
  */
-final class MeetingSummaryAgent implements FieldedAgent, HasMiddleware, HasProviderOptions, StoppableAgent
+final class MeetingSummaryAgent implements FieldedAgent, HasMiddleware, HasProviderOptions, ReconcilingAgent, StoppableAgent
 {
     use Promptable;
+    use UsesOllamaOptions;
 
     /**
      * This agent's stable registry identity (D28).
@@ -194,36 +196,6 @@ final class MeetingSummaryAgent implements FieldedAgent, HasMiddleware, HasProvi
     public function middleware(): array
     {
         return [Stop::when(fn (): bool => $this->stopWhen())];
-    }
-
-    /**
-     * {@inheritDoc}
-     *
-     * The two knobs {@see CONTEXT_TOKENS} and {@see KEEP_ALIVE} are Ollama's,
-     * and this is the only place the SDK exposes them to an agent. They are
-     * carried here rather than passed per call because `prompt()` has no
-     * options parameter to pass them to — the contract would have to grow one,
-     * and the values would have to be rediscovered by every caller.
-     *
-     * Empty for every other provider. These are the vocabulary of one local
-     * runtime; a cloud provider given `num_ctx` would either reject it or
-     * ignore it, and finding out which during a six-minute run is a poor way
-     * to learn it.
-     *
-     * @return array<string, mixed>
-     */
-    public function providerOptions(Lab|string $provider): array
-    {
-        $driver = $provider instanceof Lab ? $provider : Lab::tryFrom($provider);
-
-        if ($driver !== Lab::Ollama) {
-            return [];
-        }
-
-        return [
-            'num_ctx' => self::CONTEXT_TOKENS,
-            'keep_alive' => self::KEEP_ALIVE,
-        ];
     }
 
     public function instructions(): string

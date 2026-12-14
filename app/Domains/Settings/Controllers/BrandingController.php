@@ -87,4 +87,9 @@ class BrandingController
     {
         return $this->service->serveImage(BrandingImageType::OgImage);
     }
+
+    public function theme(): StreamedResponse
+    {
+        return $this->service->serveTheme();
+    }
 }

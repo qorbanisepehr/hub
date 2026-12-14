@@ -3,7 +3,7 @@
 /*
  * Audit boundary (v6 §2–14, §72): domains never depend on Audit. A domain
  * dispatches its own events via the event bus (`event(new X(...))`); the
- * shared `App\Contracts\AuditEvent` contract + `App\Events\BaseAuditEvent`
+ * shared `App\Contracts\AuditEvent` contract + `App\Support\Audit\BaseAuditEvent`
  * base live OUTSIDE all domains and are the only touchpoint. Audit is a pure
  * consumer: it subscribes once on the contract (RecordAuditEvent listener)
  * and persists without knowing any domain internals.

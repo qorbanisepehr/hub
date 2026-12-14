@@ -12,6 +12,7 @@ use App\Domains\Employee\Requests\StoreEmployeeRequest;
 use App\Domains\Employee\Requests\SubmitEmployeeRequest;
 use App\Domains\Employee\Requests\UpdateEmployeeRequest;
 use App\Domains\Employee\Resources\EmployeeResource;
+use App\Domains\Employee\Services\EmployeeListQuery;
 use App\Domains\Employee\Services\EmployeeService;
 use App\Domains\FormOptions\Services\FormOptionService;
 use App\Support\Exports\Concerns\StreamsTabularExports;
@@ -19,6 +20,7 @@ use App\Support\Exports\DocumentExportService;
 use App\Support\Exports\ExportService;
 use App\Support\Exports\Value\ExportOptions;
 use App\Support\Exports\Value\ExportRequest;
+use App\Support\Imports\ImportService;
 use App\Support\ListQuery;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Exceptions\HttpResponseException;
@@ -42,19 +44,15 @@ class EmployeeController
         'created_at',
     ];
 
-    private const SEARCHABLE = [
-        'personnel_code',
-        'first_name',
-        'last_name',
-    ];
-
     public function __construct(
         private EmployeeService $employeeService,
+        private EmployeeListQuery $listQuery,
         private Authorization $authorization,
         private ExportService $exports,
         private DocumentExportService $documents,
         private FieldAccess $fieldAccess,
         private FormOptionService $formOptions,
+        private ImportService $imports,
     ) {}
 
     /**
@@ -68,37 +66,7 @@ class EmployeeController
 
     public function index(Request $request): AnonymousResourceCollection
     {
-        $query = Employee::with(['user.activeRole']);
-
-        $this->authorization->scope($request->user(), 'employee.list', $query);
-
-        ListQuery::search($query, ListQuery::filter($request), self::SEARCHABLE);
-
-        ListQuery::validateDateFilters($request, ['hire_date_from', 'hire_date_to']);
-
-        if ($request->filled('status')) {
-            $query->where('employment_status', $request->input('status'));
-        }
-
-        if ($request->filled('status_not')) {
-            $query->where('employment_status', '!=', $request->input('status_not'));
-        }
-
-        if ($request->filled('employment_type')) {
-            $query->where('employment_type', $request->input('employment_type'));
-        }
-
-        if ($request->filled('gender')) {
-            $query->where('gender', $request->input('gender'));
-        }
-
-        if ($request->filled('hire_date_from')) {
-            $query->where('hire_date', '>=', $request->input('hire_date_from'));
-        }
-
-        if ($request->filled('hire_date_to')) {
-            $query->where('hire_date', '<=', $request->input('hire_date_to'));
-        }
+        $query = $this->listQuery->scoped($request);
 
         $query->orderBy(
             $this->sortColumn(ListQuery::sort($request, self::SORTABLE, 'personnel_code')),
@@ -131,7 +99,7 @@ class EmployeeController
     {
         $format = $request->query('format', 'xlsx');
 
-        if (! in_array($format, ['xlsx', 'csv'], true)) {
+        if (! in_array($format, $this->imports->templateFormats(), true)) {
             throw new HttpResponseException(
                 response()->json(
                     ['message' => __('authorization.format_not_supported')],
@@ -153,24 +121,25 @@ class EmployeeController
     }
 
     /**
-     * Streamed employee export. The query is scoped by the same rules as
-     * index() and honors the same status filter, so the export never shows
-     * more than the list the user is allowed to see.
+     * Streamed employee export. The query is the exact scope of index() —
+     * EmployeeListQuery::scoped(), search and every filter included — so
+     * the export never shows a row the list on the same screen would
+     * hide.
      */
     public function export(Request $request): SymfonyStreamedResponse|JsonResponse
     {
         $format = $request->query('format', 'xlsx');
 
-        if (! in_array($format, ['xlsx', 'csv', 'pdf', 'docx'], true)) {
+        if (! in_array($format, [...$this->exports->tabularFormats(), ...$this->exports->documentFormats()], true)) {
             return response()->json(['message' => __('authorization.format_not_supported')], 422);
         }
 
         $file = $this->exports->run(
-            $this->employeeService->exporter($this->scopedQuery($request)),
+            $this->employeeService->exporter($this->listQuery->scoped($request)),
             new ExportRequest(
                 fields: self::exportFieldsQuery($request),
                 format: $format,
-                options: in_array($format, ['pdf', 'docx'], true)
+                options: in_array($format, $this->exports->documentFormats(), true)
                     ? new ExportOptions
                     : EmployeeExporter::defaultOptions($format),
                 presentation: self::exportPresentationQuery($request),
@@ -192,7 +161,7 @@ class EmployeeController
 
         $format = $request->query('format', 'pdf');
 
-        if (! in_array($format, ['pdf', 'docx'], true)) {
+        if (! in_array($format, $this->documents->formats(), true)) {
             return response()->json(['message' => __('authorization.format_not_supported')], 422);
         }
 
@@ -277,33 +246,11 @@ class EmployeeController
 
     /**
      * The export base query — nothing attached yet. Exporters get their own
-     * scope from the caller; see scopedQuery() and exporter().
+     * scope from the caller; see EmployeeListQuery::scoped() and exporter().
      */
     private function baseQuery(): Builder
     {
         return Employee::query();
-    }
-
-    /**
-     * Query with the exact visibility of index(): the same authorization
-     * scope and the same employment-status filter, so an export never
-     * exceeds what the user may list.
-     */
-    private function scopedQuery(Request $request): Builder
-    {
-        $query = $this->baseQuery();
-
-        $this->authorization->scope($request->user(), 'employee.list', $query);
-
-        if ($request->filled('status')) {
-            $query->where('employment_status', $request->input('status'));
-        }
-
-        if ($request->filled('status_not')) {
-            $query->where('employment_status', '!=', $request->input('status_not'));
-        }
-
-        return $query;
     }
 
     /**

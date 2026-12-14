@@ -29,6 +29,8 @@ return [
         'mobile_not_verified' => 'شماره موبایل تأیید نشده است.',
         'email_not_verified' => 'ایمیل تأیید نشده است.',
         'already_verified' => 'این درخواست قبلاً تأیید شده است.',
+        'mobile_missing' => 'شماره موبایلی برای ارسال کد ثبت نشده است؛ ابتدا شماره را وارد کنید.',
+        'email_missing' => 'ایمیلی برای ارسال کد ثبت نشده است؛ ابتدا ایمیل را وارد کنید.',
         'only_draft_editable' => 'فقط پرسشنامه‌های پیش‌نویس قابل ویرایش هستند.',
         'only_draft_submittable' => 'فقط پرسشنامه‌های پیش‌نویس قابل ثبت هستند.',
         'only_submitted_reviewable' => 'فقط پرسشنامه‌های ثبت‌شده قابل بررسی هستند.',
@@ -50,7 +52,6 @@ return [
     'documents' => [
         'missing' => 'بارگذاری «:document» الزامی است.',
         'max_files_reached' => 'حداکثر :count مورد برای این دسته مجاز است.',
-        'total_max_files_reached' => 'حداکثر :count فایل مجاز است.',
         'fields' => [
             'front' => 'رو',
             'back' => 'پشت',

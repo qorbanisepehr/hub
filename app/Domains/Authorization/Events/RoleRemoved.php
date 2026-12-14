@@ -2,7 +2,7 @@
 
 namespace App\Domains\Authorization\Events;
 
-use App\Events\BaseAuditEvent;
+use App\Support\Audit\BaseAuditEvent;
 use App\Models\User;
 
 class RoleRemoved extends BaseAuditEvent

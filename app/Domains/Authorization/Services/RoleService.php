@@ -30,10 +30,18 @@ class RoleService
 
     public function store(array $data, Request $request): Role
     {
-        $role = Role::create($this->withJsonFields($request, $data));
+        $role = DB::transaction(function () use ($data, $request): Role {
+            $role = Role::create($this->withJsonFields($request, $data));
 
-        $this->syncPermissions($role, $request);
+            $this->syncPermissions($role, $request);
 
+            return $role;
+        });
+
+        // Cache invalidation and events only after the writes are durable:
+        // a rolled-back role must never bump the version or reach the audit
+        // log, and syncPermissions' own transaction is a savepoint inside
+        // this one.
         $this->version->bump();
 
         event(new RoleCreated($role, $role->permissions->pluck('id')->toArray()));
@@ -44,10 +52,16 @@ class RoleService
     public function update(Role $role, array $data, Request $request): Role
     {
         $old = $role->only(['name', 'display_name', 'description', 'is_active']);
-        $role->update($this->withJsonFields($request, $data));
-        $new = $role->only(['name', 'display_name', 'description', 'is_active']);
 
-        $this->syncPermissions($role, $request);
+        $role = DB::transaction(function () use ($role, $data, $request): Role {
+            $role->update($this->withJsonFields($request, $data));
+
+            $this->syncPermissions($role, $request);
+
+            return $role;
+        });
+
+        $new = $role->only(['name', 'display_name', 'description', 'is_active']);
 
         $this->version->bump();
 
@@ -90,18 +104,21 @@ class RoleService
         // writes its own rules and fires its own event — only the lookups go.
         $roles = Role::whereIn('id', $roleIds)->get()->keyBy('id');
 
-        foreach ($roleIds as $roleId) {
-            $role = $roles[$roleId] ?? null;
+        DB::transaction(function () use ($roleIds, $roles, $permissionIds): void {
+            foreach ($roleIds as $roleId) {
+                $role = $roles[$roleId] ?? null;
 
-            if ($role === null) {
-                throw (new ModelNotFoundException)->setModel(Role::class, [(int) $roleId]);
+                if ($role === null) {
+                    throw (new ModelNotFoundException)->setModel(Role::class, [(int) $roleId]);
+                }
+
+                $role->grantPermissions($permissionIds);
+                event(new PermissionAssigned($role, $permissionIds));
             }
+        });
 
-            $role->grantPermissions($permissionIds);
-            $this->flushRoleUsersCaches($role);
-            event(new PermissionAssigned($role, $permissionIds));
-        }
-
+        // One bump after the whole batch is durable — a failed role midway
+        // must not leave the earlier ones granted with a stale cache version.
         $this->version->bump();
     }
 

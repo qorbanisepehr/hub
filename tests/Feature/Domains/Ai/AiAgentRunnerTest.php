@@ -1,7 +1,9 @@
 <?php
 
+use App\Domains\Ai\Enums\AiCapability;
 use App\Domains\Ai\Enums\AiDriver;
 use App\Domains\Ai\Exceptions\AiAgentNotRegistered;
+use App\Domains\Ai\Exceptions\AiCapabilityMismatch;
 use App\Domains\Ai\Exceptions\AiNotConfigured;
 use App\Domains\Ai\Services\AiAgentRunner;
 use App\Domains\Ai\Services\AiProviderResolver;
@@ -10,6 +12,7 @@ use App\Domains\Ai\Value\AiDefaultProvider;
 use App\Domains\Ai\Value\AiModel;
 use App\Domains\Ai\Value\AiProvider;
 use App\Domains\Ai\Value\AiRun;
+use App\Domains\BoardMeeting\Ai\MeetingSummaryAgent;
 use App\Domains\Settings\Repositories\SystemSettingsRepositoryInterface;
 use Tests\Fixtures\Ai\EchoAgent;
 use Tests\Fixtures\Ai\StructuredEchoAgent;
@@ -344,6 +347,26 @@ describe('model resolution', function () {
         defaultProvider($provider);
 
         expect($this->resolver->resolveFor(runnerAgent())['model'])->toBe('live');
+    });
+
+    it('infers required capabilities from the agent class', function () {
+        expect((new AiAgent('a', 'A', EchoAgent::class))->requiredCapabilities())
+            ->toBe([AiCapability::Text])
+            ->and((new AiAgent('b', 'B', StructuredEchoAgent::class))->requiredCapabilities())
+            ->toBe([AiCapability::Text, AiCapability::StructuredOutput])
+            ->and((new AiAgent('c', 'C', MeetingSummaryAgent::class))->requiredCapabilities())
+            ->toBe([AiCapability::Text, AiCapability::StructuredOutput]);
+    });
+
+    it('refuses to run a structured agent on a text-only model', function () {
+        $provider = runnerProviderWithModels('dev', [
+            'text-only' => new AiModel('text-only', null, [AiCapability::Text], true),
+        ]);
+        defaultProvider($provider);
+        runnerAgent(agentClass: StructuredEchoAgent::class, provider: 'dev', modelName: 'text-only');
+
+        expect(fn () => $this->runner->run('board-meeting.summary', 'hello'))
+            ->toThrow(AiCapabilityMismatch::class);
     });
 
     it('honours a stored default model over the alphabetical first', function () {

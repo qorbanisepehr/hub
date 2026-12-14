@@ -11,6 +11,12 @@ return new class extends Migration
      * (board meetings today, employees/CVs later). Column set and unique
      * keys deliberately match the TCK source (`name`/`slug` unique) so the
      * archive import can upsert tags without translation.
+     *
+     * The tag's presentation layer (F10 / د2-A) lives here rather than in a
+     * stacked ALTER: pre-production, the database is rebuilt from the dump
+     * plus this file, so the enrichment belongs to the one migration that
+     * owns the table — `color` (#RRGGBB, nullable until chosen) and
+     * `description` (nullable).
      */
     public function up(): void
     {
@@ -18,6 +24,8 @@ return new class extends Migration
             $table->id();
             $table->string('name')->unique();
             $table->string('slug')->unique();
+            $table->string('color')->nullable()->after('slug');
+            $table->string('description')->nullable()->after('color');
             $table->timestamps();
         });
 

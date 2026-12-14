@@ -13,5 +13,7 @@ return [
         'report_date_order' => 'The end date cannot be before the start date.',
         'report_range_too_long' => 'The report window cannot exceed :days days.',
         'unsupported_format' => 'That export format is not supported.',
+        'invalid_svg' => 'The SVG file is not valid or contains unsupported elements.',
+        'theme_radius' => 'The border radius must be between 0 and 2rem (or 0 and 32px).',
     ],
 ];

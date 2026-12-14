@@ -41,11 +41,25 @@ final class AuthorizationEngine
     /** @var array<string, Collection<int, AccessRule>> */
     private array $rulesCache = [];
 
+    /**
+     * Request-scoped memoization of row-independent decisions. A rule set
+     * without policies cannot depend on the resource, and a null resource
+     * makes policy rules match unconditionally — in both cases one answer
+     * serves every row of a list (a 50-row employee page asks the same seven
+     * questions per row; here they are answered once). Detail (explain)
+     * evaluations are never memoized, so the explain surface always shows
+     * the full per-rule breakdown.
+     *
+     * @var array<string, AuthorizationDecision>
+     */
+    private array $decisionCache = [];
+
     public function evaluate(
         User $actor,
         string $permission,
         mixed $resource = null,
         ?AuthorizationContext $context = null,
+        bool $withPolicyDetail = false,
     ): AuthorizationDecision {
         $permissionModel = $this->findPermission($permission);
         $role = $permissionModel !== null ? $this->resolveActiveRole($actor) : null;
@@ -60,6 +74,18 @@ final class AuthorizationEngine
             return $this->noRulesDecision($permissionModel, $role);
         }
 
+        $memoKey = null;
+
+        if ($rules->every(fn (AccessRule $rule) => $rule->policy === null)) {
+            $memoKey = $role->id.':'.$permission;
+        } elseif ($resource === null) {
+            $memoKey = $role->id.':'.$permission.':null-resource';
+        }
+
+        if ($memoKey !== null && ! $withPolicyDetail && ($this->decisionCache[$memoKey] ?? null) !== null) {
+            return $this->decisionCache[$memoKey];
+        }
+
         $matchedDeny = [];
         $matchedAllow = [];
         $policyResults = [];
@@ -67,7 +93,7 @@ final class AuthorizationEngine
         foreach ($rules as $rule) {
             $matches = $this->matches($rule, $actor, $resource, $context);
 
-            if ($rule->policy !== null) {
+            if ($withPolicyDetail && $rule->policy !== null) {
                 $policyResults[] = [
                     'role_id' => $rule->role_id,
                     'role_name' => $rule->role?->name,
@@ -88,25 +114,29 @@ final class AuthorizationEngine
         }
 
         if ($matchedDeny !== []) {
-            return AuthorizationDecision::deny(
+            $decision = AuthorizationDecision::deny(
                 reason: 'explicit_deny',
                 deniedRules: $this->describe($matchedDeny),
                 policyResults: $policyResults,
             );
-        }
-
-        if ($matchedAllow !== []) {
-            return AuthorizationDecision::allow(
+        } elseif ($matchedAllow !== []) {
+            $decision = AuthorizationDecision::allow(
                 reason: 'allow',
                 matchedRules: $this->describe($matchedAllow),
                 policyResults: $policyResults,
             );
+        } else {
+            $decision = AuthorizationDecision::deny(
+                reason: 'no_matching_rule',
+                policyResults: $policyResults,
+            );
         }
 
-        return AuthorizationDecision::deny(
-            reason: 'no_matching_rule',
-            policyResults: $policyResults,
-        );
+        if ($memoKey !== null && ! $withPolicyDetail) {
+            $this->decisionCache[$memoKey] = $decision;
+        }
+
+        return $decision;
     }
 
     /**

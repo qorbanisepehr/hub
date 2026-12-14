@@ -2,7 +2,7 @@
 
 namespace App\Domains\Questionnaire\Events;
 
-use App\Events\BaseAuditEvent;
+use App\Support\Audit\BaseAuditEvent;
 use Illuminate\Database\Eloquent\Model;
 
 class QuestionnaireRejected extends BaseAuditEvent

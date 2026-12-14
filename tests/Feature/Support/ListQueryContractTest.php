@@ -338,6 +338,29 @@ describe('ListQuery contract', function () {
                 ->assertJsonCount(0, 'data');
         });
 
+        it('excludes by the negated status param', function () {
+            $kept = Cv::create([
+                'first_name' => 'Kept',
+                'last_name' => 'Person',
+                'email' => 'kept@example.com',
+                'mobile' => '09120000009',
+                'status' => 'approved',
+            ]);
+            Cv::create([
+                'first_name' => 'Hidden',
+                'last_name' => 'Person',
+                'email' => 'hidden@example.com',
+                'mobile' => '09120000010',
+                'status' => 'rejected',
+            ]);
+
+            actingAs($this->admin)
+                ->getJson('/api/cv/bank?status_not=rejected')
+                ->assertOk()
+                ->assertJsonCount(1, 'data')
+                ->assertJsonPath('data.0.id', $kept->id);
+        });
+
         it('maps the combined full_name sort id to the name column', function () {
             $alpha = Cv::create([
                 'first_name' => 'آلفا',
