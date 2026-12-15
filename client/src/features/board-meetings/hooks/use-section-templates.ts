@@ -3,6 +3,7 @@ import { toast } from "sonner";
 
 import { getApiError } from "@/lib/error-utils";
 import { t } from "@/lib/i18n";
+import { boardMeetingKeys } from "@/lib/query-keys";
 import {
     clearMeetingSectionTemplate,
     fetchMeetingSectionTemplate,
@@ -14,7 +15,7 @@ import {
 /** The domain's template, its overrides, and what will actually print. */
 export function useSectionTemplates() {
     return useQuery({
-        queryKey: ["board-meetings", "section-template"],
+        queryKey: boardMeetingKeys.sectionTemplates(),
         queryFn: async () => (await fetchSectionTemplates()).data.data,
         staleTime: 30_000,
     });
@@ -32,7 +33,7 @@ export function useMeetingSectionTemplate(
     enabled = true,
 ) {
     return useQuery({
-        queryKey: ["board-meetings", "section-template", String(meetingId)],
+        queryKey: boardMeetingKeys.sectionTemplate(String(meetingId)),
         queryFn: async () =>
             (await fetchMeetingSectionTemplate(String(meetingId))).data.data,
         enabled: enabled && meetingId !== undefined,
@@ -50,7 +51,7 @@ function useInvalidateSectionTemplates() {
 
     return () =>
         queryClient.invalidateQueries({
-            queryKey: ["board-meetings", "section-template"],
+            queryKey: boardMeetingKeys.sectionTemplates(),
         });
 }
 

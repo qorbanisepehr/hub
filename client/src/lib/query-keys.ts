@@ -139,6 +139,14 @@ export const boardMeetingKeys = {
         [...boardMeetingKeys.details(), id] as const,
     documents: (meetingId: number | string) =>
         ["board-meeting-documents", meetingId] as const,
+    /** Every meeting's document list, as an invalidation prefix. */
+    documentsAll: () => ["board-meeting-documents"] as const,
+    /** The domain template and its per-meeting overrides share one prefix, so
+     * editing an override also refreshes the domain screen's list. */
+    sectionTemplates: () =>
+        [...boardMeetingKeys.all, "section-template"] as const,
+    sectionTemplate: (meetingId: number | string) =>
+        [...boardMeetingKeys.sectionTemplates(), String(meetingId)] as const,
     /** The bulk picker: meetings still waiting for a first summary. */
     summaryCandidates: (params: Record<string, unknown>) =>
         ["board-meeting-summary-candidates", params] as const,
@@ -209,6 +217,12 @@ export const aiKeys = {
      * runs agree on what is happening right now.
      */
     activity: () => [...aiKeys.all, "activity"] as const,
+};
+
+/** What can be imported, straight from the entity registry. */
+export const importKeys = {
+    all: ["imports"] as const,
+    entities: () => [...importKeys.all, "entities"] as const,
 };
 
 export const exportTemplateKeys = {

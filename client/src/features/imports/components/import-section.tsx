@@ -30,6 +30,7 @@ import { DropzoneSurface } from "@/components/shared/dropzone-surface";
 import { getApiError } from "@/lib/error-utils";
 import { saveBlobResponse } from "@/lib/download";
 import { t } from "@/lib/i18n";
+import { importKeys } from "@/lib/query-keys";
 import {
     confirmImport,
     dryRunImport,
@@ -77,7 +78,7 @@ export function ImportSection() {
     } | null>(null);
 
     const entitiesQuery = useQuery({
-        queryKey: ["imports", "entities"],
+        queryKey: importKeys.entities(),
         queryFn: async () => (await fetchImportEntities()).data.data,
     });
 
