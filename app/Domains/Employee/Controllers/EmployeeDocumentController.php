@@ -16,6 +16,7 @@ use App\Domains\Document\Models\DocumentUsage;
 use App\Domains\Document\Resources\DocumentUsageResource;
 use App\Domains\Document\Services\DocumentCapabilities;
 use App\Domains\Document\Services\DocumentService;
+use App\Domains\Document\Services\DocumentUsageQuery;
 use App\Domains\Employee\Models\Employee;
 use App\Domains\Employee\Requests\ReplaceEmployeeDocumentRequest;
 use App\Domains\Employee\Requests\StoreEmployeeDocumentRequest;
@@ -37,6 +38,7 @@ class EmployeeDocumentController extends Controller
         private EmployeeService $employeeService,
         private DocumentCapabilities $documentCapabilities,
         private DocumentAuthorization $documentAuthorization,
+        private DocumentUsageQuery $usageQuery,
     ) {}
 
     public function index(Request $request, Employee $employee): JsonResponse
@@ -49,10 +51,7 @@ class EmployeeDocumentController extends Controller
 
         $this->authorizeEmployee($request, $employee, DocumentAction::View);
 
-        $query = DocumentUsage::query()
-            ->with('document.category')
-            ->where('entity_type', Employee::class)
-            ->where('entity_id', $employee->getKey());
+        $query = $this->usageQuery->forEntity($employee);
 
         $query = $this->documentAuthorization->scope($actor, DocumentAction::View, $query);
 
@@ -102,10 +101,7 @@ class EmployeeDocumentController extends Controller
             $request->input('field_key'),
         );
 
-        $query = DocumentUsage::query()
-            ->with('document.category')
-            ->where('entity_type', Employee::class)
-            ->where('entity_id', $employee->getKey());
+        $query = $this->usageQuery->forEntity($employee);
 
         $query = $this->documentAuthorization->scope($actor, DocumentAction::LibrarySelect, $query);
 
@@ -157,12 +153,11 @@ class EmployeeDocumentController extends Controller
 
     public function replace(ReplaceEmployeeDocumentRequest $request, Employee $employee, int $usageId): JsonResponse
     {
-        $oldUsage = DocumentUsage::query()
-            ->whereKey($usageId)
-            ->where('entity_type', Employee::class)
-            ->where('entity_id', $employee->getKey())
-            ->whereNull('deleted_at')
-            ->firstOrFail();
+        $oldUsage = $this->usageQuery->find($employee, $usageId);
+
+        if ($oldUsage === null) {
+            abort(404);
+        }
 
         $this->authorizeEmployee($request, $employee, DocumentAction::Replace, $oldUsage);
 
@@ -216,12 +211,7 @@ class EmployeeDocumentController extends Controller
 
     public function destroy(Request $request, Employee $employee, int $usageId): JsonResponse
     {
-        $usage = DocumentUsage::query()
-            ->whereKey($usageId)
-            ->where('entity_type', Employee::class)
-            ->where('entity_id', $employee->getKey())
-            ->whereNull('deleted_at')
-            ->first();
+        $usage = $this->usageQuery->find($employee, $usageId);
 
         if ($usage === null) {
             abort(404);
@@ -248,12 +238,7 @@ class EmployeeDocumentController extends Controller
 
         $this->authorizeEmployee($request, $employee, DocumentAction::View);
 
-        $query = DocumentUsage::query()
-            ->withTrashed()
-            ->whereNotNull('document_usages.deleted_at')
-            ->where('entity_type', Employee::class)
-            ->where('entity_id', $employee->getKey())
-            ->with('document.category');
+        $query = $this->usageQuery->trashedForEntity($employee);
 
         $query = $this->documentAuthorization->scope($actor, DocumentAction::View, $query, trashed: true);
 
@@ -269,13 +254,7 @@ class EmployeeDocumentController extends Controller
 
     public function restore(Request $request, Employee $employee, int $usageId): JsonResponse
     {
-        $usage = DocumentUsage::query()
-            ->withTrashed()
-            ->whereKey($usageId)
-            ->where('entity_type', Employee::class)
-            ->where('entity_id', $employee->getKey())
-            ->whereNotNull('deleted_at')
-            ->first();
+        $usage = $this->usageQuery->findTrashed($employee, $usageId);
 
         if ($usage === null) {
             abort(404);
@@ -294,13 +273,7 @@ class EmployeeDocumentController extends Controller
 
     public function forceDestroy(Request $request, Employee $employee, int $usageId): JsonResponse
     {
-        $usage = DocumentUsage::query()
-            ->withTrashed()
-            ->whereKey($usageId)
-            ->where('entity_type', Employee::class)
-            ->where('entity_id', $employee->getKey())
-            ->whereNotNull('deleted_at')
-            ->first();
+        $usage = $this->usageQuery->findTrashed($employee, $usageId);
 
         if ($usage === null) {
             abort(404);
