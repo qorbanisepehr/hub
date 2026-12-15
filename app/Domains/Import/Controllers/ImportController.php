@@ -3,9 +3,11 @@
 namespace App\Domains\Import\Controllers;
 
 use App\Domains\Import\Events\ImportCompleted;
+use App\Domains\Import\Requests\PlanImportRequest;
 use App\Domains\Import\Requests\StoreDocumentBundleImportRequest;
 use App\Support\Exports\Contract\TabularExporter;
 use App\Support\Exports\ExportService;
+use App\Support\Exports\StreamedFile;
 use App\Support\Exports\Value\ExportFile;
 use App\Support\Exports\Value\ExportOptions;
 use App\Support\Exports\Value\ExportRequest;
@@ -23,12 +25,10 @@ use App\Support\Imports\Value\ImportSource;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
-use Illuminate\Validation\Rule;
 use InvalidArgumentException;
 use LogicException;
 use RuntimeException;
 use Symfony\Component\HttpFoundation\StreamedResponse as SymfonyStreamedResponse;
-use App\Support\Exports\StreamedFile;
 
 /**
  * The import surface: catalog (what can be imported), template download,
@@ -152,7 +152,7 @@ final class ImportController
      * Dry-run: map + validate the upload and return the plan (mapping
      * summary + per-row statuses). NOTHING is persisted.
      */
-    public function dryRun(Request $request, string $entity): JsonResponse
+    public function dryRun(PlanImportRequest $request, string $entity): JsonResponse
     {
         $plan = $this->planFor($request, $this->resolve($entity));
 
@@ -164,7 +164,7 @@ final class ImportController
      * definition's persister; returns the outcome (created/updated/
      * rejected with spreadsheet row numbers).
      */
-    public function confirm(Request $request, string $entity): JsonResponse
+    public function confirm(PlanImportRequest $request, string $entity): JsonResponse
     {
         $definition = $this->resolve($entity);
         $plan = $this->planFor($request, $definition);
@@ -188,13 +188,10 @@ final class ImportController
     /**
      * Validate the upload, then dry-run it against the definition.
      */
-    private function planFor(Request $request, ImportDefinition $definition): ImportPlan
+    private function planFor(PlanImportRequest $request, ImportDefinition $definition): ImportPlan
     {
         /** @var UploadedFile $file */
-        $file = $request->validate([
-            'file' => ['required', 'file', 'max:20480'],
-            'format' => ['sometimes', Rule::in(['xlsx', 'csv'])],
-        ])['file'];
+        $file = $request->file('file');
 
         try {
             return $this->imports->dryRun(

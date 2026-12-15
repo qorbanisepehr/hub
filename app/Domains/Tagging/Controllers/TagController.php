@@ -8,6 +8,7 @@ use App\Domains\Tagging\Events\TagCreated;
 use App\Domains\Tagging\Events\TagDeleted;
 use App\Domains\Tagging\Events\TagUpdated;
 use App\Domains\Tagging\Models\Tag;
+use App\Domains\Tagging\Requests\AttachTagsRequest;
 use App\Domains\Tagging\Requests\TagRequest;
 use App\Domains\Tagging\Resources\TagResource;
 use App\Domains\Tagging\Services\TagService;
@@ -146,14 +147,9 @@ class TagController
      * Gated twice: `tag.manage` (route middleware) plus the taggable's own
      * update permission — retagging is a write on the tagged entity (P5).
      */
-    public function attach(Authorization $authorization, Request $request): JsonResponse
+    public function attach(Authorization $authorization, AttachTagsRequest $request): JsonResponse
     {
-        $validated = $request->validate([
-            'taggable_type' => ['required', 'string', 'in:board-meeting'],
-            'taggable_id' => ['required', 'integer', 'min:1'],
-            'slugs' => ['required', 'array'],
-            'slugs.*' => ['required', 'string', 'max:100'],
-        ]);
+        $validated = $request->validated();
 
         $model = $this->resolveTaggable($validated['taggable_type'], (int) $validated['taggable_id']);
 

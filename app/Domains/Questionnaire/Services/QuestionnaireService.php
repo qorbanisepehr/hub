@@ -2,6 +2,7 @@
 
 namespace App\Domains\Questionnaire\Services;
 
+use App\Contracts\CandidateService;
 use App\Domains\Document\Services\DocumentService;
 use App\Domains\Questionnaire\Events\QuestionnaireRejected;
 use App\Domains\Questionnaire\Events\QuestionnaireReviewed;
@@ -22,7 +23,7 @@ use App\Support\Sections\SectionService;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
-class QuestionnaireService extends SectionService
+class QuestionnaireService extends SectionService implements CandidateService
 {
     public function __construct(
         private QuestionnaireRepositoryInterface $repository,

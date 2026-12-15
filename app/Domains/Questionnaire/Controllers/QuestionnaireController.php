@@ -3,6 +3,7 @@
 namespace App\Domains\Questionnaire\Controllers;
 
 use App\Contracts\Authorization;
+use App\Contracts\CandidateService;
 use App\Domains\Auth\Concerns\InitiatesCandidate;
 use App\Domains\Auth\Concerns\OtpResponder;
 use App\Domains\Auth\Requests\Candidate\SubmitSectionRequest;
@@ -12,8 +13,10 @@ use App\Domains\Auth\Services\SessionGrantStore;
 use App\Domains\Questionnaire\Models\Questionnaire;
 use App\Domains\Questionnaire\Resources\QuestionnaireResource;
 use App\Domains\Questionnaire\Services\QuestionnaireService;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Routing\Controller;
 
 class QuestionnaireController extends Controller
@@ -39,12 +42,12 @@ class QuestionnaireController extends Controller
         return Questionnaire::class;
     }
 
-    protected function candidateService(): object
+    protected function candidateService(): CandidateService
     {
         return $this->questionnaireService;
     }
 
-    protected function candidateResource(mixed $record): mixed
+    protected function candidateResource(Model $record): JsonResource
     {
         return new QuestionnaireResource($record);
     }
