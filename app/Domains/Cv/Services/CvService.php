@@ -2,6 +2,7 @@
 
 namespace App\Domains\Cv\Services;
 
+use App\Contracts\CandidateService;
 use App\Domains\Cv\Enums\CvStatus;
 use App\Domains\Cv\Events\CvApproved;
 use App\Domains\Cv\Events\CvRejected;
@@ -25,7 +26,7 @@ use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
-class CvService extends SectionService
+class CvService extends SectionService implements CandidateService
 {
     public function __construct(
         private CvRepositoryInterface $repository,

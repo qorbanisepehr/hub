@@ -6,6 +6,7 @@ use App\Contracts\Authorization;
 use App\Domains\BoardMeeting\Models\BoardMeeting;
 use App\Domains\Tagging\Enums\TaggableType;
 use App\Domains\Tagging\Jobs\SuggestMeetingTagsJob;
+use App\Domains\Tagging\Requests\TaggableRequest;
 use App\Support\Realtime\RunState;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -39,12 +40,9 @@ class TagSuggestionController
         return 'tag-suggestion:'.$runId;
     }
 
-    public function store(Authorization $authorization, Request $request): JsonResponse
+    public function store(Authorization $authorization, TaggableRequest $request): JsonResponse
     {
-        $validated = $request->validate([
-            'taggable_type' => ['required', 'string', 'in:board-meeting'],
-            'taggable_id' => ['required', 'integer', 'min:1'],
-        ]);
+        $validated = $request->validated();
 
         $meeting = BoardMeeting::query()->findOrFail($validated['taggable_id']);
 

@@ -2,6 +2,7 @@
 
 namespace App\Domains\Auth\Concerns;
 
+use App\Contracts\CandidateService;
 use App\Domains\Auth\Enums\GrantPurpose;
 use App\Domains\Auth\Enums\OtpContext;
 use App\Domains\Auth\Enums\OtpSendStatus;
@@ -14,8 +15,10 @@ use App\Domains\Auth\Services\OtpService;
 use App\Domains\Auth\Services\SessionGrantStore;
 use App\Support\MobileNumber;
 use App\Support\ValidationRules;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Arr;
 
 /**
@@ -44,9 +47,9 @@ trait InitiatesCandidate
     abstract protected function candidateModel(): string;
 
     /** Service exposing `create(array $baseData)` and `findByUuidOrFail(string $uuid)`. */
-    abstract protected function candidateService(): object;
+    abstract protected function candidateService(): CandidateService;
 
-    abstract protected function candidateResource(mixed $record): mixed;
+    abstract protected function candidateResource(Model $record): JsonResource;
 
     /** Whether the record is in a finalized state that must not be reopened. */
     abstract protected function candidateIsFinalized(mixed $record): bool;
@@ -233,7 +236,7 @@ trait InitiatesCandidate
      * always holds this grant after the init OTP verification, so the happy
      * path is unaffected — only bare-uuid callers are stopped.
      */
-    private function authorizeContactChange(Request $request, object $record): void
+    private function authorizeContactChange(Request $request, Model $record): void
     {
         $config = $this->grantResolver->config($this->candidateType());
 
@@ -284,14 +287,14 @@ trait InitiatesCandidate
         return $this->otpVerifiedResponse($record, $channel);
     }
 
-    private function restoreDraftIfNeeded(?object $existing, bool $finalized): void
+    private function restoreDraftIfNeeded(?Model $existing, bool $finalized): void
     {
         if ($existing !== null && ! $finalized && $existing->isSubmitted()) {
             $existing->update(['status' => 'draft']);
         }
     }
 
-    private function applyPendingContactUpdates(?object $existing, PendingVerification $pending, bool $finalized): void
+    private function applyPendingContactUpdates(?Model $existing, PendingVerification $pending, bool $finalized): void
     {
         if ($existing === null || $finalized) {
             return;
