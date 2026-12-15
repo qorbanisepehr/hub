@@ -2,7 +2,9 @@
 
 namespace App\Domains\Tagging\Requests;
 
+use App\Domains\Tagging\Services\TaggableRegistry;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 /**
  * The taggable identity a tagging write names.
@@ -24,7 +26,7 @@ class TaggableRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'taggable_type' => ['required', 'string', 'in:board-meeting'],
+            'taggable_type' => ['required', 'string', Rule::in(app(TaggableRegistry::class)->types())],
             'taggable_id' => ['required', 'integer', 'min:1'],
         ];
     }

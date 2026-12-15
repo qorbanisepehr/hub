@@ -1,6 +1,6 @@
 <?php
 
-use App\Domains\Tagging\Concerns\Taggable;
+use App\Domains\Tagging\Concerns\TaggableTrait;
 use App\Domains\Tagging\Models\Tag;
 use App\Domains\Tagging\Services\TagService;
 use Illuminate\Database\Eloquent\Model;
@@ -237,7 +237,7 @@ test('near honours the limit after ranking', function () {
 /** Minimal tagged model for service tests. */
 final class TaggableStub extends Model
 {
-    use Taggable;
+    use TaggableTrait;
 
     protected $table = 'taggable_stubs';
 

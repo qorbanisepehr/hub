@@ -9,9 +9,10 @@ use Illuminate\Database\Eloquent\Relations\MorphToMany;
 /**
  * Add to any model that can carry tags. Tag lifecycle (create/sync/resolve)
  * always goes through {@see TagService} —
- * this trait only declares the relation.
+ * this trait only declares the relation. The contract's other half
+ * (`tagUpdatePermission()`) is a business fact, so each taggable states it.
  */
-trait Taggable
+trait TaggableTrait
 {
     /** @return MorphToMany<Tag, $this> */
     public function tags(): MorphToMany

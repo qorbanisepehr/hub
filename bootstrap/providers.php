@@ -9,6 +9,7 @@ use App\Providers\IngestServiceProvider;
 use App\Providers\NotificationServiceProvider;
 use App\Providers\PermissionServiceProvider;
 use App\Providers\RateLimitServiceProvider;
+use App\Providers\TaggingServiceProvider;
 
 return [
     ExternalGatewayServiceProvider::class,
@@ -20,4 +21,5 @@ return [
     NotificationServiceProvider::class,
     PermissionServiceProvider::class,
     RateLimitServiceProvider::class,
+    TaggingServiceProvider::class,
 ];
