@@ -37,6 +37,7 @@ import { BaseDropzone } from "@/components/shared/base-dropzone";
 import { DropzoneSurface } from "@/components/shared/dropzone-surface";
 import { getApiError } from "@/lib/error-utils";
 import { t } from "@/lib/i18n";
+import { boardMeetingKeys, importKeys } from "@/lib/query-keys";
 import {
     ARCHIVE_DOCUMENT_PATTERN,
     confirmDocumentBundle,
@@ -79,7 +80,7 @@ export function DocumentBundleImport() {
     const [capNotice, setCapNotice] = useState<string | null>(null);
 
     const entitiesQuery = useQuery({
-        queryKey: ["imports", "entities"],
+        queryKey: importKeys.entities(),
         queryFn: async () => (await fetchImportEntities()).data.data,
     });
 
@@ -110,7 +111,9 @@ export function DocumentBundleImport() {
             setOutcome(data);
             setPhase("report");
             // Meetings may have gained مصوب — refresh their document lists.
-            void queryClient.invalidateQueries({ queryKey: ["board-meeting-documents"] });
+            void queryClient.invalidateQueries({
+            queryKey: boardMeetingKeys.documentsAll(),
+        });
         },
     });
 
