@@ -3,7 +3,7 @@
 namespace App\Domains\Tagging\Controllers;
 
 use App\Contracts\Authorization;
-use App\Domains\Tagging\Enums\TaggableType;
+use App\Contracts\Taggable;
 use App\Domains\Tagging\Events\TagCreated;
 use App\Domains\Tagging\Events\TagDeleted;
 use App\Domains\Tagging\Events\TagUpdated;
@@ -11,6 +11,7 @@ use App\Domains\Tagging\Models\Tag;
 use App\Domains\Tagging\Requests\AttachTagsRequest;
 use App\Domains\Tagging\Requests\TagRequest;
 use App\Domains\Tagging\Resources\TagResource;
+use App\Domains\Tagging\Services\TaggableRegistry;
 use App\Domains\Tagging\Services\TagService;
 use App\Support\ListQuery;
 use Illuminate\Database\Eloquent\Model;
@@ -153,15 +154,13 @@ class TagController
 
         $model = $this->resolveTaggable($validated['taggable_type'], (int) $validated['taggable_id']);
 
-        if (($permission = TaggableType::updatePermissionFor($validated['taggable_type'])) !== null) {
-            $actor = $request->user();
+        $actor = $request->user();
 
-            if ($actor === null) {
-                abort(401);
-            }
-
-            $authorization->authorize($actor, $permission, $model);
+        if ($actor === null) {
+            abort(401);
         }
+
+        $authorization->authorize($actor, $model->tagUpdatePermission(), $model);
 
         app(TagService::class)->syncTags($model, $validated['slugs']);
 
@@ -170,9 +169,10 @@ class TagController
         ]);
     }
 
+    /** @return Model&Taggable */
     private function resolveTaggable(string $routeType, int $id): Model
     {
-        $class = TaggableType::classFor($routeType)
+        $class = app(TaggableRegistry::class)->classFor($routeType)
             ?? throw new \InvalidArgumentException("Unknown taggable type [$routeType].");
 
         return $class::query()->findOrFail($id);

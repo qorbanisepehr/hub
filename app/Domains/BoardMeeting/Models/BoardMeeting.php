@@ -2,10 +2,11 @@
 
 namespace App\Domains\BoardMeeting\Models;
 
+use App\Contracts\Documentable;
+use App\Contracts\Taggable;
 use App\Domains\BoardMeeting\Casts\AgendaItemListCast;
 use App\Domains\BoardMeeting\Casts\AttendeeListCast;
-use App\Contracts\Documentable;
-use App\Domains\Tagging\Concerns\Taggable;
+use App\Domains\Tagging\Concerns\TaggableTrait;
 use App\Support\DocumentableTrait;
 use Database\Factories\BoardMeeting\BoardMeetingFactory;
 use Illuminate\Database\Eloquent\Attributes\UseFactory;
@@ -35,14 +36,22 @@ use Illuminate\Database\Eloquent\Model;
  * must regenerate on a locked row.
  */
 #[UseFactory(BoardMeetingFactory::class)]
-final class BoardMeeting extends Model implements Documentable
+final class BoardMeeting extends Model implements Documentable, Taggable
 {
     use DocumentableTrait;
 
     /** @use HasFactory<BoardMeetingFactory> */
     use HasFactory;
 
-    use Taggable;
+    use TaggableTrait;
+
+    /**
+     * Retagging is a write on the meeting, so `tag.manage` alone is not enough.
+     */
+    public function tagUpdatePermission(): string
+    {
+        return 'board-meeting.update';
+    }
 
     /**
      * Columns a human owns. A dirty write to any of these on an existing

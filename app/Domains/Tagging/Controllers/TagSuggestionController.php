@@ -4,7 +4,6 @@ namespace App\Domains\Tagging\Controllers;
 
 use App\Contracts\Authorization;
 use App\Domains\BoardMeeting\Models\BoardMeeting;
-use App\Domains\Tagging\Enums\TaggableType;
 use App\Domains\Tagging\Jobs\SuggestMeetingTagsJob;
 use App\Domains\Tagging\Requests\TaggableRequest;
 use App\Support\Realtime\RunState;
@@ -46,15 +45,13 @@ class TagSuggestionController
 
         $meeting = BoardMeeting::query()->findOrFail($validated['taggable_id']);
 
-        if (($permission = TaggableType::updatePermissionFor($validated['taggable_type'])) !== null) {
-            $actor = $request->user();
+        $actor = $request->user();
 
-            if ($actor === null) {
-                abort(401);
-            }
-
-            $authorization->authorize($actor, $permission, $meeting);
+        if ($actor === null) {
+            abort(401);
         }
+
+        $authorization->authorize($actor, $meeting->tagUpdatePermission(), $meeting);
 
         $runId = (string) Str::uuid();
 
