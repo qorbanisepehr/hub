@@ -28,6 +28,17 @@ return [
     ],
 
     /*
+     * The minutes editor's own refusals (ADR-013): the document is a tree of
+     * the node types the editor knows, so anything else — or a document past
+     * the size ceiling — is rejected here rather than stored and rendered
+     * later. Nothing is ever kept as markup.
+     */
+    'rich_text' => [
+        'invalid' => 'The minutes formatting was not recognised. Reload the page and try again.',
+        'too_large' => 'The minutes are larger than allowed (at most :chars characters or :nodes pieces). Split the text or attach the rest as a file.',
+    ],
+
+    /*
      * The resolution experience's own answer (review table 7.3): a quick edit
      * of a filing's registry number and title, on the same usage the scan
      * already lives on.

@@ -33,7 +33,10 @@ use Illuminate\Database\Eloquent\Model;
  * registry numbers are not a column here at all — they live in the hub
  * Document system, on each usage's `metadata` (`registry_number`/`title`,
  * ADR-011 decision 9). `summary` is deliberately outside the lock: it
- * must regenerate on a locked row.
+ * must regenerate on a locked row. `minutes` is the projection of
+ * `minutes_rich`: the editor writes the tree, the server derives the text
+ * (ADR-013), and both are human columns, so a formatting-only edit freezes
+ * the row just as a wording change does.
  */
 #[UseFactory(BoardMeetingFactory::class)]
 final class BoardMeeting extends Model implements Documentable, Taggable
@@ -59,7 +62,7 @@ final class BoardMeeting extends Model implements Documentable, Taggable
      *
      * @var list<string>
      */
-    public const HUMAN_COLUMNS = ['title', 'minutes', 'attendees'];
+    public const HUMAN_COLUMNS = ['title', 'minutes', 'minutes_rich', 'attendees'];
 
     /**
      * The origin the hub itself writes: a meeting a person filed by hand
@@ -75,6 +78,7 @@ final class BoardMeeting extends Model implements Documentable, Taggable
         'sequence',
         'title',
         'minutes',
+        'minutes_rich',
         'agenda',
         'attendees',
         'summary',
@@ -89,6 +93,7 @@ final class BoardMeeting extends Model implements Documentable, Taggable
         return [
             'held_on' => 'date',
             'sequence' => 'integer',
+            'minutes_rich' => 'array',
             'agenda' => AgendaItemListCast::class,
             'attendees' => AttendeeListCast::class,
             'provenance' => 'array',
