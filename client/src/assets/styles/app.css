@@ -902,9 +902,4 @@
         width: 100%;
         height: 100%;
     }
-
-    /* Keep icon stroke at its drawn width instead of scaling with the 24px grid. */
-    .tabler-icon :is(path, circle, rect, line, polyline, polygon, ellipse) {
-        vector-effect: non-scaling-stroke;
-    }
 }
