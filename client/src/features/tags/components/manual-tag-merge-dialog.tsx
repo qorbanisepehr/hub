@@ -281,7 +281,7 @@ export function ManualTagMergeDialog({
                             <div className="relative">
                                 <div className="pointer-events-none absolute start-3 top-1/2 -translate-y-1/2">
                                     <svg className="size-4 text-muted-foreground" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                                        <path d="m21 21-4.35-4.35M11 18a7 7 0 1 1 0-14 7 7 0 0 1 0 14Z" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+                                        <path d="m21 21-4.35-4.35M11 18a7 7 0 1 1 0-14 7 7 0 0 1 0 14Z" stroke="currentColor" strokeWidth="2" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
                                     </svg>
                                 </div>
                                 <Input
@@ -393,7 +393,7 @@ export function ManualTagMergeDialog({
                             <div className="relative">
                                 <div className="pointer-events-none absolute start-3 top-1/2 -translate-y-1/2">
                                     <svg className="size-4 text-muted-foreground" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                                        <path d="m21 21-4.35-4.35M11 18a7 7 0 1 1 0-14 7 7 0 0 1 0 14Z" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+                                        <path d="m21 21-4.35-4.35M11 18a7 7 0 1 1 0-14 7 7 0 0 1 0 14Z" stroke="currentColor" strokeWidth="2" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
                                     </svg>
                                 </div>
                                 <Input

@@ -886,6 +886,10 @@
     [role="button"]:not(:disabled) {
         cursor: pointer;
     }
+    /* 2px on Tabler's 24px grid is 1.33px at size-4; keep it 2 CSS px at every size. */
+    .tabler-icon :is(path, circle, ellipse, line, polyline, polygon, rect) {
+        vector-effect: non-scaling-stroke;
+    }
 }
 
 @layer components {
@@ -897,5 +901,10 @@
         display: block;
         width: 100%;
         height: 100%;
+    }
+
+    /* Keep icon stroke at its drawn width instead of scaling with the 24px grid. */
+    .tabler-icon :is(path, circle, rect, line, polyline, polygon, ellipse) {
+        vector-effect: non-scaling-stroke;
     }
 }
