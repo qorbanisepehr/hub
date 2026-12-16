@@ -365,7 +365,10 @@ export function BoardMeetingDetailPage() {
                             </CardTitle>
                         </CardHeader>
                         <CardContent>
-                            <MeetingMinutesPreview minutes={meeting.minutes} />
+                            <MeetingMinutesPreview
+                                minutes={meeting.minutes}
+                                document={meeting.minutes_rich}
+                            />
                         </CardContent>
                     </Card>
                 </TabsContent>
@@ -490,6 +493,7 @@ export function BoardMeetingDetailPage() {
                 meetingId={String(meetingId)}
                 title={meeting.title}
                 minutes={meeting.minutes}
+                minutesRich={meeting.minutes_rich}
                 attendees={meeting.attendees}
                 tags={meeting.tags}
             />

@@ -1,0 +1,208 @@
+/**
+ * The bridge between Lexical's own tree and the stored allowlist.
+ *
+ * Both directions live here, side by side, on purpose: the projector on the
+ * server trusts this shape, so a reader of one half has to be able to check
+ * the other without hunting for it.
+ *
+ * `shortcut: only the node types slice 02 can create are mapped — tables and
+ * images arrive with slices 03/04, and an unknown pasted block is dropped
+ * rather than blocking the save, when Word paste lands in 05`
+ */
+import {
+    $createLineBreakNode,
+    $createParagraphNode,
+    $createTextNode,
+    $getRoot,
+    $isLineBreakNode,
+    $isParagraphNode,
+    $isTextNode,
+    type ElementNode,
+    type LexicalNode,
+} from "lexical";
+import {
+    $createHeadingNode,
+    $createQuoteNode,
+    $isHeadingNode,
+    $isQuoteNode,
+} from "@lexical/rich-text";
+import {
+    $createListItemNode,
+    $createListNode,
+    $isListItemNode,
+    $isListNode,
+    ListItemNode,
+} from "@lexical/list";
+import { $createLinkNode, $isLinkNode } from "@lexical/link";
+
+import type {
+    RichTextBlock,
+    RichTextDocument,
+    RichTextInline,
+    RichTextListItem,
+} from "./rich-text-model";
+
+/** Read the editor's tree into the stored shape. Call inside `editor.read`. */
+export function $readDocument(): RichTextDocument {
+    const blocks: RichTextBlock[] = [];
+
+    for (const node of $getRoot().getChildren()) {
+        const block = blockOf(node);
+
+        if (block !== null) {
+            blocks.push(block);
+        }
+    }
+
+    return { root: blocks };
+}
+
+/** Replace the editor's tree with a stored document. Call inside `editor.update`. */
+export function $writeDocument(document: RichTextDocument): void {
+    const root = $getRoot();
+    root.clear();
+
+    const blocks = document.root
+        .map(blockToNode)
+        .filter((node): node is ElementNode => node !== null);
+
+    root.append(...(blocks.length > 0 ? blocks : [$createParagraphNode()]));
+}
+
+function blockOf(node: LexicalNode): RichTextBlock | null {
+    if ($isListNode(node)) {
+        return {
+            type: "list",
+            ordered: node.getListType() === "number",
+            children: node
+                .getChildren()
+                .filter((child): child is ListItemNode => $isListItemNode(child))
+                .map(
+                    (item): RichTextListItem => ({
+                        type: "listitem",
+                        children: inlineOf(item),
+                    }),
+                ),
+        };
+    }
+
+    if ($isHeadingNode(node)) {
+        return {
+            type: "heading",
+            level: node.getTag() === "h1" ? 1 : 2,
+            children: inlineOf(node),
+        };
+    }
+
+    if ($isQuoteNode(node)) {
+        return { type: "quote", children: inlineOf(node) };
+    }
+
+    if ($isParagraphNode(node)) {
+        return { type: "paragraph", children: inlineOf(node) };
+    }
+
+    return null;
+}
+
+function inlineOf(parent: ElementNode, link?: string): RichTextInline[] {
+    const parentDir = parent.getDirection();
+    const inline: RichTextInline[] = [];
+
+    for (const child of parent.getChildren()) {
+        if ($isLineBreakNode(child)) {
+            inline.push({ type: "linebreak" });
+
+            continue;
+        }
+
+        if ($isLinkNode(child)) {
+            inline.push(...inlineOf(child, child.getURL()));
+
+            continue;
+        }
+
+        if (!$isTextNode(child)) {
+            continue;
+        }
+
+        const text: RichTextInline = { type: "text", value: child.getTextContent() };
+
+        if (child.hasFormat("bold")) text.bold = true;
+        if (child.hasFormat("italic")) text.italic = true;
+        if (child.hasFormat("underline")) text.underline = true;
+        if (link !== undefined) text.link = link;
+        if (parentDir !== null) text.dir = parentDir;
+
+        inline.push(text);
+    }
+
+    return inline;
+}
+
+function blockToNode(block: RichTextBlock): ElementNode | null {
+    switch (block.type) {
+        case "paragraph":
+            return withDirection(
+                $createParagraphNode().append(...inlineToNodes(block.children)),
+                block.children,
+            );
+        case "heading":
+            return withDirection(
+                $createHeadingNode(block.level === 1 ? "h1" : "h2").append(
+                    ...inlineToNodes(block.children),
+                ),
+                block.children,
+            );
+        case "quote":
+            return withDirection(
+                $createQuoteNode().append(...inlineToNodes(block.children)),
+                block.children,
+            );
+        case "list": {
+            const list = $createListNode(block.ordered ? "number" : "bullet");
+
+            return list.append(
+                ...block.children.map((item) =>
+                    $createListItemNode().append(...inlineToNodes(item.children)),
+                ),
+            );
+        }
+        default:
+            return null;
+    }
+}
+
+function inlineToNodes(inline: RichTextInline[]): LexicalNode[] {
+    return inline.map((item) => {
+        if (item.type === "linebreak") {
+            return $createLineBreakNode();
+        }
+
+        const node = $createTextNode(item.value);
+
+        if (item.bold) node.toggleFormat("bold");
+        if (item.italic) node.toggleFormat("italic");
+        if (item.underline) node.toggleFormat("underline");
+
+        if (item.link !== undefined && item.link !== "") {
+            return $createLinkNode(item.link).append(node);
+        }
+
+        return node;
+    });
+}
+
+/** Direction belongs to the block in Lexical, so a marked run lifts it there. */
+function withDirection<T extends ElementNode>(
+    node: T,
+    inline: RichTextInline[],
+): T {
+    const dir = inline.find((item) => item.type === "text" && item.dir !== undefined);
+
+    if (dir !== undefined && dir.type === "text" && dir.dir !== undefined) {
+        node.setDirection(dir.dir);
+    }
+
+    return node;
+}

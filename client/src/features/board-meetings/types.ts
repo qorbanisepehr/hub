@@ -1,3 +1,4 @@
+import type { RichTextDocument } from "@/components/rich-text/rich-text-model";
 import type { PaginatedResponse } from "@/lib/types";
 
 /**
@@ -198,6 +199,8 @@ export interface MeetingSummaryArtifact {
 /** The detail endpoint returns the meeting inside the standard `data` envelope. */
 export type BoardMeetingDetailResponse = BoardMeetingDto & {
     minutes: string | null;
+    /** The editor's tree; `minutes` is its server-derived plain projection (ADR-013). */
+    minutes_rich: RichTextDocument | null;
     agenda: BoardMeetingAgendaItemDto[];
     attendees: BoardMeetingAttendeeDto[];
     /** Which source records produced this meeting (letters, attendance form). */
@@ -214,6 +217,11 @@ export type BoardMeetingDetailResponse = BoardMeetingDto & {
 export interface UpdateBoardMeetingPayload {
     title?: string | null;
     minutes?: string | null;
+    /**
+     * The editor's tree. When present the server derives `minutes` from it and
+     * ignores a supplied one; `null` clears both.
+     */
+    minutes_rich?: RichTextDocument | null;
     attendees?: BoardMeetingAttendeeDto[] | null;
 }
 
@@ -233,6 +241,7 @@ export interface CreateBoardMeetingPayload {
     sequence: number;
     title: string;
     minutes?: string | null;
+    minutes_rich?: RichTextDocument | null;
     attendees?: BoardMeetingAttendeeDto[];
 }
 

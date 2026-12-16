@@ -1,10 +1,15 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { IconSparkles } from "@tabler/icons-react";
 
 import { Button } from "@/components/ui/button";
 import { ResponsiveDialog } from "@/components/ui/responsive-dialog";
 import { Spinner } from "@/components/ui/spinner";
+import {
+    isRichTextDocumentEmpty,
+    richTextFromPlain,
+    type RichTextDocument,
+} from "@/components/rich-text/rich-text-model";
 import { usePermission } from "@/features/auth/components/permission-guard";
 import { PERMISSIONS } from "@/lib/permissions";
 import { t } from "@/lib/i18n";
@@ -44,6 +49,7 @@ export function MeetingEditDialog({
     meetingId,
     title,
     minutes,
+    minutesRich,
     attendees,
     tags,
 }: {
@@ -52,6 +58,8 @@ export function MeetingEditDialog({
     meetingId: string;
     title: string | null;
     minutes: string | null;
+    /** The stored tree; `minutes` is its projection and the fallback seed. */
+    minutesRich: RichTextDocument | null;
     attendees: BoardMeetingAttendeeDto[];
     tags: BoardMeetingTagDto[];
 }) {
@@ -67,7 +75,16 @@ export function MeetingEditDialog({
     const attach = useAttachTags();
 
     const [draftTitle, setDraftTitle] = useState(title ?? "");
-    const [draftMinutes, setDraftMinutes] = useState(minutes ?? "");
+    // Which tree the editor opens with, and what it holds now. The baseline is
+    // the first serialization the editor reports, so "did the content change?"
+    // compares the same shape the save compares — a formatting-only edit counts.
+    const [minutesSeed, setMinutesSeed] = useState<RichTextDocument>(() =>
+        minutesRich ?? richTextFromPlain(minutes),
+    );
+    const [draftMinutes, setDraftMinutes] = useState<RichTextDocument | null>(
+        null,
+    );
+    const minutesBaseline = useRef<string | null>(null);
     const [draftAttendees, setDraftAttendees] = useState<
         BoardMeetingAttendeeDto[]
     >(attendees);
@@ -105,11 +122,13 @@ export function MeetingEditDialog({
     useEffect(() => {
         if (open) {
             setDraftTitle(title ?? "");
-            setDraftMinutes(minutes ?? "");
+            setMinutesSeed(minutesRich ?? richTextFromPlain(minutes));
+            setDraftMinutes(null);
+            minutesBaseline.current = null;
             setDraftAttendees(attendees.map((row) => ({ ...row })));
             setDraftTags(tags.map((tag) => tag.slug));
         }
-    }, [open, title, minutes, attendees, tags]);
+    }, [open, title, minutes, minutesRich, attendees, tags]);
 
     const isPending = update.isPending || attach.isPending;
 
@@ -134,15 +153,27 @@ export function MeetingEditDialog({
         }
 
         const attendeesChanged = !attendeesEqual(draftAttendees, attendees);
+        // A tree that matches the one the dialog opened with is not an edit —
+        // that is what keeps opening a legacy row from freezing it. A
+        // formatting-only change does differ, and freezes it on purpose.
+        const minutesChanged =
+            draftMinutes !== null &&
+            minutesBaseline.current !== null &&
+            JSON.stringify(draftMinutes) !== minutesBaseline.current;
         const contentChanged =
-            draftTitle !== (title ?? "") ||
-            draftMinutes !== (minutes ?? "") ||
-            attendeesChanged;
+            draftTitle !== (title ?? "") || minutesChanged || attendeesChanged;
 
         const next = contentChanged
             ? update.mutateAsync({
                   title: draftTitle.trim() === "" ? null : draftTitle.trim(),
-                  minutes: draftMinutes.trim() === "" ? null : draftMinutes,
+                  ...(minutesChanged
+                      ? {
+                            minutes: null,
+                            minutes_rich: isRichTextDocumentEmpty(draftMinutes)
+                                ? null
+                                : draftMinutes,
+                        }
+                      : {}),
                   ...(attendeesChanged
                       ? {
                             attendees: draftAttendees.map((row) => ({
@@ -207,8 +238,11 @@ export function MeetingEditDialog({
             <MeetingFormFields
                 title={draftTitle}
                 onTitleChange={setDraftTitle}
-                minutes={draftMinutes}
-                onMinutesChange={setDraftMinutes}
+                minutesSeed={minutesSeed}
+                onMinutesChange={(document) => {
+                    minutesBaseline.current ??= JSON.stringify(document);
+                    setDraftMinutes(document);
+                }}
                 attendees={draftAttendees}
                 onAttendeesChange={setDraftAttendees}
                 tags={draftTags}
