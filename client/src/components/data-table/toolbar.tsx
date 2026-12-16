@@ -412,7 +412,7 @@ export function DataTableToolbar<TData extends RowData>({
                 <Sheet open={filtersOpen} onOpenChange={setFiltersOpen}>
                     <SheetContent
                         side="bottom"
-                        className="max-h-[80dvh] gap-0 overflow-y-auto rounded-t-2xl p-0"
+                        className="max-h-[80dvh] gap-0 overflow-y-auto overscroll-contain rounded-t-2xl p-0"
                     >
                         <SheetHeader className="border-b px-4 py-3">
                             <SheetTitle>{t("dataTable.filters")}</SheetTitle>

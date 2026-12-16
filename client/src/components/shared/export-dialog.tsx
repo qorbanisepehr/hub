@@ -592,7 +592,7 @@ export function ExportDialog<F extends string = ExportFormat>({
                             {t("export.loadingFields")}
                         </div>
                     ) : (
-                        <div className="grid max-h-64 grid-cols-1 gap-2 overflow-y-auto sm:grid-cols-2">
+                        <div className="grid max-h-64 grid-cols-1 gap-2 overflow-y-auto overscroll-contain sm:grid-cols-2">
                             {fields.map((field) => (
                                 <div
                                     key={field.key}

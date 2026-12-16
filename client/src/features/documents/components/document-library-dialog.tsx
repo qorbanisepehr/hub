@@ -103,7 +103,7 @@ export function DocumentLibraryDialog({
                     variant="compact"
                 />
             ) : (
-                <div className="max-h-80 space-y-2 overflow-y-auto py-1">
+                <div className="max-h-80 space-y-2 overflow-y-auto overscroll-contain py-1">
                     {documents.map((doc) => {
                         const sourceId = doc.document_id ?? doc.id;
                         const isImage = doc.mime_type?.startsWith("image/");

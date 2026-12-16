@@ -174,7 +174,7 @@ export function ImageUpload({
                         src={displayUrl}
                         alt={alt}
                         className={cn(
-                            "size-full outline outline-1 -outline-offset-1 outline-black/10 dark:outline-white/10",
+                            "size-full",
                             fit === "contain" ? "object-contain p-2" : "object-cover",
                         )}
                     />
