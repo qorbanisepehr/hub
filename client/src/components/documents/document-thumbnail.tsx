@@ -60,7 +60,7 @@ function PdfPreview({ url, className }: { url: string; className?: string }) {
                 <img
                     src={imageUrl}
                     alt=""
-                    className="size-full object-cover"
+                    className="size-full object-cover outline outline-1 -outline-offset-1 outline-black/10 dark:outline-white/10"
                 />
             </div>
         );

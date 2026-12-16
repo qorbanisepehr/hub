@@ -231,7 +231,7 @@ export function FileThumbnail({
                                 loading="lazy"
                                 decoding="async"
                                 className={cn(
-                                    "absolute inset-0 block size-full object-cover transition-[opacity,filter] duration-160 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none",
+                                    "absolute inset-0 block size-full object-cover outline outline-1 -outline-offset-1 outline-black/10 dark:outline-white/10 transition-[opacity,filter] duration-160 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none",
                                     showLoading
                                         ? "opacity-0 blur-sm"
                                         : "blur-0 opacity-100",
