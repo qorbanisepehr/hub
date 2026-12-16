@@ -94,7 +94,7 @@ function PreviewContent({ doc }: { doc: Document }) {
                     src={getDocServeUrl(doc)}
                     alt={getDocOriginalName(doc)}
                     className={cn(
-                        "max-h-[80dvh] max-w-[90dvw] object-contain",
+                        "max-h-[80dvh] max-w-[90dvw] object-contain outline outline-1 -outline-offset-1 outline-black/10 dark:outline-white/10",
                         imageLoaded ? "block" : "hidden",
                     )}
                     draggable={false}
@@ -116,7 +116,7 @@ function PreviewContent({ doc }: { doc: Document }) {
                     <img
                         src={pdfImageUrl}
                         alt={getDocOriginalName(doc)}
-                        className="size-full object-contain"
+                        className="size-full object-contain outline outline-1 -outline-offset-1 outline-black/10 dark:outline-white/10"
                     />
                 ) : (
                     <div className="flex flex-col items-center gap-3">
