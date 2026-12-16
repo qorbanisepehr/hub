@@ -143,6 +143,25 @@ it('keeps a plain minutes write working for the importer and old clients', funct
         ->and($meeting->minutes_rich)->toBeNull();
 });
 
+it('clears both columns when the document is cleared', function () {
+    $meeting = BoardMeeting::factory()->create([
+        'minutes' => 'بند اول',
+        'minutes_rich' => richMinutesBody([richMinutesSection('بند اول')]),
+    ]);
+
+    actingAs(createUserWithPermissions(['board-meeting.update']))
+        ->putJson("/api/board-meetings/{$meeting->id}", [
+            'minutes' => null,
+            'minutes_rich' => null,
+        ])
+        ->assertOk();
+
+    $meeting->refresh();
+
+    expect($meeting->minutes)->toBeNull()
+        ->and($meeting->minutes_rich)->toBeNull();
+});
+
 it('files a manual meeting born with its rich minutes', function () {
     actingAs(createUserWithPermissions(['board-meeting.update']))
         ->postJson('/api/board-meetings', [
