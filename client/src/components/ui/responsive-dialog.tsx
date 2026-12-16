@@ -82,7 +82,7 @@ export function ResponsiveDialog({
                         </div>
                     )}
                     {children && (
-                        <div className="min-h-0 flex-1 overflow-y-auto overflow-x-clip p-4">
+                        <div className="min-h-0 flex-1 overscroll-contain overflow-y-auto overflow-x-clip p-4">
                             {children}
                         </div>
                     )}
@@ -116,7 +116,7 @@ export function ResponsiveDialog({
                     )}
                 </DrawerHeader>
                 {children && (
-                    <div className="min-h-0 flex-1 overflow-y-auto overflow-x-clip px-4 pb-4">
+                    <div className="min-h-0 flex-1 overscroll-contain overflow-y-auto overflow-x-clip px-4 pb-4">
                         {children}
                     </div>
                 )}
