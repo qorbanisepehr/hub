@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { IconInbox, IconRobot } from "@tabler/icons-react";
+import IconInbox from "@tabler/icons-react/icons/IconInbox";
+import IconRobot from "@tabler/icons-react/icons/IconRobot";
 
 import { Badge } from "@/components/ui/badge";
 import { t } from "@/lib/i18n";
@@ -11,7 +12,7 @@ import { ResponsiveDialog } from "@/components/ui/responsive-dialog";
 import { Separator } from "@/components/ui/separator";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Spinner } from "@/components/ui/spinner";
-import { EmptyState } from "@/components/layout";
+import { EmptyState } from "@/components/layout/empty-state";
 import { toPersianDate } from "@/lib/date-format";
 import { AGENT_DEFAULT, ModelPicker, modelChoice } from "../lib/model-picker";
 import { ModeToggle } from "./run-controls";

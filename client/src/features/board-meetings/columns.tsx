@@ -1,4 +1,4 @@
-import { DataTableColumnHeader } from "@/components/data-table";
+import { DataTableColumnHeader } from "@/components/data-table/column-header";
 import { RowActions } from "@/components/shared/row-actions";
 import { Badge } from "@/components/ui/badge";
 import { toPersianDate } from "@/lib/date-format";
@@ -6,7 +6,8 @@ import { t } from "@/lib/i18n";
 import { toPersianDigits } from "@/lib/jalali";
 import { activityOfSubject, useAgentActivity } from "@/lib/realtime/run-activity";
 import { TagBadge } from "@/features/tags/components/tag-badge";
-import { IconEye, IconMessage2Ai } from "@tabler/icons-react";
+import IconEye from "@tabler/icons-react/icons/IconEye";
+import IconMessage2Ai from "@tabler/icons-react/icons/IconMessage2Ai";
 import { Link } from "@tanstack/react-router";
 import { type ColumnDef, type StockFeatures } from "@tanstack/react-table";
 import { MeetingRunState } from "./components/meeting-run-state";

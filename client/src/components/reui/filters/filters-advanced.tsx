@@ -95,7 +95,18 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip"
-import { IconRefresh, IconAlertCircle, IconGripVertical, IconChevronDown, IconDotsVertical, IconX, IconPlus, IconCopy, IconStackPop, IconTrash, IconFilter2, IconFolderPlus } from "@tabler/icons-react"
+import IconRefresh from "@tabler/icons-react/icons/IconRefresh"
+import IconAlertCircle from "@tabler/icons-react/icons/IconAlertCircle"
+import IconGripVertical from "@tabler/icons-react/icons/IconGripVertical"
+import IconChevronDown from "@tabler/icons-react/icons/IconChevronDown"
+import IconDotsVertical from "@tabler/icons-react/icons/IconDotsVertical"
+import IconX from "@tabler/icons-react/icons/IconX"
+import IconPlus from "@tabler/icons-react/icons/IconPlus"
+import IconCopy from "@tabler/icons-react/icons/IconCopy"
+import IconStackPop from "@tabler/icons-react/icons/IconStackPop"
+import IconTrash from "@tabler/icons-react/icons/IconTrash"
+import IconFilter2 from "@tabler/icons-react/icons/IconFilter2"
+import IconFolderPlus from "@tabler/icons-react/icons/IconFolderPlus"
 
 /* -------------------------------------------------------------------------- */
 /*                                  Columns                                   */

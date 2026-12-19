@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { IconPlus } from "@tabler/icons-react";
+import IconPlus from "@tabler/icons-react/icons/IconPlus";
 import { useQuery } from "@tanstack/react-query";
 import * as React from "react";
 

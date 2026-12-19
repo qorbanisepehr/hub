@@ -1,10 +1,8 @@
-import {
-    IconDownload,
-    IconEye,
-    IconFileText,
-    IconReplace,
-    IconStar,
-} from "@tabler/icons-react";
+import IconDownload from "@tabler/icons-react/icons/IconDownload";
+import IconEye from "@tabler/icons-react/icons/IconEye";
+import IconFileText from "@tabler/icons-react/icons/IconFileText";
+import IconReplace from "@tabler/icons-react/icons/IconReplace";
+import IconStar from "@tabler/icons-react/icons/IconStar";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";

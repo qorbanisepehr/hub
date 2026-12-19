@@ -5,10 +5,10 @@ import { useAuditLogDetail } from "@/features/audit/hooks";
 import { toPersianDate } from "@/lib/date-format";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { ViewSkeleton } from "@/components/layout";
-import { ErrorPage } from "@/components/layout";
-import { PageLayout } from "@/components/layout";
-    import { PageHeader } from "@/components/layout";
+import { ViewSkeleton } from "@/components/layout/view-skeleton";
+import { ErrorPage } from "@/components/layout/error-page";
+import { PageLayout } from "@/components/layout/page-layout";
+    import { PageHeader } from "@/components/layout/page-header";
 
 import { AuditDiffView } from "@/features/audit/components/audit-diff-view";
 import {

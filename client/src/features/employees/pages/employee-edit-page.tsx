@@ -3,10 +3,10 @@ import { useParams } from "@tanstack/react-router";
 import { t } from "@/lib/i18n";
 import { useEmployee } from "@/features/employees/hooks/use-employees";
 import { EmployeeProfileForm } from "@/features/employees/components/employee-profile-form";
-import { PageLayout } from "@/components/layout";
-import { ErrorPage } from "@/components/layout";
-import { PageHeader } from "@/components/layout";
-import { PageSkeleton } from "@/components/layout";
+import { PageLayout } from "@/components/layout/page-layout";
+import { ErrorPage } from "@/components/layout/error-page";
+import { PageHeader } from "@/components/layout/page-header";
+import { PageSkeleton } from "@/components/layout/page-skeleton";
 
 export function EmployeeEditPage() {
     const { id } = useParams({ from: "/protected/employees/$id/edit" });

@@ -1,9 +1,7 @@
 import { Handle, Position, type Node, type NodeProps } from "@xyflow/react";
-import {
-    IconChevronDown,
-    IconMasksTheater,
-    IconUsers,
-} from "@tabler/icons-react";
+import IconChevronDown from "@tabler/icons-react/icons/IconChevronDown";
+import IconMasksTheater from "@tabler/icons-react/icons/IconMasksTheater";
+import IconUsers from "@tabler/icons-react/icons/IconUsers";
 import {
     Avatar,
     AvatarFallback,

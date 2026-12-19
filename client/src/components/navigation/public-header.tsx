@@ -1,11 +1,11 @@
 import { Link } from "@tanstack/react-router";
 import { buttonVariants } from "@/components/ui/button";
-import { Logo, LogoType } from "@/components/navigation";
-import { ThemeToggle } from "@/components/navigation";
-import { UserMenu } from "@/components/navigation";
-import { useAuth } from "@/features/auth";
+import { Logo, LogoType } from "@/components/navigation/logo";
+import { ThemeToggle } from "@/components/navigation/theme-toggle";
+import { UserMenu } from "@/components/navigation/user-menu";
+import { useAuth } from "@/features/auth/hooks/use-auth";
 import { useBranding } from "@/features/settings/hooks/use-branding";
-import { IconLogin } from "@tabler/icons-react";
+import IconLogin from "@tabler/icons-react/icons/IconLogin";
 import { COMPANY_SUB_NAME } from "@/lib/brand";
 import { t } from "@/lib/i18n";
 

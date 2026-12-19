@@ -1,5 +1,5 @@
 import { Skeleton } from "@/components/ui/skeleton";
-import { PageLayout } from "@/components/layout";
+import { PageLayout } from "@/components/layout/page-layout";
 
 export function PageSkeleton() {
     return (

@@ -1,4 +1,5 @@
-import { IconCheck, IconCopy } from "@tabler/icons-react";
+import IconCheck from "@tabler/icons-react/icons/IconCheck";
+import IconCopy from "@tabler/icons-react/icons/IconCopy";
 import type { ComponentProps } from "react";
 
 import { Button } from "@/components/ui/button";

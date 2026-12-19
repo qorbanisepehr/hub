@@ -1,17 +1,10 @@
 import { useSelector } from "@tanstack/react-form";
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import {
-    FormDatePicker,
-    FormCountField,
-    FormOptionSelectField,
-    FormRadioGroup,
-    FormRepeater,
-    FormSelectField,
-    FormTextField,
-    FormTextarea,
-} from "@/components/forms";
-import type { TableColumn } from "@/components/forms";
+import { FormDatePicker, FormCountField, FormRadioGroup, FormSelectField, FormTextField, FormTextarea } from "@/components/forms/form-fields";
+import { FormOptionSelectField } from "@/components/forms/form-option-fields";
+import { FormRepeater } from "@/components/forms/form-repeater";
+import type { TableColumn } from "@/components/forms/form-repeater";
 import { FileUploadField } from "@/components/documents";
 import {
     JALALI_MONTH_OPTIONS,

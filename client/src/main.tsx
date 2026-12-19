@@ -6,7 +6,7 @@ import { RouterProvider } from "@tanstack/react-router";
 import { LazyMotion, MotionConfig } from "motion/react";
 import { router } from "@/router";
 import { queryClient } from "@/lib/query-client";
-import { ErrorBoundary } from "@/components/layout";
+import { ErrorBoundary } from "@/components/layout/error-boundary";
 import { applyInitialTheme } from "@/components/ui/theme-provider";
 
 applyInitialTheme();

@@ -11,17 +11,15 @@ import {
     useReactFlow,
     type NodeMouseHandler,
 } from "@xyflow/react";
-import {
-    IconArrowsHorizontal,
-    IconArrowsVertical,
-    IconArrowBackUp,
-    IconMasksTheater,
-    IconMaximize,
-    IconMinimize,
-    IconViewportShort,
-    IconViewportTall,
-    IconZoomScan,
-} from "@tabler/icons-react";
+import IconArrowsHorizontal from "@tabler/icons-react/icons/IconArrowsHorizontal";
+import IconArrowsVertical from "@tabler/icons-react/icons/IconArrowsVertical";
+import IconArrowBackUp from "@tabler/icons-react/icons/IconArrowBackUp";
+import IconMasksTheater from "@tabler/icons-react/icons/IconMasksTheater";
+import IconMaximize from "@tabler/icons-react/icons/IconMaximize";
+import IconMinimize from "@tabler/icons-react/icons/IconMinimize";
+import IconViewportShort from "@tabler/icons-react/icons/IconViewportShort";
+import IconViewportTall from "@tabler/icons-react/icons/IconViewportTall";
+import IconZoomScan from "@tabler/icons-react/icons/IconZoomScan";
 import CustomNode from "./custom-node";
 import PersonNode from "./person-node";
 import { RoleDetailDialog } from "./role-detail-dialog";
@@ -42,8 +40,8 @@ import type {
     RoleChartRole,
 } from "@/features/rbac/types";
 import { Button } from "@/components/ui/button";
-import { EmptyState } from "@/components/layout";
-import { ErrorSection } from "@/components/layout";
+import { EmptyState } from "@/components/layout/empty-state";
+import { ErrorSection } from "@/components/layout/error-section";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useFullscreen } from "@/hooks/use-full-screen";
 

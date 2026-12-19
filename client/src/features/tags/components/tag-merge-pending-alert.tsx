@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { IconListCheck, IconRobot } from "@tabler/icons-react";
+import IconListCheck from "@tabler/icons-react/icons/IconListCheck";
+import IconRobot from "@tabler/icons-react/icons/IconRobot";
 
 import {
     Alert,

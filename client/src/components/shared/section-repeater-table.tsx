@@ -1,5 +1,6 @@
 import { Fragment, useState, type ReactNode } from "react";
-import { IconChevronDown, IconChevronRight } from "@tabler/icons-react";
+import IconChevronDown from "@tabler/icons-react/icons/IconChevronDown";
+import IconChevronRight from "@tabler/icons-react/icons/IconChevronRight";
 
 import { Button } from "@/components/ui/button";
 import { RepeaterEmptyState } from "./repeater-empty-state";

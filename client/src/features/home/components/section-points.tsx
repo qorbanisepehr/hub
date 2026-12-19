@@ -1,4 +1,4 @@
-import { IconCircleCheck } from "@tabler/icons-react";
+import IconCircleCheck from "@tabler/icons-react/icons/IconCircleCheck";
 
 import type { SectionPoint } from "../constants";
 import { RevealGroup, RevealItem } from "@/components/motion/reveal";

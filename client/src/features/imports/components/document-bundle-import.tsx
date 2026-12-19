@@ -1,13 +1,11 @@
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import {
-    IconCircleCheck,
-    IconFiles,
-    IconLoader2,
-    IconRefresh,
-    IconUpload,
-    IconX,
-} from "@tabler/icons-react";
+import IconCircleCheck from "@tabler/icons-react/icons/IconCircleCheck";
+import IconFiles from "@tabler/icons-react/icons/IconFiles";
+import IconLoader2 from "@tabler/icons-react/icons/IconLoader2";
+import IconRefresh from "@tabler/icons-react/icons/IconRefresh";
+import IconUpload from "@tabler/icons-react/icons/IconUpload";
+import IconX from "@tabler/icons-react/icons/IconX";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -32,7 +30,7 @@ import {
     TableRow,
 } from "@/components/ui/table";
 import { Textarea } from "@/components/ui/textarea";
-import { ErrorBanner } from "@/components/layout";
+import { ErrorBanner } from "@/components/layout/error-banner";
 import { BaseDropzone } from "@/components/shared/base-dropzone";
 import { DropzoneSurface } from "@/components/shared/dropzone-surface";
 import { getApiError } from "@/lib/error-utils";

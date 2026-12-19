@@ -1,6 +1,6 @@
 import { useCallback, useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { useAuth } from "@/features/auth";
+import { useAuth } from "@/features/auth/hooks/use-auth";
 import { fetchEffectivePermissions } from "@/features/auth/api";
 import { authKeys } from "@/lib/query-keys";
 import type { AuthorizationResponse } from "@/features/auth/types";

@@ -1,6 +1,6 @@
 import { useSelector } from "@tanstack/react-form";
 
-import { FormSelectField, FormTextField } from "@/components/forms";
+import { FormSelectField, FormTextField } from "@/components/forms/form-fields";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Field, FieldLabel } from "@/components/ui/field";

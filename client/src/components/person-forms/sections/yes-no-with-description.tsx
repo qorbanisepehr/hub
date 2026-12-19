@@ -2,7 +2,7 @@ import { useSelector } from "@tanstack/react-form";
 import { useEffect, useRef } from "react";
 import { z } from "zod";
 
-import { FormRadioGroup, FormTextarea } from "@/components/forms";
+import { FormRadioGroup, FormTextarea } from "@/components/forms/form-fields";
 import {
     YES_NO_OPTIONS,
     parseBoolean,

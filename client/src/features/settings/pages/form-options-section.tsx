@@ -1,21 +1,16 @@
 import { useState } from "react";
 import type { ColumnDef, Row, StockFeatures } from "@tanstack/react-table";
-import {
-    IconListDetails,
-    IconPencil,
-    IconPlus,
-    IconRefresh,
-} from "@tabler/icons-react";
+import IconListDetails from "@tabler/icons-react/icons/IconListDetails";
+import IconPencil from "@tabler/icons-react/icons/IconPencil";
+import IconPlus from "@tabler/icons-react/icons/IconPlus";
+import IconRefresh from "@tabler/icons-react/icons/IconRefresh";
 
 import { ActiveBadge } from "@/components/shared/active-badge";
-import {
-    DataTablePage,
-    RecordCard,
-    RecordCardGrid,
-    TABLE_AND_CARD_VIEWS,
-    useListView,
-} from "@/components/data-table";
-import { IconHash, IconListNumbers } from "@tabler/icons-react";
+import { DataTablePage } from "@/components/data-table/data-table-page";
+import { RecordCard, RecordCardGrid } from "@/components/data-table/record-card";
+import { TABLE_AND_CARD_VIEWS, useListView } from "@/components/data-table/list-view";
+import IconHash from "@tabler/icons-react/icons/IconHash";
+import IconListNumbers from "@tabler/icons-react/icons/IconListNumbers";
 import { Button } from "@/components/ui/button";
 import {
     Card,

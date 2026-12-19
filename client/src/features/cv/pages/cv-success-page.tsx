@@ -1,9 +1,10 @@
 import { Link } from "@tanstack/react-router";
-import { IconCheck, IconHome } from "@tabler/icons-react";
+import IconCheck from "@tabler/icons-react/icons/IconCheck";
+import IconHome from "@tabler/icons-react/icons/IconHome";
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { ViewSkeleton } from "@/components/layout";
+import { ViewSkeleton } from "@/components/layout/view-skeleton";
 import { CvResumeView } from "@/features/cv/components/cv-resume-view";
 import { useCvDocuments } from "@/features/cv/hooks/use-cv-documents";
 import type { Cv } from "@/features/cv/types";

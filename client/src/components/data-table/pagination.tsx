@@ -9,12 +9,10 @@ import {
 import { cn, getPageNumbers } from "@/lib/utils";
 import { t } from "@/lib/i18n";
 import { PAGINATION } from "@/lib/constants";
-import {
-    IconChevronLeft,
-    IconChevronRight,
-    IconChevronsLeft,
-    IconChevronsRight,
-} from "@tabler/icons-react";
+import IconChevronLeft from "@tabler/icons-react/icons/IconChevronLeft";
+import IconChevronRight from "@tabler/icons-react/icons/IconChevronRight";
+import IconChevronsLeft from "@tabler/icons-react/icons/IconChevronsLeft";
+import IconChevronsRight from "@tabler/icons-react/icons/IconChevronsRight";
 import {
     type RowData,
     type StockFeatures,

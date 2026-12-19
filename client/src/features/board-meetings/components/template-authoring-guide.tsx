@@ -1,13 +1,11 @@
-import {
-    IconAlertTriangle,
-    IconBraces,
-    IconCheck,
-    IconInfoCircle,
-    IconLayoutRows,
-    IconList,
-    IconNumber,
-    IconSearch,
-} from "@tabler/icons-react";
+import IconAlertTriangle from "@tabler/icons-react/icons/IconAlertTriangle";
+import IconBraces from "@tabler/icons-react/icons/IconBraces";
+import IconCheck from "@tabler/icons-react/icons/IconCheck";
+import IconInfoCircle from "@tabler/icons-react/icons/IconInfoCircle";
+import IconLayoutRows from "@tabler/icons-react/icons/IconLayoutRows";
+import IconList from "@tabler/icons-react/icons/IconList";
+import IconNumber from "@tabler/icons-react/icons/IconNumber";
+import IconSearch from "@tabler/icons-react/icons/IconSearch";
 import { useMemo, useState, type ReactNode } from "react";
 
 import {

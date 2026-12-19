@@ -1,11 +1,7 @@
 import { z } from "zod";
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import {
-    FormSelectField,
-    FormDatePicker,
-    FormTextField,
-} from "@/components/forms";
+import { FormSelectField, FormDatePicker, FormTextField } from "@/components/forms/form-fields";
 import { zodFieldValidators } from "@/lib/validation-helpers";
 import { t } from "@/lib/i18n";
 import {

@@ -1,5 +1,7 @@
 import * as React from "react";
-import { IconFileUpload, IconLoader2, IconX } from "@tabler/icons-react";
+import IconFileUpload from "@tabler/icons-react/icons/IconFileUpload";
+import IconLoader2 from "@tabler/icons-react/icons/IconLoader2";
+import IconX from "@tabler/icons-react/icons/IconX";
 
 import { getApiError } from "@/lib/error-utils";
 import { t } from "@/lib/i18n";

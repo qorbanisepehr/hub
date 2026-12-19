@@ -3,10 +3,11 @@ import {
     type StockFeatures,
 } from "@tanstack/react-table";
 import { Link } from "@tanstack/react-router";
-import { IconDownload, IconEye } from "@tabler/icons-react";
+import IconDownload from "@tabler/icons-react/icons/IconDownload";
+import IconEye from "@tabler/icons-react/icons/IconEye";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { DataTableColumnHeader } from "@/components/data-table";
+import { DataTableColumnHeader } from "@/components/data-table/column-header";
 import { CV_STATUS_BADGE_VARIANTS, CV_STATUS_LABELS } from "@/features/cv/constants";
 import type { Cv, CvStatus } from "@/features/cv/types";
 import { t } from "@/lib/i18n";

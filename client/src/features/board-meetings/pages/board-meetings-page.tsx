@@ -2,30 +2,22 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { getRouteApi } from "@tanstack/react-router";
 import { usePermission } from "@/features/auth/hooks/use-permission";
-import {
-    IconCalendarMonth,
-    IconCalendarPlus,
-    IconCalendarStats,
-    IconDownload,
-    IconFileZip,
-    IconLayoutGrid,
-    IconRefresh,
-    IconRobot,
-    IconRotate,
-    IconTable,
-} from "@tabler/icons-react";
+import IconCalendarMonth from "@tabler/icons-react/icons/IconCalendarMonth";
+import IconCalendarPlus from "@tabler/icons-react/icons/IconCalendarPlus";
+import IconCalendarStats from "@tabler/icons-react/icons/IconCalendarStats";
+import IconDownload from "@tabler/icons-react/icons/IconDownload";
+import IconFileZip from "@tabler/icons-react/icons/IconFileZip";
+import IconLayoutGrid from "@tabler/icons-react/icons/IconLayoutGrid";
+import IconRefresh from "@tabler/icons-react/icons/IconRefresh";
+import IconRobot from "@tabler/icons-react/icons/IconRobot";
+import IconRotate from "@tabler/icons-react/icons/IconRotate";
+import IconTable from "@tabler/icons-react/icons/IconTable";
 
-import {
-    DataTablePage,
-    dataTableSelectColumn,
-    type DataTableViewOption,
-} from "@/components/data-table";
-import { ListPageHeader } from "@/components/layout";
-import {
-    ExportDialog,
-    type ExportFormat,
-    type ExportPresentation,
-} from "@/components/shared";
+import { DataTablePage } from "@/components/data-table/data-table-page";
+import { dataTableSelectColumn } from "@/components/data-table/select-column";
+import type { DataTableViewOption } from "@/components/data-table/view-mode-switcher";
+import { ListPageHeader } from "@/components/layout/list-page-header";
+import { ExportDialog, type ExportFormat, type ExportPresentation } from "@/components/shared/export-dialog";
 import {
     useDataTable,
     useDataTableUrlState,

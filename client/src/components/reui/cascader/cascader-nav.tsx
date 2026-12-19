@@ -34,7 +34,8 @@ import { mergeProps } from "@base-ui/react/merge-props"
 import { useRender } from "@base-ui/react/use-render"
 
 import { cn } from "@/lib/utils"
-import { IconChevronRight, IconChevronLeft } from "@tabler/icons-react"
+import IconChevronRight from "@tabler/icons-react/icons/IconChevronRight"
+import IconChevronLeft from "@tabler/icons-react/icons/IconChevronLeft"
 
 /* -------------------------------------------------------------------------- */
 /*                                  Separator                                 */

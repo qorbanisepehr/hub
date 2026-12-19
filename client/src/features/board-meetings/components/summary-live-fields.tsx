@@ -1,4 +1,4 @@
-import { IconCheck } from "@tabler/icons-react";
+import IconCheck from "@tabler/icons-react/icons/IconCheck";
 
 import { Skeleton } from "@/components/ui/skeleton";
 import { t } from "@/lib/i18n";

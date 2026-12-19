@@ -1,10 +1,8 @@
 import { useState } from "react";
-import {
-    IconBolt,
-    IconShieldCheck,
-    IconSparkles,
-    IconTargetArrow,
-} from "@tabler/icons-react";
+import IconBolt from "@tabler/icons-react/icons/IconBolt";
+import IconShieldCheck from "@tabler/icons-react/icons/IconShieldCheck";
+import IconSparkles from "@tabler/icons-react/icons/IconSparkles";
+import IconTargetArrow from "@tabler/icons-react/icons/IconTargetArrow";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";

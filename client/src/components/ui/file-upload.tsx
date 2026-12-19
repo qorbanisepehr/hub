@@ -1,10 +1,8 @@
 import * as React from "react";
-import {
-    IconFileSpreadsheet,
-    IconPhoto,
-    IconUpload,
-    IconX,
-} from "@tabler/icons-react";
+import IconFileSpreadsheet from "@tabler/icons-react/icons/IconFileSpreadsheet";
+import IconPhoto from "@tabler/icons-react/icons/IconPhoto";
+import IconUpload from "@tabler/icons-react/icons/IconUpload";
+import IconX from "@tabler/icons-react/icons/IconX";
 
 import { cn } from "@/lib/utils";
 import { t } from "@/lib/i18n";

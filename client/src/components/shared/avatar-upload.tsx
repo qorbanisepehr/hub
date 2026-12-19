@@ -1,4 +1,5 @@
-import { IconCamera, IconPhoto } from "@tabler/icons-react";
+import IconCamera from "@tabler/icons-react/icons/IconCamera";
+import IconPhoto from "@tabler/icons-react/icons/IconPhoto";
 
 import { t } from "@/lib/i18n";
 import { ImageUpload } from "@/components/shared/image-upload";

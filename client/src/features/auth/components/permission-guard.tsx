@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { useAuthorization } from "@/features/auth";
+import { useAuthorization } from "@/features/auth/hooks/use-authorization";
 import { usePermission } from "@/features/auth/hooks/use-permission";
 
 export { usePermission };

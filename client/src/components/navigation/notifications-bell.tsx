@@ -1,13 +1,11 @@
 import { useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
-import {
-    IconBell,
-    IconBellOff,
-    IconChecklist,
-    IconChevronLeft,
-} from "@tabler/icons-react";
+import IconBell from "@tabler/icons-react/icons/IconBell";
+import IconBellOff from "@tabler/icons-react/icons/IconBellOff";
+import IconChecklist from "@tabler/icons-react/icons/IconChecklist";
+import IconChevronLeft from "@tabler/icons-react/icons/IconChevronLeft";
 
-import { EmptyState } from "@/components/layout";
+import { EmptyState } from "@/components/layout/empty-state";
 import { Button } from "@/components/ui/button";
 import {
     DropdownMenu,
@@ -19,12 +17,10 @@ import {
     DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Skeleton } from "@/components/ui/skeleton";
-import {
-    useMarkAllNotificationsRead,
-    useMarkNotificationRead,
-    useNotifications,
-    useUnreadCount,
-} from "@/features/notifications/hooks";
+import { useMarkAllNotificationsRead } from "@/features/notifications/hooks/use-mark-all-notifications-read";
+import { useMarkNotificationRead } from "@/features/notifications/hooks/use-mark-notification-read";
+import { useNotifications } from "@/features/notifications/hooks/use-notifications";
+import { useUnreadCount } from "@/features/notifications/hooks/use-unread-count";
 import { notificationHref } from "@/features/notifications/notification-href";
 import type { AppNotification } from "@/features/notifications/types";
 import { toPersianRelative } from "@/lib/date-format";

@@ -1,4 +1,4 @@
-import { IconHistory } from "@tabler/icons-react";
+import IconHistory from "@tabler/icons-react/icons/IconHistory";
 
 import {
     INTEGRATION_EVENTS,

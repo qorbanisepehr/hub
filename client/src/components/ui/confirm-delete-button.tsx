@@ -1,4 +1,5 @@
-import { IconLoader2, IconTrash } from "@tabler/icons-react";
+import IconLoader2 from "@tabler/icons-react/icons/IconLoader2";
+import IconTrash from "@tabler/icons-react/icons/IconTrash";
 
 import { t } from "@/lib/i18n";
 import { Button } from "@/components/ui/button";

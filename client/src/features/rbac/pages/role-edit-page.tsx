@@ -4,10 +4,10 @@ import { t } from "@/lib/i18n";
 import { RoleForm } from "@/features/rbac/components/role-form";
 import { getApiError } from "@/lib/error-utils";
 import { useRole, useUpdateRole } from "@/features/rbac/hooks/use-roles";
-import { PageLayout } from "@/components/layout";
-import { ErrorPage } from "@/components/layout";
-import { PageHeader } from "@/components/layout";
-import { PageSkeleton } from "@/components/layout";
+import { PageLayout } from "@/components/layout/page-layout";
+import { ErrorPage } from "@/components/layout/error-page";
+import { PageHeader } from "@/components/layout/page-header";
+import { PageSkeleton } from "@/components/layout/page-skeleton";
 
 export function RoleEditPage() {
     const { roleId } = useParams({ from: "/protected/roles/$roleId" });

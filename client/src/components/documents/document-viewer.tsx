@@ -1,14 +1,12 @@
 import * as React from "react";
-import {
-    IconChevronDown,
-    IconColumns,
-    IconDownload,
-    IconFolder,
-    IconFolderOpen,
-    IconLayoutGrid,
-    IconList,
-    IconTable,
-} from "@tabler/icons-react";
+import IconChevronDown from "@tabler/icons-react/icons/IconChevronDown";
+import IconColumns from "@tabler/icons-react/icons/IconColumns";
+import IconDownload from "@tabler/icons-react/icons/IconDownload";
+import IconFolder from "@tabler/icons-react/icons/IconFolder";
+import IconFolderOpen from "@tabler/icons-react/icons/IconFolderOpen";
+import IconLayoutGrid from "@tabler/icons-react/icons/IconLayoutGrid";
+import IconList from "@tabler/icons-react/icons/IconList";
+import IconTable from "@tabler/icons-react/icons/IconTable";
 
 import { cn } from "@/lib/utils";
 import { t } from "@/lib/i18n";

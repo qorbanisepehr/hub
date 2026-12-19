@@ -7,7 +7,7 @@ import {
     type StockFeatures,
     type Table as TanStackTable,
 } from "@tanstack/react-table";
-import type { Icon } from "@tabler/icons-react";
+import type IconAlertTriangle from "@tabler/icons-react/icons/IconAlertTriangle";
 
 import {
     Card,
@@ -24,11 +24,11 @@ import {
     TableHeader,
     TableRow,
 } from "@/components/ui/table";
-import { TableSkeleton } from "@/components/layout";
-import { PageLayout } from "@/components/layout";
+import { TableSkeleton } from "@/components/layout/table-skeleton";
+import { PageLayout } from "@/components/layout/page-layout";
 import { t } from "@/lib/i18n";
-import { EmptyState } from "@/components/layout";
-import { ErrorSection } from "@/components/layout";
+import { EmptyState } from "@/components/layout/empty-state";
+import { ErrorSection } from "@/components/layout/error-section";
 import { DataTablePagination } from "./pagination";
 import { DataTableToolbar } from "./toolbar";
 import { TableFilterBar } from "./table-filter-bar";
@@ -36,6 +36,8 @@ import { BulkActionsBar } from "./bulk-actions-bar";
 import type { ListFilterFieldDef } from "./filter-query-adapter";
 import type { DataTableToolbarAction } from "./toolbar-types";
 import type { DataTableViewOption } from "./view-mode-switcher";
+
+type Icon = typeof IconAlertTriangle;
 
 type Meta = {
     current_page: number;

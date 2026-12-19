@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
-import { IconSparkles } from "@tabler/icons-react";
+import IconSparkles from "@tabler/icons-react/icons/IconSparkles";
 
 import { Button } from "@/components/ui/button";
 import { ResponsiveDialog } from "@/components/ui/responsive-dialog";

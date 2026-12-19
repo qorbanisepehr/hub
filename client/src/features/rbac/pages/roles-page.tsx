@@ -1,6 +1,9 @@
 import { useEffect } from "react";
 import { Link, getRouteApi } from "@tanstack/react-router";
-import { IconHash, IconPlus, IconRefresh, IconUserCog } from "@tabler/icons-react";
+import IconHash from "@tabler/icons-react/icons/IconHash";
+import IconPlus from "@tabler/icons-react/icons/IconPlus";
+import IconRefresh from "@tabler/icons-react/icons/IconRefresh";
+import IconUserCog from "@tabler/icons-react/icons/IconUserCog";
 
 import { Button } from "@/components/ui/button";
 import { t } from "@/lib/i18n";
@@ -8,14 +11,10 @@ import { useQueryClient } from "@tanstack/react-query";
 import type { RoleListParams } from "@/features/rbac/api";
 import { RoleRowActions, getRoleColumns } from "@/features/rbac/columns";
 import { PERMISSIONS } from "@/lib/permissions";
-import {
-    DataTablePage,
-    RecordCard,
-    RecordCardGrid,
-    TABLE_AND_CARD_VIEWS,
-    useListView,
-} from "@/components/data-table";
-import { ListPageHeader } from "@/components/layout";
+import { DataTablePage } from "@/components/data-table/data-table-page";
+import { RecordCard, RecordCardGrid } from "@/components/data-table/record-card";
+import { TABLE_AND_CARD_VIEWS, useListView } from "@/components/data-table/list-view";
+import { ListPageHeader } from "@/components/layout/list-page-header";
 import {
     useDataTable,
     useDataTableUrlState,

@@ -1,15 +1,13 @@
 import { useState } from "react";
-import {
-    IconCheck,
-    IconLoader2,
-    IconMasksTheater,
-    IconPlus,
-} from "@tabler/icons-react";
+import IconCheck from "@tabler/icons-react/icons/IconCheck";
+import IconLoader2 from "@tabler/icons-react/icons/IconLoader2";
+import IconMasksTheater from "@tabler/icons-react/icons/IconMasksTheater";
+import IconPlus from "@tabler/icons-react/icons/IconPlus";
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
-import { EmptyState } from "@/components/layout";
+import { EmptyState } from "@/components/layout/empty-state";
 import { t } from "@/lib/i18n";
 import { RoleSearchSelect } from "@/features/rbac/components/role-search-select";
 import {

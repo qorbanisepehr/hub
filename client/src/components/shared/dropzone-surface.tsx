@@ -1,5 +1,5 @@
 import type { ComponentType } from "react";
-import { IconUpload } from "@tabler/icons-react";
+import IconUpload from "@tabler/icons-react/icons/IconUpload";
 
 import { cn } from "@/lib/utils";
 import { t } from "@/lib/i18n";

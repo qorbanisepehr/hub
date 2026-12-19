@@ -1,4 +1,5 @@
-import { IconLoader2, IconUpload } from "@tabler/icons-react";
+import IconLoader2 from "@tabler/icons-react/icons/IconLoader2";
+import IconUpload from "@tabler/icons-react/icons/IconUpload";
 
 import { BaseDropzone } from "@/components/shared/base-dropzone";
 import { DocumentFileItem } from "@/components/documents";

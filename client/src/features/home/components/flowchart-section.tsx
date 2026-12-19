@@ -1,10 +1,8 @@
 import { Fragment } from "react";
 
-import {
-    IconChevronDown,
-    IconChevronLeft,
-    IconRepeat,
-} from "@tabler/icons-react";
+import IconChevronDown from "@tabler/icons-react/icons/IconChevronDown";
+import IconChevronLeft from "@tabler/icons-react/icons/IconChevronLeft";
+import IconRepeat from "@tabler/icons-react/icons/IconRepeat";
 import { m, useReducedMotion } from "motion/react";
 
 import { cn } from "@/lib/utils";

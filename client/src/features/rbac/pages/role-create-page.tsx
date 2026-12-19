@@ -4,8 +4,8 @@ import { t } from "@/lib/i18n";
 import { getApiError } from "@/lib/error-utils";
 import { useCreateRole } from "@/features/rbac/hooks/use-roles";
 import { RoleForm } from "@/features/rbac/components/role-form";
-import { PageLayout } from "@/components/layout";
-import { PageHeader } from "@/components/layout";
+import { PageLayout } from "@/components/layout/page-layout";
+import { PageHeader } from "@/components/layout/page-header";
 
 export function RoleCreatePage() {
     const navigate = useNavigate();

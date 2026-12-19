@@ -1,12 +1,12 @@
-import { IconPalette } from "@tabler/icons-react";
+import IconPalette from "@tabler/icons-react/icons/IconPalette";
 
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { t } from "@/lib/i18n";
 import { usePermissions } from "@/features/rbac/hooks/use-permissions";
-import { EmptyState } from "@/components/layout";
-import { ErrorSection } from "@/components/layout";
+import { EmptyState } from "@/components/layout/empty-state";
+import { ErrorSection } from "@/components/layout/error-section";
 
 export function PermissionsSection() {
     const { data, isLoading, isError } = usePermissions();

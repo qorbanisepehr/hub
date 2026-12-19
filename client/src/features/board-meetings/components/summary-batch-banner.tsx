@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { IconPlayerStopFilled, IconRobot } from "@tabler/icons-react";
+import IconPlayerStopFilled from "@tabler/icons-react/icons/IconPlayerStopFilled";
+import IconRobot from "@tabler/icons-react/icons/IconRobot";
 
 import {
     Alert,
@@ -10,7 +11,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { t } from "@/lib/i18n";
 import { Spinner } from "@/components/ui/spinner";
-import { useCan } from "@/features/auth";
+import { useCan } from "@/features/auth/hooks/use-can";
 import { PERMISSIONS } from "@/lib/permissions";
 
 import { useCancelSummaryBatch, useLiveSummaryBatches } from "../hooks";

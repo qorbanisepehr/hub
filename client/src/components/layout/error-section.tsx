@@ -1,12 +1,11 @@
 import type { ReactNode } from "react";
-import type { Icon } from "@tabler/icons-react";
-import { IconAlertTriangle } from "@tabler/icons-react";
+import IconAlertTriangle from "@tabler/icons-react/icons/IconAlertTriangle";
 
 import { Button } from "@/components/ui/button";
 import { t } from "@/lib/i18n";
 
 interface ErrorSectionProps {
-    icon?: Icon;
+    icon?: typeof IconAlertTriangle;
     title?: string;
     description?: string;
     retryLabel?: string;

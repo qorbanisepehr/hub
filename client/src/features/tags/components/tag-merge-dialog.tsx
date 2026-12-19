@@ -1,13 +1,11 @@
 import { useEffect, useState } from "react";
-import {
-    IconArrowRight,
-    IconCheck,
-    IconChevronDown,
-    IconInfoCircle,
-    IconAlertTriangle,
-    IconSparkles,
-    IconTargetArrow,
-} from "@tabler/icons-react";
+import IconArrowRight from "@tabler/icons-react/icons/IconArrowRight";
+import IconCheck from "@tabler/icons-react/icons/IconCheck";
+import IconChevronDown from "@tabler/icons-react/icons/IconChevronDown";
+import IconInfoCircle from "@tabler/icons-react/icons/IconInfoCircle";
+import IconAlertTriangle from "@tabler/icons-react/icons/IconAlertTriangle";
+import IconSparkles from "@tabler/icons-react/icons/IconSparkles";
+import IconTargetArrow from "@tabler/icons-react/icons/IconTargetArrow";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";

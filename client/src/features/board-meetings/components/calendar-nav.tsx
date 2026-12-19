@@ -1,9 +1,7 @@
 import type { ReactNode } from "react";
-import {
-    IconChevronDown,
-    IconChevronLeft,
-    IconChevronRight,
-} from "@tabler/icons-react";
+import IconChevronDown from "@tabler/icons-react/icons/IconChevronDown";
+import IconChevronLeft from "@tabler/icons-react/icons/IconChevronLeft";
+import IconChevronRight from "@tabler/icons-react/icons/IconChevronRight";
 
 import { Button } from "@/components/ui/button";
 import { t } from "@/lib/i18n";

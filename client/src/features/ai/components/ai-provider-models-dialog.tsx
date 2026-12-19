@@ -1,5 +1,8 @@
 import { useEffect, useState } from "react";
-import { IconChevronDown, IconPencil, IconPlus, IconPower } from "@tabler/icons-react";
+import IconChevronDown from "@tabler/icons-react/icons/IconChevronDown";
+import IconPencil from "@tabler/icons-react/icons/IconPencil";
+import IconPlus from "@tabler/icons-react/icons/IconPlus";
+import IconPower from "@tabler/icons-react/icons/IconPower";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";

@@ -1,9 +1,7 @@
 import { useMemo, useState } from "react";
-import {
-    IconAlertCircle,
-    IconCheck,
-    IconHash,
-} from "@tabler/icons-react";
+import IconAlertCircle from "@tabler/icons-react/icons/IconAlertCircle";
+import IconCheck from "@tabler/icons-react/icons/IconCheck";
+import IconHash from "@tabler/icons-react/icons/IconHash";
 
 import {
     Alert,

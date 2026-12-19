@@ -1,10 +1,8 @@
-import {
-    IconChecks,
-    IconHash,
-    IconSignLeft,
-    IconSparkles,
-    IconTextCaption,
-} from "@tabler/icons-react";
+import IconChecks from "@tabler/icons-react/icons/IconChecks";
+import IconHash from "@tabler/icons-react/icons/IconHash";
+import IconSignLeft from "@tabler/icons-react/icons/IconSignLeft";
+import IconSparkles from "@tabler/icons-react/icons/IconSparkles";
+import IconTextCaption from "@tabler/icons-react/icons/IconTextCaption";
 import type { ElementType } from "react";
 
 import { t } from "@/lib/i18n";

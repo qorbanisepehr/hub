@@ -1,7 +1,10 @@
 import { isAxiosError } from "axios";
-import { IconShieldOff, IconMasksTheater } from "@tabler/icons-react";
+import IconShieldOff from "@tabler/icons-react/icons/IconShieldOff";
+import IconMasksTheater from "@tabler/icons-react/icons/IconMasksTheater";
 import { Badge } from "@/components/ui/badge";
-import { EmptyState, ErrorSection, ViewSkeleton } from "@/components/layout";
+import { EmptyState } from "@/components/layout/empty-state";
+import { ErrorSection } from "@/components/layout/error-section";
+import { ViewSkeleton } from "@/components/layout/view-skeleton";
 import { t } from "@/lib/i18n";
 import { useUserAuthorization } from "@/features/rbac/hooks/use-users";
 import type { AuthorizationResponse } from "@/features/auth/types";

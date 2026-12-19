@@ -1,13 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 import type { AnyFieldApi } from "@tanstack/react-form";
-import {
-    IconLoader2,
-    IconSend,
-    IconCheck,
-    IconPencil,
-    IconArrowRight,
-    IconX,
-} from "@tabler/icons-react";
+import IconLoader2 from "@tabler/icons-react/icons/IconLoader2";
+import IconSend from "@tabler/icons-react/icons/IconSend";
+import IconCheck from "@tabler/icons-react/icons/IconCheck";
+import IconPencil from "@tabler/icons-react/icons/IconPencil";
+import IconArrowRight from "@tabler/icons-react/icons/IconArrowRight";
+import IconX from "@tabler/icons-react/icons/IconX";
 
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";

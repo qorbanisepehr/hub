@@ -6,7 +6,7 @@ import { LazyRoute, RouteLoadingFallback } from "@/components/layout/lazy-route"
 import { requirePermission } from "@/features/auth/guards";
 import { PERMISSIONS } from "@/lib/permissions";
 import { paginatedSearchSchema } from "@/lib/zod-primitives";
-import { listViewSchema } from "@/components/data-table";
+import { listViewSchema } from "@/components/data-table/list-view";
 
 const CvsBankPage = lazy(() =>
     import("@/features/cv/pages/cvs-bank-page").then((m) => ({ default: m.CvsBankPage }))

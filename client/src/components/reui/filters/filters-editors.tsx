@@ -66,7 +66,8 @@ import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 import { ButtonGroup } from "@/components/ui/button-group"
 import { Input } from "@/components/ui/input"
-import { IconCheck, IconX } from "@tabler/icons-react"
+import IconCheck from "@tabler/icons-react/icons/IconCheck"
+import IconX from "@tabler/icons-react/icons/IconX"
 
 /* -------------------------------------------------------------------------- */
 /*                              The options service                           */

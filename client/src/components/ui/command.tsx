@@ -2,7 +2,7 @@ import * as React from "react"
 import { Command as CommandPrimitive } from "cmdk"
 
 import { cn } from "@/lib/utils"
-import { IconSearch } from "@tabler/icons-react"
+import IconSearch from "@tabler/icons-react/icons/IconSearch"
 
 function Command({
   className,

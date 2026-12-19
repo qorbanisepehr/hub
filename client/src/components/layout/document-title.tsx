@@ -2,7 +2,7 @@ import { useEffect } from "react";
 import { useRouterState } from "@tanstack/react-router";
 
 import { authClient } from "@/features/auth/auth-client";
-import { useUnreadCount } from "@/features/notifications/hooks";
+import { useUnreadCount } from "@/features/notifications/hooks/use-unread-count";
 import { COMPANY_NAME } from "@/lib/brand";
 import { resolveBreadcrumbs } from "@/lib/breadcrumbs";
 import { t } from "@/lib/i18n";

@@ -6,7 +6,8 @@ import useEmblaCarousel, {
 } from "embla-carousel-react"
 
 import { Button } from "@/components/ui/button"
-import { IconChevronLeft, IconChevronRight } from "@tabler/icons-react"
+import IconChevronLeft from "@tabler/icons-react/icons/IconChevronLeft"
+import IconChevronRight from "@tabler/icons-react/icons/IconChevronRight"
 
 type CarouselApi = UseEmblaCarouselType[1]
 type UseCarouselParameters = Parameters<typeof useEmblaCarousel>

@@ -8,7 +8,7 @@ import {
 import { requirePermission } from "@/features/auth/guards";
 import { PERMISSIONS } from "@/lib/permissions";
 import { paginatedSearchSchema } from "@/lib/zod-primitives";
-import { listViewSchema } from "@/components/data-table";
+import { listViewSchema } from "@/components/data-table/list-view";
 import { z } from "zod";
 
 const AiSettingsSection = lazy(() =>

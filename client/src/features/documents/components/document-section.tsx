@@ -1,6 +1,8 @@
 import * as React from "react";
 import { useQuery } from "@tanstack/react-query";
-import { IconFileUpload, IconLibrary, IconTrash } from "@tabler/icons-react";
+import IconFileUpload from "@tabler/icons-react/icons/IconFileUpload";
+import IconLibrary from "@tabler/icons-react/icons/IconLibrary";
+import IconTrash from "@tabler/icons-react/icons/IconTrash";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";

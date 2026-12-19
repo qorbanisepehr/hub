@@ -1,14 +1,12 @@
-import {
-    IconAlertCircle,
-    IconRobot,
-    IconTextScanAi,
-} from "@tabler/icons-react";
+import IconAlertCircle from "@tabler/icons-react/icons/IconAlertCircle";
+import IconRobot from "@tabler/icons-react/icons/IconRobot";
+import IconTextScanAi from "@tabler/icons-react/icons/IconTextScanAi";
 
 import { Badge } from "@/components/ui/badge";
 import { t } from "@/lib/i18n";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
-import { EmptyState } from "@/components/layout";
+import { EmptyState } from "@/components/layout/empty-state";
 import { usePermission } from "@/features/auth/components/permission-guard";
 import { PERMISSIONS } from "@/lib/permissions";
 import type {

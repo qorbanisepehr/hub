@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { IconShieldLock } from "@tabler/icons-react";
+import IconShieldLock from "@tabler/icons-react/icons/IconShieldLock";
 import { Button } from "@/components/ui/button";
 import { t } from "@/lib/i18n";
 

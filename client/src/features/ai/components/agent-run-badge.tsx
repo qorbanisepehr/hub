@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { IconClock, IconLoader2 } from "@tabler/icons-react";
+import IconClock from "@tabler/icons-react/icons/IconClock";
+import IconLoader2 from "@tabler/icons-react/icons/IconLoader2";
 
 import { Badge } from "@/components/ui/badge";
 import { t } from "@/lib/i18n";

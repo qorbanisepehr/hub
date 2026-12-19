@@ -6,30 +6,24 @@ import type {
     Row,
     StockFeatures,
 } from "@tanstack/react-table";
-import {
-    IconClipboardList,
-    IconRefresh,
-    IconChevronRight,
-    IconChevronDown,
-    IconDownload,
-    IconFileText,
-    IconHistory,
-    IconUser,
-    IconCalendarEvent,
-    IconNetwork,
-    IconEye,
-} from "@tabler/icons-react";
+import IconClipboardList from "@tabler/icons-react/icons/IconClipboardList";
+import IconRefresh from "@tabler/icons-react/icons/IconRefresh";
+import IconChevronRight from "@tabler/icons-react/icons/IconChevronRight";
+import IconChevronDown from "@tabler/icons-react/icons/IconChevronDown";
+import IconDownload from "@tabler/icons-react/icons/IconDownload";
+import IconFileText from "@tabler/icons-react/icons/IconFileText";
+import IconHistory from "@tabler/icons-react/icons/IconHistory";
+import IconUser from "@tabler/icons-react/icons/IconUser";
+import IconCalendarEvent from "@tabler/icons-react/icons/IconCalendarEvent";
+import IconNetwork from "@tabler/icons-react/icons/IconNetwork";
+import IconEye from "@tabler/icons-react/icons/IconEye";
 
 import { useAuditLogs, useAuditEvents, useAuditLogDetail } from "@/features/audit/hooks";
 import { exportAuditLogs } from "@/features/audit/api";
 import { getAuditLogColumns } from "@/features/audit/audit-logs-columns";
-import {
-    DataTablePage,
-    RecordCard,
-    RecordCardGrid,
-    TABLE_AND_CARD_VIEWS,
-    useListView,
-} from "@/components/data-table";
+import { DataTablePage } from "@/components/data-table/data-table-page";
+import { RecordCard, RecordCardGrid } from "@/components/data-table/record-card";
+import { TABLE_AND_CARD_VIEWS, useListView } from "@/components/data-table/list-view";
 import {
     AUDIT_CATEGORY_ICONS,
     AUDIT_CATEGORY_LABELS,
@@ -37,7 +31,7 @@ import {
 } from "@/features/audit/constants";
 import { toPersianDate } from "@/lib/date-format";
 import { t } from "@/lib/i18n";
-import { ListPageHeader } from "@/components/layout";
+import { ListPageHeader } from "@/components/layout/list-page-header";
 import {
     useDataTable,
     useDataTableUrlState,

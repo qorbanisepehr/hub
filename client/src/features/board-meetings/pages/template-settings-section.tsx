@@ -1,10 +1,8 @@
 import { useState } from "react";
-import {
-    IconBook,
-    IconFileText,
-    IconRefresh,
-    IconUpload,
-} from "@tabler/icons-react";
+import IconBook from "@tabler/icons-react/icons/IconBook";
+import IconFileText from "@tabler/icons-react/icons/IconFileText";
+import IconRefresh from "@tabler/icons-react/icons/IconRefresh";
+import IconUpload from "@tabler/icons-react/icons/IconUpload";
 
 import {
     Card,

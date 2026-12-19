@@ -1,5 +1,6 @@
 import * as React from "react";
-import { IconFile, IconX } from "@tabler/icons-react";
+import IconFile from "@tabler/icons-react/icons/IconFile";
+import IconX from "@tabler/icons-react/icons/IconX";
 
 import { cn } from "@/lib/utils";
 import { t } from "@/lib/i18n";

@@ -1,11 +1,9 @@
-import {
-    IconActivity,
-    IconBrain,
-    IconCpu,
-    IconRobot,
-} from "@tabler/icons-react";
+import IconActivity from "@tabler/icons-react/icons/IconActivity";
+import IconBrain from "@tabler/icons-react/icons/IconBrain";
+import IconCpu from "@tabler/icons-react/icons/IconCpu";
+import IconRobot from "@tabler/icons-react/icons/IconRobot";
 
-import { RecordCard, RecordCardGrid } from "@/components/data-table";
+import { RecordCard, RecordCardGrid } from "@/components/data-table/record-card";
 import type { RowAction } from "@/components/shared/row-actions";
 import { t } from "@/lib/i18n";
 import type { AgentActivity } from "@/lib/realtime/run-activity";

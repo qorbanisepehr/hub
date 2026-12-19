@@ -1,11 +1,9 @@
 import type { ElementType } from "react";
-import {
-    IconChecks,
-    IconFileText,
-    IconRobot,
-    IconTextScanAi,
-    IconUsers,
-} from "@tabler/icons-react";
+import IconChecks from "@tabler/icons-react/icons/IconChecks";
+import IconFileText from "@tabler/icons-react/icons/IconFileText";
+import IconRobot from "@tabler/icons-react/icons/IconRobot";
+import IconTextScanAi from "@tabler/icons-react/icons/IconTextScanAi";
+import IconUsers from "@tabler/icons-react/icons/IconUsers";
 
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";

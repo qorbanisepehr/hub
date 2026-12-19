@@ -1,10 +1,8 @@
 import { useState } from "react";
 import { useParams } from "@tanstack/react-router";
-import {
-    IconPencil,
-    IconMasksTheater,
-    IconShieldCheck,
-} from "@tabler/icons-react";
+import IconPencil from "@tabler/icons-react/icons/IconPencil";
+import IconMasksTheater from "@tabler/icons-react/icons/IconMasksTheater";
+import IconShieldCheck from "@tabler/icons-react/icons/IconShieldCheck";
 import { isAxiosError } from "axios";
 
 import {
@@ -25,12 +23,13 @@ import { EffectivePermissionsView } from "@/features/rbac/components/effective-p
 import { getUserDisplayName } from "@/lib/user-display";
 import { PERMISSIONS } from "@/lib/permissions";
 import { ResponsiveDialog } from "@/components/ui/responsive-dialog";
-import { EmptyState, ViewSkeleton } from "@/components/layout";
+import { EmptyState } from "@/components/layout/empty-state";
+import { ViewSkeleton } from "@/components/layout/view-skeleton";
 import { ActiveBadge } from "@/components/shared/active-badge";
 import { SectionRow } from "@/components/shared/section-row";
-import { PageLayout } from "@/components/layout";
-import { ErrorPage } from "@/components/layout";
-import { PageHeader } from "@/components/layout";
+import { PageLayout } from "@/components/layout/page-layout";
+import { ErrorPage } from "@/components/layout/error-page";
+import { PageHeader } from "@/components/layout/page-header";
 
 export function UserViewPage() {
     const { userId } = useParams({ from: "/protected/users/$userId" });

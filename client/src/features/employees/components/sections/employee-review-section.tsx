@@ -1,7 +1,7 @@
 import { useMemo } from "react";
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { FormValidationSummary } from "@/components/forms";
+import { FormValidationSummary } from "@/components/forms/form-validation-summary";
 import { DocumentViewer } from "@/components/documents";
 import { QuestionnaireDocumentPreview } from "@/components/documents";
 import type { Employee, EmployeeFormApi } from "@/features/employees/types";

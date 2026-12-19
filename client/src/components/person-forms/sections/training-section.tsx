@@ -1,13 +1,9 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import {
-    FormTextField,
-    FormTextarea,
-    FormDatePicker,
-} from "@/components/forms";
+import { FormTextField, FormTextarea, FormDatePicker } from "@/components/forms/form-fields";
 import { FileUploadField } from "@/components/documents";
-import { repeaterAttachmentColumn } from "@/components/forms";
-import { FormRepeater } from "@/components/forms";
-import type { TableColumn } from "@/components/forms";
+import { repeaterAttachmentColumn } from "@/components/forms/repeater-attachment-cell";
+import { FormRepeater } from "@/components/forms/form-repeater";
+import type { TableColumn } from "@/components/forms/form-repeater";
 import {
     DOC_CATEGORY_SLUGS,
 } from "@/components/documents/constants";

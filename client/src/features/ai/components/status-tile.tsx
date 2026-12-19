@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
-import { IconCheck, IconBrain } from "@tabler/icons-react";
+import IconCheck from "@tabler/icons-react/icons/IconCheck";
+import IconBrain from "@tabler/icons-react/icons/IconBrain";
 
 import { Card, CardContent } from "@/components/ui/card";
 

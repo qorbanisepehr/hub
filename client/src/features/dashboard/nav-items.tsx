@@ -1,24 +1,22 @@
 import type { ReactNode } from "react";
-import {
-    IconClipboardList,
-    IconClipboardText,
-    IconDashboard,
-    IconFileImport,
-    IconFileCv,
-    IconFileText,
-    IconHierarchy2,
-    IconIdBadge2,
-    IconInbox,
-    IconListDetails,
-    IconMasksTheater,
-    IconPalette,
-    IconSettings,
-    IconShield,
-    IconTag,
-    IconUsers,
-    IconGavel,
-    IconRobot,
-} from "@tabler/icons-react";
+import IconClipboardList from "@tabler/icons-react/icons/IconClipboardList";
+import IconClipboardText from "@tabler/icons-react/icons/IconClipboardText";
+import IconDashboard from "@tabler/icons-react/icons/IconDashboard";
+import IconFileImport from "@tabler/icons-react/icons/IconFileImport";
+import IconFileCv from "@tabler/icons-react/icons/IconFileCv";
+import IconFileText from "@tabler/icons-react/icons/IconFileText";
+import IconHierarchy2 from "@tabler/icons-react/icons/IconHierarchy2";
+import IconIdBadge2 from "@tabler/icons-react/icons/IconIdBadge2";
+import IconInbox from "@tabler/icons-react/icons/IconInbox";
+import IconListDetails from "@tabler/icons-react/icons/IconListDetails";
+import IconMasksTheater from "@tabler/icons-react/icons/IconMasksTheater";
+import IconPalette from "@tabler/icons-react/icons/IconPalette";
+import IconSettings from "@tabler/icons-react/icons/IconSettings";
+import IconShield from "@tabler/icons-react/icons/IconShield";
+import IconTag from "@tabler/icons-react/icons/IconTag";
+import IconUsers from "@tabler/icons-react/icons/IconUsers";
+import IconGavel from "@tabler/icons-react/icons/IconGavel";
+import IconRobot from "@tabler/icons-react/icons/IconRobot";
 
 import { PERMISSIONS } from "@/lib/permissions";
 import { t } from "@/lib/i18n";

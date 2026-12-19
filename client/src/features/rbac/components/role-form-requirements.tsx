@@ -1,9 +1,6 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import {
-    FormCountField,
-    FormTextarea,
-    FormOptionMultiComboboxField,
-} from "@/components/forms";
+import { FormCountField, FormTextarea } from "@/components/forms/form-fields";
+import { FormOptionMultiComboboxField } from "@/components/forms/form-option-fields";
 import {
     CommaSeparatedField,
     NullableSelectField,

@@ -2,9 +2,9 @@ import { useMemo } from "react";
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
-import { FormTextarea, FormTextField } from "@/components/forms";
-import { FormRepeater } from "@/components/forms";
-import { PhysicalConditionFields } from "@/components/forms";
+import { FormTextarea, FormTextField } from "@/components/forms/form-fields";
+import { FormRepeater } from "@/components/forms/form-repeater";
+import { PhysicalConditionFields } from "@/components/forms/physical-condition-fields";
 import { zodFieldValidators } from "@/lib/validation-helpers";
 import { useFormOptionsByGroup } from "@/features/form-options/hooks/use-form-options";
 import {

@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useState } from "react";
 import type { ReactNode } from "react";
 import { isAxiosError } from "axios";
-import { IconLoader2, IconLock } from "@tabler/icons-react";
+import IconLoader2 from "@tabler/icons-react/icons/IconLoader2";
+import IconLock from "@tabler/icons-react/icons/IconLock";
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { ErrorPage } from "@/components/layout";
-import { OtpVerificationForm } from "@/components/forms";
+import { ErrorPage } from "@/components/layout/error-page";
+import { OtpVerificationForm } from "@/components/forms/otp-verification-form";
 import { onGrantUnauthorized } from "@/lib/public-api";
 import { t } from "@/lib/i18n";
 import { hasGrant, setGrantToken } from "@/lib/grant";

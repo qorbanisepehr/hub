@@ -1,23 +1,17 @@
 import { useEffect } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { getRouteApi } from "@tanstack/react-router";
-import {
-    IconBuildingBank,
-    IconInbox,
-    IconRefresh,
-    IconSend,
-    IconTag,
-} from "@tabler/icons-react";
+import IconBuildingBank from "@tabler/icons-react/icons/IconBuildingBank";
+import IconInbox from "@tabler/icons-react/icons/IconInbox";
+import IconRefresh from "@tabler/icons-react/icons/IconRefresh";
+import IconSend from "@tabler/icons-react/icons/IconSend";
+import IconTag from "@tabler/icons-react/icons/IconTag";
 
-import {
-    DataTablePage,
-    type RowAction,
-    RecordCard,
-    RecordCardGrid,
-    TABLE_AND_CARD_VIEWS,
-    useListView,
-} from "@/components/data-table";
-import { ListPageHeader } from "@/components/layout";
+import { DataTablePage } from "@/components/data-table/data-table-page";
+import type { RowAction } from "@/components/shared/row-actions";
+import { RecordCard, RecordCardGrid } from "@/components/data-table/record-card";
+import { TABLE_AND_CARD_VIEWS, useListView } from "@/components/data-table/list-view";
+import { ListPageHeader } from "@/components/layout/list-page-header";
 import { Badge } from "@/components/ui/badge";
 import { t } from "@/lib/i18n";
 import {

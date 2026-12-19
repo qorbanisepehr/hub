@@ -1,8 +1,9 @@
 import { useMemo, useState } from "react";
 import { useTable, stockFeatures } from "@tanstack/react-table";
-import { IconCpu, IconRefresh } from "@tabler/icons-react";
+import IconCpu from "@tabler/icons-react/icons/IconCpu";
+import IconRefresh from "@tabler/icons-react/icons/IconRefresh";
 
-import { DataTablePage } from "@/components/data-table";
+import { DataTablePage } from "@/components/data-table/data-table-page";
 import { Button } from "@/components/ui/button";
 import {
     Card,

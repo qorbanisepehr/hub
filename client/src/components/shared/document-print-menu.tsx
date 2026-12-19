@@ -11,12 +11,10 @@ import {
     saveBlobResponse,
 } from "@/lib/download";
 import { getApiError } from "@/lib/error-utils";
-import {
-    IconDownload,
-    IconFileTypeDocx,
-    IconFileTypePdf,
-    IconLoader2,
-} from "@tabler/icons-react";
+import IconDownload from "@tabler/icons-react/icons/IconDownload";
+import IconFileTypeDocx from "@tabler/icons-react/icons/IconFileTypeDocx";
+import IconFileTypePdf from "@tabler/icons-react/icons/IconFileTypePdf";
+import IconLoader2 from "@tabler/icons-react/icons/IconLoader2";
 import { useState } from "react";
 import { toast } from "sonner";
 import { t } from "@/lib/i18n";

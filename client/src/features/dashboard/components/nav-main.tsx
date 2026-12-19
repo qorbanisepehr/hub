@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { Fragment, useState } from "react";
 import { Link, useRouterState } from "@tanstack/react-router";
-import { IconChevronRight } from "@tabler/icons-react";
+import IconChevronRight from "@tabler/icons-react/icons/IconChevronRight";
 import {
     SidebarGroup,
     SidebarGroupContent,

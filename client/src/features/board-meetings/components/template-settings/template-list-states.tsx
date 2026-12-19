@@ -1,4 +1,4 @@
-import { IconUpload } from "@tabler/icons-react";
+import IconUpload from "@tabler/icons-react/icons/IconUpload";
 
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";

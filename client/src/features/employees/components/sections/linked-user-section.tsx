@@ -1,11 +1,9 @@
 import { useState } from "react";
 import { Link } from "@tanstack/react-router";
-import {
-    IconLink,
-    IconLoader2,
-    IconSettings,
-    IconUser,
-} from "@tabler/icons-react";
+import IconLink from "@tabler/icons-react/icons/IconLink";
+import IconLoader2 from "@tabler/icons-react/icons/IconLoader2";
+import IconSettings from "@tabler/icons-react/icons/IconSettings";
+import IconUser from "@tabler/icons-react/icons/IconUser";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";

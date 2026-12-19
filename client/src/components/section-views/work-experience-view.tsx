@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import { RepeaterAttachmentCell } from "@/components/forms";
+import { RepeaterAttachmentCell } from "@/components/forms/repeater-attachment-cell";
 import type { EntityDocument } from "@/hooks/use-entity-documents";
 import { SectionRow } from "@/components/shared/section-row";
 import { SectionRepeaterTable } from "@/components/shared/section-repeater-table";

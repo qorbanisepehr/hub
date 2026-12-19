@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { IconCalendar, IconCalendarMonth } from "@tabler/icons-react";
+import IconCalendar from "@tabler/icons-react/icons/IconCalendar";
+import IconCalendarMonth from "@tabler/icons-react/icons/IconCalendarMonth";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -10,10 +11,7 @@ import {
     SelectTrigger,
     SelectValue,
 } from "@/components/ui/select";
-import {
-    ViewModeSwitcher,
-    type DataTableViewOption,
-} from "@/components/data-table";
+import { ViewModeSwitcher, type DataTableViewOption } from "@/components/data-table/view-mode-switcher";
 import {
     JALALI_MONTHS,
     JALALI_WEEKDAYS,

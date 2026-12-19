@@ -1,10 +1,12 @@
-import { IconEye, IconLoader2, IconPhotoCancel } from "@tabler/icons-react";
+import IconEye from "@tabler/icons-react/icons/IconEye";
+import IconLoader2 from "@tabler/icons-react/icons/IconLoader2";
+import IconPhotoCancel from "@tabler/icons-react/icons/IconPhotoCancel";
 import * as React from "react";
 
 import { getFileColorClasses, getFileIcon } from "@/lib/file-utils";
 import { t } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
-import { EmptyState } from "../layout";
+import { EmptyState } from "../layout/empty-state";
 
 export type ThumbnailFile = {
     name: string;

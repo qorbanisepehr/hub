@@ -1,9 +1,10 @@
 import { type ColumnDef, type StockFeatures } from "@tanstack/react-table";
 import { Link } from "@tanstack/react-router";
-import { IconEye, IconPencil } from "@tabler/icons-react";
+import IconEye from "@tabler/icons-react/icons/IconEye";
+import IconPencil from "@tabler/icons-react/icons/IconPencil";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { DataTableColumnHeader } from "@/components/data-table";
+import { DataTableColumnHeader } from "@/components/data-table/column-header";
 import { toPersianDate } from "@/lib/date-format";
 import { t } from "@/lib/i18n";
 import {

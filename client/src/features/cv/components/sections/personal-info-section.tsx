@@ -3,8 +3,8 @@ import { useSelector } from "@tanstack/react-form";
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
-import { FormTextField, FormDatePicker } from "@/components/forms";
-import { PlaceFields, FormOptionRadioGroup } from "@/components/forms";
+import { FormTextField, FormDatePicker } from "@/components/forms/form-fields";
+import { PlaceFields, FormOptionRadioGroup } from "@/components/forms/form-option-fields";
 import { FileUploadField } from "@/components/documents";
 import { useFormOptionsByGroup } from "@/features/form-options/hooks/use-form-options";
 import { buildPersonalInfoSchemas } from "@/features/cv/schemas/personal-info.schema";

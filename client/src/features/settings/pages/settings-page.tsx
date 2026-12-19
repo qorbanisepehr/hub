@@ -1,7 +1,14 @@
 import { useMemo, useRef } from "react";
-import { IconBrain, IconFileImport, IconFileTypography, IconListDetails, IconPalette, IconShieldLock, IconTag } from "@tabler/icons-react";
+import IconBrain from "@tabler/icons-react/icons/IconBrain";
+import IconFileImport from "@tabler/icons-react/icons/IconFileImport";
+import IconFileTypography from "@tabler/icons-react/icons/IconFileTypography";
+import IconListDetails from "@tabler/icons-react/icons/IconListDetails";
+import IconPalette from "@tabler/icons-react/icons/IconPalette";
+import IconShieldLock from "@tabler/icons-react/icons/IconShieldLock";
+import IconTag from "@tabler/icons-react/icons/IconTag";
 import { Outlet, useRouterState, useNavigate } from "@tanstack/react-router";
-import { PageLayout, PageHeader } from "@/components/layout";
+import { PageLayout } from "@/components/layout/page-layout";
+import { PageHeader } from "@/components/layout/page-header";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 // vertical rail removed in favour of a top segmented nav
 import { usePermission } from "@/features/auth/components/permission-guard";

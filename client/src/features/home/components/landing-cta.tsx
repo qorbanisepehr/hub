@@ -1,9 +1,7 @@
 import { Link } from "@tanstack/react-router";
-import {
-    IconClipboard,
-    IconLayoutDashboard,
-    IconLogin,
-} from "@tabler/icons-react";
+import IconClipboard from "@tabler/icons-react/icons/IconClipboard";
+import IconLayoutDashboard from "@tabler/icons-react/icons/IconLayoutDashboard";
+import IconLogin from "@tabler/icons-react/icons/IconLogin";
 
 import { Button } from "@/components/ui/button";
 import { t } from "@/lib/i18n";

@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { IconReplace } from "@tabler/icons-react";
+import IconReplace from "@tabler/icons-react/icons/IconReplace";
 
 import { cn } from "@/lib/utils";
 import { t } from "@/lib/i18n";

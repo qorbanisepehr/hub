@@ -1,13 +1,11 @@
-import {
-    IconActivity,
-    IconBrain,
-    IconCpu,
-    IconKey,
-    IconSparkles,
-} from "@tabler/icons-react";
+import IconActivity from "@tabler/icons-react/icons/IconActivity";
+import IconBrain from "@tabler/icons-react/icons/IconBrain";
+import IconCpu from "@tabler/icons-react/icons/IconCpu";
+import IconKey from "@tabler/icons-react/icons/IconKey";
+import IconSparkles from "@tabler/icons-react/icons/IconSparkles";
 
 import { Button } from "@/components/ui/button";
-import { RecordCard, RecordCardGrid } from "@/components/data-table";
+import { RecordCard, RecordCardGrid } from "@/components/data-table/record-card";
 import type { RowAction } from "@/components/shared/row-actions";
 import { t } from "@/lib/i18n";
 import { driverLabel, isKeyless } from "../labels";

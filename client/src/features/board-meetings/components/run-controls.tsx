@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { IconChevronDown, IconSparkles } from "@tabler/icons-react";
+import IconChevronDown from "@tabler/icons-react/icons/IconChevronDown";
+import IconSparkles from "@tabler/icons-react/icons/IconSparkles";
 
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";

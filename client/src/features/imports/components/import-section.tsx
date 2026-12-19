@@ -1,13 +1,11 @@
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import {
-    IconCircleCheck,
-    IconDownload,
-    IconFileSpreadsheet,
-    IconLoader2,
-    IconUpload,
-    IconX,
-} from "@tabler/icons-react";
+import IconCircleCheck from "@tabler/icons-react/icons/IconCircleCheck";
+import IconDownload from "@tabler/icons-react/icons/IconDownload";
+import IconFileSpreadsheet from "@tabler/icons-react/icons/IconFileSpreadsheet";
+import IconLoader2 from "@tabler/icons-react/icons/IconLoader2";
+import IconUpload from "@tabler/icons-react/icons/IconUpload";
+import IconX from "@tabler/icons-react/icons/IconX";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -23,8 +21,9 @@ import {
     RadioGroup,
     RadioGroupItem,
 } from "@/components/ui/radio-group";
-import { ErrorBanner, ErrorSection } from "@/components/layout";
-import { EmptyState } from "@/components/layout";
+import { ErrorBanner } from "@/components/layout/error-banner";
+import { ErrorSection } from "@/components/layout/error-section";
+import { EmptyState } from "@/components/layout/empty-state";
 import { BaseDropzone } from "@/components/shared/base-dropzone";
 import { DropzoneSurface } from "@/components/shared/dropzone-surface";
 import { getApiError } from "@/lib/error-utils";

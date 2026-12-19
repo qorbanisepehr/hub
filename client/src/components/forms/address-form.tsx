@@ -1,7 +1,8 @@
 import type { SectionFormApi } from "@/types/form-types";
 
-import { FormPostalCodeField, FormTextField, FormTextarea } from "@/components/forms";
-import { PlaceCascader } from "@/components/forms";
+import { FormPostalCodeField } from "@/components/forms/form-number-fields";
+import { FormTextField, FormTextarea } from "@/components/forms/form-fields";
+import { PlaceCascader } from "@/components/forms/place-cascader";
 import { t } from "@/lib/i18n";
 import { zodFieldValidators } from "@/lib/validation-helpers";
 import { fieldSchemas } from "@/components/person-forms/schemas/contact-info.schema";

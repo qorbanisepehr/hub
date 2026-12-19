@@ -1,8 +1,9 @@
-import { IconMasksTheater, IconLock } from "@tabler/icons-react";
+import IconMasksTheater from "@tabler/icons-react/icons/IconMasksTheater";
+import IconLock from "@tabler/icons-react/icons/IconLock";
 
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { EmptyState } from "@/components/layout";
+import { EmptyState } from "@/components/layout/empty-state";
 import { Skeleton } from "@/components/ui/skeleton";
 import { usePermission } from "@/features/auth/components/permission-guard";
 import { PERMISSIONS } from "@/lib/permissions";

@@ -1,4 +1,5 @@
-import { IconChevronDown, IconCheck } from "@tabler/icons-react";
+import IconChevronDown from "@tabler/icons-react/icons/IconChevronDown";
+import IconCheck from "@tabler/icons-react/icons/IconCheck";
 
 import { Button } from "@/components/ui/button";
 import {

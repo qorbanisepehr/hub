@@ -42,22 +42,20 @@ import {
 } from "@lexical/table";
 import { $setBlocksType } from "@lexical/selection";
 import { $insertNodeToNearestRoot } from "@lexical/utils";
-import {
-    IconArrowBackUp,
-    IconArrowForwardUp,
-    IconBlockquote,
-    IconBold,
-    IconH1,
-    IconH2,
-    IconItalic,
-    IconLink,
-    IconList,
-    IconListNumbers,
-    IconPhoto,
-    IconTable,
-    IconUnlink,
-    IconUnderline,
-} from "@tabler/icons-react";
+import IconArrowBackUp from "@tabler/icons-react/icons/IconArrowBackUp";
+import IconArrowForwardUp from "@tabler/icons-react/icons/IconArrowForwardUp";
+import IconBlockquote from "@tabler/icons-react/icons/IconBlockquote";
+import IconBold from "@tabler/icons-react/icons/IconBold";
+import IconH1 from "@tabler/icons-react/icons/IconH1";
+import IconH2 from "@tabler/icons-react/icons/IconH2";
+import IconItalic from "@tabler/icons-react/icons/IconItalic";
+import IconLink from "@tabler/icons-react/icons/IconLink";
+import IconList from "@tabler/icons-react/icons/IconList";
+import IconListNumbers from "@tabler/icons-react/icons/IconListNumbers";
+import IconPhoto from "@tabler/icons-react/icons/IconPhoto";
+import IconTable from "@tabler/icons-react/icons/IconTable";
+import IconUnlink from "@tabler/icons-react/icons/IconUnlink";
+import IconUnderline from "@tabler/icons-react/icons/IconUnderline";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";

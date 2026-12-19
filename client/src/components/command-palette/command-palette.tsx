@@ -19,7 +19,7 @@ import {
 } from "react";
 
 import { Button } from "@/components/ui/button";
-import { IconSearch } from "@tabler/icons-react";
+import IconSearch from "@tabler/icons-react/icons/IconSearch";
 import { t } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 

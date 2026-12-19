@@ -5,10 +5,10 @@ import { isAxiosError } from "axios";
 
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
-import { ErrorPage } from "@/components/layout";
-import { PageHeader } from "@/components/layout";
-import { PageLayout } from "@/components/layout";
-import { ViewSkeleton } from "@/components/layout";
+import { ErrorPage } from "@/components/layout/error-page";
+import { PageHeader } from "@/components/layout/page-header";
+import { PageLayout } from "@/components/layout/page-layout";
+import { ViewSkeleton } from "@/components/layout/view-skeleton";
 import { DocumentPrintMenu } from "@/components/shared/document-print-menu";
 import { QuestionnaireResumeView } from "@/features/questionnaire/components/questionnaire-resume-view";
 import {

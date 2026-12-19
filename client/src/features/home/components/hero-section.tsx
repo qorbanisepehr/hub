@@ -1,6 +1,6 @@
-import { IconArrowDownToArc } from "@tabler/icons-react";
+import IconArrowDownToArc from "@tabler/icons-react/icons/IconArrowDownToArc";
 
-import { Logo, LogoType } from "@/components/navigation";
+import { Logo, LogoType } from "@/components/navigation/logo";
 import { useBranding } from "@/features/settings/hooks/use-branding";
 import { COMPANY_NAME } from "@/lib/brand";
 import { t } from "@/lib/i18n";

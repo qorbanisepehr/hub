@@ -2,15 +2,9 @@ import { useSelector } from "@tanstack/react-form";
 import { useEffect, useMemo } from "react";
 
 import { FileUploadField } from "@/components/documents";
-import {
-    FormCountField,
-    FormDatePicker,
-    FormOptionRadioGroup,
-    FormOptionSelectField,
-    FormTextField,
-    OptionHierarchyField,
-    PlaceFields,
-} from "@/components/forms";
+import { FormCountField, FormDatePicker, FormTextField } from "@/components/forms/form-fields";
+import { FormOptionRadioGroup, FormOptionSelectField, PlaceFields } from "@/components/forms/form-option-fields";
+import { OptionHierarchyField } from "@/components/forms/option-hierarchy-field";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useFormOptionsByGroup } from "@/features/form-options/hooks/use-form-options";
 import {

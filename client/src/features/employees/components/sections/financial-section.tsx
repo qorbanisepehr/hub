@@ -1,12 +1,8 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import {
-    FormRepeater,
-    FormTextField,
-    FormCardNumberField,
-    FormAccountNumberField,
-    FormIbanField,
-} from "@/components/forms";
-import type { TableColumn } from "@/components/forms";
+import { FormRepeater } from "@/components/forms/form-repeater";
+import { FormTextField } from "@/components/forms/form-fields";
+import { FormCardNumberField, FormAccountNumberField, FormIbanField } from "@/components/forms/form-number-fields";
+import type { TableColumn } from "@/components/forms/form-repeater";
 import { optionalCardNumber, optionalIban } from "@/lib/field-rules";
 import { t } from "@/lib/i18n";
 import { zodFieldValidators } from "@/lib/validation-helpers";

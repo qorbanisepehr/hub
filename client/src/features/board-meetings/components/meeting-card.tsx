@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
-import { IconCalendarStats, IconUsers } from "@tabler/icons-react";
+import IconCalendarStats from "@tabler/icons-react/icons/IconCalendarStats";
+import IconUsers from "@tabler/icons-react/icons/IconUsers";
 
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";

@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { IconMasksTheater, IconCheck } from "@tabler/icons-react";
+import IconMasksTheater from "@tabler/icons-react/icons/IconMasksTheater";
+import IconCheck from "@tabler/icons-react/icons/IconCheck";
 
 import {
     Card,
@@ -9,8 +10,8 @@ import {
     CardTitle,
     CardDescription,
 } from "@/components/ui/card";
-import { EmptyState } from "@/components/layout";
-import { useAuth } from "@/features/auth";
+import { EmptyState } from "@/components/layout/empty-state";
+import { useAuth } from "@/features/auth/hooks/use-auth";
 import { authKeys } from "@/lib/query-keys";
 import { switchActiveRole } from "@/features/auth/api";
 import { t } from "@/lib/i18n";

@@ -1,8 +1,9 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { FormDatePicker, FormRepeater } from "@/components/forms";
-import type { TableColumn } from "@/components/forms";
+import { FormDatePicker } from "@/components/forms/form-fields";
+import { FormRepeater } from "@/components/forms/form-repeater";
+import type { TableColumn } from "@/components/forms/form-repeater";
 import { FileUploadField } from "@/components/documents";
-import { repeaterAttachmentColumn } from "@/components/forms";
+import { repeaterAttachmentColumn } from "@/components/forms/repeater-attachment-cell";
 import { useEntityDocuments } from "@/hooks/use-entity-documents";
 import { toPersianDateRange, toPersianDayCount } from "@/lib/date-format";
 import {

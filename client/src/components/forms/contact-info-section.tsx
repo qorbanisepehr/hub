@@ -2,10 +2,10 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { FormTextField } from "@/components/forms";
-import { FormMobileNumberField, FormPhoneField } from "@/components/forms";
-import { AddressForm } from "@/components/forms";
-import { OtpVerifiedInput } from "@/components/forms";
+import { FormTextField } from "@/components/forms/form-fields";
+import { FormMobileNumberField, FormPhoneField } from "@/components/forms/form-number-fields";
+import { AddressForm } from "@/components/forms/address-form";
+import { OtpVerifiedInput } from "@/components/forms/otp-verified-input";
 import type { SectionFormApi } from "@/types/form-types";
 import { getApiError } from "@/lib/error-utils";
 import type {

@@ -3,9 +3,9 @@ import {
     type StockFeatures,
 } from "@tanstack/react-table";
 import { Link } from "@tanstack/react-router";
-import { IconPencil } from "@tabler/icons-react";
+import IconPencil from "@tabler/icons-react/icons/IconPencil";
 import { Badge } from "@/components/ui/badge";
-import { DataTableColumnHeader } from "@/components/data-table";
+import { DataTableColumnHeader } from "@/components/data-table/column-header";
 import { RowActions } from "@/components/shared/row-actions";
 import { ActiveBadge } from "@/components/shared/active-badge";
 import { PERMISSIONS } from "@/lib/permissions";

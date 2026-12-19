@@ -1,5 +1,7 @@
 import { memo, useMemo, useState } from "react";
-import { IconChevronDown, IconPlus, IconSearch } from "@tabler/icons-react";
+import IconChevronDown from "@tabler/icons-react/icons/IconChevronDown";
+import IconPlus from "@tabler/icons-react/icons/IconPlus";
+import IconSearch from "@tabler/icons-react/icons/IconSearch";
 import { cn } from "@/lib/utils";
 
 import { Button } from "@/components/ui/button";
@@ -8,7 +10,7 @@ import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
-import { RepeaterEmptyState } from "@/components/shared";
+import { RepeaterEmptyState } from "@/components/shared/repeater-empty-state";
 import { t } from "@/lib/i18n";
 import { usePermissions } from "@/features/rbac/hooks/use-permissions";
 import { PermissionAddDialog } from "@/features/rbac/components/permission-add-dialog";

@@ -29,15 +29,13 @@ import type {
 import { PERMISSIONS } from "@/lib/permissions";
 import { getUserDisplayName } from "@/lib/user-display";
 import { cn } from "@/lib/utils";
-import {
-    IconBuilding,
-    IconDotsVertical,
-    IconLoader2,
-    IconMasksTheater,
-    IconPencil,
-    IconPlus,
-    IconUserEdit,
-} from "@tabler/icons-react";
+import IconBuilding from "@tabler/icons-react/icons/IconBuilding";
+import IconDotsVertical from "@tabler/icons-react/icons/IconDotsVertical";
+import IconLoader2 from "@tabler/icons-react/icons/IconLoader2";
+import IconMasksTheater from "@tabler/icons-react/icons/IconMasksTheater";
+import IconPencil from "@tabler/icons-react/icons/IconPencil";
+import IconPlus from "@tabler/icons-react/icons/IconPlus";
+import IconUserEdit from "@tabler/icons-react/icons/IconUserEdit";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import type { ReactNode } from "react";

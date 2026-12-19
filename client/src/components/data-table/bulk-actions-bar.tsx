@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { IconX } from "@tabler/icons-react";
+import IconX from "@tabler/icons-react/icons/IconX";
 
 import type { DataTableToolbarAction } from "./toolbar-types";
 

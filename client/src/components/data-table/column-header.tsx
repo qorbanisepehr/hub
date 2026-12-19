@@ -16,16 +16,14 @@ import {
     DropdownMenuSubTrigger,
     DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import {
-    IconArrowDown,
-    IconArrowsSort,
-    IconArrowUp,
-    IconEyeOff,
-    IconPin,
-    IconPinEnd,
-    IconPinFilled,
-    IconPinnedOff,
-} from "@tabler/icons-react";
+import IconArrowDown from "@tabler/icons-react/icons/IconArrowDown";
+import IconArrowsSort from "@tabler/icons-react/icons/IconArrowsSort";
+import IconArrowUp from "@tabler/icons-react/icons/IconArrowUp";
+import IconEyeOff from "@tabler/icons-react/icons/IconEyeOff";
+import IconPin from "@tabler/icons-react/icons/IconPin";
+import IconPinEnd from "@tabler/icons-react/icons/IconPinEnd";
+import IconPinFilled from "@tabler/icons-react/icons/IconPinFilled";
+import IconPinnedOff from "@tabler/icons-react/icons/IconPinnedOff";
 
 type DataTableColumnHeaderProps<
     TData extends RowData,

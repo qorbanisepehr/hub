@@ -1,11 +1,9 @@
 import { memo, useCallback, useMemo, useState } from "react";
-import {
-    IconChevronDown,
-    IconPlus,
-    IconSearch,
-    IconCircleCheck,
-    IconLoader2,
-} from "@tabler/icons-react";
+import IconChevronDown from "@tabler/icons-react/icons/IconChevronDown";
+import IconPlus from "@tabler/icons-react/icons/IconPlus";
+import IconSearch from "@tabler/icons-react/icons/IconSearch";
+import IconCircleCheck from "@tabler/icons-react/icons/IconCircleCheck";
+import IconLoader2 from "@tabler/icons-react/icons/IconLoader2";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";

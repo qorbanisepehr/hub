@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { IconArrowRight } from "@tabler/icons-react";
+import IconArrowRight from "@tabler/icons-react/icons/IconArrowRight";
 import { Button } from "@/components/ui/button";
 
 export function BackButton({

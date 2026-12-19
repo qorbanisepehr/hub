@@ -1,5 +1,6 @@
 import { useMemo } from "react";
-import { IconLayoutGrid, IconTable } from "@tabler/icons-react";
+import IconLayoutGrid from "@tabler/icons-react/icons/IconLayoutGrid";
+import IconTable from "@tabler/icons-react/icons/IconTable";
 import { z } from "zod";
 
 import type { NavigateFn } from "@/hooks/use-table-url-state";

@@ -1,8 +1,9 @@
-import { IconLoader2, IconUpload } from "@tabler/icons-react";
+import IconLoader2 from "@tabler/icons-react/icons/IconLoader2";
+import IconUpload from "@tabler/icons-react/icons/IconUpload";
 
 import { BaseDropzone } from "@/components/shared/base-dropzone";
 import { FileThumbnail } from "@/components/ui/file-thumbnail";
-import { EmptyState } from "@/components/layout";
+import { EmptyState } from "@/components/layout/empty-state";
 import { cn } from "@/lib/utils";
 import { t } from "@/lib/i18n";
 import { getFileIcon, getFileColorClasses, formatBytes } from "@/lib/file-utils";

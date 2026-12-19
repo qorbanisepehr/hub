@@ -1,13 +1,11 @@
 import { useRef, useState } from "react";
-import {
-    IconCircleCheck,
-    IconCircleMinus,
-    IconCircleX,
-    IconFileUpload,
-    IconLoader2,
-    IconRefresh,
-    IconX,
-} from "@tabler/icons-react";
+import IconCircleCheck from "@tabler/icons-react/icons/IconCircleCheck";
+import IconCircleMinus from "@tabler/icons-react/icons/IconCircleMinus";
+import IconCircleX from "@tabler/icons-react/icons/IconCircleX";
+import IconFileUpload from "@tabler/icons-react/icons/IconFileUpload";
+import IconLoader2 from "@tabler/icons-react/icons/IconLoader2";
+import IconRefresh from "@tabler/icons-react/icons/IconRefresh";
+import IconX from "@tabler/icons-react/icons/IconX";
 
 import { Button } from "@/components/ui/button";
 import { ResponsiveDialog } from "@/components/ui/responsive-dialog";

@@ -1,10 +1,10 @@
 import { useEffect, useState } from "react";
-import { IconFileZip } from "@tabler/icons-react";
+import IconFileZip from "@tabler/icons-react/icons/IconFileZip";
 import { toast } from "sonner";
 
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
-import { ExportDialog, ExportRejected } from "@/components/shared";
+import { ExportDialog, ExportRejected } from "@/components/shared/export-dialog";
 import { t } from "@/lib/i18n";
 import {
     EXPORT_MIME_TYPES,

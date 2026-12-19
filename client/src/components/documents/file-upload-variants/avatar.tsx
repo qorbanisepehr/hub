@@ -1,10 +1,8 @@
 import * as React from "react";
-import {
-    IconCamera,
-    IconEye,
-    IconFile,
-    IconLoader2,
-} from "@tabler/icons-react";
+import IconCamera from "@tabler/icons-react/icons/IconCamera";
+import IconEye from "@tabler/icons-react/icons/IconEye";
+import IconFile from "@tabler/icons-react/icons/IconFile";
+import IconLoader2 from "@tabler/icons-react/icons/IconLoader2";
 
 import { BaseDropzone } from "@/components/shared/base-dropzone";
 import { Button } from "@/components/ui/button";

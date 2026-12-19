@@ -1,14 +1,12 @@
 import { Link } from "@tanstack/react-router";
-import {
-    IconAlertTriangle,
-    IconLock,
-    IconSearch,
-    IconServerOff,
-} from "@tabler/icons-react";
+import IconAlertTriangle from "@tabler/icons-react/icons/IconAlertTriangle";
+import IconLock from "@tabler/icons-react/icons/IconLock";
+import IconSearch from "@tabler/icons-react/icons/IconSearch";
+import IconServerOff from "@tabler/icons-react/icons/IconServerOff";
 
 import { Button } from "@/components/ui/button";
 import { t } from "@/lib/i18n";
-import { PageLayout } from "@/components/layout";
+import { PageLayout } from "@/components/layout/page-layout";
 
 const STATUS_CONFIG: Record<
     number,

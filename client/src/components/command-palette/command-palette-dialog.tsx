@@ -5,15 +5,13 @@
  */
 import { useMemo, type ReactNode } from "react";
 import { useNavigate } from "@tanstack/react-router";
-import {
-    IconDeviceLaptop,
-    IconLogout,
-    IconMoon,
-    IconSun,
-    IconUserCircle,
-} from "@tabler/icons-react";
+import IconDeviceLaptop from "@tabler/icons-react/icons/IconDeviceLaptop";
+import IconLogout from "@tabler/icons-react/icons/IconLogout";
+import IconMoon from "@tabler/icons-react/icons/IconMoon";
+import IconSun from "@tabler/icons-react/icons/IconSun";
+import IconUserCircle from "@tabler/icons-react/icons/IconUserCircle";
 
-import { useAuth } from "@/features/auth";
+import { useAuth } from "@/features/auth/hooks/use-auth";
 import { useAuthorization } from "@/features/auth/hooks/use-authorization";
 import { NAV_ITEMS, type NavItem } from "@/features/dashboard/nav-items";
 import { useTheme } from "@/components/ui/theme-provider";

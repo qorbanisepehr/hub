@@ -1,7 +1,9 @@
 import { type ColumnDef, type StockFeatures } from "@tanstack/react-table";
-import { IconCheck, IconDownload, IconLoader2 } from "@tabler/icons-react";
+import IconCheck from "@tabler/icons-react/icons/IconCheck";
+import IconDownload from "@tabler/icons-react/icons/IconDownload";
+import IconLoader2 from "@tabler/icons-react/icons/IconLoader2";
 
-import { DataTableColumnHeader } from "@/components/data-table";
+import { DataTableColumnHeader } from "@/components/data-table/column-header";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { toPersianRelative } from "@/lib/date-format";

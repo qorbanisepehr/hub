@@ -1,8 +1,6 @@
-import {
-    IconArrowUp,
-    IconCrosshair,
-    IconGitBranch,
-} from "@tabler/icons-react";
+import IconArrowUp from "@tabler/icons-react/icons/IconArrowUp";
+import IconCrosshair from "@tabler/icons-react/icons/IconCrosshair";
+import IconGitBranch from "@tabler/icons-react/icons/IconGitBranch";
 import { stopPropagation } from "./utils";
 import { t } from "@/lib/i18n";
 

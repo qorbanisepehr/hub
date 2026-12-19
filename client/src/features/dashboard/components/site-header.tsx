@@ -1,9 +1,9 @@
 import { Separator } from "@/components/ui/separator";
 import { SidebarTrigger } from "@/components/ui/sidebar";
 import { AppBreadcrumb } from "@/components/layout/app-breadcrumb";
-import { CommandPaletteTrigger } from "@/components/command-palette";
-import { NotificationsBell } from "@/components/navigation";
-import { ThemeToggle } from "@/components/navigation";
+import { CommandPaletteTrigger } from "@/components/command-palette/command-palette";
+import { NotificationsBell } from "@/components/navigation/notifications-bell";
+import { ThemeToggle } from "@/components/navigation/theme-toggle";
 
 export function SiteHeader() {
     return (

@@ -2,15 +2,13 @@ import { useState } from "react";
 import type { ReactNode } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useParams } from "@tanstack/react-router";
-import {
-    IconCheck,
-    IconDownload,
-    IconFilePlus,
-    IconHistory,
-    IconLoader2,
-    IconShare,
-    IconX,
-} from "@tabler/icons-react";
+import IconCheck from "@tabler/icons-react/icons/IconCheck";
+import IconDownload from "@tabler/icons-react/icons/IconDownload";
+import IconFilePlus from "@tabler/icons-react/icons/IconFilePlus";
+import IconHistory from "@tabler/icons-react/icons/IconHistory";
+import IconLoader2 from "@tabler/icons-react/icons/IconLoader2";
+import IconShare from "@tabler/icons-react/icons/IconShare";
+import IconX from "@tabler/icons-react/icons/IconX";
 import { isAxiosError } from "axios";
 import { toast } from "sonner";
 
@@ -20,10 +18,10 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { ResponsiveDialog } from "@/components/ui/responsive-dialog";
-import { ErrorPage } from "@/components/layout";
-import { PageHeader } from "@/components/layout";
-import { PageLayout } from "@/components/layout";
-import { ViewSkeleton } from "@/components/layout";
+import { ErrorPage } from "@/components/layout/error-page";
+import { PageHeader } from "@/components/layout/page-header";
+import { PageLayout } from "@/components/layout/page-layout";
+import { ViewSkeleton } from "@/components/layout/view-skeleton";
 import { ShareDialog } from "@/components/shared/share-dialog";
 import { DocumentPrintMenu } from "@/components/shared/document-print-menu";
 import { CvResumeView } from "@/features/cv/components/cv-resume-view";

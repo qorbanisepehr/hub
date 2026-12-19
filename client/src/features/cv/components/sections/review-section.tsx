@@ -14,7 +14,7 @@ import {
 import { buildSubmitValidator } from "@/features/cv/validation";
 import { useCvSubmitOptions } from "@/features/cv/hooks/use-cv-submit-options";
 import { t } from "@/lib/i18n";
-import { FormValidationSummary } from "@/components/forms";
+import { FormValidationSummary } from "@/components/forms/form-validation-summary";
 import {
     groupFieldErrorsBySection,
     validateDocumentRequirements,

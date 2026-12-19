@@ -1,7 +1,7 @@
 import { createRoute, Outlet } from "@tanstack/react-router";
 import { Route as RootRoute } from "@/routes/__root";
-import { PublicHeader } from "@/components/navigation";
-import { Logo } from "@/components/navigation";
+import { PublicHeader } from "@/components/navigation/public-header";
+import { Logo } from "@/components/navigation/logo";
 import { useBranding } from "@/features/settings/hooks/use-branding";
 import { ensureFormOptions } from "@/features/form-options/hooks/use-form-options";
 import { queryClient } from "@/lib/query-client";

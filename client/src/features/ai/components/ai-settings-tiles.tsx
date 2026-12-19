@@ -1,9 +1,7 @@
-import {
-    IconBrain,
-    IconCpu,
-    IconRobot,
-    IconStar,
-} from "@tabler/icons-react";
+import IconBrain from "@tabler/icons-react/icons/IconBrain";
+import IconCpu from "@tabler/icons-react/icons/IconCpu";
+import IconRobot from "@tabler/icons-react/icons/IconRobot";
+import IconStar from "@tabler/icons-react/icons/IconStar";
 
 import { t } from "@/lib/i18n";
 import { StatusTile } from "./status-tile";

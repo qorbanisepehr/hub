@@ -4,7 +4,7 @@ import { z } from "zod";
 import { Route as ProtectedRoute } from "@/routes/_protected";
 import { LazyRoute, RouteLoadingFallback } from "@/components/layout/lazy-route";
 import { paginatedSearchSchema } from "@/lib/zod-primitives";
-import { listViewSchema } from "@/components/data-table";
+import { listViewSchema } from "@/components/data-table/list-view";
 
 const NotificationsPage = lazy(() =>
     import("@/features/notifications/pages/notifications-page").then((m) => ({ default: m.NotificationsPage })),

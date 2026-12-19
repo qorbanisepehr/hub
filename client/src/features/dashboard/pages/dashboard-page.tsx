@@ -1,8 +1,8 @@
 import { Skeleton } from "@/components/ui/skeleton";
-import { useAuth } from "@/features/auth";
+import { useAuth } from "@/features/auth/hooks/use-auth";
 import { getUserDisplayName } from "@/lib/user-display";
 import { t } from "@/lib/i18n";
-import { RevealGroup, RevealItem } from "@/components/motion";
+import { RevealGroup, RevealItem } from "@/components/motion/reveal";
 import { CartableWidget } from "../widgets/cartable-widget";
 import { AttendanceWidget } from "../widgets/attendance-widget";
 

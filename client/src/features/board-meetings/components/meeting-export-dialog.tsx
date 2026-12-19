@@ -1,9 +1,9 @@
 import { useState } from "react";
-import { IconStar } from "@tabler/icons-react";
+import IconStar from "@tabler/icons-react/icons/IconStar";
 
 import { Badge } from "@/components/ui/badge";
 import { Spinner } from "@/components/ui/spinner";
-import { ExportDialog } from "@/components/shared";
+import { ExportDialog } from "@/components/shared/export-dialog";
 import { t } from "@/lib/i18n";
 import {
     EXPORT_MIME_TYPES,

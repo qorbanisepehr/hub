@@ -7,24 +7,18 @@ import type {
     RowSelectionState,
     StockFeatures,
 } from "@tanstack/react-table";
-import {
-    IconGitMerge,
-    IconHash,
-    IconHistory,
-    IconPencil,
-    IconPlus,
-    IconRefresh,
-    IconTag,
-} from "@tabler/icons-react";
+import IconGitMerge from "@tabler/icons-react/icons/IconGitMerge";
+import IconHash from "@tabler/icons-react/icons/IconHash";
+import IconHistory from "@tabler/icons-react/icons/IconHistory";
+import IconPencil from "@tabler/icons-react/icons/IconPencil";
+import IconPlus from "@tabler/icons-react/icons/IconPlus";
+import IconRefresh from "@tabler/icons-react/icons/IconRefresh";
+import IconTag from "@tabler/icons-react/icons/IconTag";
 
-import {
-    DataTablePage,
-    RecordCard,
-    RecordCardGrid,
-    TABLE_AND_CARD_VIEWS,
-    dataTableSelectColumn,
-    useListView,
-} from "@/components/data-table";
+import { DataTablePage } from "@/components/data-table/data-table-page";
+import { RecordCard, RecordCardGrid } from "@/components/data-table/record-card";
+import { TABLE_AND_CARD_VIEWS, useListView } from "@/components/data-table/list-view";
+import { dataTableSelectColumn } from "@/components/data-table/select-column";
 import { Button } from "@/components/ui/button";
 import {
     Card,

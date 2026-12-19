@@ -1,8 +1,6 @@
-import {
-    IconBraces,
-    IconFileTypeDoc,
-    IconFileTypeTxt,
-} from "@tabler/icons-react";
+import IconBraces from "@tabler/icons-react/icons/IconBraces";
+import IconFileTypeDoc from "@tabler/icons-react/icons/IconFileTypeDoc";
+import IconFileTypeTxt from "@tabler/icons-react/icons/IconFileTypeTxt";
 
 /**
  * The template formats the server scopes libraries by — one library per

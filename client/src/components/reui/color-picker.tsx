@@ -54,7 +54,10 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover"
 import { Separator } from "@/components/ui/separator"
-import { IconChevronDown, IconCheck, IconColorPicker, IconCopy } from "@tabler/icons-react"
+import IconChevronDown from "@tabler/icons-react/icons/IconChevronDown"
+import IconCheck from "@tabler/icons-react/icons/IconCheck"
+import IconColorPicker from "@tabler/icons-react/icons/IconColorPicker"
+import IconCopy from "@tabler/icons-react/icons/IconCopy"
 
 /* -------------------------------------------------------------------------- */
 /*                                    Types                                   */
