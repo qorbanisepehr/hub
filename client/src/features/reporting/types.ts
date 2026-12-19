@@ -62,7 +62,7 @@ export interface AttendanceListParams {
 export type UnifiedInboxStatus = "unseen" | "seen" | "done";
 
 /**
- * Sender block of a unified inbox item: matched = resolved to an HR Hub
+ * Sender block of a unified inbox item: matched = resolved to a Hub
  * user by username (render avatar + name + org role); otherwise the
  * external name is shown with a generic badge.
  */

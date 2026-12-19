@@ -5,7 +5,7 @@ import type { UnifiedInboxItemDto } from "./types";
 /**
  * Sender cell per the کارتابل sample: the shared UserAvatar + name, with
  * the organizational role as the secondary line when the sender was
- * resolved to an HR Hub user; external senders show the raw name with a
+ * resolved to a Hub user; external senders show the raw name with a
  * «کاربر خارجی» hint. Shared between the cartable columns and the
  * dashboard widget.
  */
