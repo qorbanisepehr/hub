@@ -607,6 +607,7 @@ export const boardMeetings = {
         quote: "نقل‌قول",
         bulletList: "فهرست نقطه‌ای",
         orderedList: "فهرست شماره‌دار",
+        table: "جدول",
         link: "درج پیوند",
         unlink: "برداشتن پیوند",
         linkPlaceholder: "نشانی پیوند",

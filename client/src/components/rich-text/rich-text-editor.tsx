@@ -30,6 +30,13 @@ import {
     ListNode,
 } from "@lexical/list";
 import { LinkNode, TOGGLE_LINK_COMMAND } from "@lexical/link";
+import {
+    INSERT_TABLE_COMMAND,
+    registerTablePlugin,
+    TableCellNode,
+    TableNode,
+    TableRowNode,
+} from "@lexical/table";
 import { $setBlocksType } from "@lexical/selection";
 import {
     IconArrowBackUp,
@@ -42,6 +49,7 @@ import {
     IconLink,
     IconList,
     IconListNumbers,
+    IconTable,
     IconUnlink,
     IconUnderline,
 } from "@tabler/icons-react";
@@ -71,6 +79,11 @@ const theme = {
         underline: "underline",
     },
     link: "text-primary underline underline-offset-2",
+    table: "my-2 w-full border-collapse text-sm",
+    tableCell: "border border-border px-2 py-1 align-top",
+    tableCellHeader:
+        "border border-border bg-muted px-2 py-1 align-top text-start font-medium",
+    tableSelection: "bg-primary/10",
 };
 
 /**
@@ -100,7 +113,16 @@ export function RichTextEditor({
         <LexicalComposer
             initialConfig={{
                 namespace: "meeting-minutes",
-                nodes: [HeadingNode, QuoteNode, ListNode, ListItemNode, LinkNode],
+                nodes: [
+                    HeadingNode,
+                    QuoteNode,
+                    ListNode,
+                    ListItemNode,
+                    LinkNode,
+                    TableNode,
+                    TableRowNode,
+                    TableCellNode,
+                ],
                 theme,
                 onError: (error) => {
                     throw error;
@@ -172,6 +194,7 @@ function EditorFrame({
                 <HistoryPlugin />
                 <ListPlugin />
                 <LinkPlugin />
+                <TableSetup />
                 <OnChangePlugin
                     ignoreSelectionChange
                     onChange={(state) => {
@@ -186,6 +209,20 @@ function EditorFrame({
             </div>
         </div>
     );
+}
+
+/**
+ * Listens for `INSERT_TABLE_COMMAND`. Nested tables are already off — it is the
+ * plugin's default — and the server's allowlist refuses one for the same
+ * reason: a cell holds inline runs, so a table inside one has nowhere to be
+ * stored.
+ */
+function TableSetup() {
+    const [editor] = useLexicalComposerContext();
+
+    useEffect(() => registerTablePlugin(editor), [editor]);
+
+    return null;
 }
 
 function EditorToolbar() {
@@ -266,6 +303,17 @@ function EditorToolbar() {
                 icon={<IconListNumbers />}
                 onClick={() =>
                     editor.dispatchCommand(INSERT_ORDERED_LIST_COMMAND, undefined)
+                }
+            />
+            <Tool
+                label={t("boardMeetings.richText.table")}
+                icon={<IconTable />}
+                onClick={() =>
+                    editor.dispatchCommand(INSERT_TABLE_COMMAND, {
+                        rows: "2",
+                        columns: "2",
+                        includeHeaders: true,
+                    })
                 }
             />
             <Separator />

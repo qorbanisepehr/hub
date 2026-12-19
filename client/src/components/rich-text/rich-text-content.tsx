@@ -15,8 +15,8 @@ import type {
  * shape is a small fixed list that plain JSX renders more predictably than a
  * re-instantiated editor does.
  *
- * `shortcut: table and image blocks are skipped until slices 03/04 render them,
- * when those nodes can first be created`
+ * `shortcut: image blocks are skipped until slice 04 renders them, when that
+ * node can first be created`
  */
 export function RichTextContent({
     document,
@@ -78,6 +78,36 @@ function BlockView({ block }: { block: RichTextBlock }) {
                 <ul className="list-disc ps-6">{items}</ul>
             );
         }
+        case "table":
+            return (
+                <table className="w-full border-collapse text-sm">
+                    <tbody>
+                        {block.rows.map((row, rowIndex) => (
+                            <tr key={rowIndex}>
+                                {row.map((cell, cellIndex) =>
+                                    cell.header === true ? (
+                                        <th
+                                            key={cellIndex}
+                                            dir={directionOf(cell.children)}
+                                            className="border border-border bg-muted px-2 py-1 text-start align-top font-medium"
+                                        >
+                                            <InlineView inline={cell.children} />
+                                        </th>
+                                    ) : (
+                                        <td
+                                            key={cellIndex}
+                                            dir={directionOf(cell.children)}
+                                            className="border border-border px-2 py-1 align-top"
+                                        >
+                                            <InlineView inline={cell.children} />
+                                        </td>
+                                    ),
+                                )}
+                            </tr>
+                        ))}
+                    </tbody>
+                </table>
+            );
         default:
             return null;
     }

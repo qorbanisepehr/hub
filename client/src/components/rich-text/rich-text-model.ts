@@ -25,11 +25,22 @@ export type RichTextListItem = {
     children: RichTextInline[];
 };
 
+/**
+ * A cell holds inline runs, like a paragraph — never a block, and never another
+ * table. The server stops at inline nodes for exactly that reason, so a pasted
+ * nested table flattens instead of becoming a 422.
+ */
+export type RichTextTableCell = {
+    children: RichTextInline[];
+    header?: boolean;
+};
+
 export type RichTextBlock =
     | { type: "paragraph"; children: RichTextInline[] }
     | { type: "quote"; children: RichTextInline[] }
     | { type: "heading"; level: 1 | 2; children: RichTextInline[] }
-    | { type: "list"; ordered: boolean; children: RichTextListItem[] };
+    | { type: "list"; ordered: boolean; children: RichTextListItem[] }
+    | { type: "table"; rows: RichTextTableCell[][] };
 
 export interface RichTextDocument {
     root: RichTextBlock[];

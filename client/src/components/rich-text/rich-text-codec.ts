@@ -5,9 +5,9 @@
  * server trusts this shape, so a reader of one half has to be able to check
  * the other without hunting for it.
  *
- * `shortcut: only the node types slice 02 can create are mapped — tables and
- * images arrive with slices 03/04, and an unknown pasted block is dropped
- * rather than blocking the save, when Word paste lands in 05`
+ * `shortcut: only the node types the toolbar can create are mapped — images
+ * arrive with slice 04, and an unknown pasted block is dropped rather than
+ * blocking the save, when Word paste lands in 05`
  */
 import {
     $createLineBreakNode,
@@ -17,7 +17,7 @@ import {
     $isLineBreakNode,
     $isParagraphNode,
     $isTextNode,
-    type ElementNode,
+    ElementNode,
     type LexicalNode,
 } from "lexical";
 import {
@@ -34,12 +34,24 @@ import {
     ListItemNode,
 } from "@lexical/list";
 import { $createLinkNode, $isLinkNode } from "@lexical/link";
+import {
+    $createTableCellNode,
+    $createTableNode,
+    $createTableRowNode,
+    $isTableCellNode,
+    $isTableNode,
+    $isTableRowNode,
+    TableCellHeaderStates,
+    type TableCellNode,
+    type TableRowNode,
+} from "@lexical/table";
 
 import type {
     RichTextBlock,
     RichTextDocument,
     RichTextInline,
     RichTextListItem,
+    RichTextTableCell,
 } from "./rich-text-model";
 
 /** Read the editor's tree into the stored shape. Call inside `editor.read`. */
@@ -70,6 +82,21 @@ export function $writeDocument(document: RichTextDocument): void {
 }
 
 function blockOf(node: LexicalNode): RichTextBlock | null {
+    if ($isTableNode(node)) {
+        return {
+            type: "table",
+            rows: node
+                .getChildren()
+                .filter((row): row is TableRowNode => $isTableRowNode(row))
+                .map((row) =>
+                    row
+                        .getChildren()
+                        .filter((cell): cell is TableCellNode => $isTableCellNode(cell))
+                        .map(cellOf),
+                ),
+        };
+    }
+
     if ($isListNode(node)) {
         return {
             type: "list",
@@ -103,6 +130,35 @@ function blockOf(node: LexicalNode): RichTextBlock | null {
     }
 
     return null;
+}
+
+/**
+ * A cell stores inline runs, like a paragraph. Lexical keeps a paragraph inside
+ * each cell, so the paragraphs are joined with a line break — the most a cell
+ * may hold, since the server's allowlist stops at inline nodes.
+ */
+function cellOf(cell: TableCellNode): RichTextTableCell {
+    const inline: RichTextInline[] = [];
+
+    for (const child of cell.getChildren()) {
+        if (!(child instanceof ElementNode)) {
+            continue;
+        }
+
+        if (inline.length > 0) {
+            inline.push({ type: "linebreak" });
+        }
+
+        inline.push(...inlineOf(child));
+    }
+
+    const stored: RichTextTableCell = { children: inline };
+
+    if (cell.hasHeader()) {
+        stored.header = true;
+    }
+
+    return stored;
 }
 
 function inlineOf(parent: ElementNode, link?: string): RichTextInline[] {
@@ -165,6 +221,27 @@ function blockToNode(block: RichTextBlock): ElementNode | null {
             return list.append(
                 ...block.children.map((item) =>
                     $createListItemNode().append(...inlineToNodes(item.children)),
+                ),
+            );
+        }
+        case "table": {
+            const table = $createTableNode();
+
+            return table.append(
+                ...block.rows.map((row) =>
+                    $createTableRowNode().append(
+                        ...row.map((cell) =>
+                            $createTableCellNode(
+                                cell.header === true
+                                    ? TableCellHeaderStates.ROW
+                                    : TableCellHeaderStates.NO_STATUS,
+                            ).append(
+                                $createParagraphNode().append(
+                                    ...inlineToNodes(cell.children),
+                                ),
+                            ),
+                        ),
+                    ),
                 ),
             );
         }
