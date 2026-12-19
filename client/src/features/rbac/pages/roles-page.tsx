@@ -20,6 +20,7 @@ import {
     useDataTable,
     useDataTableUrlState,
 } from "@/hooks/use-data-table-page";
+import type { TableColumnFilterConfig } from "@/hooks/use-table-url-state";
 import { roleKeys } from "@/lib/query-keys";
 import {
     useDeleteRole,
@@ -28,6 +29,18 @@ import {
 } from "@/features/rbac/hooks/use-roles";
 
 const route = getRouteApi("/protected/roles");
+
+const COLUMN_FILTERS: TableColumnFilterConfig[] = [
+    {
+        columnId: "is_active",
+        searchKey: "is_active",
+        type: "string",
+        serialize: (v) =>
+            v === "true" ? true : v === "false" ? false : undefined,
+        deserialize: (v) =>
+            typeof v === "boolean" ? (v ? "true" : "false") : v,
+    },
+];
 
 export function RolesPage() {
     const queryClient = useQueryClient();
@@ -44,17 +57,7 @@ export function RolesPage() {
                 defaultSort: "display_name",
                 defaultOrder: "asc",
             },
-            columnFilters: [
-                {
-                    columnId: "is_active",
-                    searchKey: "is_active",
-                    type: "string",
-                    serialize: (v) =>
-                        v === "true" ? true : v === "false" ? false : undefined,
-                    deserialize: (v) =>
-                        typeof v === "boolean" ? (v ? "true" : "false") : v,
-                },
-            ],
+            columnFilters: COLUMN_FILTERS,
         },
     });
 

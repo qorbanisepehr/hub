@@ -17,6 +17,24 @@ export type NavigateFn = (opts: {
     replace?: boolean;
 }) => void;
 
+export type TableColumnFilterConfig =
+    | {
+          columnId: string;
+          searchKey: string;
+          type?: "string";
+          serialize?: (value: unknown) => unknown;
+          deserialize?: (value: unknown) => unknown;
+      }
+    | {
+          columnId: string;
+          searchKey: string;
+          type: "array";
+          serialize?: (value: unknown) => unknown;
+          deserialize?: (value: unknown) => unknown;
+      };
+
+const EMPTY_COLUMN_FILTERS: TableColumnFilterConfig[] = [];
+
 type UseTableUrlStateParams = {
     search: SearchRecord;
     navigate: NavigateFn;
@@ -37,22 +55,7 @@ type UseTableUrlStateParams = {
         key?: string;
         trim?: boolean;
     };
-    columnFilters?: Array<
-        | {
-              columnId: string;
-              searchKey: string;
-              type?: "string";
-              serialize?: (value: unknown) => unknown;
-              deserialize?: (value: unknown) => unknown;
-          }
-        | {
-              columnId: string;
-              searchKey: string;
-              type: "array";
-              serialize?: (value: unknown) => unknown;
-              deserialize?: (value: unknown) => unknown;
-          }
-    >;
+    columnFilters?: TableColumnFilterConfig[];
 };
 
 type UseTableUrlStateReturn = {
@@ -79,7 +82,7 @@ export function useTableUrlState(
         pagination: paginationCfg,
         sorting: sortingCfg,
         globalFilter: globalFilterCfg,
-        columnFilters: columnFiltersCfg = [],
+        columnFilters: columnFiltersCfg = EMPTY_COLUMN_FILTERS,
     } = params;
 
     const pageKey = paginationCfg?.pageKey ?? ("page" as string);

@@ -38,6 +38,7 @@ import {
     useDataTable,
     useDataTableUrlState,
 } from "@/hooks/use-data-table-page";
+import type { TableColumnFilterConfig } from "@/hooks/use-table-url-state";
 import { PERMISSIONS } from "@/lib/permissions";
 import { toPersianDate } from "@/lib/date-format";
 import { t } from "@/lib/i18n";
@@ -53,6 +54,23 @@ import {
 } from "@/lib/download";
 
 const route = getRouteApi("/protected/employees");
+
+const COLUMN_FILTERS: TableColumnFilterConfig[] = [
+    { columnId: "employment_status", searchKey: "status", type: "string" },
+    {
+        columnId: "employment_status_not",
+        searchKey: "status_not",
+        type: "string",
+    },
+    {
+        columnId: "employment_type",
+        searchKey: "employment_type",
+        type: "string",
+    },
+    { columnId: "gender", searchKey: "gender", type: "string" },
+    { columnId: "hire_date_from", searchKey: "hire_date_from", type: "string" },
+    { columnId: "hire_date_to", searchKey: "hire_date_to", type: "string" },
+];
 
 async function downloadEmployeeExportTemplate(format: ExportFormat) {
     // The template endpoint only serves the tabular formats; the dialog
@@ -84,38 +102,7 @@ export function EmployeesPage() {
         search: search as unknown as Record<string, unknown>,
         navigate,
         urlState: {
-            columnFilters: [
-                {
-                    columnId: "employment_status",
-                    searchKey: "status",
-                    type: "string",
-                },
-                {
-                    columnId: "employment_status_not",
-                    searchKey: "status_not",
-                    type: "string",
-                },
-                {
-                    columnId: "employment_type",
-                    searchKey: "employment_type",
-                    type: "string",
-                },
-                {
-                    columnId: "gender",
-                    searchKey: "gender",
-                    type: "string",
-                },
-                {
-                    columnId: "hire_date_from",
-                    searchKey: "hire_date_from",
-                    type: "string",
-                },
-                {
-                    columnId: "hire_date_to",
-                    searchKey: "hire_date_to",
-                    type: "string",
-                },
-            ],
+            columnFilters: COLUMN_FILTERS,
         },
     });
 

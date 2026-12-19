@@ -35,11 +35,53 @@ import {
     useDataTable,
     useDataTableUrlState,
 } from "@/hooks/use-data-table-page";
+import type { TableColumnFilterConfig } from "@/hooks/use-table-url-state";
 import { toPersianDate } from "@/lib/date-format";
 import { questionnaireKeys } from "@/lib/query-keys";
 import { t } from "@/lib/i18n";
 
 const route = getRouteApi("/protected/questionnaires");
+
+const COLUMN_FILTERS: TableColumnFilterConfig[] = [
+    { columnId: "status", searchKey: "status", type: "string" },
+    { columnId: "status_not", searchKey: "status_not", type: "string" },
+    { columnId: "gender", searchKey: "gender", type: "string" },
+    { columnId: "marital_status", searchKey: "marital_status", type: "string" },
+    {
+        columnId: "employment_type",
+        searchKey: "employment_type",
+        type: "string",
+    },
+    {
+        columnId: "currently_employed",
+        searchKey: "currently_employed",
+        type: "string",
+        serialize: (v) =>
+            v === "true" ? true : v === "false" ? false : undefined,
+        deserialize: (v) =>
+            typeof v === "boolean" ? (v ? "true" : "false") : v,
+    },
+    {
+        columnId: "mobile_verified",
+        searchKey: "mobile_verified",
+        type: "string",
+        serialize: (v) =>
+            v === "true" ? true : v === "false" ? false : undefined,
+        deserialize: (v) =>
+            typeof v === "boolean" ? (v ? "true" : "false") : v,
+    },
+    {
+        columnId: "email_verified",
+        searchKey: "email_verified",
+        type: "string",
+        serialize: (v) =>
+            v === "true" ? true : v === "false" ? false : undefined,
+        deserialize: (v) =>
+            typeof v === "boolean" ? (v ? "true" : "false") : v,
+    },
+    { columnId: "date_from", searchKey: "date_from", type: "string" },
+    { columnId: "date_to", searchKey: "date_to", type: "string" },
+];
 
 export function QuestionnairesBankPage() {
     const queryClient = useQueryClient();
@@ -52,70 +94,7 @@ export function QuestionnairesBankPage() {
         search: search as unknown as Record<string, unknown>,
         navigate,
         urlState: {
-            columnFilters: [
-                {
-                    columnId: "status",
-                    searchKey: "status",
-                    type: "string",
-                },
-                {
-                    columnId: "status_not",
-                    searchKey: "status_not",
-                    type: "string",
-                },
-                {
-                    columnId: "gender",
-                    searchKey: "gender",
-                    type: "string",
-                },
-                {
-                    columnId: "marital_status",
-                    searchKey: "marital_status",
-                    type: "string",
-                },
-                {
-                    columnId: "employment_type",
-                    searchKey: "employment_type",
-                    type: "string",
-                },
-                {
-                    columnId: "currently_employed",
-                    searchKey: "currently_employed",
-                    type: "string",
-                    serialize: (v) =>
-                        v === "true" ? true : v === "false" ? false : undefined,
-                    deserialize: (v) =>
-                        typeof v === "boolean" ? (v ? "true" : "false") : v,
-                },
-                {
-                    columnId: "mobile_verified",
-                    searchKey: "mobile_verified",
-                    type: "string",
-                    serialize: (v) =>
-                        v === "true" ? true : v === "false" ? false : undefined,
-                    deserialize: (v) =>
-                        typeof v === "boolean" ? (v ? "true" : "false") : v,
-                },
-                {
-                    columnId: "email_verified",
-                    searchKey: "email_verified",
-                    type: "string",
-                    serialize: (v) =>
-                        v === "true" ? true : v === "false" ? false : undefined,
-                    deserialize: (v) =>
-                        typeof v === "boolean" ? (v ? "true" : "false") : v,
-                },
-                {
-                    columnId: "date_from",
-                    searchKey: "date_from",
-                    type: "string",
-                },
-                {
-                    columnId: "date_to",
-                    searchKey: "date_to",
-                    type: "string",
-                },
-            ],
+            columnFilters: COLUMN_FILTERS,
         },
     });
 
