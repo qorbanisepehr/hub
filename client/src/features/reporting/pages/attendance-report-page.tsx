@@ -26,6 +26,7 @@ import {
     useDataTable,
     useDataTableUrlState,
 } from "@/hooks/use-data-table-page";
+import type { TableColumnFilterConfig } from "@/hooks/use-table-url-state";
 import { reportingKeys } from "@/lib/query-keys";
 import { attendanceColumns } from "../attendance-columns";
 import { toPersianDate, toPersianTime } from "@/lib/date-format";
@@ -33,6 +34,11 @@ import { useAttendanceReport } from "../hooks";
 import type { AttendanceListParams } from "../types";
 
 const route = getRouteApi("/protected/reports/attendance");
+
+const COLUMN_FILTERS: TableColumnFilterConfig[] = [
+    { columnId: "date_from", searchKey: "date_from", type: "string" },
+    { columnId: "date_to", searchKey: "date_to", type: "string" },
+];
 
 const FRESHNESS_LABELS: Record<string, string> = {
     live: t("reporting.freshness.live"),
@@ -77,10 +83,7 @@ export function AttendanceReportPage() {
         search: search as unknown as Record<string, unknown>,
         navigate,
         urlState: {
-            columnFilters: [
-                { columnId: "date_from", searchKey: "date_from", type: "string" },
-                { columnId: "date_to", searchKey: "date_to", type: "string" },
-            ],
+            columnFilters: COLUMN_FILTERS,
         },
     });
 

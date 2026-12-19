@@ -23,6 +23,7 @@ import {
     useDataTable,
     useDataTableUrlState,
 } from "@/hooks/use-data-table-page";
+import type { TableColumnFilterConfig } from "@/hooks/use-table-url-state";
 import { PERMISSIONS } from "@/lib/permissions";
 import { getUserDisplayName } from "@/lib/user-display";
 import { userKeys } from "@/lib/query-keys";
@@ -31,6 +32,19 @@ import { useUsers } from "@/features/rbac/hooks/use-users";
 import type { UserListParams } from "@/features/rbac/api";
 
 const route = getRouteApi("/protected/users");
+
+const COLUMN_FILTERS: TableColumnFilterConfig[] = [
+    { columnId: "roles", searchKey: "role", type: "string" },
+    {
+        columnId: "is_active",
+        searchKey: "is_active",
+        type: "string",
+        serialize: (v) =>
+            v === "true" ? true : v === "false" ? false : undefined,
+        deserialize: (v) =>
+            typeof v === "boolean" ? (v ? "true" : "false") : v,
+    },
+];
 
 export function UsersPage() {
     const queryClient = useQueryClient();
@@ -47,22 +61,7 @@ export function UsersPage() {
                 defaultSort: "name",
                 defaultOrder: "asc",
             },
-            columnFilters: [
-                {
-                    columnId: "roles",
-                    searchKey: "role",
-                    type: "string",
-                },
-                {
-                    columnId: "is_active",
-                    searchKey: "is_active",
-                    type: "string",
-                    serialize: (v) =>
-                        v === "true" ? true : v === "false" ? false : undefined,
-                    deserialize: (v) =>
-                        typeof v === "boolean" ? (v ? "true" : "false") : v,
-                },
-            ],
+            columnFilters: COLUMN_FILTERS,
         },
     });
 

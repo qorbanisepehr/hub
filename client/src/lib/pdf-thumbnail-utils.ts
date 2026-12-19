@@ -20,7 +20,14 @@ function loadPdfjs(): Promise<PdfjsModule> {
     })());
 }
 
-export async function renderPdfThumbnailUrl({
+const MAX_CACHE_ENTRIES = 64;
+
+// Rendered pages are shared across every thumbnail/list/lightbox consumer:
+// the key is source + page + render width, so concurrent requests coalesce
+// onto one in-flight promise and later mounts reuse its data URL.
+const thumbnailCache = new Map<string, Promise<string | null>>();
+
+async function renderPdfThumbnailPage({
     pageIndex,
     url,
     width,
@@ -68,4 +75,47 @@ export async function renderPdfThumbnailUrl({
 
         return null;
     }
+}
+
+export function renderPdfThumbnailUrl({
+    pageIndex,
+    url,
+    width,
+    version,
+}: {
+    pageIndex: number;
+    url: string;
+    width: number;
+    version?: string;
+}): Promise<string | null> {
+    const cacheKey = `${url}|${pageIndex}|${width}|${version ?? ""}`;
+    const cached = thumbnailCache.get(cacheKey);
+    if (cached) {
+        thumbnailCache.delete(cacheKey);
+        thumbnailCache.set(cacheKey, cached);
+        return cached;
+    }
+
+    let renderPromise: Promise<string | null>;
+    renderPromise = renderPdfThumbnailPage({ pageIndex, url, width }).then(
+        (result) => {
+            // Never keep a failed render: the next mount should retry.
+            if (
+                result === null &&
+                thumbnailCache.get(cacheKey) === renderPromise
+            ) {
+                thumbnailCache.delete(cacheKey);
+            }
+            return result;
+        },
+    );
+    thumbnailCache.set(cacheKey, renderPromise);
+
+    while (thumbnailCache.size > MAX_CACHE_ENTRIES) {
+        const oldestKey = thumbnailCache.keys().next().value;
+        if (oldestKey === undefined) break;
+        thumbnailCache.delete(oldestKey);
+    }
+
+    return renderPromise;
 }

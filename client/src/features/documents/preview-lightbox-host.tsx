@@ -1,4 +1,4 @@
-import { Suspense, lazy, useEffect, useState } from "react";
+import { Suspense, lazy, useEffect } from "react";
 import { useSelector } from "@tanstack/react-store";
 import { useRouterState } from "@tanstack/react-router";
 
@@ -33,13 +33,7 @@ export function PreviewLightboxHost() {
     const items = useSelector(previewStore, (state) => state.items);
     const index = useSelector(previewStore, (state) => state.index);
 
-    const [hasOpened, setHasOpened] = useState(false);
-
-    useEffect(() => {
-        if (open && index !== null) {
-            setHasOpened(true);
-        }
-    }, [open, index]);
+    const hasOpened = useSelector(previewStore, (state) => state.hasOpened);
 
     const locationHref = useRouterState({
         select: (state) => state.location.href,
