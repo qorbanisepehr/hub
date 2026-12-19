@@ -18,9 +18,12 @@ return new class extends Migration
      * session — so `date UNIQUE` was the wrong constraint.
      *
      * Ownership is columnar and explicit: `origin`/`provenance`/`imported_at`
-     * plus the registry columns are source-owned, `title`/`minutes`/`attendees`
-     * are human-owned, and `source_locked_at` is set by the model on the first
-     * human edit so a later re-import can never revert it.
+     * plus the registry columns are source-owned, `title`/`minutes`/
+     * `minutes_rich`/`attendees` are human-owned, and `source_locked_at` is set
+     * by the model on the first human edit so a later re-import can never revert
+     * it. `minutes` is the projection of `minutes_rich` (ADR-013): the editor
+     * writes the tree and the server derives the text, so the two columns are
+     * one fact with one writer.
      *
      * A مصوبه's registry number is deliberately not a column here (vault idea
      * 567): it lives where the scan does — on the meeting's document-usage
@@ -42,6 +45,7 @@ return new class extends Migration
             $table->unsignedSmallInteger('sequence')->default(1);
             $table->string('title')->nullable();
             $table->text('minutes')->nullable();
+            $table->jsonb('minutes_rich')->nullable();
             $table->jsonb('agenda')->nullable();
             $table->jsonb('attendees')->nullable();
             $table->jsonb('summary')->nullable();

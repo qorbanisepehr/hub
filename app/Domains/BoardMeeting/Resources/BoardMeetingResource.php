@@ -58,6 +58,7 @@ class BoardMeetingResource extends JsonResource
 
         if ($detail) {
             $payload['minutes'] = $this->resource->minutes;
+            $payload['minutes_rich'] = $this->resource->minutes_rich;
             $payload['agenda'] = array_map(
                 fn (AgendaItem $item) => $item->toArray(),
                 $this->resource->agenda,

@@ -3,6 +3,7 @@
 namespace App\Domains\BoardMeeting\Requests;
 
 use App\Domains\BoardMeeting\Enums\AttendeeRole;
+use App\Support\Text\RichTextDocument;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -34,6 +35,7 @@ class UpdateBoardMeetingRequest extends FormRequest
         return [
             'title' => ['sometimes', 'nullable', 'string', 'max:255'],
             'minutes' => ['sometimes', 'nullable', 'string'],
+            'minutes_rich' => ['sometimes', 'nullable', 'array', new RichTextDocument],
             'attendees' => ['sometimes', 'nullable', 'array', 'max:200'],
             'attendees.*.name' => ['required_with:attendees', 'string', 'max:255'],
             'attendees.*.role' => ['required_with:attendees', Rule::enum(AttendeeRole::class)],
