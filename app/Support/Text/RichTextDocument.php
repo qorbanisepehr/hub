@@ -162,12 +162,14 @@ final class RichTextDocument implements ValidationRule
         }
 
         $lines = [];
+        $columns = null;
 
         foreach ($rows as $row) {
             if (! is_array($row) || ! array_is_list($row)) {
                 throw new InvalidArgumentException('a row holds cells');
             }
 
+            $columns ??= count($row);
             $cells = [];
 
             foreach ($row as $cell) {
@@ -187,6 +189,20 @@ final class RichTextDocument implements ValidationRule
             }
 
             $lines[] = implode(' | ', $cells);
+        }
+
+        $widths = $node['widths'] ?? null;
+
+        if ($widths !== null) {
+            if (! is_array($widths) || ! array_is_list($widths) || count($widths) !== $columns) {
+                throw new InvalidArgumentException('a table width list matches its columns');
+            }
+
+            foreach ($widths as $width) {
+                if (! is_int($width) || $width < 20 || $width > 5000) {
+                    throw new InvalidArgumentException('a column width is a pixel count in range');
+                }
+            }
         }
 
         return implode("\n", $lines);
@@ -210,6 +226,18 @@ final class RichTextDocument implements ValidationRule
 
         if ($alt !== null && ! is_string($alt)) {
             throw new InvalidArgumentException('an image alt is text');
+        }
+
+        $width = $node['width'] ?? null;
+
+        if ($width !== null && (! is_int($width) || $width < 10 || $width > 100)) {
+            throw new InvalidArgumentException('an image width is a percentage in range');
+        }
+
+        $align = $node['align'] ?? null;
+
+        if ($align !== null && ! in_array($align, ['start', 'center', 'end'], true)) {
+            throw new InvalidArgumentException('an image alignment is start, center or end');
         }
 
         return $alt ?? '[تصویر]';

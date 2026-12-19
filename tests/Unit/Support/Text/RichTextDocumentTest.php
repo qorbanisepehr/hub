@@ -146,3 +146,42 @@ it('refuses a table nested in a cell and a non-boolean header', function () {
         ['type' => 'table', 'rows' => [[['header' => 'yes', 'children' => []]]]],
     ])))->toThrow(InvalidArgumentException::class);
 });
+
+it('accepts column widths that match the table columns', function () {
+    $cell = fn (string $value): array => [
+        'children' => [['type' => 'text', 'value' => $value]],
+    ];
+
+    expect(RichTextDocument::project(richMinutesDocument([
+        ['type' => 'table', 'widths' => [200, 400], 'rows' => [
+            [$cell('نام'), $cell('نقش')],
+        ]],
+    ])))->toBe('نام | نقش');
+});
+
+it('refuses column widths that do not fit the table', function () {
+    $row = [
+        ['children' => [['type' => 'text', 'value' => 'a']]],
+        ['children' => [['type' => 'text', 'value' => 'b']]],
+    ];
+
+    foreach ([[100], [10, 100], [100, 6000], ['100', 200]] as $widths) {
+        expect(fn () => RichTextDocument::project(richMinutesDocument([
+            ['type' => 'table', 'widths' => $widths, 'rows' => [$row, $row]],
+        ])))->toThrow(InvalidArgumentException::class);
+    }
+});
+
+it('accepts an image width and alignment and refuses values outside the allowlist', function () {
+    $image = fn (array $extra): array => [
+        ['type' => 'image', 'document_id' => 12, 'alt' => 'تصویر', ...$extra],
+    ];
+
+    expect(RichTextDocument::project(richMinutesDocument($image(['width' => 50, 'align' => 'center']))))
+        ->toBe('تصویر');
+
+    foreach ([['width' => 5], ['width' => 120], ['width' => '50'], ['align' => 'right']] as $extra) {
+        expect(fn () => RichTextDocument::project(richMinutesDocument($image($extra))))
+            ->toThrow(InvalidArgumentException::class);
+    }
+});
