@@ -162,6 +162,7 @@ export function MeetingCreateDialog({
         <ResponsiveDialog
             open={open}
             onOpenChange={onOpenChange}
+            size="2xl"
             title={t("boardMeetings.create.title")}
             description={t("boardMeetings.create.description")}
             footer={

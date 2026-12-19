@@ -20,10 +20,13 @@ import {
 import {
     $createHeadingNode,
     $createQuoteNode,
+    $isHeadingNode,
+    $isQuoteNode,
     HeadingNode,
     QuoteNode,
 } from "@lexical/rich-text";
 import {
+    $isListNode,
     INSERT_ORDERED_LIST_COMMAND,
     INSERT_UNORDERED_LIST_COMMAND,
     ListItemNode,
@@ -66,6 +69,19 @@ import { $createImageNode, ImageNode } from "./rich-text-image-node";
 import type { RichTextDocument, RichTextImageMap } from "./rich-text-model";
 
 const EMPTY_IMAGES: RichTextImageMap = {};
+
+const IDLE_TOOLBAR = {
+    bold: false,
+    italic: false,
+    underline: false,
+    h1: false,
+    h2: false,
+    quote: false,
+    bulletList: false,
+    orderedList: false,
+};
+
+type ToolbarState = typeof IDLE_TOOLBAR;
 
 const theme = {
     paragraph: "mb-2 last:mb-0",
@@ -243,6 +259,42 @@ function EditorToolbar() {
     const [linking, setLinking] = useState(false);
     const [linkUrl, setLinkUrl] = useState("");
     const [inserting, setInserting] = useState(false);
+    const [active, setActive] = useState<ToolbarState>(IDLE_TOOLBAR);
+
+    useEffect(
+        () =>
+            editor.registerUpdateListener(({ editorState }) => {
+                editorState.read(() => {
+                    const selection = $getSelection();
+
+                    if (!$isRangeSelection(selection)) {
+                        return;
+                    }
+
+                    const top = selection.anchor.getNode().getTopLevelElement();
+                    const next: ToolbarState = {
+                        bold: selection.hasFormat("bold"),
+                        italic: selection.hasFormat("italic"),
+                        underline: selection.hasFormat("underline"),
+                        h1: $isHeadingNode(top) && top.getTag() === "h1",
+                        h2: $isHeadingNode(top) && top.getTag() === "h2",
+                        quote: $isQuoteNode(top),
+                        bulletList: $isListNode(top) && top.getListType() === "bullet",
+                        orderedList:
+                            $isListNode(top) && top.getListType() === "number",
+                    };
+
+                    setActive((previous) =>
+                        (Object.keys(next) as (keyof ToolbarState)[]).every(
+                            (key) => previous[key] === next[key],
+                        )
+                            ? previous
+                            : next,
+                    );
+                });
+            }),
+        [editor],
+    );
 
     function setBlock(create: () => ElementNode) {
         editor.update(() => {
@@ -256,7 +308,17 @@ function EditorToolbar() {
 
     function insertImage(documentId: number, alt: string) {
         editor.update(() => {
-            $insertNodeToNearestRoot($createImageNode(documentId, alt));
+            const image = $createImageNode(documentId, alt);
+            const selection = $getSelection();
+
+            // A freshly opened dialog has no caret yet; append rather than
+            // drop the click silently.
+            if ($isRangeSelection(selection)) {
+                $insertNodeToNearestRoot(image);
+            } else {
+                $getRoot().append(image);
+                $getRoot().selectEnd();
+            }
         });
         setInserting(false);
     }
@@ -277,6 +339,7 @@ function EditorToolbar() {
             <Tool
                 label={t("boardMeetings.richText.bold")}
                 icon={<IconBold />}
+                active={active.bold}
                 onClick={() =>
                     editor.dispatchCommand(FORMAT_TEXT_COMMAND, "bold")
                 }
@@ -284,6 +347,7 @@ function EditorToolbar() {
             <Tool
                 label={t("boardMeetings.richText.italic")}
                 icon={<IconItalic />}
+                active={active.italic}
                 onClick={() =>
                     editor.dispatchCommand(FORMAT_TEXT_COMMAND, "italic")
                 }
@@ -291,6 +355,7 @@ function EditorToolbar() {
             <Tool
                 label={t("boardMeetings.richText.underline")}
                 icon={<IconUnderline />}
+                active={active.underline}
                 onClick={() =>
                     editor.dispatchCommand(FORMAT_TEXT_COMMAND, "underline")
                 }
@@ -299,22 +364,26 @@ function EditorToolbar() {
             <Tool
                 label={t("boardMeetings.richText.heading1")}
                 icon={<IconH1 />}
+                active={active.h1}
                 onClick={() => setBlock(() => $createHeadingNode("h1"))}
             />
             <Tool
                 label={t("boardMeetings.richText.heading2")}
                 icon={<IconH2 />}
+                active={active.h2}
                 onClick={() => setBlock(() => $createHeadingNode("h2"))}
             />
             <Tool
                 label={t("boardMeetings.richText.quote")}
                 icon={<IconBlockquote />}
+                active={active.quote}
                 onClick={() => setBlock(() => $createQuoteNode())}
             />
             <Separator />
             <Tool
                 label={t("boardMeetings.richText.bulletList")}
                 icon={<IconList />}
+                active={active.bulletList}
                 onClick={() =>
                     editor.dispatchCommand(INSERT_UNORDERED_LIST_COMMAND, undefined)
                 }
@@ -322,6 +391,7 @@ function EditorToolbar() {
             <Tool
                 label={t("boardMeetings.richText.orderedList")}
                 icon={<IconListNumbers />}
+                active={active.orderedList}
                 onClick={() =>
                     editor.dispatchCommand(INSERT_ORDERED_LIST_COMMAND, undefined)
                 }
@@ -340,12 +410,14 @@ function EditorToolbar() {
             <Tool
                 label={t("boardMeetings.richText.image")}
                 icon={<IconPhoto />}
+                expanded={inserting}
                 onClick={() => setInserting((open) => !open)}
             />
             <Separator />
             <Tool
                 label={t("boardMeetings.richText.link")}
                 icon={<IconLink />}
+                expanded={linking}
                 onClick={() => setLinking((open) => !open)}
             />
             <Tool
@@ -401,7 +473,14 @@ function EditorToolbar() {
                                 size="sm"
                                 onClick={() => insertImage(Number(id), image.name)}
                             >
-                                {image.name}
+                                <img
+                                    src={image.url}
+                                    alt=""
+                                    className="size-5 rounded-sm object-cover"
+                                />
+                                <span className="max-w-40 truncate">
+                                    {image.name}
+                                </span>
                             </Button>
                         ))
                     )}
@@ -414,10 +493,16 @@ function EditorToolbar() {
 function Tool({
     label,
     icon,
+    active,
+    expanded,
     onClick,
 }: {
     label: string;
     icon: ReactNode;
+    /** Formatting the caret currently has — a pressed toggle. */
+    active?: boolean;
+    /** Panel this button opens or closes, when it is a toggle. */
+    expanded?: boolean;
     onClick: () => void;
 }) {
     return (
@@ -427,8 +512,17 @@ function Tool({
             size="icon"
             aria-label={label}
             title={label}
+            aria-pressed={active}
+            aria-expanded={expanded}
             onClick={onClick}
-            className="text-muted-foreground hover:text-foreground size-7 [&_svg]:size-4"
+            // Clicking a toolbar button must not take focus from the editor,
+            // or the selection the command applies to is gone.
+            onMouseDown={(event) => event.preventDefault()}
+            className={cn(
+                "text-muted-foreground hover:text-foreground size-7 [&_svg]:size-4",
+                (active === true || expanded === true) &&
+                    "bg-accent text-foreground",
+            )}
         >
             {icon}
         </Button>

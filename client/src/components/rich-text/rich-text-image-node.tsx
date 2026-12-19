@@ -1,4 +1,7 @@
+import { useLexicalComposerContext } from "@lexical/react/LexicalComposerContext";
+import { IconX } from "@tabler/icons-react";
 import {
+    $getNodeByKey,
     DecoratorNode,
     type LexicalNode,
     type NodeKey,
@@ -7,6 +10,7 @@ import {
 } from "lexical";
 import { useContext, type ReactNode } from "react";
 
+import { t } from "@/lib/i18n";
 import { RichTextImagesContext, RichTextImageValue } from "./rich-text-image";
 
 type SerializedImageNode = Spread<
@@ -74,20 +78,47 @@ export class ImageNode extends DecoratorNode<ReactNode> {
     }
 
     decorate(): ReactNode {
-        return <ImageDecorator documentId={this.__documentId} alt={this.__alt} />;
+        return (
+            <ImageDecorator
+                nodeKey={this.getKey()}
+                documentId={this.__documentId}
+                alt={this.__alt}
+            />
+        );
     }
 }
 
 function ImageDecorator({
+    nodeKey,
     documentId,
     alt,
 }: {
+    nodeKey: string;
     documentId: number;
     alt?: string;
 }) {
     const images = useContext(RichTextImagesContext);
+    const [editor] = useLexicalComposerContext();
+    const removeLabel = t("boardMeetings.richText.removeImage");
 
-    return <RichTextImageValue documentId={documentId} alt={alt} images={images} />;
+    return (
+        <span className="relative inline-block max-w-full">
+            <RichTextImageValue documentId={documentId} alt={alt} images={images} />
+            <button
+                type="button"
+                aria-label={removeLabel}
+                title={removeLabel}
+                onClick={() =>
+                    editor.update(() => {
+                        $getNodeByKey(nodeKey)?.remove();
+                    })
+                }
+                className="bg-background/90 text-muted-foreground hover:text-foreground focus-visible:ring-ring absolute end-1 top-1 rounded border p-1 shadow-xs focus-visible:ring-2"
+            >
+                <IconX className="size-3.5" />
+            </button>
+        </span>
+    );
 }
 
 export function $createImageNode(documentId: number, alt?: string): ImageNode {

@@ -56,6 +56,45 @@ export interface RichTextImage {
 /** Document id → serving URL. A missing id renders the stored placeholder. */
 export type RichTextImageMap = Record<number, RichTextImage>;
 
+/** Visible characters of a stored tree, for the counter before the first edit. */
+export function richTextCharCount(document: RichTextDocument): number {
+    let count = 0;
+
+    const inline = (runs: RichTextInline[]) => {
+        for (const run of runs) {
+            if (run.type === "text") {
+                count += run.value.length;
+            }
+        }
+    };
+
+    for (const block of document.root) {
+        switch (block.type) {
+            case "paragraph":
+            case "quote":
+            case "heading":
+                inline(block.children);
+                break;
+            case "list":
+                for (const item of block.children) {
+                    inline(item.children);
+                }
+                break;
+            case "table":
+                for (const row of block.rows) {
+                    for (const cell of row) {
+                        inline(cell.children);
+                    }
+                }
+                break;
+            case "image":
+                break;
+        }
+    }
+
+    return count;
+}
+
 export function isRichTextDocumentEmpty(
     document: RichTextDocument | null | undefined,
 ): boolean {

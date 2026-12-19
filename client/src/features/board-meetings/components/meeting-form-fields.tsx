@@ -22,9 +22,10 @@ import {
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { RichTextEditor } from "@/components/rich-text/rich-text-editor";
-import type {
-    RichTextDocument,
-    RichTextImageMap,
+import {
+    richTextCharCount,
+    type RichTextDocument,
+    type RichTextImageMap,
 } from "@/components/rich-text/rich-text-model";
 import { usePermission } from "@/features/auth/components/permission-guard";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
@@ -110,7 +111,10 @@ export function MeetingFormFields({
 }) {
     // The counter is the editor's own measure of visible characters; it is
     // presentation, so it stays here rather than travelling to the dialog.
-    const [minutesChars, setMinutesChars] = useState(0);
+    // Seeded from the document so a freshly opened dialog does not say 0.
+    const [minutesChars, setMinutesChars] = useState(() =>
+        richTextCharCount(minutesSeed),
+    );
 
     // Tagging is its own permission, separate from editing the meeting: the
     // taxonomy is shared across every domain, so who may extend it is not

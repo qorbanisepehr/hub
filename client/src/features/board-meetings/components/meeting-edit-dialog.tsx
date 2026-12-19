@@ -80,8 +80,8 @@ export function MeetingEditDialog({
 
     const [draftTitle, setDraftTitle] = useState(title ?? "");
     // Which tree the editor opens with, and what it holds now. The baseline is
-    // the first serialization the editor reports, so "did the content change?"
-    // compares the same shape the save compares — a formatting-only edit counts.
+    // the seed the dialog opened with, so "did the content change?" compares
+    // the same shape the save sends — a formatting-only edit counts.
     const [minutesSeed, setMinutesSeed] = useState<RichTextDocument>(() =>
         minutesRich ?? richTextFromPlain(minutes),
     );
@@ -125,10 +125,15 @@ export function MeetingEditDialog({
     // second open does not show the previous attempt.
     useEffect(() => {
         if (open) {
+            const seed = minutesRich ?? richTextFromPlain(minutes);
+
             setDraftTitle(title ?? "");
-            setMinutesSeed(minutesRich ?? richTextFromPlain(minutes));
+            setMinutesSeed(seed);
             setDraftMinutes(null);
-            minutesBaseline.current = null;
+            // The seed is what the save compares against: the editor does not
+            // report its initial tree, so waiting for a first onChange would
+            // make the first edit match itself and never save.
+            minutesBaseline.current = JSON.stringify(seed);
             setDraftAttendees(attendees.map((row) => ({ ...row })));
             setDraftTags(tags.map((tag) => tag.slug));
         }
@@ -215,6 +220,7 @@ export function MeetingEditDialog({
         <ResponsiveDialog
             open={open}
             onOpenChange={onOpenChange}
+            size="2xl"
             title={t("boardMeetings.edit.title")}
             description={t("boardMeetings.edit.description")}
             footer={
@@ -243,10 +249,7 @@ export function MeetingEditDialog({
                 title={draftTitle}
                 onTitleChange={setDraftTitle}
                 minutesSeed={minutesSeed}
-                onMinutesChange={(document) => {
-                    minutesBaseline.current ??= JSON.stringify(document);
-                    setDraftMinutes(document);
-                }}
+                onMinutesChange={setDraftMinutes}
                 attendees={draftAttendees}
                 onAttendeesChange={setDraftAttendees}
                 tags={draftTags}

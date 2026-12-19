@@ -58,6 +58,7 @@ import {
 } from "../hooks";
 import type {
     BoardMeetingDetailResponse,
+    MeetingDocumentDto,
     MeetingSummaryFieldName,
 } from "../types";
 import { toPersianDigits } from "@/lib/jalali";
@@ -134,11 +135,14 @@ export function BoardMeetingDetailPage() {
 
     // An image block in the minutes points at one of these documents by id;
     // its serving URL is the usage's own, so the Document route authorizes it.
+    // Only image attachments are offered — a PDF in an <img> can only break.
     const images: RichTextImageMap = Object.fromEntries(
-        (documentsData?.data ?? []).map((usage) => [
-            usage.document_id,
-            { url: usage.url, name: usage.structure_name },
-        ]),
+        (documentsData?.data ?? [])
+            .filter((usage) => usage.mime_type.startsWith("image/"))
+            .map((usage) => [
+                usage.document_id,
+                { url: usage.url, name: meetingImageLabel(usage) },
+            ]),
     );
 
     const generate = useGenerateMeetingSummary(meetingId);
@@ -514,6 +518,17 @@ export function BoardMeetingDetailPage() {
 }
 
 /** Import provenance, collapsed: which source produced this row, and when. */
+function meetingImageLabel(usage: MeetingDocumentDto): string {
+    const number =
+        typeof usage.metadata?.registry_number === "string"
+            ? usage.metadata.registry_number
+            : null;
+    const title =
+        typeof usage.metadata?.title === "string" ? usage.metadata.title : null;
+
+    return [number, title ?? usage.structure_name].filter(Boolean).join(" — ");
+}
+
 function MeetingProvenance({
     meeting,
 }: {
