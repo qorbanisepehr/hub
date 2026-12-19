@@ -1,5 +1,6 @@
 <?php
 
+use App\Domains\Settings\Repositories\SettingsRepositoryInterface;
 use App\Domains\Settings\Services\SettingsService;
 use App\Domains\Settings\Support\Branding;
 use Illuminate\Http\UploadedFile;
@@ -516,4 +517,9 @@ describe('branding endpoints', function () {
             $this->get('/api/settings/branding/og_image')->assertStatus(404);
         });
     });
+});
+
+it('refuses a settings key that could escape the storage directory', function () {
+    expect(fn () => app(SettingsRepositoryInterface::class)->get('../outside'))
+        ->toThrow(InvalidArgumentException::class);
 });

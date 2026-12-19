@@ -71,6 +71,10 @@ class FileSettingsRepository implements SettingsRepositoryInterface
 
     private function path(string $key): string
     {
+        if (preg_match('/^[A-Za-z0-9_-]+$/', $key) !== 1) {
+            throw new \InvalidArgumentException("Invalid settings key [{$key}].");
+        }
+
         $directory = rtrim((string) config('settings.storage_path'), DIRECTORY_SEPARATOR);
 
         return $directory.DIRECTORY_SEPARATOR.$key.'.json';
