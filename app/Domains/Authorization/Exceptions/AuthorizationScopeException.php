@@ -25,6 +25,13 @@ final class AuthorizationScopeException extends RuntimeException
         );
     }
 
+    public static function forOperatorValue(string $operator): self
+    {
+        return new self(
+            "Authorization operator [{$operator}] requires an array value to translate to a query scope.",
+        );
+    }
+
     public static function forUnknownResource(): self
     {
         return new self('The query model is not registered as an authorization resource type.');

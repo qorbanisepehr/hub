@@ -263,6 +263,28 @@ describe('Query translator', function () {
         expect(fn () => $this->translator->apply($query, $this->user, 'user', $node, null))
             ->toThrow(AuthorizationScopeException::class);
     });
+
+    it('throws when in receives a non-array value', function () {
+        $query = Employee::query();
+        $node = ['all' => [
+            ['attribute' => 'employee.id', 'operator' => 'in', 'value_source' => 'literal', 'value' => 1],
+        ]];
+
+        expect(fn () => $this->translator->apply($query, $this->user, 'employee', $node, null))
+            ->toThrow(AuthorizationScopeException::class);
+    });
+
+    it('escapes like wildcards in a contains value', function () {
+        $query = Employee::query();
+        $node = ['all' => [
+            ['attribute' => 'employee.employment_status', 'operator' => 'contains', 'value_source' => 'literal', 'value' => '50%_off'],
+        ]];
+
+        $this->translator->apply($query, $this->user, 'employee', $node, null);
+
+        expect($query->toSql())->toContain("escape '\\'");
+        expect($query->getBindings())->toContain('%50\\%\\_off%');
+    });
 });
 
 describe('scope()', function () {
