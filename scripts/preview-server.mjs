@@ -25,7 +25,7 @@ const entryJs = `/build/${entry.file}`;
 const entryCss = entry.css?.map((file) => `/build/${file}`) ?? [];
 
 const BRAND = {
-    name: "HR Hub",
+    name: "Hub",
     sub_name: "سیستم یکپارچهٔ داده‌های سازمانی",
     logo_url: null,
     logotype_url: null,
@@ -61,7 +61,7 @@ function indexHtml(theme) {
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
-        <title>HR Hub — پیش‌نمایش هوم‌پیج</title>
+        <title>Hub — پیش‌نمایش هوم‌پیج</title>
         ${prelude}
         ${entryCss.map((href) => `<link rel="stylesheet" href="${href}">`).join("\n        ")}
         <script>
