@@ -18,6 +18,7 @@ import {
     useDataTable,
     useDataTableUrlState,
 } from "@/hooks/use-data-table-page";
+import type { TableColumnFilterConfig } from "@/hooks/use-table-url-state";
 import { reportingKeys } from "@/lib/query-keys";
 import {
     ALL_SOURCES,
@@ -36,6 +37,17 @@ import type {
 } from "../types";
 
 const route = getRouteApi("/protected/reports/unified-inbox");
+
+const COLUMN_FILTERS: TableColumnFilterConfig[] = [
+    { columnId: "source", searchKey: "source", type: "string" },
+    { columnId: "source_not", searchKey: "source_not", type: "string" },
+    { columnId: "type", searchKey: "type", type: "string" },
+    { columnId: "type_not", searchKey: "type_not", type: "string" },
+    { columnId: "status", searchKey: "status", type: "string" },
+    { columnId: "status_not", searchKey: "status_not", type: "string" },
+    { columnId: "date_from", searchKey: "date_from", type: "string" },
+    { columnId: "date_to", searchKey: "date_to", type: "string" },
+];
 
 const STATUS_OPTIONS = Object.entries(STATUS_CONFIG).map(([value, config]) => ({
     value,
@@ -79,16 +91,7 @@ export function UnifiedInboxPage() {
         search: search as unknown as Record<string, unknown>,
         navigate,
         urlState: {
-            columnFilters: [
-                { columnId: "source", searchKey: "source", type: "string" },
-                { columnId: "source_not", searchKey: "source_not", type: "string" },
-                { columnId: "type", searchKey: "type", type: "string" },
-                { columnId: "type_not", searchKey: "type_not", type: "string" },
-                { columnId: "status", searchKey: "status", type: "string" },
-                { columnId: "status_not", searchKey: "status_not", type: "string" },
-                { columnId: "date_from", searchKey: "date_from", type: "string" },
-                { columnId: "date_to", searchKey: "date_to", type: "string" },
-            ],
+            columnFilters: COLUMN_FILTERS,
         },
     });
 

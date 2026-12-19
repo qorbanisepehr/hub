@@ -1,10 +1,12 @@
-import { useCallback, useMemo } from "react";
+import { useCallback, useMemo, useState } from "react";
+import { useStore } from "@tanstack/react-form";
 
 import { StepperContent } from "@/components/reui/stepper";
 import {
     useWizardState,
     useWizardSubmit,
     SectionedProfileWizard,
+    SubmitValidationWatcher,
 } from "@/components/wizards";
 import { saveCvSection, submitCv } from "@/features/cv/api";
 import { t } from "@/lib/i18n";
@@ -213,13 +215,15 @@ export function CvWizard({ cv }: CvWizardProps) {
         [submitOptions],
     );
 
-    const validation = validateSubmit(form.state.values);
+    const [validationSuccess, setValidationSuccess] = useState(
+        () => validateSubmit(form.state.values).success,
+    );
 
+    const email = useStore(form.store, (state) => state.values.email);
     const { documents, isLoading: documentsLoading } = useCvDocuments(cv.uuid);
 
     // Email stays optional on a CV; when filled it must be OTP-verified.
-    const emailIsSettled =
-        !cv.email || cv.email_verified || form.state.values.email === "";
+    const emailIsSettled = !cv.email || cv.email_verified || email === "";
 
     const { submitErrors, submitMutation, handleSubmit, handleValidateClick } =
         useWizardSubmit({
@@ -263,7 +267,7 @@ export function CvWizard({ cv }: CvWizardProps) {
 
     const canSubmit =
         optionsReady &&
-        validation.success &&
+        validationSuccess &&
         cv.mobile_verified &&
         emailIsSettled &&
         (cv.status === "draft" || cv.status === "rejected");
@@ -310,13 +314,18 @@ export function CvWizard({ cv }: CvWizardProps) {
                         t("cv.wizard.mobileUnverifiedNote")}
                     {cv.email &&
                         !cv.email_verified &&
-                        form.state.values.email !== "" &&
+                        email !== "" &&
                         t("cv.wizard.emailUnverifiedNote")}
-                    {!validation.success &&
+                    {!validationSuccess &&
                         t("cv.wizard.requiredIncomplete")}
                 </p>
             }
         >
+            <SubmitValidationWatcher
+                form={form}
+                validateSubmit={validateSubmit}
+                onValidityChange={setValidationSuccess}
+            />
             <StepperContent index={0}>
                 <PersonalInfoSection
                     form={form as unknown as CvFormApi}

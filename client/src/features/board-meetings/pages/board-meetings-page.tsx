@@ -22,6 +22,7 @@ import {
     useDataTable,
     useDataTableUrlState,
 } from "@/hooks/use-data-table-page";
+import type { TableColumnFilterConfig } from "@/hooks/use-table-url-state";
 import { boardMeetingKeys } from "@/lib/query-keys";
 import { PERMISSIONS } from "@/lib/permissions";
 import {
@@ -58,6 +59,12 @@ import type { BoardMeetingDto, BoardMeetingListParams } from "../types";
 const CALENDAR_PER_PAGE = 200;
 
 const route = getRouteApi("/protected/board-meetings");
+
+const COLUMN_FILTERS: TableColumnFilterConfig[] = [
+    { columnId: "date_from", searchKey: "date_from", type: "string" },
+    { columnId: "date_to", searchKey: "date_to", type: "string" },
+    { columnId: "tags", searchKey: "tags", type: "array" },
+];
 
 /**
  * Board meetings list: the shared DataTablePage with URL-driven state.
@@ -153,15 +160,7 @@ export function BoardMeetingsPage() {
         search: search as unknown as Record<string, unknown>,
         navigate,
         urlState: {
-            columnFilters: [
-                {
-                    columnId: "date_from",
-                    searchKey: "date_from",
-                    type: "string",
-                },
-                { columnId: "date_to", searchKey: "date_to", type: "string" },
-                { columnId: "tags", searchKey: "tags", type: "array" },
-            ],
+            columnFilters: COLUMN_FILTERS,
         },
     });
 

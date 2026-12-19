@@ -36,6 +36,7 @@ import {
     useDataTable,
     useDataTableUrlState,
 } from "@/hooks/use-data-table-page";
+import type { TableColumnFilterConfig } from "@/hooks/use-table-url-state";
 import { getApiError } from "@/lib/error-utils";
 import {
     saveBlobResponse,
@@ -51,6 +52,15 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { AuditDiffView } from "@/features/audit/components/audit-diff-view";
 
 const route = getRouteApi("/protected/audit");
+
+const COLUMN_FILTERS: TableColumnFilterConfig[] = [
+    { columnId: "category", searchKey: "category", type: "string" },
+    { columnId: "category_not", searchKey: "category_not", type: "string" },
+    { columnId: "event", searchKey: "event", type: "string" },
+    { columnId: "event_not", searchKey: "event_not", type: "string" },
+    { columnId: "date_from", searchKey: "date_from", type: "string" },
+    { columnId: "date_to", searchKey: "date_to", type: "string" },
+];
 
 function ExpandedRowContent({ log }: { log: AuditLog }) {
     const { data: response, isLoading, isError } = useAuditLogDetail(
@@ -134,38 +144,7 @@ export function AuditLogsPage() {
         search: search as unknown as Record<string, unknown>,
         navigate,
         urlState: {
-            columnFilters: [
-                {
-                    columnId: "category",
-                    searchKey: "category",
-                    type: "string",
-                },
-                {
-                    columnId: "category_not",
-                    searchKey: "category_not",
-                    type: "string",
-                },
-                {
-                    columnId: "event",
-                    searchKey: "event",
-                    type: "string",
-                },
-                {
-                    columnId: "event_not",
-                    searchKey: "event_not",
-                    type: "string",
-                },
-                {
-                    columnId: "date_from",
-                    searchKey: "date_from",
-                    type: "string",
-                },
-                {
-                    columnId: "date_to",
-                    searchKey: "date_to",
-                    type: "string",
-                },
-            ],
+            columnFilters: COLUMN_FILTERS,
         },
     });
 

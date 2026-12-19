@@ -49,7 +49,13 @@ type DocumentPreviewLightboxProps = {
 
 const AUTO_HIDE_DELAY = 3000;
 
-function PreviewContent({ doc }: { doc: Document }) {
+function PreviewContent({
+    doc,
+    loadPdf,
+}: {
+    doc: Document;
+    loadPdf: boolean;
+}) {
     const [pdfImageUrl, setPdfImageUrl] = React.useState<string | null>(null);
     const [imageLoaded, setImageLoaded] = React.useState(false);
     const [lastDocId, setLastDocId] = React.useState(doc.id);
@@ -60,7 +66,15 @@ function PreviewContent({ doc }: { doc: Document }) {
         setImageLoaded(false);
     }
 
+    const pdfSource = `${getDocServeUrl(doc, true)}|${doc.updated_at ?? ""}`;
+    const [lastPdfSource, setLastPdfSource] = React.useState(pdfSource);
+    if (pdfSource !== lastPdfSource) {
+        setLastPdfSource(pdfSource);
+        setPdfImageUrl(null);
+    }
+
     React.useEffect(() => {
+        if (!loadPdf) return;
         if (getDocMimeType(doc) !== "application/pdf" || !getDocServeUrl(doc, true)) return;
 
         let isCurrent = true;
@@ -68,6 +82,7 @@ function PreviewContent({ doc }: { doc: Document }) {
             pageIndex: 0,
             url: getDocServeUrl(doc, true),
             width: 800,
+            version: doc.updated_at,
         }).then((url) => {
             if (isCurrent) setPdfImageUrl(url);
         });
@@ -75,7 +90,7 @@ function PreviewContent({ doc }: { doc: Document }) {
         return () => {
             isCurrent = false;
         };
-    }, [doc]);
+    }, [doc, loadPdf]);
 
     if (getDocMimeType(doc).startsWith("image/")) {
         return (
@@ -451,18 +466,30 @@ export function DocumentPreviewLightbox({
                 setApi={setApi}
             >
                 <CarouselContent className="h-full items-center px-12 py-16 sm:px-20">
-                    {documents.map((item) => (
-                        <CarouselItem key={item.id} className="flex justify-center">
-                            <div
-                                className={cn(
-                                    "transition-transform duration-300",
-                                    zoomed && "scale-150",
-                                )}
-                            >
-                                <PreviewContent doc={item} />
-                            </div>
-                        </CarouselItem>
-                    ))}
+                    {documents.map((item, index) => {
+                        // Parse PDFs only for the active slide and its loop
+                        // neighbours; every other PDF waits until navigated near.
+                        const distance = Math.abs(index - currentIndex);
+                        const loopDistance = Math.min(
+                            distance,
+                            documents.length - distance,
+                        );
+                        return (
+                            <CarouselItem key={item.id} className="flex justify-center">
+                                <div
+                                    className={cn(
+                                        "transition-transform duration-300",
+                                        zoomed && "scale-150",
+                                    )}
+                                >
+                                    <PreviewContent
+                                        doc={item}
+                                        loadPdf={loopDistance <= 1}
+                                    />
+                                </div>
+                            </CarouselItem>
+                        );
+                    })}
                 </CarouselContent>
 
                 {hasPrev && (
@@ -533,25 +560,27 @@ export function DocumentPreviewLightbox({
                         : "opacity-0 pointer-events-none",
                 )}
             >
-                {documents.map((item, index) => {
-                    const isActive = index === selectedIndex;
-                    return (
-                        <button
-                            key={item.id}
-                            type="button"
-                            onClick={() => goTo(index)}
-                            aria-label={getDocOriginalName(item)}
-                            className={cn(
-                                "h-16 w-20 shrink-0 overflow-hidden rounded-md border-2 bg-white/10 transition-all duration-300",
-                                isActive
-                                    ? "border-brand opacity-100"
-                                    : "border-transparent opacity-50 hover:opacity-80",
-                            )}
-                        >
-                            <Thumbnail doc={item} />
-                        </button>
-                    );
-                })}
+                {showThumbs &&
+                    controlsVisible &&
+                    documents.map((item, index) => {
+                        const isActive = index === selectedIndex;
+                        return (
+                            <button
+                                key={item.id}
+                                type="button"
+                                onClick={() => goTo(index)}
+                                aria-label={getDocOriginalName(item)}
+                                className={cn(
+                                    "h-16 w-20 shrink-0 overflow-hidden rounded-md border-2 bg-white/10 transition-all duration-300",
+                                    isActive
+                                        ? "border-brand opacity-100"
+                                        : "border-transparent opacity-50 hover:opacity-80",
+                                )}
+                            >
+                                <Thumbnail doc={item} />
+                            </button>
+                        );
+                    })}
             </div>
 
             {/* Bottom counter */}

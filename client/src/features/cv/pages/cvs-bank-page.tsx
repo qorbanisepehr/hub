@@ -25,11 +25,37 @@ import {
     useDataTable,
     useDataTableUrlState,
 } from "@/hooks/use-data-table-page";
+import type { TableColumnFilterConfig } from "@/hooks/use-table-url-state";
 import { t } from "@/lib/i18n";
 import { toPersianDate } from "@/lib/date-format";
 import { cvKeys } from "@/lib/query-keys";
 
 const route = getRouteApi("/protected/cvs");
+
+const COLUMN_FILTERS: TableColumnFilterConfig[] = [
+    { columnId: "status", searchKey: "status", type: "string" },
+    { columnId: "status_not", searchKey: "status_not", type: "string" },
+    {
+        columnId: "mobile_verified",
+        searchKey: "mobile_verified",
+        type: "string",
+        serialize: (v) =>
+            v === "true" ? true : v === "false" ? false : undefined,
+        deserialize: (v) =>
+            typeof v === "boolean" ? (v ? "true" : "false") : v,
+    },
+    {
+        columnId: "email_verified",
+        searchKey: "email_verified",
+        type: "string",
+        serialize: (v) =>
+            v === "true" ? true : v === "false" ? false : undefined,
+        deserialize: (v) =>
+            typeof v === "boolean" ? (v ? "true" : "false") : v,
+    },
+    { columnId: "date_from", searchKey: "date_from", type: "string" },
+    { columnId: "date_to", searchKey: "date_to", type: "string" },
+];
 
 export function CvsBankPage() {
     const queryClient = useQueryClient();
@@ -42,46 +68,7 @@ export function CvsBankPage() {
         search: search as unknown as Record<string, unknown>,
         navigate,
         urlState: {
-            columnFilters: [
-                {
-                    columnId: "status",
-                    searchKey: "status",
-                    type: "string",
-                },
-                {
-                    columnId: "status_not",
-                    searchKey: "status_not",
-                    type: "string",
-                },
-                {
-                    columnId: "mobile_verified",
-                    searchKey: "mobile_verified",
-                    type: "string",
-                    serialize: (v) =>
-                        v === "true" ? true : v === "false" ? false : undefined,
-                    deserialize: (v) =>
-                        typeof v === "boolean" ? (v ? "true" : "false") : v,
-                },
-                {
-                    columnId: "email_verified",
-                    searchKey: "email_verified",
-                    type: "string",
-                    serialize: (v) =>
-                        v === "true" ? true : v === "false" ? false : undefined,
-                    deserialize: (v) =>
-                        typeof v === "boolean" ? (v ? "true" : "false") : v,
-                },
-                {
-                    columnId: "date_from",
-                    searchKey: "date_from",
-                    type: "string",
-                },
-                {
-                    columnId: "date_to",
-                    searchKey: "date_to",
-                    type: "string",
-                },
-            ],
+            columnFilters: COLUMN_FILTERS,
         },
     });
 

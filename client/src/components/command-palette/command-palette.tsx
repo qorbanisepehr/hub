@@ -10,6 +10,7 @@ import {
     createContext,
     lazy,
     Suspense,
+    useCallback,
     useContext,
     useEffect,
     useMemo,
@@ -52,16 +53,32 @@ export function useCommandPalette(): CommandPaletteContextValue {
 }
 
 export function CommandPaletteProvider({ children }: { children: ReactNode }) {
-    const [open, setOpen] = useState(false);
     // Once opened, the dialog stays mounted (hidden by Base UI when closed)
     // so closing plays its exit animation instead of vanishing mid-flight.
-    const [everOpened, setEverOpened] = useState(false);
+    const [palette, setPaletteState] = useState({
+        open: false,
+        everOpened: false,
+    });
 
-    useEffect(() => {
-        if (open) {
-            setEverOpened(true);
-        }
-    }, [open]);
+    const setOpen = useCallback(
+        (next: boolean | ((previous: boolean) => boolean)) => {
+            setPaletteState((previous) => {
+                const open =
+                    typeof next === "function" ? next(previous.open) : next;
+                const everOpened = previous.everOpened || open;
+
+                if (
+                    open === previous.open &&
+                    everOpened === previous.everOpened
+                ) {
+                    return previous;
+                }
+
+                return { open, everOpened };
+            });
+        },
+        [],
+    );
 
     useEffect(() => {
         const onKeyDown = (event: KeyboardEvent) => {
@@ -79,24 +96,24 @@ export function CommandPaletteProvider({ children }: { children: ReactNode }) {
 
         window.addEventListener("keydown", onKeyDown);
         return () => window.removeEventListener("keydown", onKeyDown);
-    }, []);
+    }, [setOpen]);
 
     const value = useMemo<CommandPaletteContextValue>(
         () => ({
-            open,
+            open: palette.open,
             setOpen,
             toggle: () => setOpen((previous) => !previous),
         }),
-        [open],
+        [palette.open, setOpen],
     );
 
     return (
         <CommandPaletteContext.Provider value={value}>
             {children}
-            {everOpened && (
+            {palette.everOpened && (
                 <Suspense fallback={null}>
                     <CommandPaletteDialog
-                        open={open}
+                        open={palette.open}
                         onOpenChange={setOpen}
                     />
                 </Suspense>

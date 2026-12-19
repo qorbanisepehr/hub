@@ -1,10 +1,11 @@
-import { useCallback, useMemo } from "react";
+import { useCallback, useMemo, useState } from "react";
 
 import { StepperContent } from "@/components/reui/stepper";
 import {
     useWizardState,
     useWizardSubmit,
     SectionedProfileWizard,
+    SubmitValidationWatcher,
 } from "@/components/wizards";
 import {
     saveQuestionnaireSection,
@@ -154,7 +155,9 @@ export function QuestionnaireWizard({
         persistSection(sectionKey);
     }, [currentStep, persistSection]);
 
-    const validation = validateSubmit(form.state.values);
+    const [validationSuccess, setValidationSuccess] = useState(
+        () => validateSubmit(form.state.values).success,
+    );
 
     const { documents, isLoading: documentsLoading } = useQuestionnaireDocuments(
         questionnaire.uuid,
@@ -200,7 +203,7 @@ export function QuestionnaireWizard({
 
     const canSubmit =
         optionsReady &&
-        validation.success &&
+        validationSuccess &&
         questionnaire.email_verified &&
         questionnaire.mobile_verified &&
         questionnaire.status === "draft";
@@ -244,11 +247,16 @@ export function QuestionnaireWizard({
                         t("questionnaire.wizard.mobileUnverifiedNote")}
                     {!questionnaire.email_verified &&
                         t("questionnaire.wizard.emailUnverifiedNote")}
-                    {!validation.success &&
+                    {!validationSuccess &&
                         t("questionnaire.wizard.requiredIncomplete")}
                 </p>
             }
         >
+            <SubmitValidationWatcher
+                form={form}
+                validateSubmit={validateSubmit}
+                onValidityChange={setValidationSuccess}
+            />
             <StepperContent index={0}>
                 <PersonalInfoSection
                     form={form as unknown as QuestionnaireFormApi}

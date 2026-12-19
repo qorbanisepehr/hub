@@ -38,6 +38,7 @@ import {
     useDataTable,
     useDataTableUrlState,
 } from "@/hooks/use-data-table-page";
+import type { TableColumnFilterConfig } from "@/hooks/use-table-url-state";
 import {
     EXPORT_MIME_TYPES,
     exportDateStamp,
@@ -46,6 +47,11 @@ import {
 import { notificationKeys } from "@/lib/query-keys";
 
 const route = getRouteApi("/protected/notifications");
+
+const COLUMN_FILTERS: TableColumnFilterConfig[] = [
+    // Boolean-table filter: `unread=1` / `unread=0` (no negation).
+    { columnId: "unread", searchKey: "unread", type: "string" },
+];
 
 function isRead(notification: AppNotification): boolean {
     return notification.read_at !== null;
@@ -62,10 +68,7 @@ export function NotificationsPage() {
         search: search as unknown as Record<string, unknown>,
         navigate,
         urlState: {
-            columnFilters: [
-                // Boolean-table filter: `unread=1` / `unread=0` (no negation).
-                { columnId: "unread", searchKey: "unread", type: "string" },
-            ],
+            columnFilters: COLUMN_FILTERS,
         },
     });
 
