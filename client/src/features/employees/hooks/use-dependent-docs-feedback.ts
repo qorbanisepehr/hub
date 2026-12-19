@@ -21,6 +21,8 @@ type UseDependentDocsFeedbackReturn = {
      * incomplete, e.g. «کارت ملی: برای «فرزند 1» حداقل 2 فایل لازم است.»
      */
     messages: string[];
+    /** Same messages for an explicit row list (used by submit guards on click). */
+    getMessages: (rows: DependentFeedbackRow[]) => string[];
 };
 
 /**
@@ -60,5 +62,6 @@ export function useDependentDocsFeedback(
         relationshipOptions: formOptions?.relationship_type,
         getMissing: feedback.getMissing,
         messages: feedback.messages,
+        getMessages: feedback.getMessages,
     };
 }
