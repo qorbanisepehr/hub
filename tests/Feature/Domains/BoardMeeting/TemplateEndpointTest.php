@@ -153,6 +153,19 @@ describe('the template library endpoints', function () {
             ->assertJsonValidationErrors('domain');
     });
 
+    it('refuses an upload whose stated format disagrees with the file name', function () use ($manager, $text) {
+        $this->actingAs($manager())
+            ->post('/api/templates', [
+                'file' => $text('notes.md', '{{content}}'),
+                'name' => 'Notes',
+                'domain' => BoardMeetingSheetExport::TEMPLATE_DOMAIN,
+                'format' => 'json',
+            ])
+            ->assertStatus(422)
+            ->assertJsonValidationErrors('format')
+            ->assertJsonPath('errors.format.0', __('board_meeting.template.format_mismatch', ['format' => 'md']));
+    });
+
     it('lists what a template may contain, grouped so repeating rows are visible', function () use ($reader) {
         // The grouping is the point: a flat list of 28 names cannot say which of
         // them have to share a table row, and that is the one mistake that makes

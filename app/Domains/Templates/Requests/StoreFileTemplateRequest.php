@@ -76,10 +76,9 @@ class StoreFileTemplateRequest extends FormRequest
     /**
      * The format to store this template as.
      *
-     * Stated by the caller wins when it agrees with the file's own extension, and is
-     * ignored when it does not: the extension is the evidence, and a form that
-     * disagreed with its own file would be a form that stores something it cannot
-     * read back.
+     * The file's own extension is the evidence: the registered format it names
+     * is what the template is stored as. A caller that states a different `format`
+     * is refused here instead of storing something the inspector never checked.
      *
      * @throws ValidationException
      */
@@ -100,7 +99,15 @@ class StoreFileTemplateRequest extends FormRequest
 
         $claimed = $this->input('format');
 
-        return is_string($claimed) && $claimed !== '' ? $claimed : $fromName;
+        if (is_string($claimed) && $claimed !== '' && $claimed !== $fromName) {
+            throw ValidationException::withMessages([
+                'format' => __('board_meeting.template.format_mismatch', [
+                    'format' => $fromName,
+                ]),
+            ]);
+        }
+
+        return $fromName;
     }
 
     public function domain(): string
