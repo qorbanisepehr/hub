@@ -7,6 +7,7 @@ import {
     SectionedProfileWizard,
     SubmitValidationWatcher,
 } from "@/components/wizards";
+import type { SubmitValidationStatus } from "@/components/wizards";
 import {
     saveQuestionnaireSection,
     submitQuestionnaire,
@@ -155,9 +156,13 @@ export function QuestionnaireWizard({
         persistSection(sectionKey);
     }, [currentStep, persistSection]);
 
-    const [validationSuccess, setValidationSuccess] = useState(
-        () => validateSubmit(form.state.values).success,
-    );
+    const [validationStatus, setValidationStatus] =
+        useState<SubmitValidationStatus>(() => ({
+            isValid: validateSubmit(form.state.values).success,
+            isPending: false,
+        }));
+    const isValidationPending = validationStatus.isPending;
+    const validationSuccess = validationStatus.isValid && !isValidationPending;
 
     const { documents, isLoading: documentsLoading } = useQuestionnaireDocuments(
         questionnaire.uuid,
@@ -247,7 +252,8 @@ export function QuestionnaireWizard({
                         t("questionnaire.wizard.mobileUnverifiedNote")}
                     {!questionnaire.email_verified &&
                         t("questionnaire.wizard.emailUnverifiedNote")}
-                    {!validationSuccess &&
+                    {!isValidationPending &&
+                        !validationSuccess &&
                         t("questionnaire.wizard.requiredIncomplete")}
                 </p>
             }
@@ -255,7 +261,7 @@ export function QuestionnaireWizard({
             <SubmitValidationWatcher
                 form={form}
                 validateSubmit={validateSubmit}
-                onValidityChange={setValidationSuccess}
+                onStatusChange={setValidationStatus}
             />
             <StepperContent index={0}>
                 <PersonalInfoSection

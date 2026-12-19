@@ -25,7 +25,10 @@ import {
     useDataTable,
     useDataTableUrlState,
 } from "@/hooks/use-data-table-page";
-import type { TableColumnFilterConfig } from "@/hooks/use-table-url-state";
+import {
+    createBooleanColumnFilter,
+    type TableColumnFilterConfig,
+} from "@/hooks/use-table-url-state";
 import { t } from "@/lib/i18n";
 import { toPersianDate } from "@/lib/date-format";
 import { cvKeys } from "@/lib/query-keys";
@@ -35,24 +38,8 @@ const route = getRouteApi("/protected/cvs");
 const COLUMN_FILTERS: TableColumnFilterConfig[] = [
     { columnId: "status", searchKey: "status", type: "string" },
     { columnId: "status_not", searchKey: "status_not", type: "string" },
-    {
-        columnId: "mobile_verified",
-        searchKey: "mobile_verified",
-        type: "string",
-        serialize: (v) =>
-            v === "true" ? true : v === "false" ? false : undefined,
-        deserialize: (v) =>
-            typeof v === "boolean" ? (v ? "true" : "false") : v,
-    },
-    {
-        columnId: "email_verified",
-        searchKey: "email_verified",
-        type: "string",
-        serialize: (v) =>
-            v === "true" ? true : v === "false" ? false : undefined,
-        deserialize: (v) =>
-            typeof v === "boolean" ? (v ? "true" : "false") : v,
-    },
+    createBooleanColumnFilter("mobile_verified"),
+    createBooleanColumnFilter("email_verified"),
     { columnId: "date_from", searchKey: "date_from", type: "string" },
     { columnId: "date_to", searchKey: "date_to", type: "string" },
 ];

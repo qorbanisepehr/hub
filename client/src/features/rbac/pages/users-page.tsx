@@ -17,7 +17,10 @@ import {
     useDataTable,
     useDataTableUrlState,
 } from "@/hooks/use-data-table-page";
-import type { TableColumnFilterConfig } from "@/hooks/use-table-url-state";
+import {
+    createBooleanColumnFilter,
+    type TableColumnFilterConfig,
+} from "@/hooks/use-table-url-state";
 import { PERMISSIONS } from "@/lib/permissions";
 import { getUserDisplayName } from "@/lib/user-display";
 import { userKeys } from "@/lib/query-keys";
@@ -29,15 +32,7 @@ const route = getRouteApi("/protected/users");
 
 const COLUMN_FILTERS: TableColumnFilterConfig[] = [
     { columnId: "roles", searchKey: "role", type: "string" },
-    {
-        columnId: "is_active",
-        searchKey: "is_active",
-        type: "string",
-        serialize: (v) =>
-            v === "true" ? true : v === "false" ? false : undefined,
-        deserialize: (v) =>
-            typeof v === "boolean" ? (v ? "true" : "false") : v,
-    },
+    createBooleanColumnFilter("is_active"),
 ];
 
 export function UsersPage() {

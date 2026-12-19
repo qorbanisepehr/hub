@@ -29,7 +29,10 @@ import {
     useDataTable,
     useDataTableUrlState,
 } from "@/hooks/use-data-table-page";
-import type { TableColumnFilterConfig } from "@/hooks/use-table-url-state";
+import {
+    createBooleanColumnFilter,
+    type TableColumnFilterConfig,
+} from "@/hooks/use-table-url-state";
 import { toPersianDate } from "@/lib/date-format";
 import { questionnaireKeys } from "@/lib/query-keys";
 import { t } from "@/lib/i18n";
@@ -46,33 +49,9 @@ const COLUMN_FILTERS: TableColumnFilterConfig[] = [
         searchKey: "employment_type",
         type: "string",
     },
-    {
-        columnId: "currently_employed",
-        searchKey: "currently_employed",
-        type: "string",
-        serialize: (v) =>
-            v === "true" ? true : v === "false" ? false : undefined,
-        deserialize: (v) =>
-            typeof v === "boolean" ? (v ? "true" : "false") : v,
-    },
-    {
-        columnId: "mobile_verified",
-        searchKey: "mobile_verified",
-        type: "string",
-        serialize: (v) =>
-            v === "true" ? true : v === "false" ? false : undefined,
-        deserialize: (v) =>
-            typeof v === "boolean" ? (v ? "true" : "false") : v,
-    },
-    {
-        columnId: "email_verified",
-        searchKey: "email_verified",
-        type: "string",
-        serialize: (v) =>
-            v === "true" ? true : v === "false" ? false : undefined,
-        deserialize: (v) =>
-            typeof v === "boolean" ? (v ? "true" : "false") : v,
-    },
+    createBooleanColumnFilter("currently_employed"),
+    createBooleanColumnFilter("mobile_verified"),
+    createBooleanColumnFilter("email_verified"),
     { columnId: "date_from", searchKey: "date_from", type: "string" },
     { columnId: "date_to", searchKey: "date_to", type: "string" },
 ];

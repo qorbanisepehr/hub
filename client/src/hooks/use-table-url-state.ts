@@ -35,6 +35,20 @@ export type TableColumnFilterConfig =
 
 const EMPTY_COLUMN_FILTERS: TableColumnFilterConfig[] = [];
 
+export function createBooleanColumnFilter(
+    columnId: string,
+): TableColumnFilterConfig {
+    return {
+        columnId,
+        searchKey: columnId,
+        type: "string",
+        serialize: (v) =>
+            v === "true" ? true : v === "false" ? false : undefined,
+        deserialize: (v) =>
+            typeof v === "boolean" ? (v ? "true" : "false") : v,
+    };
+}
+
 type UseTableUrlStateParams = {
     search: SearchRecord;
     navigate: NavigateFn;

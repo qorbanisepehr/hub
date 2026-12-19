@@ -8,6 +8,7 @@ import {
     SectionedProfileWizard,
     SubmitValidationWatcher,
 } from "@/components/wizards";
+import type { SubmitValidationStatus } from "@/components/wizards";
 import { saveCvSection, submitCv } from "@/features/cv/api";
 import { t } from "@/lib/i18n";
 import { cleanServerSection } from "@/lib/form-utils";
@@ -215,9 +216,13 @@ export function CvWizard({ cv }: CvWizardProps) {
         [submitOptions],
     );
 
-    const [validationSuccess, setValidationSuccess] = useState(
-        () => validateSubmit(form.state.values).success,
-    );
+    const [validationStatus, setValidationStatus] =
+        useState<SubmitValidationStatus>(() => ({
+            isValid: validateSubmit(form.state.values).success,
+            isPending: false,
+        }));
+    const isValidationPending = validationStatus.isPending;
+    const validationSuccess = validationStatus.isValid && !isValidationPending;
 
     const email = useStore(form.store, (state) => state.values.email);
     const { documents, isLoading: documentsLoading } = useCvDocuments(cv.uuid);
@@ -316,7 +321,8 @@ export function CvWizard({ cv }: CvWizardProps) {
                         !cv.email_verified &&
                         email !== "" &&
                         t("cv.wizard.emailUnverifiedNote")}
-                    {!validationSuccess &&
+                    {!isValidationPending &&
+                        !validationSuccess &&
                         t("cv.wizard.requiredIncomplete")}
                 </p>
             }
@@ -324,7 +330,7 @@ export function CvWizard({ cv }: CvWizardProps) {
             <SubmitValidationWatcher
                 form={form}
                 validateSubmit={validateSubmit}
-                onValidityChange={setValidationSuccess}
+                onStatusChange={setValidationStatus}
             />
             <StepperContent index={0}>
                 <PersonalInfoSection

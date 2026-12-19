@@ -16,7 +16,7 @@ import {
 } from "@/components/wizards";
 import { SectionTabNav } from "@/components/wizards/section-tab-nav";
 import { t } from "@/lib/i18n";
-import type { WizardStep } from "@/components/wizards";
+import type { SubmitValidationStatus, WizardStep } from "@/components/wizards";
 import { Tabs, TabsContent } from "@/components/ui/tabs";
 import { PersonalInfoSection } from "@/components/person-forms/sections/personal-info-section";
 import { EducationSection } from "@/components/person-forms/sections/education-section";
@@ -273,9 +273,13 @@ export function EmployeeProfileForm({ employee, header }: EmployeeProfileFormPro
         [submitOptions],
     );
 
-    const [validationSuccess, setValidationSuccess] = useState(
-        () => validateSubmit(form.state.values).success,
-    );
+    const [validationStatus, setValidationStatus] =
+        useState<SubmitValidationStatus>(() => ({
+            isValid: validateSubmit(form.state.values).success,
+            isPending: false,
+        }));
+    const isValidationPending = validationStatus.isPending;
+    const validationSuccess = validationStatus.isValid && !isValidationPending;
 
     const { getMessages: getDependentDocMessages } = useDependentDocsFeedback(
         employee.id,
@@ -501,7 +505,7 @@ export function EmployeeProfileForm({ employee, header }: EmployeeProfileFormPro
     // Loose nodes (no layout div) so the header's own flex-wrap lays them out.
     const finalSubmitActions = (
         <>
-            {!validationSuccess && (
+            {!isValidationPending && !validationSuccess && (
                 <Button
                     type="button"
                     variant="outline"
@@ -527,7 +531,7 @@ export function EmployeeProfileForm({ employee, header }: EmployeeProfileFormPro
             <SubmitValidationWatcher
                 form={form}
                 validateSubmit={validateSubmit}
-                onValidityChange={setValidationSuccess}
+                onStatusChange={setValidationStatus}
             />
             <UnsavedChangesDialog
                 isDirty={isDirty}
@@ -541,7 +545,7 @@ export function EmployeeProfileForm({ employee, header }: EmployeeProfileFormPro
             ) : (
                 <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border p-4">
                     <div>
-                        {!validationSuccess && (
+                        {!isValidationPending && !validationSuccess && (
                             <p className="text-sm text-muted-foreground">
                                 {t("employees.profile.missingRequired")}
                             </p>

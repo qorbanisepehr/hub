@@ -16,8 +16,8 @@ import { RUN_PROGRESS_EVENT, type RunProgress } from "./types";
  * A consumer may narrow which channels it wants invalidated (a tags page only
  * cares about tags runs), but every consumer still receives every event:
  * knowing which subject matters is the consumer's job. The last consumer to
- * leave removes the one listener without leaving the channel itself, so the
- * shared channel stays intact for whichever consumer mounts next.
+ * leave stops the one listener and leaves the private channel, so no stale
+ * `users.{oldId}.runs` subscription survives logout.
  */
 export interface RunProgressSubscriber {
     onProgress?: (progress: RunProgress) => void;
@@ -25,11 +25,11 @@ export interface RunProgressSubscriber {
     invalidatesFor?: (channel: string) => boolean;
 }
 
-type RunChannel = ReturnType<
-    NonNullable<ReturnType<typeof getEcho>>["private"]
->;
+type EchoClient = NonNullable<ReturnType<typeof getEcho>>;
+type RunChannel = ReturnType<EchoClient["private"]>;
 
 interface RunProgressSubscription {
+    echo: EchoClient;
     channel: RunChannel;
     queryClient: QueryClient;
     subscribers: Set<RunProgressSubscriber>;
@@ -61,6 +61,7 @@ export function subscribeToRunProgress(
 
         const channel = echo.private(channelName);
         const created: RunProgressSubscription = {
+            echo,
             channel,
             queryClient,
             subscribers: new Set(),
@@ -111,5 +112,6 @@ export function subscribeToRunProgress(
 
         subscriptions.delete(channelName);
         current.channel.stopListening(RUN_PROGRESS_EVENT, current.onEvent);
+        current.echo.leaveChannel(channelName);
     };
 }
