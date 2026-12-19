@@ -608,6 +608,8 @@ export const boardMeetings = {
         bulletList: "فهرست نقطه‌ای",
         orderedList: "فهرست شماره‌دار",
         table: "جدول",
+        image: "درج تصویر",
+        imageEmpty: "تصویری به این جلسه پیوست نشده است",
         link: "درج پیوند",
         unlink: "برداشتن پیوند",
         linkPlaceholder: "نشانی پیوند",

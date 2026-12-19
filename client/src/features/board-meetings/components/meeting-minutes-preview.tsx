@@ -3,7 +3,10 @@ import { IconFileText } from "@tabler/icons-react";
 
 import { Button } from "@/components/ui/button";
 import { RichTextContent } from "@/components/rich-text/rich-text-content";
-import type { RichTextDocument } from "@/components/rich-text/rich-text-model";
+import type {
+    RichTextDocument,
+    RichTextImageMap,
+} from "@/components/rich-text/rich-text-model";
 import { EmptyState } from "@/components/layout";
 import { t } from "@/lib/i18n";
 
@@ -26,10 +29,13 @@ const PREVIEW_PARAGRAPHS = 2;
 export function MeetingMinutesPreview({
     minutes,
     document,
+    images,
 }: {
     minutes: string | null;
     /** The stored tree; when present it is what a reader sees, formatting and all. */
     document?: RichTextDocument | null;
+    /** Where the meeting's attached images are served. */
+    images?: RichTextImageMap;
 }) {
     const [expanded, setExpanded] = useState(false);
 
@@ -71,6 +77,7 @@ export function MeetingMinutesPreview({
                             ? rich.root
                             : rich.root.slice(0, PREVIEW_PARAGRAPHS),
                     }}
+                    images={images}
                 />
             ) : (
                 <p className="text-sm leading-7 whitespace-pre-line">

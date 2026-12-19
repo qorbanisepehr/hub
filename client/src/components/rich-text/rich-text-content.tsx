@@ -1,9 +1,11 @@
 import type { ReactNode } from "react";
 
 import { cn } from "@/lib/utils";
+import { RichTextImageValue } from "./rich-text-image";
 import type {
     RichTextBlock,
     RichTextDocument,
+    RichTextImageMap,
     RichTextInline,
 } from "./rich-text-model";
 
@@ -14,15 +16,15 @@ import type {
  * ships the editor bundle to every page a person only reads, and the displayed
  * shape is a small fixed list that plain JSX renders more predictably than a
  * re-instantiated editor does.
- *
- * `shortcut: image blocks are skipped until slice 04 renders them, when that
- * node can first be created`
  */
 export function RichTextContent({
     document,
+    images,
     className,
 }: {
     document: RichTextDocument;
+    /** Where each image's Document is served; absent ids render a placeholder. */
+    images?: RichTextImageMap;
     className?: string;
 }) {
     if (document.root.length === 0) {
@@ -32,14 +34,30 @@ export function RichTextContent({
     return (
         <div className={cn("flex flex-col gap-3 text-sm leading-7", className)}>
             {document.root.map((block, index) => (
-                <BlockView key={index} block={block} />
+                <BlockView key={index} block={block} images={images} />
             ))}
         </div>
     );
 }
 
-function BlockView({ block }: { block: RichTextBlock }) {
+function BlockView({
+    block,
+    images,
+}: {
+    block: RichTextBlock;
+    images?: RichTextImageMap;
+}) {
     switch (block.type) {
+        case "image":
+            return (
+                <div>
+                    <RichTextImageValue
+                        documentId={block.document_id}
+                        alt={block.alt}
+                        images={images}
+                    />
+                </div>
+            );
         case "paragraph":
             return (
                 <p dir={directionOf(block.children)}>

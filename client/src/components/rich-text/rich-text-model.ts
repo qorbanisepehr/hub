@@ -40,11 +40,21 @@ export type RichTextBlock =
     | { type: "quote"; children: RichTextInline[] }
     | { type: "heading"; level: 1 | 2; children: RichTextInline[] }
     | { type: "list"; ordered: boolean; children: RichTextListItem[] }
-    | { type: "table"; rows: RichTextTableCell[][] };
+    | { type: "table"; rows: RichTextTableCell[][] }
+    | { type: "image"; document_id: number; alt?: string };
 
 export interface RichTextDocument {
     root: RichTextBlock[];
 }
+
+/** What a stored image block needs from the meeting's attached documents. */
+export interface RichTextImage {
+    url: string;
+    name: string;
+}
+
+/** Document id → serving URL. A missing id renders the stored placeholder. */
+export type RichTextImageMap = Record<number, RichTextImage>;
 
 export function isRichTextDocumentEmpty(
     document: RichTextDocument | null | undefined,

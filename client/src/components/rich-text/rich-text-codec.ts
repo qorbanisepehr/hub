@@ -5,9 +5,9 @@
  * server trusts this shape, so a reader of one half has to be able to check
  * the other without hunting for it.
  *
- * `shortcut: only the node types the toolbar can create are mapped — images
- * arrive with slice 04, and an unknown pasted block is dropped rather than
- * blocking the save, when Word paste lands in 05`
+ * `shortcut: only the node types the toolbar can create are mapped — an unknown
+ * pasted block is dropped rather than blocking the save, when Word paste lands
+ * in 05`
  */
 import {
     $createLineBreakNode,
@@ -46,6 +46,7 @@ import {
     type TableRowNode,
 } from "@lexical/table";
 
+import { $createImageNode, $isImageNode } from "./rich-text-image-node";
 import type {
     RichTextBlock,
     RichTextDocument,
@@ -76,12 +77,22 @@ export function $writeDocument(document: RichTextDocument): void {
 
     const blocks = document.root
         .map(blockToNode)
-        .filter((node): node is ElementNode => node !== null);
+        .filter((node): node is LexicalNode => node !== null);
 
     root.append(...(blocks.length > 0 ? blocks : [$createParagraphNode()]));
 }
 
 function blockOf(node: LexicalNode): RichTextBlock | null {
+    if ($isImageNode(node)) {
+        const alt = node.getAlt();
+
+        return {
+            type: "image",
+            document_id: node.getDocumentId(),
+            ...(alt !== undefined ? { alt } : {}),
+        };
+    }
+
     if ($isTableNode(node)) {
         return {
             type: "table",
@@ -196,8 +207,10 @@ function inlineOf(parent: ElementNode, link?: string): RichTextInline[] {
     return inline;
 }
 
-function blockToNode(block: RichTextBlock): ElementNode | null {
+function blockToNode(block: RichTextBlock): LexicalNode | null {
     switch (block.type) {
+        case "image":
+            return $createImageNode(block.document_id, block.alt);
         case "paragraph":
             return withDirection(
                 $createParagraphNode().append(...inlineToNodes(block.children)),

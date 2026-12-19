@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { LexicalComposer } from "@lexical/react/LexicalComposer";
 import { RichTextPlugin } from "@lexical/react/LexicalRichTextPlugin";
 import { ContentEditable } from "@lexical/react/LexicalContentEditable";
@@ -38,6 +38,7 @@ import {
     TableRowNode,
 } from "@lexical/table";
 import { $setBlocksType } from "@lexical/selection";
+import { $insertNodeToNearestRoot } from "@lexical/utils";
 import {
     IconArrowBackUp,
     IconArrowForwardUp,
@@ -49,6 +50,7 @@ import {
     IconLink,
     IconList,
     IconListNumbers,
+    IconPhoto,
     IconTable,
     IconUnlink,
     IconUnderline,
@@ -59,7 +61,11 @@ import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 import { t } from "@/lib/i18n";
 import { $readDocument, $writeDocument } from "./rich-text-codec";
-import type { RichTextDocument } from "./rich-text-model";
+import { RichTextImagesContext } from "./rich-text-image";
+import { $createImageNode, ImageNode } from "./rich-text-image-node";
+import type { RichTextDocument, RichTextImageMap } from "./rich-text-model";
+
+const EMPTY_IMAGES: RichTextImageMap = {};
 
 const theme = {
     paragraph: "mb-2 last:mb-0",
@@ -100,6 +106,7 @@ export function RichTextEditor({
     onChange,
     placeholder,
     ariaLabel,
+    images,
     className,
 }: {
     value: RichTextDocument;
@@ -107,6 +114,8 @@ export function RichTextEditor({
     onChange: (document: RichTextDocument, visibleChars: number) => void;
     placeholder: string;
     ariaLabel: string;
+    /** Images the toolbar may insert — the meeting's attached documents. */
+    images?: RichTextImageMap;
     className?: string;
 }) {
     return (
@@ -122,6 +131,7 @@ export function RichTextEditor({
                     TableNode,
                     TableRowNode,
                     TableCellNode,
+                    ImageNode,
                 ],
                 theme,
                 onError: (error) => {
@@ -129,13 +139,15 @@ export function RichTextEditor({
                 },
             }}
         >
-            <EditorFrame
-                value={value}
-                onChange={onChange}
-                placeholder={placeholder}
-                ariaLabel={ariaLabel}
-                className={className}
-            />
+            <RichTextImagesContext.Provider value={images ?? EMPTY_IMAGES}>
+                <EditorFrame
+                    value={value}
+                    onChange={onChange}
+                    placeholder={placeholder}
+                    ariaLabel={ariaLabel}
+                    className={className}
+                />
+            </RichTextImagesContext.Provider>
         </LexicalComposer>
     );
 }
@@ -227,8 +239,10 @@ function TableSetup() {
 
 function EditorToolbar() {
     const [editor] = useLexicalComposerContext();
+    const images = useContext(RichTextImagesContext);
     const [linking, setLinking] = useState(false);
     const [linkUrl, setLinkUrl] = useState("");
+    const [inserting, setInserting] = useState(false);
 
     function setBlock(create: () => ElementNode) {
         editor.update(() => {
@@ -238,6 +252,13 @@ function EditorToolbar() {
                 $setBlocksType(selection, create);
             }
         });
+    }
+
+    function insertImage(documentId: number, alt: string) {
+        editor.update(() => {
+            $insertNodeToNearestRoot($createImageNode(documentId, alt));
+        });
+        setInserting(false);
     }
 
     function applyLink() {
@@ -316,6 +337,11 @@ function EditorToolbar() {
                     })
                 }
             />
+            <Tool
+                label={t("boardMeetings.richText.image")}
+                icon={<IconPhoto />}
+                onClick={() => setInserting((open) => !open)}
+            />
             <Separator />
             <Tool
                 label={t("boardMeetings.richText.link")}
@@ -357,6 +383,28 @@ function EditorToolbar() {
                     <Button type="button" size="sm" onClick={applyLink}>
                         {t("boardMeetings.richText.linkApply")}
                     </Button>
+                </div>
+            )}
+
+            {inserting && (
+                <div className="flex w-full flex-wrap items-center gap-1.5 px-1 py-1">
+                    {Object.entries(images).length === 0 ? (
+                        <span className="text-muted-foreground text-xs">
+                            {t("boardMeetings.richText.imageEmpty")}
+                        </span>
+                    ) : (
+                        Object.entries(images).map(([id, image]) => (
+                            <Button
+                                key={id}
+                                type="button"
+                                variant="outline"
+                                size="sm"
+                                onClick={() => insertImage(Number(id), image.name)}
+                            >
+                                {image.name}
+                            </Button>
+                        ))
+                    )}
                 </div>
             )}
         </div>

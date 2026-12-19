@@ -9,6 +9,7 @@ import {
     isRichTextDocumentEmpty,
     richTextFromPlain,
     type RichTextDocument,
+    type RichTextImageMap,
 } from "@/components/rich-text/rich-text-model";
 import { usePermission } from "@/features/auth/components/permission-guard";
 import { PERMISSIONS } from "@/lib/permissions";
@@ -52,12 +53,15 @@ export function MeetingEditDialog({
     minutesRich,
     attendees,
     tags,
+    images,
 }: {
     open: boolean;
     onOpenChange: (open: boolean) => void;
     meetingId: string;
     title: string | null;
     minutes: string | null;
+    /** The attached documents an image block may point at. */
+    images?: RichTextImageMap;
     /** The stored tree; `minutes` is its projection and the fallback seed. */
     minutesRich: RichTextDocument | null;
     attendees: BoardMeetingAttendeeDto[];
@@ -248,6 +252,7 @@ export function MeetingEditDialog({
                 tags={draftTags}
                 onTagsChange={setDraftTags}
                 knownTags={tags}
+                images={images}
                 tagExtras={
                     <div className="mt-2 flex flex-col items-start gap-1">
                         <Button

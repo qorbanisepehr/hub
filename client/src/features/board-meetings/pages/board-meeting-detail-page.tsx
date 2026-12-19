@@ -33,6 +33,7 @@ import {
     saveBlobResponse,
 } from "@/lib/download";
 import { PERMISSIONS } from "@/lib/permissions";
+import type { RichTextImageMap } from "@/components/rich-text/rich-text-model";
 import { MeetingDocumentsTab } from "../components/meeting-documents-tab";
 import { MeetingEditDialog } from "../components/meeting-edit-dialog";
 import { MeetingExportDialog } from "../components/meeting-export-dialog";
@@ -130,6 +131,15 @@ export function BoardMeetingDetailPage() {
     // invalidate.
     const { data: documentsData } = useMeetingDocuments(String(meetingId));
     const documentCount = documentsData?.data.length ?? 0;
+
+    // An image block in the minutes points at one of these documents by id;
+    // its serving URL is the usage's own, so the Document route authorizes it.
+    const images: RichTextImageMap = Object.fromEntries(
+        (documentsData?.data ?? []).map((usage) => [
+            usage.document_id,
+            { url: usage.url, name: usage.structure_name },
+        ]),
+    );
 
     const generate = useGenerateMeetingSummary(meetingId);
     const accept = useAcceptMeetingSummary(meetingId);
@@ -368,6 +378,7 @@ export function BoardMeetingDetailPage() {
                             <MeetingMinutesPreview
                                 minutes={meeting.minutes}
                                 document={meeting.minutes_rich}
+                                images={images}
                             />
                         </CardContent>
                     </Card>
@@ -496,6 +507,7 @@ export function BoardMeetingDetailPage() {
                 minutesRich={meeting.minutes_rich}
                 attendees={meeting.attendees}
                 tags={meeting.tags}
+                images={images}
             />
         </PageLayout>
     );

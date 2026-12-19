@@ -22,7 +22,10 @@ import {
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { RichTextEditor } from "@/components/rich-text/rich-text-editor";
-import type { RichTextDocument } from "@/components/rich-text/rich-text-model";
+import type {
+    RichTextDocument,
+    RichTextImageMap,
+} from "@/components/rich-text/rich-text-model";
 import { usePermission } from "@/features/auth/components/permission-guard";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import { PERMISSIONS } from "@/lib/permissions";
@@ -81,6 +84,7 @@ export function MeetingFormFields({
     tags,
     onTagsChange,
     knownTags,
+    images,
     tagExtras,
 }: {
     title: string;
@@ -97,6 +101,8 @@ export function MeetingFormFields({
      * options list has not loaded yet, and an edit form never loses the
      * name of a tag that was deleted from the vocabulary meanwhile. */
     knownTags?: BoardMeetingTagDto[];
+    /** The meeting's attached documents, insertable into the minutes. */
+    images?: RichTextImageMap;
     /** An extra control under the tag picker (the edit dialog's suggestion
      * run). Absent in the create dialog, where no row exists to suggest
      * for — a control with no referent is not honest UI. */
@@ -205,6 +211,7 @@ export function MeetingFormFields({
                     }}
                     placeholder={t("boardMeetings.richText.placeholder")}
                     ariaLabel={t("boardMeetings.richText.editorLabel")}
+                    images={images}
                 />
                 <FieldDescription>
                     {t("boardMeetings.edit.charCount", {
