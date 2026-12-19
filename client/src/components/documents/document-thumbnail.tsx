@@ -39,20 +39,37 @@ type DocumentThumbnailProps = {
     className?: string;
 };
 
-function PdfPreview({ url, className }: { url: string; className?: string }) {
+function PdfPreview({
+    url,
+    version,
+    className,
+}: {
+    url: string;
+    version?: string;
+    className?: string;
+}) {
     const [imageUrl, setImageUrl] = React.useState<string | null>(null);
+    const source = `${url}|${version ?? ""}`;
+    const [lastSource, setLastSource] = React.useState(source);
+    if (source !== lastSource) {
+        setLastSource(source);
+        setImageUrl(null);
+    }
 
     React.useEffect(() => {
         let isCurrent = true;
-        renderPdfThumbnailUrl({ pageIndex: 0, url, width: 240 }).then(
-            (nextUrl) => {
-                if (isCurrent) setImageUrl(nextUrl);
-            },
-        );
+        renderPdfThumbnailUrl({
+            pageIndex: 0,
+            url,
+            width: 240,
+            version,
+        }).then((nextUrl) => {
+            if (isCurrent) setImageUrl(nextUrl);
+        });
         return () => {
             isCurrent = false;
         };
-    }, [url]);
+    }, [url, version]);
 
     if (imageUrl) {
         return (
@@ -107,7 +124,11 @@ function ThumbnailPreview({
             style={aspectRatio ? { aspectRatio: String(aspectRatio) } : undefined}
         >
             {isPdf ? (
-                <PdfPreview url={getDocServeUrl(doc, true)} className="size-full" />
+                <PdfPreview
+                    url={getDocServeUrl(doc, true)}
+                    version={doc.updated_at}
+                    className="size-full"
+                />
             ) : isImage ? (
                 <FileThumbnail
                     file={{ name: getDocOriginalName(doc), type: mimeType }}
