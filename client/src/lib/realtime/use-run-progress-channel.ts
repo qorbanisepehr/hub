@@ -2,10 +2,9 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 
 import { useAuth } from "@/features/auth/hooks/use-auth";
-import { getEcho } from "./echo";
+import { subscribeToRunProgress } from "./run-progress-subscription";
 
 import {
-    RUN_PROGRESS_EVENT,
     runStepOf,
     type RunProgress,
     type RunStep,
@@ -48,6 +47,7 @@ export function useRunProgressChannel(
 ) {
     const { user } = useAuth();
     const queryClient = useQueryClient();
+    const userId = user?.id ?? null;
 
     // Held in a ref so the subscription does not tear down and rebuild every
     // time the caller passes a new callback - which for an inline arrow is
@@ -60,48 +60,22 @@ export function useRunProgressChannel(
     prefix.current = channelPrefix;
 
     useEffect(() => {
-        if (!user) {
+        if (userId === null) {
             return;
         }
 
-        const echo = getEcho();
-        if (!echo) {
-            return;
-        }
+        return subscribeToRunProgress(userId, queryClient, {
+            onProgress: (progress) => handler.current?.(progress),
+            invalidatesFor: (channel) => {
+                const scope = prefix.current;
 
-        const channel = echo.private(`users.${user.id}.runs`);
-
-        const onEvent = (progress: RunProgress): void => {
-            const scope = prefix.current;
-
-            if (scope !== undefined) {
                 // Delivered regardless: the caller's own filter is what knows
                 // which subjects it cares about. Only the flush is skipped,
                 // because re-reading somebody else's feature is pure cost.
-                if (progress.channel === scope) {
-                    reRunAffectedQueries(queryClient, progress);
-                }
-                handler.current?.(progress);
-
-                return;
-            }
-
-            reRunAffectedQueries(queryClient, progress);
-            handler.current?.(progress);
-        };
-
-        channel.listen(RUN_PROGRESS_EVENT, onEvent);
-
-        return () => {
-            // Echo hands every subscriber the same channel object for a name,
-            // so this hook removes only its own listener. Stopping the event
-            // without the callback - or leaving the channel itself - would
-            // silence every other subscriber too, including the shell's
-            // activity map, which is why progress used to stop after a
-            // navigation unmounted one page.
-            channel.stopListening(RUN_PROGRESS_EVENT, onEvent);
-        };
-    }, [user, queryClient]);
+                return scope === undefined || scope === channel;
+            },
+        });
+    }, [userId, queryClient]);
 }
 
 /**
@@ -244,24 +218,4 @@ export function runSubjectKey(progress: RunProgress): string | null {
     }
 
     return `${subject.type}:${subject.id}`;
-}
-
-/**
- * Invalidate whatever the event says changed.
- *
- * Keyed by the `channel` the run chose, so this needs no knowledge of any
- * feature: the job named the key its result appears under, and that is the one
- * thing worth re-reading. An empty key invalidates nothing, which is the safe
- * reading - a malformed event should not flush somebody's whole cache on the
- * chance that something moved.
- */
-function reRunAffectedQueries(
-    queryClient: ReturnType<typeof useQueryClient>,
-    progress: RunProgress,
-): void {
-    if (progress.channel === "") {
-        return;
-    }
-
-    void queryClient.invalidateQueries({ queryKey: [progress.channel] });
 }
