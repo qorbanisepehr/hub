@@ -1,13 +1,11 @@
 import * as React from "react";
 import { t } from "@/lib/i18n";
-import {
-    IconFile,
-    IconFileText,
-    IconFileTypePdf,
-    IconFileSpreadsheet,
-    IconFileTypeZip,
-    IconPhoto,
-} from "@tabler/icons-react";
+import IconFile from "@tabler/icons-react/icons/IconFile";
+import IconFileText from "@tabler/icons-react/icons/IconFileText";
+import IconFileTypePdf from "@tabler/icons-react/icons/IconFileTypePdf";
+import IconFileSpreadsheet from "@tabler/icons-react/icons/IconFileSpreadsheet";
+import IconFileTypeZip from "@tabler/icons-react/icons/IconFileTypeZip";
+import IconPhoto from "@tabler/icons-react/icons/IconPhoto";
 
 // ─── File Colors ──────────────────────────────────────────────────────────────
 

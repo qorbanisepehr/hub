@@ -28,7 +28,7 @@ import { Popover as PopoverPrimitive } from "@base-ui/react"
 import { useDirection } from "@base-ui/react/direction-provider"
 
 import { cn } from "@/lib/utils"
-import { IconChevronRight } from "@tabler/icons-react"
+import IconChevronRight from "@tabler/icons-react/icons/IconChevronRight"
 
 /**
  * The pinned footer, and the side-anchored flyout a footer row can open. These

@@ -1,23 +1,17 @@
 import { useEffect, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { getRouteApi } from "@tanstack/react-router";
-import {
-    IconCalendarStats,
-    IconClock,
-    IconLogin2,
-    IconLogout2,
-    IconRefresh,
-    IconUser,
-} from "@tabler/icons-react";
+import IconCalendarStats from "@tabler/icons-react/icons/IconCalendarStats";
+import IconClock from "@tabler/icons-react/icons/IconClock";
+import IconLogin2 from "@tabler/icons-react/icons/IconLogin2";
+import IconLogout2 from "@tabler/icons-react/icons/IconLogout2";
+import IconRefresh from "@tabler/icons-react/icons/IconRefresh";
+import IconUser from "@tabler/icons-react/icons/IconUser";
 
-import {
-    DataTablePage,
-    RecordCard,
-    RecordCardGrid,
-    TABLE_AND_CARD_VIEWS,
-    useListView,
-} from "@/components/data-table";
-import { ListPageHeader } from "@/components/layout";
+import { DataTablePage } from "@/components/data-table/data-table-page";
+import { RecordCard, RecordCardGrid } from "@/components/data-table/record-card";
+import { TABLE_AND_CARD_VIEWS, useListView } from "@/components/data-table/list-view";
+import { ListPageHeader } from "@/components/layout/list-page-header";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { t } from "@/lib/i18n";

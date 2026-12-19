@@ -2,18 +2,8 @@ import { useMemo } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Field, FieldLabel } from "@/components/ui/field";
-import {
-    FormTextField,
-    FormCountField,
-    FormNumberField,
-    FormTextarea,
-    FormRadioGroup,
-    FormDatePicker,
-} from "@/components/forms";
-import {
-    FormOptionCheckboxGroup,
-    FormOptionRadioGroup,
-} from "@/components/forms";
+import { FormTextField, FormCountField, FormNumberField, FormTextarea, FormRadioGroup, FormDatePicker } from "@/components/forms/form-fields";
+import { FormOptionCheckboxGroup, FormOptionRadioGroup } from "@/components/forms/form-option-fields";
 import {
     YES_NO_OPTIONS,
     CURRENTLY_EMPLOYED_OPTIONS,

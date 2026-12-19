@@ -4,13 +4,14 @@ import { useMutation } from "@tanstack/react-query";
 import { useForm } from "@tanstack/react-form";
 import { z } from "zod";
 import { toast } from "sonner";
-import { IconLoader2, IconSend } from "@tabler/icons-react";
+import IconLoader2 from "@tabler/icons-react/icons/IconLoader2";
+import IconSend from "@tabler/icons-react/icons/IconSend";
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { FormTextField } from "@/components/forms";
-import { ErrorBanner } from "@/components/layout";
-import { OtpVerificationForm } from "@/components/forms";
+import { FormTextField } from "@/components/forms/form-fields";
+import { ErrorBanner } from "@/components/layout/error-banner";
+import { OtpVerificationForm } from "@/components/forms/otp-verification-form";
 import {
     initQuestionnaire,
     verifyInitOtp,

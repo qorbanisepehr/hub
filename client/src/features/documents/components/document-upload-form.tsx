@@ -1,11 +1,9 @@
-import {
-    IconFile,
-    IconFileText,
-    IconFileUpload,
-    IconLoader2,
-    IconSelector,
-    IconX,
-} from "@tabler/icons-react";
+import IconFile from "@tabler/icons-react/icons/IconFile";
+import IconFileText from "@tabler/icons-react/icons/IconFileText";
+import IconFileUpload from "@tabler/icons-react/icons/IconFileUpload";
+import IconLoader2 from "@tabler/icons-react/icons/IconLoader2";
+import IconSelector from "@tabler/icons-react/icons/IconSelector";
+import IconX from "@tabler/icons-react/icons/IconX";
 import { useForm, useSelector } from "@tanstack/react-form";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import * as React from "react";

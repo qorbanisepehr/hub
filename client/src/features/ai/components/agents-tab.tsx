@@ -1,9 +1,8 @@
-import { IconRefresh, IconRobot } from "@tabler/icons-react";
+import IconRefresh from "@tabler/icons-react/icons/IconRefresh";
+import IconRobot from "@tabler/icons-react/icons/IconRobot";
 
-import {
-    DataTablePage,
-    TABLE_AND_CARD_VIEWS,
-} from "@/components/data-table";
+import { DataTablePage } from "@/components/data-table/data-table-page";
+import { TABLE_AND_CARD_VIEWS } from "@/components/data-table/list-view";
 import {
     Card,
     CardContent,

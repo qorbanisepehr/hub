@@ -9,12 +9,9 @@ import {
     SelectTrigger,
     SelectValue,
 } from "@/components/ui/select";
-import {
-    FormRepeater,
-    FormSelectField,
-    FormTextarea,
-} from "@/components/forms";
-import type { TableColumn } from "@/components/forms";
+import { FormRepeater } from "@/components/forms/form-repeater";
+import { FormSelectField, FormTextarea } from "@/components/forms/form-fields";
+import type { TableColumn } from "@/components/forms/form-repeater";
 import { useFormOptionsByGroup } from "@/features/form-options/hooks/use-form-options";
 import type { EmployeeFormApi } from "@/features/employees/types";
 import { toPersianDate } from "@/lib/date-format";

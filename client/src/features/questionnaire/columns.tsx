@@ -3,10 +3,10 @@ import {
     type StockFeatures,
 } from "@tanstack/react-table";
 import { Link } from "@tanstack/react-router";
-import { IconEye } from "@tabler/icons-react";
+import IconEye from "@tabler/icons-react/icons/IconEye";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { DataTableColumnHeader } from "@/components/data-table";
+import { DataTableColumnHeader } from "@/components/data-table/column-header";
 import type {
     Questionnaire,
 } from "@/features/questionnaire/types";

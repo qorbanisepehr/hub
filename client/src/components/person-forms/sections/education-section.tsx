@@ -1,25 +1,16 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Field, FieldLabel } from "@/components/ui/field";
-import {
-    FormTextField,
-    FormCountField,
-    FormTextarea,
-    FormRadioGroup,
-    FormDatePicker,
-} from "@/components/forms";
-import {
-    FormOptionSelectField,
-    FormOptionComboboxField,
-} from "@/components/forms";
+import { FormTextField, FormCountField, FormTextarea, FormRadioGroup, FormDatePicker } from "@/components/forms/form-fields";
+import { FormOptionSelectField, FormOptionComboboxField } from "@/components/forms/form-option-fields";
 import {
     FileUploadField,
     MissingDocsBadge,
     RowDocsPanel,
 } from "@/components/documents";
-import { repeaterAttachmentColumn } from "@/components/forms";
-import { FormRepeater } from "@/components/forms";
-import type { TableColumn } from "@/components/forms";
+import { repeaterAttachmentColumn } from "@/components/forms/repeater-attachment-cell";
+import { FormRepeater } from "@/components/forms/form-repeater";
+import type { TableColumn } from "@/components/forms/form-repeater";
 import { useRowDocsFeedback } from "@/features/documents/hooks/use-row-docs-feedback";
 import {
     YES_NO_OPTIONS,

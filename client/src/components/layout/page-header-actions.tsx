@@ -1,6 +1,7 @@
 import { Fragment, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
-import { IconChevronDown, IconDotsVertical } from "@tabler/icons-react";
+import IconChevronDown from "@tabler/icons-react/icons/IconChevronDown";
+import IconDotsVertical from "@tabler/icons-react/icons/IconDotsVertical";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -13,7 +14,7 @@ import {
     DropdownMenuSubTrigger,
     DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { useAuthorization } from "@/features/auth";
+import { useAuthorization } from "@/features/auth/hooks/use-authorization";
 
 /**
  * One choice inside a grouped action. Same vocabulary as an action, because a

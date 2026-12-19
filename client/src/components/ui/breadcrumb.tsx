@@ -4,7 +4,8 @@ import { useRender } from "@base-ui/react/use-render"
 
 import { cn } from "@/lib/utils"
 import { t } from "@/lib/i18n"
-import { IconChevronRight, IconDots } from "@tabler/icons-react"
+import IconChevronRight from "@tabler/icons-react/icons/IconChevronRight"
+import IconDots from "@tabler/icons-react/icons/IconDots"
 
 function Breadcrumb({ className, ...props }: React.ComponentProps<"nav">) {
   return (

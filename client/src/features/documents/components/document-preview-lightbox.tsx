@@ -1,17 +1,15 @@
 import * as React from "react";
 import { createPortal } from "react-dom";
-import {
-    IconChevronLeft,
-    IconChevronRight,
-    IconDownload,
-    IconFocus2,
-    IconInfoCircle,
-    IconMaximize,
-    IconMinimize,
-    IconX,
-    IconZoomIn,
-    IconZoomOut,
-} from "@tabler/icons-react";
+import IconChevronLeft from "@tabler/icons-react/icons/IconChevronLeft";
+import IconChevronRight from "@tabler/icons-react/icons/IconChevronRight";
+import IconDownload from "@tabler/icons-react/icons/IconDownload";
+import IconFocus2 from "@tabler/icons-react/icons/IconFocus2";
+import IconInfoCircle from "@tabler/icons-react/icons/IconInfoCircle";
+import IconMaximize from "@tabler/icons-react/icons/IconMaximize";
+import IconMinimize from "@tabler/icons-react/icons/IconMinimize";
+import IconX from "@tabler/icons-react/icons/IconX";
+import IconZoomIn from "@tabler/icons-react/icons/IconZoomIn";
+import IconZoomOut from "@tabler/icons-react/icons/IconZoomOut";
 
 import { cn } from "@/lib/utils";
 import { t } from "@/lib/i18n";

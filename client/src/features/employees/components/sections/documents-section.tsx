@@ -1,5 +1,5 @@
 import { useReducer } from "react";
-import { IconTrash } from "@tabler/icons-react";
+import IconTrash from "@tabler/icons-react/icons/IconTrash";
 
 import { Button } from "@/components/ui/button";
 import { FileUploadField } from "@/components/documents";

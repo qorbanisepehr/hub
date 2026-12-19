@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from "react";
-import { IconPlus, IconTag } from "@tabler/icons-react";
+import IconPlus from "@tabler/icons-react/icons/IconPlus";
+import IconTag from "@tabler/icons-react/icons/IconTag";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";

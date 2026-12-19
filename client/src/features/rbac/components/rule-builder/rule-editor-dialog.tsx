@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
-import { IconPlus, IconLoader2 } from "@tabler/icons-react";
+import IconPlus from "@tabler/icons-react/icons/IconPlus";
+import IconLoader2 from "@tabler/icons-react/icons/IconLoader2";
 
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";

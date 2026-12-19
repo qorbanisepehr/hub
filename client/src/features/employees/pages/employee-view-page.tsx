@@ -1,6 +1,6 @@
 import { Link, useNavigate, useParams } from "@tanstack/react-router";
 import { useSelector } from "@tanstack/react-store";
-import { IconPencil } from "@tabler/icons-react";
+import IconPencil from "@tabler/icons-react/icons/IconPencil";
 import { isAxiosError } from "axios";
 
 import { Button } from "@/components/ui/button";
@@ -12,10 +12,10 @@ import { t } from "@/lib/i18n";
 import { useDeleteEmployee, useEmployee } from "@/features/employees/hooks/use-employees";
 import { EmployeeProfileView } from "@/features/employees/components/employee-profile-view";
 import { profileViewStore } from "@/features/employees/profile-view-store";
-import { ViewSkeleton } from "@/components/layout";
-import { PageLayout } from "@/components/layout";
-import { ErrorPage } from "@/components/layout";
-import { PageHeader } from "@/components/layout";
+import { ViewSkeleton } from "@/components/layout/view-skeleton";
+import { PageLayout } from "@/components/layout/page-layout";
+import { ErrorPage } from "@/components/layout/error-page";
+import { PageHeader } from "@/components/layout/page-header";
 
 export function EmployeeViewPage() {
     const { id } = useParams({ from: "/protected/employees/$id" });

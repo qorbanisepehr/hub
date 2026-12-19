@@ -1,6 +1,7 @@
 import { type ReactElement, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
-import { IconDotsVertical, IconTrash } from "@tabler/icons-react";
+import IconDotsVertical from "@tabler/icons-react/icons/IconDotsVertical";
+import IconTrash from "@tabler/icons-react/icons/IconTrash";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import {

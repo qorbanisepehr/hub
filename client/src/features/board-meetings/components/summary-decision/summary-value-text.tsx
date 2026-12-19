@@ -1,4 +1,4 @@
-import { IconPointFilled } from "@tabler/icons-react";
+import IconPointFilled from "@tabler/icons-react/icons/IconPointFilled";
 
 import { t } from "@/lib/i18n";
 import { cn } from "@/lib/utils";

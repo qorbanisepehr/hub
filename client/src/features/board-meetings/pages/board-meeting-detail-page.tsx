@@ -1,17 +1,15 @@
 import { useState } from "react";
 import { useParams } from "@tanstack/react-router";
 import { getRouteApi } from "@tanstack/react-router";
-import {
-    IconFileDescription,
-    IconFileText,
-    IconAdjustments,
-    IconDownload,
-    IconFileZip,
-    IconPencil,
-    IconRobot,
-    IconTag,
-    IconUsers,
-} from "@tabler/icons-react";
+import IconFileDescription from "@tabler/icons-react/icons/IconFileDescription";
+import IconFileText from "@tabler/icons-react/icons/IconFileText";
+import IconAdjustments from "@tabler/icons-react/icons/IconAdjustments";
+import IconDownload from "@tabler/icons-react/icons/IconDownload";
+import IconFileZip from "@tabler/icons-react/icons/IconFileZip";
+import IconPencil from "@tabler/icons-react/icons/IconPencil";
+import IconRobot from "@tabler/icons-react/icons/IconRobot";
+import IconTag from "@tabler/icons-react/icons/IconTag";
+import IconUsers from "@tabler/icons-react/icons/IconUsers";
 
 import { Badge } from "@/components/ui/badge";
 import { t } from "@/lib/i18n";
@@ -25,7 +23,9 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Spinner } from "@/components/ui/spinner";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { toast } from "sonner";
-import { ErrorPage, PageHeader, PageLayout } from "@/components/layout";
+import { ErrorPage } from "@/components/layout/error-page";
+import { PageHeader } from "@/components/layout/page-header";
+import { PageLayout } from "@/components/layout/page-layout";
 import { toPersianDate } from "@/lib/date-format";
 import {
     EXPORT_MIME_TYPES,

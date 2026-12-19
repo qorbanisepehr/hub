@@ -1,13 +1,11 @@
 import type { ColumnDef, Row, StockFeatures } from "@tanstack/react-table";
-import {
-    IconActivity,
-    IconCircleOff,
-    IconCpu,
-    IconKey,
-    IconPencil,
-    IconPlugConnected,
-    IconStar,
-} from "@tabler/icons-react";
+import IconActivity from "@tabler/icons-react/icons/IconActivity";
+import IconCircleOff from "@tabler/icons-react/icons/IconCircleOff";
+import IconCpu from "@tabler/icons-react/icons/IconCpu";
+import IconKey from "@tabler/icons-react/icons/IconKey";
+import IconPencil from "@tabler/icons-react/icons/IconPencil";
+import IconPlugConnected from "@tabler/icons-react/icons/IconPlugConnected";
+import IconStar from "@tabler/icons-react/icons/IconStar";
 
 import { RowActions, type RowAction } from "@/components/shared/row-actions";
 import { Badge } from "@/components/ui/badge";

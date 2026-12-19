@@ -1,21 +1,20 @@
 import { t } from "@/lib/i18n";
-import {
-    Icon,
-    IconClipboardList,
-    IconDownload,
-    IconFingerprintScan,
-    IconFolders,
-    IconForms,
-    IconGavel,
-    IconUserKey,
-    IconUsers,
-    IconSparkles,
-} from "@tabler/icons-react";
+import IconClipboardList from "@tabler/icons-react/icons/IconClipboardList";
+import IconDownload from "@tabler/icons-react/icons/IconDownload";
+import IconFingerprintScan from "@tabler/icons-react/icons/IconFingerprintScan";
+import IconFolders from "@tabler/icons-react/icons/IconFolders";
+import IconForms from "@tabler/icons-react/icons/IconForms";
+import IconGavel from "@tabler/icons-react/icons/IconGavel";
+import IconUserKey from "@tabler/icons-react/icons/IconUserKey";
+import IconUsers from "@tabler/icons-react/icons/IconUsers";
+import IconSparkles from "@tabler/icons-react/icons/IconSparkles";
 import {
     badgeVariants,
     type VariantProps,
 } from "@/components/ui/badge";
 import type { AuditCategory } from "./types";
+
+type Icon = typeof IconClipboardList;
 
 export const AUDIT_CATEGORY_LABELS: Record<AuditCategory, string> = {
     auth: t("audit.categories.auth"),

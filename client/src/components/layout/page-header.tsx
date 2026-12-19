@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { BackButton } from "@/components/layout";
+import { BackButton } from "@/components/layout/back-button";
 import {
     PageHeaderActions,
     type PageHeaderAction,

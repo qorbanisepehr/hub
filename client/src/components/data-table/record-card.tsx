@@ -1,11 +1,13 @@
 import type { ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
-import type { Icon } from "@tabler/icons-react";
+import type IconAlertTriangle from "@tabler/icons-react/icons/IconAlertTriangle";
 
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 import { RowActions, type RowAction } from "@/components/shared/row-actions";
+
+type Icon = typeof IconAlertTriangle;
 
 type RecordCardBadge = {
     label: ReactNode;

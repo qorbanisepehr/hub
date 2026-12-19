@@ -1,35 +1,34 @@
-import {
-    IconApps,
-    IconBell,
-    IconBrain,
-    IconBuildingBank,
-    IconChartBar,
-    IconClipboardList,
-    IconDatabase,
-    IconDeviceMobileCheck,
-    IconFileText,
-    IconFolderOpen,
-    IconHeadset,
-    IconHistory,
-    IconInbox,
-    IconMail,
-    IconPalette,
-    IconQrcode,
-    IconRobot,
-    IconSearch,
-    IconShieldCheck,
-    IconSitemap,
-    IconSparkles,
-    IconTags,
-    IconTarget,
-    IconUserCheck,
-    IconUsers,
-    IconSchema,
-    IconTopologyStar,
-    type Icon,
-} from "@tabler/icons-react";
+import IconApps from "@tabler/icons-react/icons/IconApps";
+import IconBell from "@tabler/icons-react/icons/IconBell";
+import IconBrain from "@tabler/icons-react/icons/IconBrain";
+import IconBuildingBank from "@tabler/icons-react/icons/IconBuildingBank";
+import IconChartBar from "@tabler/icons-react/icons/IconChartBar";
+import IconClipboardList from "@tabler/icons-react/icons/IconClipboardList";
+import IconDatabase from "@tabler/icons-react/icons/IconDatabase";
+import IconDeviceMobileCheck from "@tabler/icons-react/icons/IconDeviceMobileCheck";
+import IconFileText from "@tabler/icons-react/icons/IconFileText";
+import IconFolderOpen from "@tabler/icons-react/icons/IconFolderOpen";
+import IconHeadset from "@tabler/icons-react/icons/IconHeadset";
+import IconHistory from "@tabler/icons-react/icons/IconHistory";
+import IconInbox from "@tabler/icons-react/icons/IconInbox";
+import IconMail from "@tabler/icons-react/icons/IconMail";
+import IconPalette from "@tabler/icons-react/icons/IconPalette";
+import IconQrcode from "@tabler/icons-react/icons/IconQrcode";
+import IconRobot from "@tabler/icons-react/icons/IconRobot";
+import IconSearch from "@tabler/icons-react/icons/IconSearch";
+import IconShieldCheck from "@tabler/icons-react/icons/IconShieldCheck";
+import IconSitemap from "@tabler/icons-react/icons/IconSitemap";
+import IconSparkles from "@tabler/icons-react/icons/IconSparkles";
+import IconTags from "@tabler/icons-react/icons/IconTags";
+import IconTarget from "@tabler/icons-react/icons/IconTarget";
+import IconUserCheck from "@tabler/icons-react/icons/IconUserCheck";
+import IconUsers from "@tabler/icons-react/icons/IconUsers";
+import IconSchema from "@tabler/icons-react/icons/IconSchema";
+import IconTopologyStar from "@tabler/icons-react/icons/IconTopologyStar";
 
 import { t } from "@/lib/i18n";
+
+type Icon = typeof IconApps;
 
 /**
  * Content for the public home page. Everything the sections render lives here

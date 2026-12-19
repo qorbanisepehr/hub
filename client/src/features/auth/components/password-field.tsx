@@ -1,6 +1,7 @@
 import { useState } from "react";
 import type { AnyFieldApi } from "@tanstack/react-form";
-import { IconEye, IconEyeOff } from "@tabler/icons-react";
+import IconEye from "@tabler/icons-react/icons/IconEye";
+import IconEyeOff from "@tabler/icons-react/icons/IconEyeOff";
 
 import { Field, FieldError, FieldLabel, RequiredMark } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";

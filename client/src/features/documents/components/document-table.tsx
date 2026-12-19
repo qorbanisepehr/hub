@@ -7,7 +7,7 @@ import {
     type RowSelectionState,
     type StockFeatures,
 } from "@tanstack/react-table";
-import { IconDownload } from "@tabler/icons-react";
+import IconDownload from "@tabler/icons-react/icons/IconDownload";
 
 import { Button } from "@/components/ui/button";
 import { ConfirmDeleteButton } from "@/components/ui/confirm-delete-button";

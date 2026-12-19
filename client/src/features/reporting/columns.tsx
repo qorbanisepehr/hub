@@ -1,6 +1,6 @@
 import { type ColumnDef, type StockFeatures } from "@tanstack/react-table";
 import { Badge } from "@/components/ui/badge";
-import { DataTableColumnHeader } from "@/components/data-table";
+import { DataTableColumnHeader } from "@/components/data-table/column-header";
 import { toPersianDate, toPersianTime } from "@/lib/date-format";
 import { t } from "@/lib/i18n";
 import {

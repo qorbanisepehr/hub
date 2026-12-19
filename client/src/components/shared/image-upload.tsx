@@ -1,5 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { IconCheck, IconLoader2, IconPhoto, IconX } from "@tabler/icons-react";
+import IconCheck from "@tabler/icons-react/icons/IconCheck";
+import IconLoader2 from "@tabler/icons-react/icons/IconLoader2";
+import IconPhoto from "@tabler/icons-react/icons/IconPhoto";
+import IconX from "@tabler/icons-react/icons/IconX";
 
 import { Button } from "@/components/ui/button";
 import { ConfirmDeleteButton } from "@/components/ui/confirm-delete-button";

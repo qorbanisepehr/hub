@@ -1,10 +1,8 @@
 import { cn } from "@/lib/utils";
-import {
-    IconArrowLeft,
-    IconChevronLeft,
-    IconChevronRight,
-    IconInbox,
-} from "@tabler/icons-react";
+import IconArrowLeft from "@tabler/icons-react/icons/IconArrowLeft";
+import IconChevronLeft from "@tabler/icons-react/icons/IconChevronLeft";
+import IconChevronRight from "@tabler/icons-react/icons/IconChevronRight";
+import IconInbox from "@tabler/icons-react/icons/IconInbox";
 import { Link } from "@tanstack/react-router";
 import {
     type ColumnDef,
@@ -17,7 +15,7 @@ import {
 } from "@tanstack/react-table";
 import { useState } from "react";
 
-import { EmptyState } from "@/components/layout";
+import { EmptyState } from "@/components/layout/empty-state";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -31,7 +29,7 @@ import {
     TableRow,
 } from "@/components/ui/table";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { usePermission } from "@/features/auth";
+import { usePermission } from "@/features/auth/hooks/use-permission";
 import { t } from "@/lib/i18n";
 import { unifiedInboxColumns } from "@/features/reporting/columns";
 import { SOURCE_LABELS } from "@/features/reporting/constants";

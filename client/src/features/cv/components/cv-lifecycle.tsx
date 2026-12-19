@@ -1,11 +1,9 @@
 import type { ReactNode } from "react";
 
-import {
-    IconBell,
-    IconCheck,
-    IconSend,
-    IconX,
-} from "@tabler/icons-react";
+import IconBell from "@tabler/icons-react/icons/IconBell";
+import IconCheck from "@tabler/icons-react/icons/IconCheck";
+import IconSend from "@tabler/icons-react/icons/IconSend";
+import IconX from "@tabler/icons-react/icons/IconX";
 
 import { Button } from "@/components/ui/button";
 import {

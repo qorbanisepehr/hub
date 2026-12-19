@@ -1,5 +1,7 @@
 import { Handle, Position, type Node, type NodeProps } from "@xyflow/react";
-import { IconMinus, IconPlus, IconUserOff } from "@tabler/icons-react";
+import IconMinus from "@tabler/icons-react/icons/IconMinus";
+import IconPlus from "@tabler/icons-react/icons/IconPlus";
+import IconUserOff from "@tabler/icons-react/icons/IconUserOff";
 import { UserAvatar } from "@/components/shared/user-avatar";
 import { cn } from "@/lib/utils";
 import { getUserDisplayName } from "@/lib/user-display";

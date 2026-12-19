@@ -1,4 +1,4 @@
-import { useAuthorization } from "@/features/auth";
+import { useAuthorization } from "@/features/auth/hooks/use-authorization";
 
 export function useCan(permission: string): boolean {
     const { can } = useAuthorization();

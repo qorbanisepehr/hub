@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { IconFileUpload, IconX } from "@tabler/icons-react";
+import IconFileUpload from "@tabler/icons-react/icons/IconFileUpload";
+import IconX from "@tabler/icons-react/icons/IconX";
 
 import { Button } from "@/components/ui/button";
 import { ResponsiveDialog } from "@/components/ui/responsive-dialog";

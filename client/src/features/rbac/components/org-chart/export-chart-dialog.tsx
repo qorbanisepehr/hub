@@ -9,11 +9,7 @@ import {
     SelectTrigger,
     SelectValue,
 } from "@/components/ui/select";
-import {
-    ExportDialog,
-    ExportRejected,
-    type ExportFieldOption,
-} from "@/components/shared";
+import { ExportDialog, ExportRejected, type ExportFieldOption } from "@/components/shared/export-dialog";
 import { t } from "@/lib/i18n";
 import {
     EXPORT_MIME_TYPES,

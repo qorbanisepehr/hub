@@ -1,4 +1,4 @@
-import { IconArrowLeft } from "@tabler/icons-react";
+import IconArrowLeft from "@tabler/icons-react/icons/IconArrowLeft";
 
 import { PILLARS } from "../constants";
 import { t } from "@/lib/i18n";

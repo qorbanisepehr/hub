@@ -1,5 +1,7 @@
 import { useMemo, useState } from "react";
-import { IconPlus, IconSearch, IconTrash } from "@tabler/icons-react";
+import IconPlus from "@tabler/icons-react/icons/IconPlus";
+import IconSearch from "@tabler/icons-react/icons/IconSearch";
+import IconTrash from "@tabler/icons-react/icons/IconTrash";
 import { cn } from "@/lib/utils";
 
 import { Button } from "@/components/ui/button";
@@ -7,7 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Input } from "@/components/ui/input";
-import { RepeaterEmptyState } from "@/components/shared";
+import { RepeaterEmptyState } from "@/components/shared/repeater-empty-state";
 import {
     Select,
     SelectContent,

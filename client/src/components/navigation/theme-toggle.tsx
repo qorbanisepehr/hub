@@ -8,7 +8,9 @@ import {
     DropdownMenuRadioItem,
     DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { IconMoon, IconSun, IconDeviceLaptop } from "@tabler/icons-react";
+import IconMoon from "@tabler/icons-react/icons/IconMoon";
+import IconSun from "@tabler/icons-react/icons/IconSun";
+import IconDeviceLaptop from "@tabler/icons-react/icons/IconDeviceLaptop";
 
 const themes = [
     { value: "light", label: t("theme.light"), icon: IconSun },

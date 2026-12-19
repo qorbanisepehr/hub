@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { IconRefresh } from "@tabler/icons-react";
+import IconRefresh from "@tabler/icons-react/icons/IconRefresh";
 
 import { useAuditLogDetail, useAuditLogs } from "@/features/audit/hooks";
 import type { AuditLog, AuditLogDetail } from "@/features/audit/types";

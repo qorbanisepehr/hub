@@ -1,10 +1,12 @@
 import { useState } from "react";
 import { getRouteApi } from "@tanstack/react-router";
-import { IconBrain, IconCpu, IconRobot } from "@tabler/icons-react";
+import IconBrain from "@tabler/icons-react/icons/IconBrain";
+import IconCpu from "@tabler/icons-react/icons/IconCpu";
+import IconRobot from "@tabler/icons-react/icons/IconRobot";
 
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { useListView } from "@/components/data-table";
+import { useListView } from "@/components/data-table/list-view";
 import { useDataTableUrlState } from "@/hooks/use-data-table-page";
 import {
     useAiAgents,

@@ -2,14 +2,12 @@ import { useState } from "react";
 import { useForm, useStore } from "@tanstack/react-form";
 import { z } from "zod";
 import { toast } from "sonner";
-import {
-    IconChecks,
-    IconLoader2,
-    IconPhoto,
-    IconRefresh,
-    IconShare,
-    IconWorld,
-} from "@tabler/icons-react";
+import IconChecks from "@tabler/icons-react/icons/IconChecks";
+import IconLoader2 from "@tabler/icons-react/icons/IconLoader2";
+import IconPhoto from "@tabler/icons-react/icons/IconPhoto";
+import IconRefresh from "@tabler/icons-react/icons/IconRefresh";
+import IconShare from "@tabler/icons-react/icons/IconShare";
+import IconWorld from "@tabler/icons-react/icons/IconWorld";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -19,14 +17,10 @@ import {
     CardHeader,
     CardTitle,
 } from "@/components/ui/card";
-import { UnsavedChangesDialog } from "@/components/layout";
-import {
-    FormColorField,
-    FormSelectField,
-    FormTextField,
-} from "@/components/forms";
+import { UnsavedChangesDialog } from "@/components/layout/unsaved-changes-dialog";
+import { FormColorField, FormSelectField, FormTextField } from "@/components/forms/form-fields";
 import { ImageUpload } from "@/components/shared/image-upload";
-import { Logo, LogoType } from "@/components/navigation";
+import { Logo, LogoType } from "@/components/navigation/logo";
 
 import type { BrandingImageKind } from "@/features/settings/api";
 import type { BrandingSettings } from "@/features/settings/types";

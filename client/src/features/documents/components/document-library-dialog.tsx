@@ -1,15 +1,13 @@
 import * as React from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import {
-    IconLoader2,
-    IconLibrary,
-    IconPlus,
-} from "@tabler/icons-react";
+import IconLoader2 from "@tabler/icons-react/icons/IconLoader2";
+import IconLibrary from "@tabler/icons-react/icons/IconLibrary";
+import IconPlus from "@tabler/icons-react/icons/IconPlus";
 import { toast } from "sonner";
 
 import { documentKeys } from "@/lib/query-keys";
 import { getApiError } from "@/lib/error-utils";
-import { EmptyState } from "@/components/layout";
+import { EmptyState } from "@/components/layout/empty-state";
 import { formatBytes } from "@/lib/file-utils";
 import { cn } from "@/lib/utils";
 import { Skeleton } from "@/components/ui/skeleton";

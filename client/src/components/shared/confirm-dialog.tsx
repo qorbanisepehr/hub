@@ -1,5 +1,6 @@
 import { useState, type ReactElement, type ReactNode } from "react";
-import { IconLoader2, IconTrash, type TablerIcon } from "@tabler/icons-react";
+import IconLoader2 from "@tabler/icons-react/icons/IconLoader2";
+import IconTrash from "@tabler/icons-react/icons/IconTrash";
 
 import { t } from "@/lib/i18n";
 import { Button } from "@/components/ui/button";
@@ -13,6 +14,8 @@ import {
     AlertDialogTitle,
     AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
+
+type TablerIcon = typeof IconTrash;
 
 type ConfirmDialogProps = {
     /** Element rendered as the trigger (a Button, a menu item, ...). */

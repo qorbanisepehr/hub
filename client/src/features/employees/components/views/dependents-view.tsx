@@ -1,8 +1,8 @@
 import type { ReactNode } from "react";
-import { IconUsers } from "@tabler/icons-react";
+import IconUsers from "@tabler/icons-react/icons/IconUsers";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { DocumentFileItem, MissingDocsBadge } from "@/components/documents";
-import { EmptyState } from "@/components/layout";
+import { EmptyState } from "@/components/layout/empty-state";
 import { SectionRow } from "@/components/shared/section-row";
 import { useDependentDocsFeedback } from "@/features/employees/hooks/use-dependent-docs-feedback";
 import { dependentRowLabel } from "@/features/employees/dependents-docs";

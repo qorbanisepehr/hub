@@ -4,7 +4,7 @@ import { useStore } from "@tanstack/react-store";
 import * as React from "react";
 import { z } from "zod";
 
-import { Logo, LogoType } from "@/components/navigation";
+import { Logo, LogoType } from "@/components/navigation/logo";
 import { Button } from "@/components/ui/button";
 import { ButtonGroup } from "@/components/ui/button-group";
 import {
@@ -16,7 +16,7 @@ import {
 } from "@/components/ui/card";
 import { FieldError, FieldGroup } from "@/components/ui/field";
 import { Skeleton } from "@/components/ui/skeleton";
-import { useAuth } from "@/features/auth";
+import { useAuth } from "@/features/auth/hooks/use-auth";
 import { CodeField } from "@/features/auth/components/code-field";
 import { IdentifierField } from "@/features/auth/components/identifier-field";
 import { PasswordField } from "@/features/auth/components/password-field";
@@ -24,7 +24,9 @@ import type { LoginChannel, LoginMode } from "@/features/auth/types";
 import { useOtpVerification } from "@/hooks/use-otp-verification";
 import { getApiError } from "@/lib/error-utils";
 import { cn } from "@/lib/utils";
-import { IconLoader2, IconMail, IconPhone } from "@tabler/icons-react";
+import IconLoader2 from "@tabler/icons-react/icons/IconLoader2";
+import IconMail from "@tabler/icons-react/icons/IconMail";
+import IconPhone from "@tabler/icons-react/icons/IconPhone";
 import { t } from "@/lib/i18n";
 
 const identifierSchema = z.string().min(1, t("auth.login.requiredField"));

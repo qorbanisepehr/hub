@@ -1,4 +1,4 @@
-import { ContactInfoSection as SharedContactInfoSection } from "@/components/forms";
+import { ContactInfoSection as SharedContactInfoSection } from "@/components/forms/contact-info-section";
 import {
     sendCvMobileOtp,
     sendCvEmailOtp,

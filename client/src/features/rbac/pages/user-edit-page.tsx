@@ -6,10 +6,10 @@ import { useUpdateUser, useUser } from "@/features/rbac/hooks/use-users";
 import type { UpdateUserData } from "@/features/rbac/types";
 import { getApiError } from "@/lib/error-utils";
 import { UserForm } from "@/features/rbac/components/user-form";
-import { PageLayout } from "@/components/layout";
-import { ErrorPage } from "@/components/layout";
-import { PageHeader } from "@/components/layout";
-import { PageSkeleton } from "@/components/layout";
+import { PageLayout } from "@/components/layout/page-layout";
+import { ErrorPage } from "@/components/layout/error-page";
+import { PageHeader } from "@/components/layout/page-header";
+import { PageSkeleton } from "@/components/layout/page-skeleton";
 
 export function UserEditPage() {
     const { userId } = useParams({ from: "/protected/users/$userId/edit" });

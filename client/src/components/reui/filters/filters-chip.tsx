@@ -79,7 +79,15 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip"
-import { IconChevronRight, IconCornerDownRight, IconCopy, IconArrowsExchange, IconStack2, IconAdjustmentsHorizontal, IconTrash, IconX, IconDotsVertical } from "@tabler/icons-react"
+import IconChevronRight from "@tabler/icons-react/icons/IconChevronRight"
+import IconCornerDownRight from "@tabler/icons-react/icons/IconCornerDownRight"
+import IconCopy from "@tabler/icons-react/icons/IconCopy"
+import IconArrowsExchange from "@tabler/icons-react/icons/IconArrowsExchange"
+import IconStack2 from "@tabler/icons-react/icons/IconStack2"
+import IconAdjustmentsHorizontal from "@tabler/icons-react/icons/IconAdjustmentsHorizontal"
+import IconTrash from "@tabler/icons-react/icons/IconTrash"
+import IconX from "@tabler/icons-react/icons/IconX"
+import IconDotsVertical from "@tabler/icons-react/icons/IconDotsVertical"
 
 /** Which part of the chip a pointer or key is aimed at. No `field`: the chip's
  *  attribute segment is display only, and only the builder re-picks one. */

@@ -6,7 +6,8 @@ import {
     type ColumnDef,
     type StockFeatures,
 } from "@tanstack/react-table";
-import { IconArrowBackUp, IconLoader2 } from "@tabler/icons-react";
+import IconArrowBackUp from "@tabler/icons-react/icons/IconArrowBackUp";
+import IconLoader2 from "@tabler/icons-react/icons/IconLoader2";
 
 import { Button } from "@/components/ui/button";
 import { ConfirmDeleteButton } from "@/components/ui/confirm-delete-button";

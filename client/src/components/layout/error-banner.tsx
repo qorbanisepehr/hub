@@ -1,6 +1,6 @@
 import { cn } from "@/lib/utils";
 import { t } from "@/lib/i18n";
-import { IconAlertTriangle } from "@tabler/icons-react";
+import IconAlertTriangle from "@tabler/icons-react/icons/IconAlertTriangle";
 
 /**
  * The single inline-error banner (merged SubmitErrors/ErrorBanner contract).

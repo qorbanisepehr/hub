@@ -1,7 +1,7 @@
 import { Component, type ReactNode } from "react";
 
 import { t } from "@/lib/i18n";
-import { ErrorPage } from "@/components/layout";
+import { ErrorPage } from "@/components/layout/error-page";
 
 interface Props {
     children: ReactNode;

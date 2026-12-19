@@ -1,5 +1,5 @@
 import { Fragment } from "react";
-import { IconArrowLeft } from "@tabler/icons-react";
+import IconArrowLeft from "@tabler/icons-react/icons/IconArrowLeft";
 
 import { cn, } from "@/lib/utils";
 import { toPersianDate } from "@/lib/date-format";

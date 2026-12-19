@@ -1,6 +1,7 @@
 import { useForm, useStore } from "@tanstack/react-form";
 import { z } from "zod";
-import { IconChecks, IconLoader2 } from "@tabler/icons-react";
+import IconChecks from "@tabler/icons-react/icons/IconChecks";
+import IconLoader2 from "@tabler/icons-react/icons/IconLoader2";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -11,11 +12,11 @@ import {
     CardDescription,
 } from "@/components/ui/card";
 import { Switch } from "@/components/ui/switch";
-import { ErrorBanner } from "@/components/layout";
-import { UnsavedChangesDialog } from "@/components/layout";
+import { ErrorBanner } from "@/components/layout/error-banner";
+import { UnsavedChangesDialog } from "@/components/layout/unsaved-changes-dialog";
 import { t } from "@/lib/i18n";
 import { PasswordField } from "@/features/auth/components/password-field";
-import { FormTextField } from "@/components/forms";
+import { FormTextField } from "@/components/forms/form-fields";
 
 const baseUserSchema = z.object({
     name: z

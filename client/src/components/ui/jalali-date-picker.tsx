@@ -2,11 +2,9 @@ import * as React from "react";
 import { format, parse } from "date-fns";
 import { getDateLib } from "@daypicker/persian";
 import { useDayPicker, type MonthCaptionProps } from "@daypicker/react";
-import {
-    IconCalendarMonth,
-    IconChevronLeft,
-    IconChevronRight,
-} from "@tabler/icons-react";
+import IconCalendarMonth from "@tabler/icons-react/icons/IconCalendarMonth";
+import IconChevronLeft from "@tabler/icons-react/icons/IconChevronLeft";
+import IconChevronRight from "@tabler/icons-react/icons/IconChevronRight";
 
 import { cn } from "@/lib/utils";
 import { t } from "@/lib/i18n";

@@ -1,4 +1,5 @@
-import { IconCircleCheck, IconSparkles } from "@tabler/icons-react";
+import IconCircleCheck from "@tabler/icons-react/icons/IconCircleCheck";
+import IconSparkles from "@tabler/icons-react/icons/IconSparkles";
 
 import {
     MEETING_DECISIONS,

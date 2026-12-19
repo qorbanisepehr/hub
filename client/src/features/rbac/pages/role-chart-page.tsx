@@ -1,15 +1,14 @@
 import { useState } from "react";
-import {
-    IconBan,
-    IconCheck,
-    IconCircleCheck,
-    IconDownload,
-    IconHierarchy2,
-    IconUserCheck,
-    IconUserOff,
-    IconUsers,
-} from "@tabler/icons-react";
-import { PageLayout, PageHeader } from "@/components/layout";
+import IconBan from "@tabler/icons-react/icons/IconBan";
+import IconCheck from "@tabler/icons-react/icons/IconCheck";
+import IconCircleCheck from "@tabler/icons-react/icons/IconCircleCheck";
+import IconDownload from "@tabler/icons-react/icons/IconDownload";
+import IconHierarchy2 from "@tabler/icons-react/icons/IconHierarchy2";
+import IconUserCheck from "@tabler/icons-react/icons/IconUserCheck";
+import IconUserOff from "@tabler/icons-react/icons/IconUserOff";
+import IconUsers from "@tabler/icons-react/icons/IconUsers";
+import { PageLayout } from "@/components/layout/page-layout";
+import { PageHeader } from "@/components/layout/page-header";
 import { t } from "@/lib/i18n";
 import { useRoleChart } from "@/features/rbac/hooks/use-roles";
 import { RoleOrgChart } from "@/features/rbac/components/org-chart";

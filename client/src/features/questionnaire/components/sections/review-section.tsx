@@ -17,7 +17,7 @@ import {
 } from "@/features/questionnaire/constants";
 import { buildSubmitValidator } from "@/features/questionnaire/validation";
 import { useQuestionnaireSubmitOptions } from "@/features/questionnaire/hooks/use-questionnaire-submit-options";
-import { FormValidationSummary } from "@/components/forms";
+import { FormValidationSummary } from "@/components/forms/form-validation-summary";
 import {
     groupFieldErrorsBySection,
     validateDocumentRequirements,

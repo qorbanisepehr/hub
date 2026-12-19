@@ -2,16 +2,14 @@ import { t } from "@/lib/i18n";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Switch } from "@/components/ui/switch";
 import { Badge } from "@/components/ui/badge";
-import { IconDatabase } from "@tabler/icons-react";
+import IconDatabase from "@tabler/icons-react/icons/IconDatabase";
 import { useRetentionPolicies } from "@/features/audit/hooks";
 import { AUDIT_CATEGORY_LABELS } from "@/features/audit/constants";
-import {
-    PageLayout,
-    PageHeader,
-    ErrorSection,
-    EmptyState,
-    PageSkeleton,
-} from "@/components/layout";
+import { PageLayout } from "@/components/layout/page-layout";
+import { PageHeader } from "@/components/layout/page-header";
+import { ErrorSection } from "@/components/layout/error-section";
+import { EmptyState } from "@/components/layout/empty-state";
+import { PageSkeleton } from "@/components/layout/page-skeleton";
 
 export function AuditRetentionPage() {
     const { data: policies = [], isLoading, isError } = useRetentionPolicies();

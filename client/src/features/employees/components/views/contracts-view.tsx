@@ -3,7 +3,7 @@ import { SectionRepeaterTable } from "@/components/shared/section-repeater-table
 import { SectionCard } from "@/components/section-views/section-card";
 import { dateValue } from "@/components/section-views/shared";
 import { toPersianDayCount } from "@/lib/date-format";
-import { RepeaterAttachmentCell } from "@/components/forms";
+import { RepeaterAttachmentCell } from "@/components/forms/repeater-attachment-cell";
 import type { Employee } from "@/features/employees/types";
 import { useEmployeeDocuments } from "@/features/employees/hooks/use-employee-documents";
 import {

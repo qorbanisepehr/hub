@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { useCan } from "@/features/auth";
+import { useCan } from "@/features/auth/hooks/use-can";
 
 interface CanProps {
     permission: string;

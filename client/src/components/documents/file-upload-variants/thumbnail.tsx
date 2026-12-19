@@ -1,9 +1,11 @@
 import * as React from "react";
-import { IconEye, IconLoader2, IconUpload } from "@tabler/icons-react";
+import IconEye from "@tabler/icons-react/icons/IconEye";
+import IconLoader2 from "@tabler/icons-react/icons/IconLoader2";
+import IconUpload from "@tabler/icons-react/icons/IconUpload";
 
 import { BaseDropzone } from "@/components/shared/base-dropzone";
 import { FileThumbnail } from "@/components/ui/file-thumbnail";
-import { EmptyState } from "@/components/layout";
+import { EmptyState } from "@/components/layout/empty-state";
 import { toLightboxDocument } from "@/components/documents";
 import { openPreview } from "@/features/documents/preview-store";
 import { cn } from "@/lib/utils";

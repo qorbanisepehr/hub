@@ -1,24 +1,18 @@
 import { useEffect } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { getRouteApi } from "@tanstack/react-router";
-import {
-    IconCalendarEvent,
-    IconDownload,
-    IconEye,
-    IconFileCv,
-    IconVersions,
-    IconPhone,
-    IconRefresh,
-} from "@tabler/icons-react";
+import IconCalendarEvent from "@tabler/icons-react/icons/IconCalendarEvent";
+import IconDownload from "@tabler/icons-react/icons/IconDownload";
+import IconEye from "@tabler/icons-react/icons/IconEye";
+import IconFileCv from "@tabler/icons-react/icons/IconFileCv";
+import IconVersions from "@tabler/icons-react/icons/IconVersions";
+import IconPhone from "@tabler/icons-react/icons/IconPhone";
+import IconRefresh from "@tabler/icons-react/icons/IconRefresh";
 
-import {
-    DataTablePage,
-    RecordCard,
-    RecordCardGrid,
-    TABLE_AND_CARD_VIEWS,
-    useListView,
-} from "@/components/data-table";
-import { ListPageHeader } from "@/components/layout";
+import { DataTablePage } from "@/components/data-table/data-table-page";
+import { RecordCard, RecordCardGrid } from "@/components/data-table/record-card";
+import { TABLE_AND_CARD_VIEWS, useListView } from "@/components/data-table/list-view";
+import { ListPageHeader } from "@/components/layout/list-page-header";
 import { fetchCvBank } from "@/features/cv/api";
 import { cvBankColumns } from "@/features/cv/columns";
 import {

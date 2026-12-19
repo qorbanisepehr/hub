@@ -1,4 +1,4 @@
-import { IconInfoCircle } from "@tabler/icons-react";
+import IconInfoCircle from "@tabler/icons-react/icons/IconInfoCircle";
 
 import { cn } from "@/lib/utils";
 import { t } from "@/lib/i18n";

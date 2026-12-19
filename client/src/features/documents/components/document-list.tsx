@@ -1,19 +1,18 @@
 import * as React from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import {
-    IconFile,
-    IconLayoutGrid,
-    IconList,
-    IconTable,
-    IconColumns,
-    IconFolder,
-} from "@tabler/icons-react";
+import IconFile from "@tabler/icons-react/icons/IconFile";
+import IconLayoutGrid from "@tabler/icons-react/icons/IconLayoutGrid";
+import IconList from "@tabler/icons-react/icons/IconList";
+import IconTable from "@tabler/icons-react/icons/IconTable";
+import IconColumns from "@tabler/icons-react/icons/IconColumns";
+import IconFolder from "@tabler/icons-react/icons/IconFolder";
 import { toast } from "sonner";
 
 import { getApiError } from "@/lib/error-utils";
 import { documentKeys } from "@/lib/query-keys";
 import { t } from "@/lib/i18n";
-import { EmptyState, ErrorSection } from "@/components/layout";
+import { EmptyState } from "@/components/layout/empty-state";
+import { ErrorSection } from "@/components/layout/error-section";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";

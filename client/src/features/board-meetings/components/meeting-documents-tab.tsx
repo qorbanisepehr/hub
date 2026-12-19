@@ -1,12 +1,14 @@
 import { useState } from "react";
-import { IconFileUpload, IconFiles, IconPaperclip } from "@tabler/icons-react";
+import IconFileUpload from "@tabler/icons-react/icons/IconFileUpload";
+import IconFiles from "@tabler/icons-react/icons/IconFiles";
+import IconPaperclip from "@tabler/icons-react/icons/IconPaperclip";
 
 import { Badge } from "@/components/ui/badge";
 import { t } from "@/lib/i18n";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
-import { EmptyState } from "@/components/layout";
+import { EmptyState } from "@/components/layout/empty-state";
 import { useMeetingDocuments, useUploadMeetingDocument } from "../hooks";
 import { MeetingBulkUploadDialog } from "./meeting-bulk-upload-dialog";
 import { MeetingUploadDialog } from "./meeting-upload-dialog";

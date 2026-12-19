@@ -19,7 +19,8 @@ import { cva } from "class-variance-authority"
 
 import { cn } from "@/lib/utils"
 import { Label } from "@/components/ui/label"
-import { IconMinus, IconPlus } from "@tabler/icons-react"
+import IconMinus from "@tabler/icons-react/icons/IconMinus"
+import IconPlus from "@tabler/icons-react/icons/IconPlus"
 
 const NumberFieldContext = createContext<{
   fieldId: string

@@ -92,7 +92,8 @@ import { useRender } from "@base-ui/react/use-render"
 
 import { cn } from "@/lib/utils"
 import { ScrollArea } from "@/components/ui/scroll-area"
-import { IconChevronDown, IconX } from "@tabler/icons-react"
+import IconChevronDown from "@tabler/icons-react/icons/IconChevronDown"
+import IconX from "@tabler/icons-react/icons/IconX"
 
 /** Stable `filteredItems` for a level swap; a fixed identity cannot loop. */
 const EMPTY: CascaderNode<never>[] = []

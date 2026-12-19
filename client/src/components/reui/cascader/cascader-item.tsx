@@ -33,7 +33,11 @@ import { useRender } from "@base-ui/react/use-render"
 
 import { cn } from "@/lib/utils"
 import { Spinner } from "@/components/ui/spinner"
-import { IconLoader2, IconMinus, IconCheck, IconRefresh, IconChevronRight } from "@tabler/icons-react"
+import IconLoader2 from "@tabler/icons-react/icons/IconLoader2"
+import IconMinus from "@tabler/icons-react/icons/IconMinus"
+import IconCheck from "@tabler/icons-react/icons/IconCheck"
+import IconRefresh from "@tabler/icons-react/icons/IconRefresh"
+import IconChevronRight from "@tabler/icons-react/icons/IconChevronRight"
 
 // Base UI extends its synthetic events with a handler-veto escape hatch.
 type VetoableEvent = { preventBaseUIHandler?: () => void }

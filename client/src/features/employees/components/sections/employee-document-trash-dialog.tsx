@@ -1,7 +1,9 @@
 import * as React from "react";
-import { IconArrowBackUp, IconLoader2, IconTrashOff } from "@tabler/icons-react";
+import IconArrowBackUp from "@tabler/icons-react/icons/IconArrowBackUp";
+import IconLoader2 from "@tabler/icons-react/icons/IconLoader2";
+import IconTrashOff from "@tabler/icons-react/icons/IconTrashOff";
 
-import { EmptyState } from "@/components/layout";
+import { EmptyState } from "@/components/layout/empty-state";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
 import { ConfirmDeleteButton } from "@/components/ui/confirm-delete-button";

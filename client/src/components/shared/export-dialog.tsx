@@ -5,13 +5,11 @@ import {
     useState,
 } from "react";
 import { toast } from "sonner";
-import {
-    IconCheckbox,
-    IconDownload,
-    IconFileText,
-    IconLoader2,
-    IconSquare,
-} from "@tabler/icons-react";
+import IconCheckbox from "@tabler/icons-react/icons/IconCheckbox";
+import IconDownload from "@tabler/icons-react/icons/IconDownload";
+import IconFileText from "@tabler/icons-react/icons/IconFileText";
+import IconLoader2 from "@tabler/icons-react/icons/IconLoader2";
+import IconSquare from "@tabler/icons-react/icons/IconSquare";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";

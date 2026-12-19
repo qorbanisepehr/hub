@@ -1,18 +1,16 @@
 import { useMemo } from "react";
 import type { ReactNode } from "react";
-import {
-    IconAward,
-    IconBook2,
-    IconBriefcase,
-    IconChecklist,
-    IconCircleX,
-    IconNotes,
-    IconSchool,
-} from "@tabler/icons-react";
+import IconAward from "@tabler/icons-react/icons/IconAward";
+import IconBook2 from "@tabler/icons-react/icons/IconBook2";
+import IconBriefcase from "@tabler/icons-react/icons/IconBriefcase";
+import IconChecklist from "@tabler/icons-react/icons/IconChecklist";
+import IconCircleX from "@tabler/icons-react/icons/IconCircleX";
+import IconNotes from "@tabler/icons-react/icons/IconNotes";
+import IconSchool from "@tabler/icons-react/icons/IconSchool";
 
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
-import { EmptyState } from "@/components/layout";
+import { EmptyState } from "@/components/layout/empty-state";
 import {
     useFormOptionsByGroup,
 } from "@/features/form-options/hooks/use-form-options";

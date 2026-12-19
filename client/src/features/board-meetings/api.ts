@@ -1,7 +1,7 @@
 import type { AxiosResponse } from "axios";
 
 import { api, FORM_DATA_HEADERS } from "@/lib/api";
-import type { ExportPresentation } from "@/components/shared";
+import type { ExportPresentation } from "@/components/shared/export-dialog";
 import type {
     AcceptSummaryPayload,
     BoardMeetingDetailResponse,

@@ -1,19 +1,17 @@
 import { useEffect, useState } from "react";
 import { Link, getRouteApi } from "@tanstack/react-router";
-import {
-    IconBriefcase,
-    IconCalendarEvent,
-    IconDownload,
-    IconEye,
-    IconPencil,
-    IconPlus,
-    IconRefresh,
-    IconUsers,
-} from "@tabler/icons-react";
+import IconBriefcase from "@tabler/icons-react/icons/IconBriefcase";
+import IconCalendarEvent from "@tabler/icons-react/icons/IconCalendarEvent";
+import IconDownload from "@tabler/icons-react/icons/IconDownload";
+import IconEye from "@tabler/icons-react/icons/IconEye";
+import IconPencil from "@tabler/icons-react/icons/IconPencil";
+import IconPlus from "@tabler/icons-react/icons/IconPlus";
+import IconRefresh from "@tabler/icons-react/icons/IconRefresh";
+import IconUsers from "@tabler/icons-react/icons/IconUsers";
 
 import { Button } from "@/components/ui/button";
 import { useQueryClient } from "@tanstack/react-query";
-import { ExportDialog, type ExportFormat } from "@/components/shared";
+import { ExportDialog, type ExportFormat } from "@/components/shared/export-dialog";
 import {
     exportEmployees,
     fetchEmployeeExportTemplate,
@@ -26,14 +24,10 @@ import {
     statusVariants,
 } from "@/features/employees/constants";
 import { useFormOptionsByGroup } from "@/features/form-options/hooks/use-form-options";
-import {
-    DataTablePage,
-    RecordCard,
-    RecordCardGrid,
-    TABLE_AND_CARD_VIEWS,
-    useListView,
-} from "@/components/data-table";
-import { ListPageHeader } from "@/components/layout";
+import { DataTablePage } from "@/components/data-table/data-table-page";
+import { RecordCard, RecordCardGrid } from "@/components/data-table/record-card";
+import { TABLE_AND_CARD_VIEWS, useListView } from "@/components/data-table/list-view";
+import { ListPageHeader } from "@/components/layout/list-page-header";
 import {
     useDataTable,
     useDataTableUrlState,

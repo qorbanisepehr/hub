@@ -33,7 +33,7 @@ import { Combobox as ComboboxPrimitive } from "@base-ui/react"
 
 import { cn } from "@/lib/utils"
 import { ScrollArea } from "@/components/ui/scroll-area"
-import { IconLoader2 } from "@tabler/icons-react"
+import IconLoader2 from "@tabler/icons-react/icons/IconLoader2"
 
 export interface CascaderColumnsProps extends Omit<
   React.ComponentProps<"div">,

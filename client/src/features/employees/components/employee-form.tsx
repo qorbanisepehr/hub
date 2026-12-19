@@ -1,7 +1,8 @@
 import { useForm, useStore } from "@tanstack/react-form";
 import { t } from "@/lib/i18n";
 import { z } from "zod";
-import { IconChecks, IconLoader2 } from "@tabler/icons-react";
+import IconChecks from "@tabler/icons-react/icons/IconChecks";
+import IconLoader2 from "@tabler/icons-react/icons/IconLoader2";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -18,9 +19,9 @@ import {
     statusLabels,
 } from "@/features/employees/constants";
 import { Link } from "@tanstack/react-router";
-import { FormTextField, FormSelectField } from "@/components/forms";
-import { ErrorBanner } from "@/components/layout";
-import { UnsavedChangesDialog } from "@/components/layout";
+import { FormTextField, FormSelectField } from "@/components/forms/form-fields";
+import { ErrorBanner } from "@/components/layout/error-banner";
+import { UnsavedChangesDialog } from "@/components/layout/unsaved-changes-dialog";
 import { UserSearchSelect } from "@/features/rbac/components/user-search-select";
 import { useFormOptionsByGroup } from "@/features/form-options/hooks/use-form-options";
 

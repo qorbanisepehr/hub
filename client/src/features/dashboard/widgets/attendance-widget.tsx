@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { IconArrowLeft, IconCalendarStats } from "@tabler/icons-react";
+import IconArrowLeft from "@tabler/icons-react/icons/IconArrowLeft";
+import IconCalendarStats from "@tabler/icons-react/icons/IconCalendarStats";
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
@@ -12,11 +13,11 @@ import {
     TableRow,
 } from "@/components/ui/table";
 import { Skeleton } from "@/components/ui/skeleton";
-import { EmptyState } from "@/components/layout";
+import { EmptyState } from "@/components/layout/empty-state";
 import { toPersianDate, toPersianTime } from "@/lib/date-format";
 import { t } from "@/lib/i18n";
 import { PERMISSIONS } from "@/lib/permissions";
-import { usePermission } from "@/features/auth";
+import { usePermission } from "@/features/auth/hooks/use-permission";
 import { useAttendanceReport } from "@/features/reporting/hooks";
 
 /** Local-time `yyyy-MM-dd` (matches what the API accepts). */

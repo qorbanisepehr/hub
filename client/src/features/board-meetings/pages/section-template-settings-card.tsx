@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { IconAdjustments, IconRestore } from "@tabler/icons-react";
+import IconAdjustments from "@tabler/icons-react/icons/IconAdjustments";
+import IconRestore from "@tabler/icons-react/icons/IconRestore";
 
 import {
     Card,

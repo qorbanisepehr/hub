@@ -1,5 +1,6 @@
 import { useMemo } from "react";
-import { IconChevronDown, IconChevronUp } from "@tabler/icons-react";
+import IconChevronDown from "@tabler/icons-react/icons/IconChevronDown";
+import IconChevronUp from "@tabler/icons-react/icons/IconChevronUp";
 
 import { Button } from "@/components/ui/button";
 import { t } from "@/lib/i18n";

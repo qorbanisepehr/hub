@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { IconDownload, IconReplace } from "@tabler/icons-react";
+import IconDownload from "@tabler/icons-react/icons/IconDownload";
+import IconReplace from "@tabler/icons-react/icons/IconReplace";
 
 import { Button } from "@/components/ui/button";
 import { FileUpload } from "@/components/ui/file-upload";

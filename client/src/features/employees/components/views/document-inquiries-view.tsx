@@ -1,9 +1,11 @@
 import type { ReactNode } from "react";
-import { IconCalendarEvent, IconShieldCheck, IconUser } from "@tabler/icons-react";
+import IconCalendarEvent from "@tabler/icons-react/icons/IconCalendarEvent";
+import IconShieldCheck from "@tabler/icons-react/icons/IconShieldCheck";
+import IconUser from "@tabler/icons-react/icons/IconUser";
 
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
-import { EmptyState } from "@/components/layout";
+import { EmptyState } from "@/components/layout/empty-state";
 import { SectionRow } from "@/components/shared/section-row";
 import { DocumentFileItem } from "@/components/documents";
 import { useFormOptionsByGroup } from "@/features/form-options/hooks/use-form-options";

@@ -6,7 +6,7 @@ import { LazyRoute, RouteLoadingFallback } from "@/components/layout/lazy-route"
 import { requirePermission } from "@/features/auth/guards";
 import { PERMISSIONS } from "@/lib/permissions";
 import { paginatedSearchSchema } from "@/lib/zod-primitives";
-import { listViewSchema } from "@/components/data-table";
+import { listViewSchema } from "@/components/data-table/list-view";
 
 const FormOptionsSection = lazy(() =>
     import("@/features/settings/pages/form-options-section").then((m) => ({ default: m.FormOptionsSection }))

@@ -5,8 +5,8 @@ import {
     SidebarMenuItem,
     useSidebar,
 } from "@/components/ui/sidebar";
-import { UserMenu } from "@/components/navigation";
-import { useAuth } from "@/features/auth";
+import { UserMenu } from "@/components/navigation/user-menu";
+import { useAuth } from "@/features/auth/hooks/use-auth";
 import { getUserDisplayName } from "@/lib/user-display";
 
 export function NavUser() {

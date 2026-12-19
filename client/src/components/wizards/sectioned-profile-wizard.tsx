@@ -1,15 +1,14 @@
 import type { ReactNode } from "react";
-import {
-    IconLoader2,
-    IconChecks,
-    IconArrowRight,
-    IconArrowLeft,
-    IconSend,
-    IconClipboardCheck,
-} from "@tabler/icons-react";
+import IconLoader2 from "@tabler/icons-react/icons/IconLoader2";
+import IconChecks from "@tabler/icons-react/icons/IconChecks";
+import IconArrowRight from "@tabler/icons-react/icons/IconArrowRight";
+import IconArrowLeft from "@tabler/icons-react/icons/IconArrowLeft";
+import IconSend from "@tabler/icons-react/icons/IconSend";
+import IconClipboardCheck from "@tabler/icons-react/icons/IconClipboardCheck";
 
 import { Button } from "@/components/ui/button";
-import { ErrorBanner, UnsavedChangesDialog } from "@/components/layout";
+import { ErrorBanner } from "@/components/layout/error-banner";
+import { UnsavedChangesDialog } from "@/components/layout/unsaved-changes-dialog";
 import {
     Stepper,
     StepperNav,

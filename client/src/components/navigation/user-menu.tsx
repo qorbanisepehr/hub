@@ -12,20 +12,18 @@ import {
     DropdownMenuSeparator,
     DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { useAuth } from "@/features/auth";
+import { useAuth } from "@/features/auth/hooks/use-auth";
 import { authKeys } from "@/lib/query-keys";
 import { switchActiveRole } from "@/features/auth/api";
 import { getApiError } from "@/lib/error-utils";
 import { t } from "@/lib/i18n";
 import { getUserDisplayName } from "@/lib/user-display";
 import { Link, useNavigate } from "@tanstack/react-router";
-import {
-    IconMasksTheater,
-    IconCheck,
-    IconLayoutDashboard,
-    IconLogout,
-    IconUserCircle,
-} from "@tabler/icons-react";
+import IconMasksTheater from "@tabler/icons-react/icons/IconMasksTheater";
+import IconCheck from "@tabler/icons-react/icons/IconCheck";
+import IconLayoutDashboard from "@tabler/icons-react/icons/IconLayoutDashboard";
+import IconLogout from "@tabler/icons-react/icons/IconLogout";
+import IconUserCircle from "@tabler/icons-react/icons/IconUserCircle";
 
 type UserMenuProps = {
     align?: "start" | "end";

@@ -3,7 +3,9 @@ import { Combobox as ComboboxPrimitive } from "@base-ui/react/combobox"
 
 import { cn } from "@/lib/utils"
 import { t } from "@/lib/i18n"
-import { IconCheck, IconChevronDown, IconX } from "@tabler/icons-react"
+import IconCheck from "@tabler/icons-react/icons/IconCheck"
+import IconChevronDown from "@tabler/icons-react/icons/IconChevronDown"
+import IconX from "@tabler/icons-react/icons/IconX"
 
 const Combobox = ComboboxPrimitive.Root
 

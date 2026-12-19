@@ -10,14 +10,12 @@ import {
     type StockFeatures,
     type Table,
 } from "@tanstack/react-table";
-import {
-    IconDotsVertical,
-    IconFilter,
-    IconLayoutGrid,
-    IconSearch,
-    IconSettings,
-    IconX,
-} from "@tabler/icons-react";
+import IconDotsVertical from "@tabler/icons-react/icons/IconDotsVertical";
+import IconFilter from "@tabler/icons-react/icons/IconFilter";
+import IconLayoutGrid from "@tabler/icons-react/icons/IconLayoutGrid";
+import IconSearch from "@tabler/icons-react/icons/IconSearch";
+import IconSettings from "@tabler/icons-react/icons/IconSettings";
+import IconX from "@tabler/icons-react/icons/IconX";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -51,7 +49,7 @@ import {
 import { DEBOUNCE } from "@/lib/constants";
 import { t } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
-import { useAuthorization } from "@/features/auth";
+import { useAuthorization } from "@/features/auth/hooks/use-authorization";
 import { allowedActions, type DataTableToolbarAction } from "./toolbar-types";
 
 // Debounced auto-commit only kicks in once the query is long enough;

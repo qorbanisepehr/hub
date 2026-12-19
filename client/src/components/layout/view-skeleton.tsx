@@ -1,5 +1,5 @@
 import { Skeleton } from "@/components/ui/skeleton";
-import { PageLayout } from "@/components/layout";
+import { PageLayout } from "@/components/layout/page-layout";
 
 interface ViewSkeletonProps {
     columns?: 1 | 2;

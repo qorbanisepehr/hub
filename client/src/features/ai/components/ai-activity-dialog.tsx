@@ -1,11 +1,9 @@
 import { Link } from "@tanstack/react-router";
-import {
-    IconActivity,
-    IconArrowUpRight,
-    IconClock,
-    IconCpu,
-    IconSunrise,
-} from "@tabler/icons-react";
+import IconActivity from "@tabler/icons-react/icons/IconActivity";
+import IconArrowUpRight from "@tabler/icons-react/icons/IconArrowUpRight";
+import IconClock from "@tabler/icons-react/icons/IconClock";
+import IconCpu from "@tabler/icons-react/icons/IconCpu";
+import IconSunrise from "@tabler/icons-react/icons/IconSunrise";
 
 import { Badge } from "@/components/ui/badge";
 import {

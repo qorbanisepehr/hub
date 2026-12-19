@@ -1,4 +1,4 @@
-import { ContactInfoSection as SharedContactInfoSection } from "@/components/forms";
+import { ContactInfoSection as SharedContactInfoSection } from "@/components/forms/contact-info-section";
 import { zodFieldValidators } from "@/lib/validation-helpers";
 import { optionalEmail } from "@/lib/field-rules";
 import { fieldSchemas } from "@/components/person-forms/schemas/contact-info.schema";

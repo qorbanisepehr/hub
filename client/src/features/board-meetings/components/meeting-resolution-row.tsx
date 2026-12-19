@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { IconPencil } from "@tabler/icons-react";
+import IconPencil from "@tabler/icons-react/icons/IconPencil";
 
 import { Badge } from "@/components/ui/badge";
 import { ConfirmDeleteButton } from "@/components/ui/confirm-delete-button";

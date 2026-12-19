@@ -1,7 +1,8 @@
 import { Checkbox as CheckboxPrimitive } from "@base-ui/react/checkbox"
 
 import { cn } from "@/lib/utils"
-import { IconCheck, IconMinus } from "@tabler/icons-react"
+import IconCheck from "@tabler/icons-react/icons/IconCheck"
+import IconMinus from "@tabler/icons-react/icons/IconMinus"
 
 function Checkbox({ className, indeterminate, ...props }: CheckboxPrimitive.Root.Props) {
   return (

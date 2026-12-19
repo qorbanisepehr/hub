@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 
 import { cn } from "@/lib/utils";
-import { IconCalendar } from "@tabler/icons-react";
+import IconCalendar from "@tabler/icons-react/icons/IconCalendar";
 
 export interface TimelineItem {
     title: ReactNode;

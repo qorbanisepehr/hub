@@ -4,8 +4,10 @@ import {
     type StockFeatures,
 } from "@tanstack/react-table";
 import { Link } from "@tanstack/react-router";
-import { IconMasksTheater, IconPencil, IconUser } from "@tabler/icons-react";
-import { DataTableColumnHeader } from "@/components/data-table";
+import IconMasksTheater from "@tabler/icons-react/icons/IconMasksTheater";
+import IconPencil from "@tabler/icons-react/icons/IconPencil";
+import IconUser from "@tabler/icons-react/icons/IconUser";
+import { DataTableColumnHeader } from "@/components/data-table/column-header";
 import { RowActions } from "@/components/shared/row-actions";
 import { ActiveBadge } from "@/components/shared/active-badge";
 import { UserAvatar } from "@/components/shared/user-avatar";

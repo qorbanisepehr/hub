@@ -1,16 +1,14 @@
 import { memo, useEffect, useMemo, useRef, useState } from "react";
-import {
-    IconCircleCheck,
-    IconLoader2,
-    IconMinus,
-    IconSearch,
-} from "@tabler/icons-react";
+import IconCircleCheck from "@tabler/icons-react/icons/IconCircleCheck";
+import IconLoader2 from "@tabler/icons-react/icons/IconLoader2";
+import IconMinus from "@tabler/icons-react/icons/IconMinus";
+import IconSearch from "@tabler/icons-react/icons/IconSearch";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { ResponsiveDialog } from "@/components/ui/responsive-dialog";
-import { EmptyState } from "@/components/layout";
+import { EmptyState } from "@/components/layout/empty-state";
 import { t } from "@/lib/i18n";
 import { usePermissions } from "@/features/rbac/hooks/use-permissions";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";

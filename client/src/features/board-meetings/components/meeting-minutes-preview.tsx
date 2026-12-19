@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { IconFileText } from "@tabler/icons-react";
+import IconFileText from "@tabler/icons-react/icons/IconFileText";
 
 import { Button } from "@/components/ui/button";
 import { RichTextContent } from "@/components/rich-text/rich-text-content";
@@ -7,7 +7,7 @@ import type {
     RichTextDocument,
     RichTextImageMap,
 } from "@/components/rich-text/rich-text-model";
-import { EmptyState } from "@/components/layout";
+import { EmptyState } from "@/components/layout/empty-state";
 import { t } from "@/lib/i18n";
 
 /**

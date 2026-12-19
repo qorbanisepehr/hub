@@ -1,4 +1,5 @@
-import { IconPlus, IconX } from "@tabler/icons-react";
+import IconPlus from "@tabler/icons-react/icons/IconPlus";
+import IconX from "@tabler/icons-react/icons/IconX";
 
 import { RepeaterEmptyState } from "@/components/shared/repeater-empty-state";
 import { Button } from "@/components/ui/button";

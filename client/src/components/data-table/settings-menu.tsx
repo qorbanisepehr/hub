@@ -3,7 +3,7 @@ import {
     type StockFeatures,
     type Table,
 } from "@tanstack/react-table";
-import { IconSettings } from "@tabler/icons-react";
+import IconSettings from "@tabler/icons-react/icons/IconSettings";
 import { Button } from "@/components/ui/button";
 import { t } from "@/lib/i18n";
 import {
@@ -21,7 +21,7 @@ import {
     TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
-import { useAuthorization } from "@/features/auth";
+import { useAuthorization } from "@/features/auth/hooks/use-authorization";
 import { allowedActions, type DataTableToolbarAction } from "./toolbar-types";
 import { ColumnVisibilityMenuItems, hideableColumns } from "./view-options";
 

@@ -3,8 +3,8 @@ import { useNavigate } from "@tanstack/react-router";
 import { t } from "@/lib/i18n";
 import { useCreateUser } from "@/features/rbac/hooks/use-users";
 import { UserForm } from "@/features/rbac/components/user-form";
-import { PageLayout } from "@/components/layout";
-import { PageHeader } from "@/components/layout";
+import { PageLayout } from "@/components/layout/page-layout";
+import { PageHeader } from "@/components/layout/page-header";
 
 export function UserCreatePage() {
     const navigate = useNavigate();

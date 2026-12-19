@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 
 import { MissingDocsBadge } from "@/components/documents";
-import { RepeaterAttachmentCell } from "@/components/forms";
+import { RepeaterAttachmentCell } from "@/components/forms/repeater-attachment-cell";
 import type { MissingRowDoc } from "@/features/documents/docs-feedback";
 import { Card, CardContent } from "@/components/ui/card";
 import { SectionRow } from "@/components/shared/section-row";

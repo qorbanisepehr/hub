@@ -1,6 +1,4 @@
-import {
-    IconDownload,
-} from "@tabler/icons-react";
+import IconDownload from "@tabler/icons-react/icons/IconDownload";
 
 import {
     Attachment,

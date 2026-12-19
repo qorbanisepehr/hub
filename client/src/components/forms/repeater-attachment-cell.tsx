@@ -1,4 +1,4 @@
-import { IconPaperclip } from "@tabler/icons-react";
+import IconPaperclip from "@tabler/icons-react/icons/IconPaperclip";
 
 import { t } from "@/lib/i18n";
 import { cn } from "@/lib/utils";

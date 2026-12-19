@@ -1,6 +1,7 @@
 import { useMemo } from "react";
 import type { AnyFieldApi } from "@tanstack/react-form";
-import { IconLoader2, IconX } from "@tabler/icons-react";
+import IconLoader2 from "@tabler/icons-react/icons/IconLoader2";
+import IconX from "@tabler/icons-react/icons/IconX";
 
 import { Field, FieldError, FieldLabel, RequiredMark } from "@/components/ui/field";
 import { Button } from "@/components/ui/button";

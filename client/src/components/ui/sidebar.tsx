@@ -21,7 +21,7 @@ import {
     TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { useIsMobile } from "@/hooks/use-mobile";
-import { IconLayoutSidebar } from "@tabler/icons-react";
+import IconLayoutSidebar from "@tabler/icons-react/icons/IconLayoutSidebar";
 import { cn } from "@/lib/utils";
 
 const SIDEBAR_COOKIE_NAME = "sidebar_state";

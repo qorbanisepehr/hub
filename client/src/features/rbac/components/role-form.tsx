@@ -1,9 +1,10 @@
 import { useForm, useStore } from "@tanstack/react-form";
-import { IconChecks, IconLoader2 } from "@tabler/icons-react";
+import IconChecks from "@tabler/icons-react/icons/IconChecks";
+import IconLoader2 from "@tabler/icons-react/icons/IconLoader2";
 
 import { Button } from "@/components/ui/button";
-import { ErrorBanner } from "@/components/layout";
-import { UnsavedChangesDialog } from "@/components/layout";
+import { ErrorBanner } from "@/components/layout/error-banner";
+import { UnsavedChangesDialog } from "@/components/layout/unsaved-changes-dialog";
 import { t } from "@/lib/i18n";
 import { roleSchema, type RoleFormValues } from "./role-form-schema";
 import { RoleBaseInfoCard } from "./role-form-base-info";

@@ -54,7 +54,7 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover"
-import { IconFilterPlus } from "@tabler/icons-react"
+import IconFilterPlus from "@tabler/icons-react/icons/IconFilterPlus"
 
 /**
  * Projects ONLY the field tree: operators or values as nodes would force the

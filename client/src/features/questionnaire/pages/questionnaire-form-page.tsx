@@ -4,7 +4,8 @@ import { useParams } from "@tanstack/react-router";
 
 import { Button } from "@/components/ui/button";
 import { AccessGate } from "@/components/shared/access-gate";
-import { ErrorPage, FormSkeleton } from "@/components/layout";
+import { ErrorPage } from "@/components/layout/error-page";
+import { FormSkeleton } from "@/components/layout/form-skeleton";
 import { QrCode } from "@/components/shared/qr-code";
 import { ShareDialog } from "@/components/shared/share-dialog";
 import { getQuestionnaire } from "@/features/questionnaire/api";

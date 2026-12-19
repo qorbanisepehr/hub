@@ -1,12 +1,10 @@
 import { useTheme } from "@/components/ui/theme-provider";
 import { Toaster as Sonner, type ToasterProps } from "sonner";
-import {
-    IconCircleCheck,
-    IconInfoCircle,
-    IconAlertTriangle,
-    IconAlertOctagon,
-    IconLoader,
-} from "@tabler/icons-react";
+import IconCircleCheck from "@tabler/icons-react/icons/IconCircleCheck";
+import IconInfoCircle from "@tabler/icons-react/icons/IconInfoCircle";
+import IconAlertTriangle from "@tabler/icons-react/icons/IconAlertTriangle";
+import IconAlertOctagon from "@tabler/icons-react/icons/IconAlertOctagon";
+import IconLoader from "@tabler/icons-react/icons/IconLoader";
 
 const Toaster = ({ ...props }: ToasterProps) => {
     const { theme = "system" } = useTheme();

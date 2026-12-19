@@ -2,7 +2,7 @@ import { useCallback, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { IconPencil } from "@tabler/icons-react";
+import IconPencil from "@tabler/icons-react/icons/IconPencil";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -13,17 +13,17 @@ import {
     CardDescription,
 } from "@/components/ui/card";
 import { ActiveBadge } from "@/components/shared/active-badge";
-import { useAuth } from "@/features/auth";
+import { useAuth } from "@/features/auth/hooks/use-auth";
 import { authKeys } from "@/lib/query-keys";
 import { uploadAvatar, deleteAvatar } from "@/features/auth/api";
 import { getApiError } from "@/lib/error-utils";
 import { AvatarUpload } from "@/components/shared/avatar-upload";
 import { RoleSwitcher } from "@/features/auth/components/role-switcher";
 import { SectionRow } from "@/components/shared/section-row";
-import { PageLayout } from "@/components/layout";
-import { ErrorPage } from "@/components/layout";
-import { PageHeader } from "@/components/layout";
-import { PageSkeleton } from "@/components/layout";
+import { PageLayout } from "@/components/layout/page-layout";
+import { ErrorPage } from "@/components/layout/error-page";
+import { PageHeader } from "@/components/layout/page-header";
+import { PageSkeleton } from "@/components/layout/page-skeleton";
 import { t } from "@/lib/i18n";
 
 export function ProfilePage() {

@@ -1,4 +1,7 @@
-import { IconCheck, IconClock, IconPlayerStopFilled, IconX } from "@tabler/icons-react";
+import IconCheck from "@tabler/icons-react/icons/IconCheck";
+import IconClock from "@tabler/icons-react/icons/IconClock";
+import IconPlayerStopFilled from "@tabler/icons-react/icons/IconPlayerStopFilled";
+import IconX from "@tabler/icons-react/icons/IconX";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 

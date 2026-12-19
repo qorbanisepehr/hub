@@ -4,7 +4,9 @@ import { useForm, useStore } from "@tanstack/react-form";
 import { useQueryClient } from "@tanstack/react-query";
 import { z } from "zod";
 import { toast } from "sonner";
-import { IconChecks, IconLoader2, IconLock } from "@tabler/icons-react";
+import IconChecks from "@tabler/icons-react/icons/IconChecks";
+import IconLoader2 from "@tabler/icons-react/icons/IconLoader2";
+import IconLock from "@tabler/icons-react/icons/IconLock";
 
 import { Button } from "@/components/ui/button";
 import { getApiError } from "@/lib/error-utils";
@@ -15,7 +17,7 @@ import {
     CardTitle,
     CardDescription,
 } from "@/components/ui/card";
-import { useAuth } from "@/features/auth";
+import { useAuth } from "@/features/auth/hooks/use-auth";
 import { authKeys } from "@/lib/query-keys";
 import {
     updateProfile,
@@ -24,14 +26,14 @@ import {
     changePassword,
 } from "@/features/auth/api";
 import { AvatarUpload } from "@/components/shared/avatar-upload";
-import { FormTextField } from "@/components/forms";
+import { FormTextField } from "@/components/forms/form-fields";
 import { PasswordField } from "@/features/auth/components/password-field";
-import { ErrorBanner } from "@/components/layout";
-import { UnsavedChangesDialog } from "@/components/layout";
-import { PageLayout } from "@/components/layout";
-import { PageHeader } from "@/components/layout";
-import { PageSkeleton } from "@/components/layout";
-import { ErrorPage } from "@/components/layout";
+import { ErrorBanner } from "@/components/layout/error-banner";
+import { UnsavedChangesDialog } from "@/components/layout/unsaved-changes-dialog";
+import { PageLayout } from "@/components/layout/page-layout";
+import { PageHeader } from "@/components/layout/page-header";
+import { PageSkeleton } from "@/components/layout/page-skeleton";
+import { ErrorPage } from "@/components/layout/error-page";
 import { t } from "@/lib/i18n";
 
 const profileSchema = z.object({

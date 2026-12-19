@@ -1,10 +1,8 @@
 import * as React from "react";
-import {
-    IconChevronRight,
-    IconDownload,
-    IconFolder,
-    IconFolderOpen,
-} from "@tabler/icons-react";
+import IconChevronRight from "@tabler/icons-react/icons/IconChevronRight";
+import IconDownload from "@tabler/icons-react/icons/IconDownload";
+import IconFolder from "@tabler/icons-react/icons/IconFolder";
+import IconFolderOpen from "@tabler/icons-react/icons/IconFolderOpen";
 
 import { cn } from "@/lib/utils";
 import { getFileTypeLabel } from "@/lib/file-utils";

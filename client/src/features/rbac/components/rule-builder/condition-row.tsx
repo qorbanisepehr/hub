@@ -1,4 +1,4 @@
-import { IconTrash } from "@tabler/icons-react";
+import IconTrash from "@tabler/icons-react/icons/IconTrash";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {

@@ -1,14 +1,12 @@
 import { useCallback, useMemo, type ReactNode } from "react";
-import {
-    IconChecks,
-    IconClipboardCheck,
-    IconExclamationCircle,
-    IconLoader2,
-} from "@tabler/icons-react";
+import IconChecks from "@tabler/icons-react/icons/IconChecks";
+import IconClipboardCheck from "@tabler/icons-react/icons/IconClipboardCheck";
+import IconExclamationCircle from "@tabler/icons-react/icons/IconExclamationCircle";
+import IconLoader2 from "@tabler/icons-react/icons/IconLoader2";
 
 import { Button } from "@/components/ui/button";
-import { ErrorBanner } from "@/components/layout";
-import { UnsavedChangesDialog } from "@/components/layout";
+import { ErrorBanner } from "@/components/layout/error-banner";
+import { UnsavedChangesDialog } from "@/components/layout/unsaved-changes-dialog";
 import {
     useWizardState,
     useWizardSubmit,

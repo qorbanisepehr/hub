@@ -1,5 +1,5 @@
 import { useLexicalComposerContext } from "@lexical/react/LexicalComposerContext";
-import { IconX } from "@tabler/icons-react";
+import IconX from "@tabler/icons-react/icons/IconX";
 import {
     $getNodeByKey,
     DecoratorNode,

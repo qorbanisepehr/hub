@@ -1,6 +1,6 @@
 import { LazyMotion, domAnimation } from "motion/react";
 
-import { useAuth } from "@/features/auth";
+import { useAuth } from "@/features/auth/hooks/use-auth";
 
 import { AiSection } from "../components/ai-section";
 import { BoardMeetingsSection } from "../components/board-meetings-section";

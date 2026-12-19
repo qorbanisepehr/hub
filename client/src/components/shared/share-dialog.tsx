@@ -1,14 +1,12 @@
 import { useRef } from "react";
 import { toast } from "sonner";
-import {
-    IconShare,
-    IconLink,
-    IconDownload,
-    IconBrandWhatsapp,
-    IconBrandTelegram,
-    IconMail,
-    IconDeviceMobile,
-} from "@tabler/icons-react";
+import IconShare from "@tabler/icons-react/icons/IconShare";
+import IconLink from "@tabler/icons-react/icons/IconLink";
+import IconDownload from "@tabler/icons-react/icons/IconDownload";
+import IconBrandWhatsapp from "@tabler/icons-react/icons/IconBrandWhatsapp";
+import IconBrandTelegram from "@tabler/icons-react/icons/IconBrandTelegram";
+import IconMail from "@tabler/icons-react/icons/IconMail";
+import IconDeviceMobile from "@tabler/icons-react/icons/IconDeviceMobile";
 
 import { Button, buttonVariants } from "@/components/ui/button";
 import { t } from "@/lib/i18n";

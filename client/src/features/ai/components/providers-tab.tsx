@@ -1,9 +1,9 @@
-import { IconBrain, IconPlus, IconRefresh } from "@tabler/icons-react";
+import IconBrain from "@tabler/icons-react/icons/IconBrain";
+import IconPlus from "@tabler/icons-react/icons/IconPlus";
+import IconRefresh from "@tabler/icons-react/icons/IconRefresh";
 
-import {
-    DataTablePage,
-    TABLE_AND_CARD_VIEWS,
-} from "@/components/data-table";
+import { DataTablePage } from "@/components/data-table/data-table-page";
+import { TABLE_AND_CARD_VIEWS } from "@/components/data-table/list-view";
 import { Button } from "@/components/ui/button";
 import {
     Card,

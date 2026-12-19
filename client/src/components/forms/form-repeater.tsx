@@ -1,14 +1,12 @@
 import { useState, useCallback, Fragment, useMemo } from "react";
 import type { AnyFieldApi } from "@tanstack/react-form";
-import {
-    IconPlus,
-    IconChevronDown,
-    IconChevronUp,
-    IconCheck,
-    IconX,
-    IconLayoutList,
-    IconLayoutGrid,
-} from "@tabler/icons-react";
+import IconPlus from "@tabler/icons-react/icons/IconPlus";
+import IconChevronDown from "@tabler/icons-react/icons/IconChevronDown";
+import IconChevronUp from "@tabler/icons-react/icons/IconChevronUp";
+import IconCheck from "@tabler/icons-react/icons/IconCheck";
+import IconX from "@tabler/icons-react/icons/IconX";
+import IconLayoutList from "@tabler/icons-react/icons/IconLayoutList";
+import IconLayoutGrid from "@tabler/icons-react/icons/IconLayoutGrid";
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";

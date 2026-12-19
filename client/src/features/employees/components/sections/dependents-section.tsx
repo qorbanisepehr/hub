@@ -2,12 +2,9 @@ import { useEffect } from "react";
 import { useSelector } from "@tanstack/react-form";
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import {
-    FormDatePicker,
-    FormOptionSelectField,
-    FormRepeater,
-    FormTextField,
-} from "@/components/forms";
+import { FormDatePicker, FormTextField } from "@/components/forms/form-fields";
+import { FormOptionSelectField } from "@/components/forms/form-option-fields";
+import { FormRepeater } from "@/components/forms/form-repeater";
 import {
     FileUploadField,
     MissingDocsBadge,

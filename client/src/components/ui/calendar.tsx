@@ -8,11 +8,9 @@ import {
 
 import { cn } from "@/lib/utils";
 import { Button, buttonVariants } from "@/components/ui/button";
-import {
-    IconChevronLeft,
-    IconChevronRight,
-    IconChevronDown,
-} from "@tabler/icons-react";
+import IconChevronLeft from "@tabler/icons-react/icons/IconChevronLeft";
+import IconChevronRight from "@tabler/icons-react/icons/IconChevronRight";
+import IconChevronDown from "@tabler/icons-react/icons/IconChevronDown";
 
 function CalendarGrid({
     className,

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { IconGitMerge } from "@tabler/icons-react";
+import IconGitMerge from "@tabler/icons-react/icons/IconGitMerge";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";

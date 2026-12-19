@@ -1,12 +1,13 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useParams } from "@tanstack/react-router";
-import { IconHistory } from "@tabler/icons-react";
+import IconHistory from "@tabler/icons-react/icons/IconHistory";
 
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { AccessGate } from "@/components/shared/access-gate";
-import { ErrorPage, FormSkeleton } from "@/components/layout";
+import { ErrorPage } from "@/components/layout/error-page";
+import { FormSkeleton } from "@/components/layout/form-skeleton";
 import { QrCode } from "@/components/shared/qr-code";
 import { ShareDialog } from "@/components/shared/share-dialog";
 import { getCv } from "@/features/cv/api";

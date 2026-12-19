@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import type { ComponentType, LazyExoticComponent } from "react";
-import { PageSkeleton } from "@/components/layout";
+import { PageSkeleton } from "@/components/layout/page-skeleton";
 
 /**
  * Wraps a lazy-loaded component with a Suspense fallback.

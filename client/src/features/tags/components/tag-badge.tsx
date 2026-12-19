@@ -1,4 +1,5 @@
-import { IconHash, IconX } from "@tabler/icons-react";
+import IconHash from "@tabler/icons-react/icons/IconHash";
+import IconX from "@tabler/icons-react/icons/IconX";
 
 import { Badge, type VariantProps, badgeVariants } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";

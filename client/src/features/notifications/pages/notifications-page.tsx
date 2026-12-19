@@ -1,29 +1,23 @@
 import { useEffect, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { getRouteApi } from "@tanstack/react-router";
-import {
-    IconBell,
-    IconCalendarEvent,
-    IconCheck,
-    IconChecklist,
-    IconDownload,
-    IconExternalLink,
-    IconLoader2,
-    IconRefresh,
-    IconTrash,
-} from "@tabler/icons-react";
+import IconBell from "@tabler/icons-react/icons/IconBell";
+import IconCalendarEvent from "@tabler/icons-react/icons/IconCalendarEvent";
+import IconCheck from "@tabler/icons-react/icons/IconCheck";
+import IconChecklist from "@tabler/icons-react/icons/IconChecklist";
+import IconDownload from "@tabler/icons-react/icons/IconDownload";
+import IconExternalLink from "@tabler/icons-react/icons/IconExternalLink";
+import IconLoader2 from "@tabler/icons-react/icons/IconLoader2";
+import IconRefresh from "@tabler/icons-react/icons/IconRefresh";
+import IconTrash from "@tabler/icons-react/icons/IconTrash";
 
 import { toast } from "sonner";
 
-import {
-    DataTablePage,
-    type RowAction,
-    RecordCard,
-    RecordCardGrid,
-    TABLE_AND_CARD_VIEWS,
-    useListView,
-} from "@/components/data-table";
-import { ListPageHeader } from "@/components/layout";
+import { DataTablePage } from "@/components/data-table/data-table-page";
+import type { RowAction } from "@/components/shared/row-actions";
+import { RecordCard, RecordCardGrid } from "@/components/data-table/record-card";
+import { TABLE_AND_CARD_VIEWS, useListView } from "@/components/data-table/list-view";
+import { ListPageHeader } from "@/components/layout/list-page-header";
 import { Button } from "@/components/ui/button";
 import { ResponsiveDialog } from "@/components/ui/responsive-dialog";
 import { t } from "@/lib/i18n";

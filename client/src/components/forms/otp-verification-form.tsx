@@ -1,5 +1,7 @@
 import { useEffect, useRef } from "react";
-import { IconLoader2, IconSend, IconCheck } from "@tabler/icons-react";
+import IconLoader2 from "@tabler/icons-react/icons/IconLoader2";
+import IconSend from "@tabler/icons-react/icons/IconSend";
+import IconCheck from "@tabler/icons-react/icons/IconCheck";
 
 import { Button } from "@/components/ui/button";
 import { Field, FieldLabel } from "@/components/ui/field";
@@ -8,7 +10,7 @@ import {
     InputOTPGroup,
     InputOTPSlot,
 } from "@/components/ui/input-otp";
-import { ErrorBanner } from "@/components/layout";
+import { ErrorBanner } from "@/components/layout/error-banner";
 import { useOtpVerification } from "@/hooks/use-otp-verification";
 import type {
     OtpSendPayload,
