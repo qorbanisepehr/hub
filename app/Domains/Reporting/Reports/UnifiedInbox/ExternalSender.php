@@ -18,9 +18,9 @@ final readonly class ExternalSender
         public ?string $username = null,
         public ?string $avatarUrl = null,
         public ?string $orgRole = null,
-        /** True when the sender was matched to an HR Hub user. */
+        /** True when the sender was matched to a Hub user. */
         public bool $matched = false,
-        /** HR Hub user id when matched; enables client-side deep links. */
+        /** Hub user id when matched; enables client-side deep links. */
         public ?int $userId = null,
     ) {}
 

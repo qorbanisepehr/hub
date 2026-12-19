@@ -64,7 +64,7 @@ describe('bulk upload failure reason', function () {
         $leakyRepository = Mockery::mock(DocumentRepositoryInterface::class);
         $leakyRepository->shouldReceive('create')
             ->once()
-            ->andThrow(new RuntimeException('SQLSTATE[HY000] /var/www/hrhub/storage secret path leak'));
+            ->andThrow(new RuntimeException('SQLSTATE[HY000] /var/www/hub/storage secret path leak'));
         $leakyRepository->shouldReceive('deleteUsageById')->never();
 
         // The failure is injected where the work now lives: the uploader
