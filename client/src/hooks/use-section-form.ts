@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useForm, useStore } from "@tanstack/react-form";
 import { toast } from "sonner";
@@ -182,11 +182,68 @@ export function useSectionForm<TEntity, TFormValues>({
         [extractSectionData, form, isSectionDirty, saveMutation],
     );
 
-    const currentValues = useStore(form.store, (s) => s.values);
-    const isDirty = useMemo(
-        () => !deepEqual(currentValues, savedValues),
-        [currentValues, savedValues],
+    const dirtyCacheRef = useRef<{
+        savedValues: TFormValues;
+        values: TFormValues | null;
+        flags: Record<string, boolean>;
+        isDirty: boolean;
+    }>({
+        savedValues,
+        values: null,
+        flags: {},
+        isDirty: false,
+    });
+
+    // Compare one top-level key at a time: unchanged sections keep their
+    // previous value reference (immutable form writes copy only the edited
+    // path), so typing deep-compares only the section being edited. Returning
+    // the boolean instead of the values tree keeps the wizard from re-rendering
+    // on every keystroke.
+    const dirtySelector = useCallback(
+        (state: { values: TFormValues }): boolean => {
+            const values = state.values;
+            const cache = dirtyCacheRef.current;
+            if (cache.values === values && cache.savedValues === savedValues) {
+                return cache.isDirty;
+            }
+
+            const current = values as Record<string, unknown>;
+            const saved = savedValues as Record<string, unknown>;
+            const previous = cache.values as Record<string, unknown> | null;
+            const recomputeAll =
+                cache.savedValues !== savedValues ||
+                previous === null ||
+                Object.keys(current).length !== Object.keys(previous).length;
+
+            const flags: Record<string, boolean> = {};
+            let dirty = false;
+            for (const key of new Set([
+                ...Object.keys(saved),
+                ...Object.keys(current),
+            ])) {
+                const reusable =
+                    !recomputeAll &&
+                    previous !== null &&
+                    key in previous &&
+                    key in current &&
+                    key in cache.flags &&
+                    current[key] === previous[key];
+                const flag = reusable
+                    ? cache.flags[key]
+                    : !deepEqual(current[key], saved[key]);
+                flags[key] = flag;
+                if (flag) dirty = true;
+            }
+
+            cache.savedValues = savedValues;
+            cache.values = values;
+            cache.flags = flags;
+            cache.isDirty = dirty;
+            return dirty;
+        },
+        [savedValues],
     );
+    const isDirty = useStore(form.store, dirtySelector);
 
     /**
      * Rebase the saved snapshot after programmatic value writes (auto-select

@@ -1,4 +1,4 @@
-import { useCallback, useMemo, type ReactNode } from "react";
+import { useCallback, useMemo, useState, type ReactNode } from "react";
 import {
     IconChecks,
     IconClipboardCheck,
@@ -13,6 +13,7 @@ import {
     useWizardState,
     useWizardSubmit,
     SubmitErrors,
+    SubmitValidationWatcher,
     WizardSubmitButton,
 } from "@/components/wizards";
 import { SectionTabNav } from "@/components/wizards/section-tab-nav";
@@ -274,25 +275,17 @@ export function EmployeeProfileForm({ employee, header }: EmployeeProfileFormPro
         [submitOptions],
     );
 
-    const validation = validateSubmit(form.state.values);
-
-    const dependentRows =
-        (
-            form.state.values.dependents as
-                | { dependents?: { relationship_type?: string }[] }
-                | undefined
-        )?.dependents ?? [];
-    const { messages: dependentDocErrors } = useDependentDocsFeedback(
-        employee.id,
-        dependentRows,
+    const [validationSuccess, setValidationSuccess] = useState(
+        () => validateSubmit(form.state.values).success,
     );
-    const educationRecords =
-        (
-            form.state.values.education as
-                | { education_records?: Record<string, unknown>[] }
-                | undefined
-        )?.education_records ?? [];
-    const { messages: educationDocErrors } = useRowDocsFeedback(
+
+    const { getMessages: getDependentDocMessages } = useDependentDocsFeedback(
+        employee.id,
+        [],
+    );
+    const { getMessages: getEducationDocMessages } = useRowDocsFeedback<
+        Record<string, unknown>
+    >(
         {
             entity: "employees",
             uuid: employee.id,
@@ -300,11 +293,9 @@ export function EmployeeProfileForm({ employee, header }: EmployeeProfileFormPro
             categories: EDUCATION_ROW_DOC_CATEGORIES,
             fieldKeyFor: (index) => `edu-${index}`,
         },
-        educationRecords,
+        [],
         { rowLabel: educationRowLabel },
     );
-
-    const rowDocErrors = [...dependentDocErrors, ...educationDocErrors];
 
     const { submitErrors, submitMutation, handleSubmit, handleValidateClick } =
         useWizardSubmit({
@@ -316,7 +307,34 @@ export function EmployeeProfileForm({ employee, header }: EmployeeProfileFormPro
             validationSections: EMPLOYEE_VALIDATION_SECTIONS,
             guards: [
                 {
-                    errors: () => rowDocErrors,
+                    errors: () => {
+                        const values = form.state.values;
+                        const dependentRows =
+                            (
+                                values.dependents as
+                                    | {
+                                          dependents?: {
+                                              relationship_type?: unknown;
+                                          }[];
+                                      }
+                                    | undefined
+                            )?.dependents ?? [];
+                        const educationRecords =
+                            (
+                                values.education as
+                                    | {
+                                          education_records?: Record<
+                                              string,
+                                              unknown
+                                          >[];
+                                      }
+                                    | undefined
+                            )?.education_records ?? [];
+                        return [
+                            ...getDependentDocMessages(dependentRows),
+                            ...getEducationDocMessages(educationRecords),
+                        ];
+                    },
                     message: t("employees.profile.docsIncomplete"),
                 },
             ],
@@ -328,7 +346,7 @@ export function EmployeeProfileForm({ employee, header }: EmployeeProfileFormPro
             },
         });
 
-    const canSubmit = optionsReady && validation.success;
+    const canSubmit = optionsReady && validationSuccess;
 
     const handleTabChange = (value: string | number | null) => {
         if (!value) return;
@@ -485,7 +503,7 @@ export function EmployeeProfileForm({ employee, header }: EmployeeProfileFormPro
     // Loose nodes (no layout div) so the header's own flex-wrap lays them out.
     const finalSubmitActions = (
         <>
-            {!validation.success && (
+            {!validationSuccess && (
                 <Button
                     type="button"
                     variant="outline"
@@ -508,6 +526,11 @@ export function EmployeeProfileForm({ employee, header }: EmployeeProfileFormPro
 
     return (
         <div className="space-y-6">
+            <SubmitValidationWatcher
+                form={form}
+                validateSubmit={validateSubmit}
+                onValidityChange={setValidationSuccess}
+            />
             <UnsavedChangesDialog
                 isDirty={isDirty}
                 isSubmitting={
@@ -520,7 +543,7 @@ export function EmployeeProfileForm({ employee, header }: EmployeeProfileFormPro
             ) : (
                 <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border p-4">
                     <div>
-                        {!validation.success && (
+                        {!validationSuccess && (
                             <p className="text-sm text-muted-foreground">
                                 {t("employees.profile.missingRequired")}
                             </p>

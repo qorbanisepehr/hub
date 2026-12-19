@@ -64,20 +64,26 @@ export function useRowDocsFeedback<Row>(
         [options?.enabled, isLoading, group, fieldKeyFor, sectionKey, categories, getDocumentsBySlug],
     );
 
-    const messages = useMemo(() => {
-        if (isLoading) return [];
+    const rowLabel = options?.rowLabel;
+    const getMessages = useCallback(
+        (currentRows: Row[]): string[] => {
+            if (isLoading) return [];
 
-        return rows.flatMap((row, index) => {
-            const missing = getMissing(index);
-            if (!missing.length) return [];
+            return currentRows.flatMap((row, index) => {
+                const missing = getMissing(index);
+                if (!missing.length) return [];
 
-            const label = options?.rowLabel?.(row, index) ?? String(index + 1);
+                const label = rowLabel?.(row, index) ?? String(index + 1);
 
-            return missing.map(({ label: categoryLabel, min }) =>
-                rowDocsMessage(categoryLabel, label, min),
-            );
-        });
-    }, [rows, getMissing, isLoading, options]);
+                return missing.map(({ label: categoryLabel, min }) =>
+                    rowDocsMessage(categoryLabel, label, min),
+                );
+            });
+        },
+        [getMissing, isLoading, rowLabel],
+    );
 
-    return { isLoading, group, getMissing, messages };
+    const messages = useMemo(() => getMessages(rows), [getMessages, rows]);
+
+    return { isLoading, group, getMissing, getMessages, messages };
 }
