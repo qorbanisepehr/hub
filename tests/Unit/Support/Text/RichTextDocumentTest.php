@@ -120,3 +120,29 @@ it('refuses a document past its ceiling', function () {
         richMinutesParagraph(str_repeat('ا', RichTextDocument::MAX_CHARS + 1)),
     ])))->toThrow(LengthException::class);
 });
+
+it('joins table rows and keeps a header flag out of the text', function () {
+    $cell = fn (string $value, bool $header = false): array => [
+        'header' => $header,
+        'children' => [['type' => 'text', 'value' => $value]],
+    ];
+
+    $document = richMinutesDocument([
+        ['type' => 'table', 'rows' => [
+            [$cell('نام', true), $cell('نقش', true)],
+            [$cell('رئیس'), $cell('chair')],
+        ]],
+    ]);
+
+    expect(RichTextDocument::project($document))->toBe("نام | نقش\nرئیس | chair");
+});
+
+it('refuses a table nested in a cell and a non-boolean header', function () {
+    expect(fn () => RichTextDocument::project(richMinutesDocument([
+        ['type' => 'table', 'rows' => [[['children' => [['type' => 'table', 'rows' => []]]]]]],
+    ])))->toThrow(InvalidArgumentException::class);
+
+    expect(fn () => RichTextDocument::project(richMinutesDocument([
+        ['type' => 'table', 'rows' => [[['header' => 'yes', 'children' => []]]]],
+    ])))->toThrow(InvalidArgumentException::class);
+});

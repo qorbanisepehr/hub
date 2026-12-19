@@ -147,6 +147,10 @@ final class RichTextDocument implements ValidationRule
     }
 
     /**
+     * A table projects as pipe-joined rows so no reader of `minutes` needs to
+     * know about tables at all. A cell holds inline runs — text, marks, line
+     * breaks — never a block, which is what stops a table nesting inside a cell.
+     *
      * @param  array<string, mixed>  $node
      */
     private function table(array $node): string
@@ -172,6 +176,12 @@ final class RichTextDocument implements ValidationRule
                 }
 
                 $this->count();
+
+                $header = $cell['header'] ?? null;
+
+                if ($header !== null && ! is_bool($header)) {
+                    throw new InvalidArgumentException('a cell header flag is boolean');
+                }
 
                 $cells[] = $this->inline($cell);
             }

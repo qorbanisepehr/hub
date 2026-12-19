@@ -174,3 +174,25 @@ it('files a manual meeting born with its rich minutes', function () {
 
     expect(BoardMeeting::query()->sole()->minutes)->toBe('صورت‌جلسه');
 });
+
+it('stores a table and projects it as pipe-joined rows', function () {
+    $meeting = BoardMeeting::factory()->create();
+
+    $cell = fn (string $value, bool $header = false): array => [
+        'header' => $header,
+        'children' => [['type' => 'text', 'value' => $value]],
+    ];
+
+    actingAs(createUserWithPermissions(['board-meeting.update']))
+        ->putJson("/api/board-meetings/{$meeting->id}", [
+            'minutes_rich' => richMinutesBody([
+                ['type' => 'table', 'rows' => [
+                    [$cell('نام', true), $cell('نقش', true)],
+                    [$cell('رئیس'), $cell('chair')],
+                ]],
+            ]),
+        ])
+        ->assertOk();
+
+    expect($meeting->refresh()->minutes)->toBe("نام | نقش\nرئیس | chair");
+});
