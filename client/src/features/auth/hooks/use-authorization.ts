@@ -1,8 +1,11 @@
+import { useCallback, useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useAuth } from "@/features/auth";
 import { fetchEffectivePermissions } from "@/features/auth/api";
 import { authKeys } from "@/lib/query-keys";
 import type { AuthorizationResponse } from "@/features/auth/types";
+
+const EMPTY_PERMISSIONS: AuthorizationResponse["permissions"] = {};
 
 export function useAuthorization() {
     const { user } = useAuth();
@@ -19,16 +22,31 @@ export function useAuthorization() {
     });
 
     const isSuperAdmin = user?.is_super_admin ?? false;
+    const permissions = useMemo(
+        () => data?.permissions ?? EMPTY_PERMISSIONS,
+        [data],
+    );
 
-    const can = (permission: string): boolean =>
-        isSuperAdmin || (data?.permissions[permission]?.allowed ?? false);
+    const can = useCallback(
+        (permission: string): boolean =>
+            isSuperAdmin || (permissions[permission]?.allowed ?? false),
+        [isSuperAdmin, permissions],
+    );
+    const canAny = useCallback(
+        (names: string[]) => names.some(can),
+        [can],
+    );
+    const canAll = useCallback(
+        (names: string[]) => names.every(can),
+        [can],
+    );
 
     return {
         role: data?.role ?? null,
-        permissions: data?.permissions ?? {},
+        permissions,
         can,
-        canAny: (names: string[]) => names.some(can),
-        canAll: (names: string[]) => names.every(can),
+        canAny,
+        canAll,
         isLoading,
     };
 }
