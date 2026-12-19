@@ -4,6 +4,11 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Field, FieldDescription, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import {
+    isRichTextDocumentEmpty,
+    richTextFromPlain,
+    type RichTextDocument,
+} from "@/components/rich-text/rich-text-model";
 import { JalaliDatePicker } from "@/components/ui/jalali-date-picker";
 import { ResponsiveDialog } from "@/components/ui/responsive-dialog";
 import { usePermission } from "@/features/auth/components/permission-guard";
@@ -54,7 +59,12 @@ export function MeetingCreateDialog({
     const [heldOnIso, setHeldOnIso] = useState<string | null>(null);
     const [sequence, setSequence] = useState("1");
     const [draftTitle, setDraftTitle] = useState("");
-    const [draftMinutes, setDraftMinutes] = useState("");
+    const [minutesSeed, setMinutesSeed] = useState<RichTextDocument>(() =>
+        richTextFromPlain(""),
+    );
+    const [draftMinutes, setDraftMinutes] = useState<RichTextDocument | null>(
+        null,
+    );
     const [draftAttendees, setDraftAttendees] = useState<
         BoardMeetingAttendeeDto[]
     >([]);
@@ -66,7 +76,8 @@ export function MeetingCreateDialog({
             setHeldOnIso(null);
             setSequence("1");
             setDraftTitle("");
-            setDraftMinutes("");
+            setMinutesSeed(richTextFromPlain(""));
+            setDraftMinutes(null);
             setDraftAttendees([]);
             setDraftTags([]);
         }
@@ -122,7 +133,10 @@ export function MeetingCreateDialog({
                 held_on_jalali: key.jalali,
                 sequence: seq,
                 title,
-                minutes: draftMinutes.trim() === "" ? null : draftMinutes,
+                minutes: null,
+                minutes_rich: isRichTextDocumentEmpty(draftMinutes)
+                    ? null
+                    : draftMinutes,
                 attendees: draftAttendees.map((row) => ({
                     ...row,
                     name: row.name.trim(),
@@ -148,6 +162,7 @@ export function MeetingCreateDialog({
         <ResponsiveDialog
             open={open}
             onOpenChange={onOpenChange}
+            size="2xl"
             title={t("boardMeetings.create.title")}
             description={t("boardMeetings.create.description")}
             footer={
@@ -213,7 +228,7 @@ export function MeetingCreateDialog({
                 <MeetingFormFields
                     title={draftTitle}
                     onTitleChange={setDraftTitle}
-                    minutes={draftMinutes}
+                    minutesSeed={minutesSeed}
                     onMinutesChange={setDraftMinutes}
                     attendees={draftAttendees}
                     onAttendeesChange={setDraftAttendees}

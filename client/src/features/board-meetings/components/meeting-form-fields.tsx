@@ -21,7 +21,12 @@ import {
 } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Textarea } from "@/components/ui/textarea";
+import { RichTextEditor } from "@/components/rich-text/rich-text-editor";
+import {
+    richTextCharCount,
+    type RichTextDocument,
+    type RichTextImageMap,
+} from "@/components/rich-text/rich-text-model";
 import { usePermission } from "@/features/auth/components/permission-guard";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import { PERMISSIONS } from "@/lib/permissions";
@@ -73,19 +78,21 @@ function slugifyTag(value: string): string {
 export function MeetingFormFields({
     title,
     onTitleChange,
-    minutes,
+    minutesSeed,
     onMinutesChange,
     attendees,
     onAttendeesChange,
     tags,
     onTagsChange,
     knownTags,
+    images,
     tagExtras,
 }: {
     title: string;
     onTitleChange: (value: string) => void;
-    minutes: string;
-    onMinutesChange: (value: string) => void;
+    /** The document the editor opens with; changes come back as a whole tree. */
+    minutesSeed: RichTextDocument;
+    onMinutesChange: (document: RichTextDocument) => void;
     attendees: BoardMeetingAttendeeDto[];
     onAttendeesChange: (rows: BoardMeetingAttendeeDto[]) => void;
     /** Selected slugs; the caller seeds them and submits them itself. */
@@ -95,11 +102,20 @@ export function MeetingFormFields({
      * options list has not loaded yet, and an edit form never loses the
      * name of a tag that was deleted from the vocabulary meanwhile. */
     knownTags?: BoardMeetingTagDto[];
+    /** The meeting's attached documents, insertable into the minutes. */
+    images?: RichTextImageMap;
     /** An extra control under the tag picker (the edit dialog's suggestion
      * run). Absent in the create dialog, where no row exists to suggest
      * for — a control with no referent is not honest UI. */
     tagExtras?: ReactNode;
 }) {
+    // The counter is the editor's own measure of visible characters; it is
+    // presentation, so it stays here rather than travelling to the dialog.
+    // Seeded from the document so a freshly opened dialog does not say 0.
+    const [minutesChars, setMinutesChars] = useState(() =>
+        richTextCharCount(minutesSeed),
+    );
+
     // Tagging is its own permission, separate from editing the meeting: the
     // taxonomy is shared across every domain, so who may extend it is not
     // the same question as who may fix a typo in a title.
@@ -190,19 +206,20 @@ export function MeetingFormFields({
             </Field>
 
             <Field>
-                <FieldLabel htmlFor="meeting-minutes">
-                    {t("boardMeetings.sections.minutes")}
-                </FieldLabel>
-                <Textarea
-                    id="meeting-minutes"
-                    value={minutes}
-                    onChange={(event) => onMinutesChange(event.target.value)}
-                    rows={12}
-                    className="font-normal"
+                <FieldLabel>{t("boardMeetings.sections.minutes")}</FieldLabel>
+                <RichTextEditor
+                    value={minutesSeed}
+                    onChange={(document, visible) => {
+                        setMinutesChars(visible);
+                        onMinutesChange(document);
+                    }}
+                    placeholder={t("boardMeetings.richText.placeholder")}
+                    ariaLabel={t("boardMeetings.richText.editorLabel")}
+                    images={images}
                 />
                 <FieldDescription>
                     {t("boardMeetings.edit.charCount", {
-                        n: minutes.length.toLocaleString("fa-IR"),
+                        n: minutesChars.toLocaleString("fa-IR"),
                     })}
                 </FieldDescription>
             </Field>

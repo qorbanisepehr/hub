@@ -2,6 +2,11 @@ import { useState } from "react";
 import { IconFileText } from "@tabler/icons-react";
 
 import { Button } from "@/components/ui/button";
+import { RichTextContent } from "@/components/rich-text/rich-text-content";
+import type {
+    RichTextDocument,
+    RichTextImageMap,
+} from "@/components/rich-text/rich-text-model";
 import { EmptyState } from "@/components/layout";
 import { t } from "@/lib/i18n";
 
@@ -21,12 +26,23 @@ import { t } from "@/lib/i18n";
  */
 const PREVIEW_PARAGRAPHS = 2;
 
-export function MeetingMinutesPreview({ minutes }: { minutes: string | null }) {
+export function MeetingMinutesPreview({
+    minutes,
+    document,
+    images,
+}: {
+    minutes: string | null;
+    /** The stored tree; when present it is what a reader sees, formatting and all. */
+    document?: RichTextDocument | null;
+    /** Where the meeting's attached images are served. */
+    images?: RichTextImageMap;
+}) {
     const [expanded, setExpanded] = useState(false);
 
     const text = minutes?.trim() ?? "";
+    const rich = document && document.root.length > 0 ? document : null;
 
-    if (text === "") {
+    if (text === "" && rich === null) {
         return (
             <EmptyState
                 icon={IconFileText}
@@ -41,7 +57,9 @@ export function MeetingMinutesPreview({ minutes }: { minutes: string | null }) {
         .filter((paragraph) => paragraph !== "");
 
     const preview = paragraphs.slice(0, PREVIEW_PARAGRAPHS).join("\n\n");
-    const isTruncated = paragraphs.length > PREVIEW_PARAGRAPHS;
+    const isTruncated = rich
+        ? rich.root.length > PREVIEW_PARAGRAPHS
+        : paragraphs.length > PREVIEW_PARAGRAPHS;
 
     return (
         <div className="flex flex-col gap-3">
@@ -52,9 +70,20 @@ export function MeetingMinutesPreview({ minutes }: { minutes: string | null }) {
                 a reader needs to judge the tone. A button that says what it
                 does beats a decoration that hints at it.
             */}
-            <p className="text-sm leading-7 whitespace-pre-line">
-                {expanded ? text : preview}
-            </p>
+            {rich !== null ? (
+                <RichTextContent
+                    document={{
+                        root: expanded
+                            ? rich.root
+                            : rich.root.slice(0, PREVIEW_PARAGRAPHS),
+                    }}
+                    images={images}
+                />
+            ) : (
+                <p className="text-sm leading-7 whitespace-pre-line">
+                    {expanded ? text : preview}
+                </p>
+            )}
 
             {isTruncated && (
                 <div className="text-muted-foreground flex items-center gap-2 text-xs">
@@ -65,10 +94,12 @@ export function MeetingMinutesPreview({ minutes }: { minutes: string | null }) {
                     >
                         {expanded ? t("boardMeetings.minutes.collapse") : t("boardMeetings.minutes.expand")}
                     </Button>
-                    <span>
-                        {(text.length - preview.length).toLocaleString("fa-IR")}{" "}
-                        {t("boardMeetings.minutes.remaining")}
-                    </span>
+                    {text !== "" && (
+                        <span>
+                            {(text.length - preview.length).toLocaleString("fa-IR")}{" "}
+                            {t("boardMeetings.minutes.remaining")}
+                        </span>
+                    )}
                 </div>
             )}
         </div>
