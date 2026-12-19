@@ -1,6 +1,6 @@
 import { createContext, useState } from "react";
 
-import type { RichTextImageMap } from "./rich-text-model";
+import type { RichTextImageAlign, RichTextImageMap } from "./rich-text-model";
 
 /**
  * The image map reaches an image node through context because Lexical calls
@@ -9,11 +9,26 @@ import type { RichTextImageMap } from "./rich-text-model";
  */
 export const RichTextImagesContext = createContext<RichTextImageMap>({});
 
+export function richTextImageJustify(align?: RichTextImageAlign): string {
+    if (align === "center") {
+        return "justify-center";
+    }
+
+    if (align === "end") {
+        return "justify-end";
+    }
+
+    return "justify-start";
+}
+
 /**
  * One image in the minutes: the attached document's serving URL while it is
  * still attached, and the stored alt (or the server's placeholder) when it is
  * not — a deleted document, or a reader without download permission, gets the
  * same quiet fallback instead of a broken icon.
+ *
+ * Sizing and alignment belong to the caller's frame, so the same value renders
+ * identically in the reader and in the editor decorator.
  */
 export function RichTextImageValue({
     documentId,
@@ -40,7 +55,7 @@ export function RichTextImageValue({
             src={image.url}
             alt={alt || image.name}
             onError={() => setBroken(true)}
-            className="my-2 max-h-96 max-w-full rounded-lg border"
+            className="block h-auto max-h-96 w-full max-w-full rounded-lg border object-contain"
         />
     );
 }

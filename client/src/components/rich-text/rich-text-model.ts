@@ -8,6 +8,8 @@
  */
 export type RichTextDir = "ltr" | "rtl";
 
+export type RichTextImageAlign = "start" | "center" | "end";
+
 export type RichTextInline =
     | {
           type: "text";
@@ -40,8 +42,15 @@ export type RichTextBlock =
     | { type: "quote"; children: RichTextInline[] }
     | { type: "heading"; level: 1 | 2; children: RichTextInline[] }
     | { type: "list"; ordered: boolean; children: RichTextListItem[] }
-    | { type: "table"; rows: RichTextTableCell[][] }
-    | { type: "image"; document_id: number; alt?: string };
+    | { type: "table"; rows: RichTextTableCell[][]; widths?: number[] }
+    | {
+          type: "image";
+          document_id: number;
+          alt?: string;
+          /** Percentage of the content width, 10–100. Absent means natural size. */
+          width?: number;
+          align?: RichTextImageAlign;
+      };
 
 export interface RichTextDocument {
     root: RichTextBlock[];

@@ -1,4 +1,4 @@
-import { useContext, useEffect, useRef, useState, type ReactNode } from "react";
+import { useContext, useEffect, useRef, useState } from "react";
 import { LexicalComposer } from "@lexical/react/LexicalComposer";
 import { RichTextPlugin } from "@lexical/react/LexicalRichTextPlugin";
 import { ContentEditable } from "@lexical/react/LexicalContentEditable";
@@ -11,7 +11,9 @@ import { useLexicalComposerContext } from "@lexical/react/LexicalComposerContext
 import {
     $getRoot,
     $getSelection,
+    $isElementNode,
     $isRangeSelection,
+    $isTextNode,
     FORMAT_TEXT_COMMAND,
     REDO_COMMAND,
     UNDO_COMMAND,
@@ -34,7 +36,10 @@ import {
 } from "@lexical/list";
 import { LinkNode, TOGGLE_LINK_COMMAND } from "@lexical/link";
 import {
-    INSERT_TABLE_COMMAND,
+    $createTableNodeWithDimensions,
+    $getTableCellNodeFromLexicalNode,
+    $getTableNodeFromLexicalNodeOrThrow,
+    $isTableNode,
     registerTablePlugin,
     TableCellNode,
     TableNode,
@@ -47,6 +52,7 @@ import {
     IconArrowForwardUp,
     IconBlockquote,
     IconBold,
+    IconClearFormatting,
     IconH1,
     IconH2,
     IconItalic,
@@ -55,11 +61,14 @@ import {
     IconListNumbers,
     IconPhoto,
     IconTable,
+    IconTextDirectionLtr,
+    IconTextDirectionRtl,
     IconUnlink,
     IconUnderline,
 } from "@tabler/icons-react";
 
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 import { t } from "@/lib/i18n";
@@ -67,6 +76,12 @@ import { $readDocument, $writeDocument } from "./rich-text-codec";
 import { RichTextImagesContext } from "./rich-text-image";
 import { $createImageNode, ImageNode } from "./rich-text-image-node";
 import type { RichTextDocument, RichTextImageMap } from "./rich-text-model";
+import { RichTextSelectionToolbar } from "./rich-text-selection-toolbar";
+import {
+    TableContextTools,
+    useTableColumnResize,
+} from "./rich-text-table-tools";
+import { Tool, ToolbarSeparator } from "./rich-text-tool";
 
 const EMPTY_IMAGES: RichTextImageMap = {};
 
@@ -79,6 +94,8 @@ const IDLE_TOOLBAR = {
     quote: false,
     bulletList: false,
     orderedList: false,
+    rtl: false,
+    ltr: false,
 };
 
 type ToolbarState = typeof IDLE_TOOLBAR;
@@ -183,6 +200,7 @@ function EditorFrame({
 }) {
     const [editor] = useLexicalComposerContext();
     const seeded = useRef<RichTextDocument | null>(null);
+    const resize = useTableColumnResize();
 
     useEffect(() => {
         if (seeded.current === value) {
@@ -203,7 +221,16 @@ function EditorFrame({
             )}
         >
             <EditorToolbar />
-            <div className="relative">
+            <TableContextTools />
+            <div
+                className={cn(
+                    "relative",
+                    resize.cursor === "col-resize" && "cursor-col-resize",
+                )}
+                onPointerMove={resize.onPointerMove}
+                onPointerLeave={resize.onPointerLeave}
+                onPointerDown={resize.onPointerDown}
+            >
                 <RichTextPlugin
                     contentEditable={
                         <ContentEditable
@@ -223,6 +250,7 @@ function EditorFrame({
                 <ListPlugin />
                 <LinkPlugin />
                 <TableSetup />
+                <RichTextSelectionToolbar />
                 <OnChangePlugin
                     ignoreSelectionChange
                     onChange={(state) => {
@@ -259,6 +287,10 @@ function EditorToolbar() {
     const [linking, setLinking] = useState(false);
     const [linkUrl, setLinkUrl] = useState("");
     const [inserting, setInserting] = useState(false);
+    const [tableOpen, setTableOpen] = useState(false);
+    const [tableRows, setTableRows] = useState("3");
+    const [tableCols, setTableCols] = useState("3");
+    const [tableHeader, setTableHeader] = useState(true);
     const [active, setActive] = useState<ToolbarState>(IDLE_TOOLBAR);
 
     useEffect(
@@ -282,6 +314,8 @@ function EditorToolbar() {
                         bulletList: $isListNode(top) && top.getListType() === "bullet",
                         orderedList:
                             $isListNode(top) && top.getListType() === "number",
+                        rtl: top?.getDirection() === "rtl",
+                        ltr: top?.getDirection() === "ltr",
                     };
 
                     setActive((previous) =>
@@ -306,15 +340,119 @@ function EditorToolbar() {
         });
     }
 
+    function setSelectionDirection(direction: "rtl" | "ltr") {
+        editor.update(() => {
+            const selection = $getSelection();
+
+            if (!$isRangeSelection(selection)) {
+                return;
+            }
+
+            const blocks = new Set<ElementNode>();
+
+            selection.getNodes().forEach((node) => {
+                const top = node.getTopLevelElement();
+
+                if ($isElementNode(top) && !$isTableNode(top)) {
+                    blocks.add(top);
+                }
+            });
+
+            blocks.forEach((top) => {
+                const next = top.getDirection() === direction ? null : direction;
+
+                top.setDirection(next);
+
+                if ($isListNode(top)) {
+                    top.getChildren().forEach((item) => {
+                        if ($isElementNode(item)) {
+                            item.setDirection(next);
+                        }
+                    });
+                }
+            });
+        });
+    }
+
+    function clearFormatting() {
+        editor.update(() => {
+            const selection = $getSelection();
+
+            if (!$isRangeSelection(selection)) {
+                return;
+            }
+
+            selection.setFormat(0);
+            selection.getNodes().forEach((node) => {
+                if ($isTextNode(node)) {
+                    node.setFormat(0);
+                }
+            });
+        });
+        editor.dispatchCommand(TOGGLE_LINK_COMMAND, null);
+    }
+
+    function insertTable() {
+        const rows = Math.min(
+            20,
+            Math.max(1, Number.parseInt(tableRows, 10) || 1),
+        );
+        const columns = Math.min(
+            20,
+            Math.max(1, Number.parseInt(tableCols, 10) || 1),
+        );
+
+        editor.update(() => {
+            // Boolean true would also mark the first column as header.
+            const table = $createTableNodeWithDimensions(
+                rows,
+                columns,
+                tableHeader ? { rows: true, columns: false } : false,
+            );
+            const selection = $getSelection();
+
+            if ($isRangeSelection(selection)) {
+                const cell = $getTableCellNodeFromLexicalNode(
+                    selection.anchor.getNode(),
+                );
+
+                // Tables cannot nest; a second table goes after the outer one.
+                if (cell !== null) {
+                    $getTableNodeFromLexicalNodeOrThrow(cell).insertAfter(table);
+                } else {
+                    $insertNodeToNearestRoot(table);
+                }
+            } else {
+                $getRoot().append(table);
+            }
+
+            const first = table.getFirstDescendant();
+
+            if ($isTextNode(first)) {
+                first.select();
+            }
+        });
+        setTableOpen(false);
+    }
+
     function insertImage(documentId: number, alt: string) {
         editor.update(() => {
             const image = $createImageNode(documentId, alt);
             const selection = $getSelection();
 
             // A freshly opened dialog has no caret yet; append rather than
-            // drop the click silently.
+            // drop the click silently. An image inside a cell has nowhere to
+            // live in the stored format, so it goes right after the table.
             if ($isRangeSelection(selection)) {
-                $insertNodeToNearestRoot(image);
+                const cell = $getTableCellNodeFromLexicalNode(
+                    selection.anchor.getNode(),
+                );
+
+                if (cell !== null) {
+                    $getTableNodeFromLexicalNodeOrThrow(cell).insertAfter(image);
+                } else {
+                    $insertNodeToNearestRoot(image);
+                }
             } else {
                 $getRoot().append(image);
                 $getRoot().selectEnd();
@@ -360,7 +498,12 @@ function EditorToolbar() {
                     editor.dispatchCommand(FORMAT_TEXT_COMMAND, "underline")
                 }
             />
-            <Separator />
+            <Tool
+                label={t("boardMeetings.richText.clearFormatting")}
+                icon={<IconClearFormatting />}
+                onClick={clearFormatting}
+            />
+            <ToolbarSeparator />
             <Tool
                 label={t("boardMeetings.richText.heading1")}
                 icon={<IconH1 />}
@@ -379,7 +522,19 @@ function EditorToolbar() {
                 active={active.quote}
                 onClick={() => setBlock(() => $createQuoteNode())}
             />
-            <Separator />
+            <Tool
+                label={t("boardMeetings.richText.directionRtl")}
+                icon={<IconTextDirectionRtl />}
+                active={active.rtl}
+                onClick={() => setSelectionDirection("rtl")}
+            />
+            <Tool
+                label={t("boardMeetings.richText.directionLtr")}
+                icon={<IconTextDirectionLtr />}
+                active={active.ltr}
+                onClick={() => setSelectionDirection("ltr")}
+            />
+            <ToolbarSeparator />
             <Tool
                 label={t("boardMeetings.richText.bulletList")}
                 icon={<IconList />}
@@ -399,33 +554,40 @@ function EditorToolbar() {
             <Tool
                 label={t("boardMeetings.richText.table")}
                 icon={<IconTable />}
-                onClick={() =>
-                    editor.dispatchCommand(INSERT_TABLE_COMMAND, {
-                        rows: "2",
-                        columns: "2",
-                        includeHeaders: true,
-                    })
-                }
+                expanded={tableOpen}
+                onClick={() => {
+                    setTableOpen((open) => !open);
+                    setInserting(false);
+                    setLinking(false);
+                }}
             />
             <Tool
                 label={t("boardMeetings.richText.image")}
                 icon={<IconPhoto />}
                 expanded={inserting}
-                onClick={() => setInserting((open) => !open)}
+                onClick={() => {
+                    setInserting((open) => !open);
+                    setTableOpen(false);
+                    setLinking(false);
+                }}
             />
-            <Separator />
+            <ToolbarSeparator />
             <Tool
                 label={t("boardMeetings.richText.link")}
                 icon={<IconLink />}
                 expanded={linking}
-                onClick={() => setLinking((open) => !open)}
+                onClick={() => {
+                    setLinking((open) => !open);
+                    setTableOpen(false);
+                    setInserting(false);
+                }}
             />
             <Tool
                 label={t("boardMeetings.richText.unlink")}
                 icon={<IconUnlink />}
                 onClick={() => editor.dispatchCommand(TOGGLE_LINK_COMMAND, null)}
             />
-            <Separator />
+            <ToolbarSeparator />
             <Tool
                 label={t("boardMeetings.richText.undo")}
                 icon={<IconArrowBackUp />}
@@ -436,6 +598,63 @@ function EditorToolbar() {
                 icon={<IconArrowForwardUp />}
                 onClick={() => editor.dispatchCommand(REDO_COMMAND, undefined)}
             />
+
+            {tableOpen && (
+                <div className="flex w-full flex-wrap items-end gap-2 px-1 py-1">
+                    <label className="flex flex-col gap-1 text-xs">
+                        <span className="text-muted-foreground">
+                            {t("boardMeetings.richText.tableRows")}
+                        </span>
+                        <Input
+                            type="number"
+                            min={1}
+                            max={20}
+                            value={tableRows}
+                            onChange={(event) => setTableRows(event.target.value)}
+                            dir="ltr"
+                            className="h-8 w-20"
+                            onKeyDown={(event) => {
+                                if (event.key === "Enter") {
+                                    event.preventDefault();
+                                    insertTable();
+                                }
+                            }}
+                        />
+                    </label>
+                    <label className="flex flex-col gap-1 text-xs">
+                        <span className="text-muted-foreground">
+                            {t("boardMeetings.richText.tableColumns")}
+                        </span>
+                        <Input
+                            type="number"
+                            min={1}
+                            max={20}
+                            value={tableCols}
+                            onChange={(event) => setTableCols(event.target.value)}
+                            dir="ltr"
+                            className="h-8 w-20"
+                            onKeyDown={(event) => {
+                                if (event.key === "Enter") {
+                                    event.preventDefault();
+                                    insertTable();
+                                }
+                            }}
+                        />
+                    </label>
+                    <label className="flex h-8 items-center gap-1.5 text-xs">
+                        <Checkbox
+                            checked={tableHeader}
+                            onCheckedChange={(checked) =>
+                                setTableHeader(checked === true)
+                            }
+                        />
+                        {t("boardMeetings.richText.tableHeaderRow")}
+                    </label>
+                    <Button type="button" size="sm" onClick={insertTable}>
+                        {t("boardMeetings.richText.tableInsertConfirm")}
+                    </Button>
+                </div>
+            )}
 
             {linking && (
                 <div className="flex w-full items-center gap-1.5 px-1 py-1">
@@ -490,45 +709,3 @@ function EditorToolbar() {
     );
 }
 
-function Tool({
-    label,
-    icon,
-    active,
-    expanded,
-    onClick,
-}: {
-    label: string;
-    icon: ReactNode;
-    /** Formatting the caret currently has — a pressed toggle. */
-    active?: boolean;
-    /** Panel this button opens or closes, when it is a toggle. */
-    expanded?: boolean;
-    onClick: () => void;
-}) {
-    return (
-        <Button
-            type="button"
-            variant="ghost"
-            size="icon"
-            aria-label={label}
-            title={label}
-            aria-pressed={active}
-            aria-expanded={expanded}
-            onClick={onClick}
-            // Clicking a toolbar button must not take focus from the editor,
-            // or the selection the command applies to is gone.
-            onMouseDown={(event) => event.preventDefault()}
-            className={cn(
-                "text-muted-foreground hover:text-foreground size-7 [&_svg]:size-4",
-                (active === true || expanded === true) &&
-                    "bg-accent text-foreground",
-            )}
-        >
-            {icon}
-        </Button>
-    );
-}
-
-function Separator() {
-    return <span aria-hidden className="bg-border mx-0.5 h-5 w-px" />;
-}

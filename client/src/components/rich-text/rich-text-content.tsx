@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 
 import { cn } from "@/lib/utils";
-import { RichTextImageValue } from "./rich-text-image";
+import { RichTextImageValue, richTextImageJustify } from "./rich-text-image";
 import type {
     RichTextBlock,
     RichTextDocument,
@@ -50,12 +50,21 @@ function BlockView({
     switch (block.type) {
         case "image":
             return (
-                <div>
-                    <RichTextImageValue
-                        documentId={block.document_id}
-                        alt={block.alt}
-                        images={images}
-                    />
+                <div className={cn("flex", richTextImageJustify(block.align))}>
+                    <div
+                        className="inline-block max-w-full"
+                        style={
+                            block.width !== undefined
+                                ? { width: `${block.width}%` }
+                                : undefined
+                        }
+                    >
+                        <RichTextImageValue
+                            documentId={block.document_id}
+                            alt={block.alt}
+                            images={images}
+                        />
+                    </div>
                 </div>
             );
         case "paragraph":
@@ -85,7 +94,7 @@ function BlockView({
             );
         case "list": {
             const items = block.children.map((item, index) => (
-                <li key={index}>
+                <li key={index} dir={directionOf(item.children)}>
                     <InlineView inline={item.children} />
                 </li>
             ));
@@ -96,36 +105,59 @@ function BlockView({
                 <ul className="list-disc ps-6">{items}</ul>
             );
         }
-        case "table":
+        case "table": {
+            const widths =
+                block.widths !== undefined &&
+                block.widths.length === (block.rows[0]?.length ?? 0)
+                    ? block.widths
+                    : null;
+
             return (
-                <table className="w-full border-collapse text-sm">
-                    <tbody>
-                        {block.rows.map((row, rowIndex) => (
-                            <tr key={rowIndex}>
-                                {row.map((cell, cellIndex) =>
-                                    cell.header === true ? (
-                                        <th
-                                            key={cellIndex}
-                                            dir={directionOf(cell.children)}
-                                            className="border border-border bg-muted px-2 py-1 text-start align-top font-medium"
-                                        >
-                                            <InlineView inline={cell.children} />
-                                        </th>
-                                    ) : (
-                                        <td
-                                            key={cellIndex}
-                                            dir={directionOf(cell.children)}
-                                            className="border border-border px-2 py-1 align-top"
-                                        >
-                                            <InlineView inline={cell.children} />
-                                        </td>
-                                    ),
-                                )}
-                            </tr>
-                        ))}
-                    </tbody>
-                </table>
+                <div className="overflow-x-auto">
+                    <table
+                        className="w-full border-collapse text-sm"
+                        style={
+                            widths !== null
+                                ? { tableLayout: "fixed" }
+                                : undefined
+                        }
+                    >
+                        {widths !== null && (
+                            <colgroup>
+                                {widths.map((width, index) => (
+                                    <col key={index} style={{ width }} />
+                                ))}
+                            </colgroup>
+                        )}
+                        <tbody>
+                            {block.rows.map((row, rowIndex) => (
+                                <tr key={rowIndex}>
+                                    {row.map((cell, cellIndex) =>
+                                        cell.header === true ? (
+                                            <th
+                                                key={cellIndex}
+                                                dir={directionOf(cell.children)}
+                                                className="border border-border bg-muted px-2 py-1 text-start align-top font-medium"
+                                            >
+                                                <InlineView inline={cell.children} />
+                                            </th>
+                                        ) : (
+                                            <td
+                                                key={cellIndex}
+                                                dir={directionOf(cell.children)}
+                                                className="border border-border px-2 py-1 align-top"
+                                            >
+                                                <InlineView inline={cell.children} />
+                                            </td>
+                                        ),
+                                    )}
+                                </tr>
+                            ))}
+                        </tbody>
+                    </table>
+                </div>
             );
+        }
         default:
             return null;
     }

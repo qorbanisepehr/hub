@@ -85,26 +85,44 @@ export function $writeDocument(document: RichTextDocument): void {
 function blockOf(node: LexicalNode): RichTextBlock | null {
     if ($isImageNode(node)) {
         const alt = node.getAlt();
+        const width = node.getWidth();
+        const align = node.getAlign();
 
         return {
             type: "image",
             document_id: node.getDocumentId(),
             ...(alt !== undefined ? { alt } : {}),
+            ...(width !== undefined ? { width } : {}),
+            ...(align !== undefined ? { align } : {}),
         };
     }
 
     if ($isTableNode(node)) {
+        const rows = node
+            .getChildren()
+            .filter((row): row is TableRowNode => $isTableRowNode(row))
+            .map((row) =>
+                row
+                    .getChildren()
+                    .filter((cell): cell is TableCellNode => $isTableCellNode(cell))
+                    .map(cellOf),
+            );
+        const columns = rows[0]?.length ?? 0;
+        const colWidths = node.getColWidths();
+        const widths =
+            colWidths !== undefined &&
+            colWidths.length === columns &&
+            colWidths.every(
+                (value) =>
+                    Number.isFinite(value) && value >= 20 && value <= 5000,
+            )
+                ? colWidths.map((value) => Math.round(value))
+                : undefined;
+
         return {
             type: "table",
-            rows: node
-                .getChildren()
-                .filter((row): row is TableRowNode => $isTableRowNode(row))
-                .map((row) =>
-                    row
-                        .getChildren()
-                        .filter((cell): cell is TableCellNode => $isTableCellNode(cell))
-                        .map(cellOf),
-                ),
+            rows,
+            ...(widths !== undefined ? { widths } : {}),
         };
     }
 
@@ -210,7 +228,12 @@ function inlineOf(parent: ElementNode, link?: string): RichTextInline[] {
 function blockToNode(block: RichTextBlock): LexicalNode | null {
     switch (block.type) {
         case "image":
-            return $createImageNode(block.document_id, block.alt);
+            return $createImageNode(
+                block.document_id,
+                block.alt,
+                block.width,
+                block.align,
+            );
         case "paragraph":
             return withDirection(
                 $createParagraphNode().append(...inlineToNodes(block.children)),
@@ -233,12 +256,26 @@ function blockToNode(block: RichTextBlock): LexicalNode | null {
 
             return list.append(
                 ...block.children.map((item) =>
-                    $createListItemNode().append(...inlineToNodes(item.children)),
+                    withDirection(
+                        $createListItemNode().append(
+                            ...inlineToNodes(item.children),
+                        ),
+                        item.children,
+                    ),
                 ),
             );
         }
         case "table": {
             const table = $createTableNode();
+
+            const columns = block.rows[0]?.length ?? 0;
+
+            if (
+                block.widths !== undefined &&
+                block.widths.length === columns
+            ) {
+                table.setColWidths(block.widths);
+            }
 
             return table.append(
                 ...block.rows.map((row) =>
@@ -249,8 +286,11 @@ function blockToNode(block: RichTextBlock): LexicalNode | null {
                                     ? TableCellHeaderStates.ROW
                                     : TableCellHeaderStates.NO_STATUS,
                             ).append(
-                                $createParagraphNode().append(
-                                    ...inlineToNodes(cell.children),
+                                withDirection(
+                                    $createParagraphNode().append(
+                                        ...inlineToNodes(cell.children),
+                                    ),
+                                    cell.children,
                                 ),
                             ),
                         ),
