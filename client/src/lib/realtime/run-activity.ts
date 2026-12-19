@@ -3,11 +3,10 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { useAuth } from "@/features/auth/hooks/use-auth";
 import {
-    RUN_PROGRESS_EVENT,
     runStepOf,
     type RunProgress,
 } from "./types";
-import { getEcho } from "./echo";
+import { subscribeToRunProgress } from "./run-progress-subscription";
 import { aiKeys } from "@/lib/query-keys";
 
 /**
@@ -184,45 +183,31 @@ export function applyRunToActivity(
 export function RunActivityListener() {
     const { user } = useAuth();
     const queryClient = useQueryClient();
+    const userId = user?.id ?? null;
 
     useEffect(() => {
-        if (!user) {
+        if (userId === null) {
             return;
         }
 
-        const echo = getEcho();
+        return subscribeToRunProgress(userId, queryClient, {
+            onProgress: (progress) => {
+                if (agentKeyOfRun(progress) === null) {
+                    return;
+                }
 
-        if (!echo) {
-            return;
-        }
-
-        const channel = echo.private(`users.${user.id}.runs`);
-
-        const onEvent = (progress: RunProgress): void => {
-            if (agentKeyOfRun(progress) === null) {
-                return;
-            }
-
-            queryClient.setQueryData<ActivityMap>(
-                aiKeys.activity(),
-                (current) =>
-                    applyRunToActivity(
-                        current,
-                        progress,
-                        new Date().toISOString(),
-                    ),
-            );
-        };
-
-        channel.listen(RUN_PROGRESS_EVENT, onEvent);
-
-        return () => {
-            // Shared with the page hooks: Echo returns one channel object per
-            // name, so leaving it - or stopping the event without the callback
-            // - would unsubscribe the other listeners as well.
-            channel.stopListening(RUN_PROGRESS_EVENT, onEvent);
-        };
-    }, [user, queryClient]);
+                queryClient.setQueryData<ActivityMap>(
+                    aiKeys.activity(),
+                    (current) =>
+                        applyRunToActivity(
+                            current,
+                            progress,
+                            new Date().toISOString(),
+                        ),
+                );
+            },
+        });
+    }, [userId, queryClient]);
 
     return null;
 }
