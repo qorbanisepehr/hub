@@ -104,6 +104,30 @@ describe('document zip', function () {
                 ->assertStatus(422)
                 ->assertJson(['message' => __('document.zip_limit_exceeded')]);
         });
+
+        it('over the byte cap the whole bundle is refused with 422', function () {
+            Storage::fake('local');
+
+            $user = createUserWithPermissions([
+                'employee.documents.upload',
+                'employee.documents.download',
+            ]);
+            $category = personnelDocumentCategory('resume');
+            $employee = Employee::factory()->create();
+
+            $id = $this->actingAs($user)
+                ->postJson('/api/documents', uploadPayload($category, $employee, 'file.pdf'))
+                ->assertCreated()
+                ->json('data.id');
+
+            config(['documents.zip.max_bytes' => 1]);
+
+            $this->actingAs($user)
+                ->postJson('/api/documents/zip', ['ids' => [$id]])
+                ->assertStatus(422)
+                ->assertJsonPath('limit', 1)
+                ->assertJsonPath('unit', 'bytes');
+        });
     });
 
     describe('structure', function () {

@@ -67,6 +67,7 @@ class DocumentZipService
                 ->values()
                 ->all(),
             filename: 'documents-'.now()->format('Y-m-d').'.zip',
+            maxBytes: (int) config('documents.zip.max_bytes'),
         );
 
         return [
