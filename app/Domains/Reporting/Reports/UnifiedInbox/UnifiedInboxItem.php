@@ -34,7 +34,7 @@ final readonly class UnifiedInboxItem
         public ?string $externalUrl = null,
         /** Resolved sender identity (internal match or external name). */
         public ?ExternalSender $sender = null,
-        /** External username that may match an HR Hub user; consumed by the report. */
+        /** External username that may match a Hub user; consumed by the report. */
         public ?string $senderUsername = null,
     ) {}
 

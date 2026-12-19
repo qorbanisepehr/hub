@@ -38,7 +38,7 @@ class ThemeStylesheet
         $fontStack = self::fontStack($fontKey);
 
         return <<<CSS
-        /* HrHub theme — generated from the stored branding settings; do not edit.
+        /* Hub theme - generated from the stored branding settings; do not edit.
            A per-user theme layer can override these variables with a
            higher-specificity selector such as [data-user-theme]. */
         :root {
