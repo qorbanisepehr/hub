@@ -19,12 +19,15 @@ type PreviewState = {
     items: Document[];
     /** Index into `items`; null while closed. */
     index: number | null;
+    /** Sticky once the first preview opens, so the lazy lightbox stays mounted. */
+    hasOpened: boolean;
 };
 
 export const previewStore = createStore<PreviewState>({
     open: false,
     items: [],
     index: null,
+    hasOpened: false,
 });
 
 /**
@@ -34,10 +37,12 @@ export const previewStore = createStore<PreviewState>({
  */
 export function openPreview(items: Document[], index: number): void {
     if (items.length === 0) return;
-    previewStore.setState(() => ({
+    previewStore.setState((state) => ({
+        ...state,
         open: true,
         items,
         index,
+        hasOpened: true,
     }));
 }
 
@@ -49,7 +54,8 @@ export function navigatePreview(index: number): void {
 }
 
 export function closePreview(): void {
-    previewStore.setState(() => ({
+    previewStore.setState((state) => ({
+        ...state,
         open: false,
         items: [],
         index: null,
