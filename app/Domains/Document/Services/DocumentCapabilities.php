@@ -117,10 +117,10 @@ class DocumentCapabilities
                 continue;
             }
 
-            // Every business capability maps to a document action; the
-            // authorization decision is the final gate.
+            // Every business capability maps to a document action; an unmapped
+            // key is never auto-granted (fail closed).
             if ($action === null) {
-                $result[$key] = true;
+                $result[$key] = false;
 
                 continue;
             }
