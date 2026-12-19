@@ -161,12 +161,12 @@ final class QueryTranslator
         return match ($operator) {
             Operator::Equals => $query->{$boolean}($column, '=', $value),
             Operator::NotEquals => $query->{$boolean}($column, '!=', $value),
-            Operator::In => is_array($value) ? $query->{$boolean.'In'}($column, $value) : $query,
-            Operator::NotIn => is_array($value) ? $query->{$boolean.'NotIn'}($column, $value) : $query,
-            Operator::Contains => $query->{$boolean}($column, 'like', '%'.$value.'%'),
-            Operator::NotContains => $query->{$boolean}($column, 'not like', '%'.$value.'%'),
-            Operator::StartsWith => $query->{$boolean}($column, 'like', $value.'%'),
-            Operator::EndsWith => $query->{$boolean}($column, 'like', '%'.$value),
+            Operator::In => is_array($value) ? $query->{$boolean.'In'}($column, $value) : throw AuthorizationScopeException::forOperatorValue('in'),
+            Operator::NotIn => is_array($value) ? $query->{$boolean.'NotIn'}($column, $value) : throw AuthorizationScopeException::forOperatorValue('not_in'),
+            Operator::Contains => $this->applyLike($query, $boolean, $column, $value, not: false, leading: true, trailing: true),
+            Operator::NotContains => $this->applyLike($query, $boolean, $column, $value, not: true, leading: true, trailing: true),
+            Operator::StartsWith => $this->applyLike($query, $boolean, $column, $value, not: false, leading: false, trailing: true),
+            Operator::EndsWith => $this->applyLike($query, $boolean, $column, $value, not: false, leading: true, trailing: false),
             Operator::GreaterThan => $query->{$boolean}($column, '>', $value),
             Operator::GreaterThanOrEqual => $query->{$boolean}($column, '>=', $value),
             Operator::LessThan => $query->{$boolean}($column, '<', $value),
@@ -174,6 +174,27 @@ final class QueryTranslator
             Operator::IsNull, Operator::NotExists => $query->{$boolean.'Null'}($column),
             Operator::IsNotNull, Operator::Exists => $query->{$boolean.'NotNull'}($column),
         };
+    }
+
+    /**
+     * Apply a LIKE operator with wildcard characters in the value escaped, so a
+     * literal `%` or `_` (e.g. from an actor username) cannot widen the scope.
+     */
+    private function applyLike(
+        Builder $query,
+        string $boolean,
+        string $column,
+        mixed $value,
+        bool $not,
+        bool $leading,
+        bool $trailing,
+    ): Builder {
+        $escaped = str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], (string) $value);
+        $pattern = ($leading ? '%' : '').$escaped.($trailing ? '%' : '');
+        $wrapped = $query->getQuery()->getGrammar()->wrap($column);
+        $operator = $not ? 'not like' : 'like';
+
+        return $query->whereRaw("{$wrapped} {$operator} ? escape '\\'", [$pattern], $boolean);
     }
 
     private function resolveValue(
